@@ -1,0 +1,205 @@
+.radio-title, .radio-wordmark, .radio-scroll-cue { display: none; }
+:root[data-theme="radio"] {
+  --ink: #382053;
+  --paper: #f2ecff;
+  --pink: #c4a9ff;
+  --cyan: #dec8ff;
+  --shell: #dcd2ff;
+}
+:root[data-theme="radio"] :is(#site-header, #shelf) { background: var(--shell); color: var(--ink); }
+:root[data-theme="radio"] #shelf .table {
+  background: radial-gradient(ellipse at 33% 25%, #e4d6ef, transparent 68%), #c3addc;
+}
+:root[data-theme="radio"] #shelf .table::before {
+  background-image: repeating-conic-gradient(#71548729 0 25%, transparent 0 50%);
+}
+:root[data-theme="radio"] .brand i { background: var(--ink); }
+:root[data-theme="radio"] #site-header [aria-current]::after { background: var(--ink); }
+:root[data-theme="radio"] .story-viewport {
+  background: #1d0d31 url(assets/story/radio-purple-1.webp) center / cover no-repeat;
+  color: white;
+}
+:root[data-theme="radio"] #intro[data-door-gripped] .story-viewport { background-image: url(assets/story/radio-purple-2.webp); }
+:root[data-theme="radio"] #site-header:not(.over-shelf) { background: transparent; color: white; text-shadow: 0 1px 4px #160824; }
+:root[data-theme="radio"] #site-header:not(.over-shelf) .brand i,
+:root[data-theme="radio"] #site-header:not(.over-shelf) [aria-current]::after { background: #fff; }
+:root[data-theme="radio"] #site-header nav > button:not([aria-current]),
+:root[data-theme="radio"] #site-header #nav-style { font-weight: 400; }
+:root[data-theme="radio"] .story-scene {
+  width: 100%; height: 100%; margin: 0; border-radius: 0; padding: 0 4.4vw;
+  background: transparent; color: white;
+  display: block; grid-row: 1 / -1; text-align: center;
+}
+.radio-wall-prints { display: none; }
+/* Match the door clip's centered cover crop so the prints stay on the walls. */
+:root[data-theme="radio"] .radio-wall-prints {
+  display: block; position: absolute; left: 50%; top: 50%;
+  width: max(100%, calc(100svh * 1920 / 1072)); aspect-ratio: 1920 / 1072;
+  transform-origin: 50% 44%;
+  transform: translate(-50%, -50%) translateY(var(--wall-pan, 0%)) scale(var(--wall-zoom, 1));
+  pointer-events: none; user-select: none;
+}
+/* A shared tilted plane puts the verticals on the same vanishing point as the door jambs. */
+.radio-wall-plane {
+  position: absolute; inset: 0;
+  transform-origin: 50% 23%;
+  transform: perspective(max(66vw, calc(100svh * 1920 / 1072 * .66))) rotateX(-46deg);
+}
+.radio-wall-prints img {
+  position: absolute; left: var(--x); top: var(--y); width: var(--size); height: auto;
+  transform: translate(-50%, -50%);
+  filter: grayscale(1) sepia(1) hue-rotate(225deg) saturate(1.4); opacity: .06;
+}
+:root[data-theme="radio"] .story-scene::before,
+:root[data-theme="radio"] .story-scene::after { content: none; }
+:root[data-theme="radio"] :is(.poster-title, .story-art) { display: none; }
+:root[data-theme="radio"] :is(.radio-title, .radio-wordmark, .story-copy) {
+  position: absolute; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+}
+:root[data-theme="radio"] .radio-wordmark {
+  display: block; top: 66%; width: 83%; height: auto; overflow: visible;
+  font: 900 190px var(--display); fill: currentColor; opacity: .04;
+}
+:root[data-theme="radio"] .radio-title {
+  display: block; bottom: calc(100% + 20px); transform: translateX(-50%); z-index: 1;
+  font: 900 clamp(42px, min(5.7vw, 11svh), 148px)/1 var(--display); letter-spacing: -.025em;
+}
+:root[data-theme="radio"] .story-copy {
+  /* Share one first-line position and leave room below for the final prompt. */
+  --copy-top: calc(83svh - 60px - 52.2px);
+  display: grid; top: 0; width: 91%; margin: 0; text-align: center;
+  transform: translate(-50%, min(var(--copy-top), calc(100svh - 100% - 80px)));
+}
+:root[data-theme="radio"] .story-copy > .story-line { grid-area: 1 / 1; align-self: start; }
+/* Reserve the final paragraph's wrapped height throughout the sequence. */
+:root[data-theme="radio"] .story-line[data-prop="typewriter"][hidden] {
+  display: block !important; visibility: hidden;
+}
+:root[data-theme="radio"] .story-scene:has(.story-line:first-child[hidden]) .radio-title { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="radio"] .radio-title { transition: opacity 450ms ease-out; }
+}
+:root[data-theme="radio"] #intro[data-last-line] .radio-scroll-cue {
+  display: grid; justify-items: center; gap: clamp(6px, .5vw, 8px); position: absolute; inset-inline: 0;
+  top: 100%; margin-top: 20px; color: var(--paper); opacity: .78;
+  font: 500 14px/1.3 var(--ui); pointer-events: none;
+}
+@media (max-height: 600px) {
+  :root[data-theme="radio"] #intro .radio-scroll-cue { grid-auto-flow: column; justify-content: center; align-items: center; }
+}
+.radio-scroll-cue i {
+  display: grid; justify-items: center; font-size: clamp(12px, 1vw, 16px); width: 1.2em; height: 1.7em;
+  border: 2px solid currentColor; border-radius: 1em;
+}
+.radio-scroll-cue i::before { content: ''; margin-top: .2em; width: 2px; height: .4em; border-radius: 2px; background: currentColor; }
+:root[data-theme="radio"] .story-line {
+  font: 600 36px/1.45 var(--ui); letter-spacing: -.035em;
+  padding: 0; background: none; color: white; box-shadow: none; max-width: 29em; margin-inline: auto; text-wrap: balance;
+}
+:root[data-theme="radio"] .story-line em {
+  color: #ffcb65;
+  text-shadow: 0 1px 3px #310d48b3;
+}
+#radio-cursor { display: none; }
+:root[data-theme="radio"] #radio-cursor {
+  display: block; position: absolute; pointer-events: none; user-select: none;
+  left: 78%; top: 48%; width: clamp(86px, 8vw, 120px); aspect-ratio: 1;
+  object-fit: contain; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 2px #170636bb);
+}
+:root[data-theme="radio"] #story-next[data-tracking] { cursor: none; }
+:root[data-theme="radio"] #story-next[data-tracking] #radio-cursor { left: var(--cursor-x); top: var(--cursor-y); }
+:root[data-theme="radio"] #story-next:active #radio-cursor { transform: translate(-50%, -50%) scale(.85); }
+:root[data-theme="radio"] #story-next:focus-visible { outline-color: var(--ink); }
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="radio"] .radio-title { font-size: clamp(32px, 9vw, 64px); }
+  :root[data-theme="radio"] .story-copy { --copy-top: calc(82svh - 60px - 104.4px); }
+}
+
+/* Map the cartridge and live display to the CRT in the radio room artwork. */
+:root[data-theme="radio"] #room {
+  width: max(100vw, 179.5512svh);
+  aspect-ratio: 2880 / 1604;
+  background-image: url(assets/radio-machine-base.webp);
+}
+/* The 86 × 50 patch sits at (1310, 899) in the 2880 × 1604 room art.
+   Select the digit frame from the actual boot progress, including on replay. */
+:root[data-theme="radio"] #room:not(:has(#glass[data-cover="ready"] > #screen.lit, #glass[data-cover="unavailable"]))::before {
+  content: ''; position: absolute; pointer-events: none;
+  left: 45.486111%; top: 56.047382%; width: 2.986111%; height: 3.117207%;
+  background: url(assets/radio-digits.webp) var(--digit-x, 0%) var(--digit-y, 0%) / 1000% 1100% no-repeat;
+}
+:root[data-theme="radio"] #slot {
+  left: 45.5%;
+  top: 26.25%;
+  width: 9%;
+  height: .5%;
+  background: #251828;
+  box-shadow: 0 1px 1px #73506c;
+}
+:root[data-theme="radio"] #glass {
+  left: 38.9%;
+  top: 32.8%;
+  width: 22.3%;
+  height: 33.1%;
+  border-radius: 12% / 13%;
+  clip-path: none;
+  background: transparent;
+}
+
+/* Align the face with the printed CRT artwork and let the cover fade over it. */
+.crt-smile { display: none; }
+/* Blend a clean area of glass over the expression baked into the room art. */
+:root[data-theme="radio"] #glass:not([data-cover="unavailable"])::before {
+  content: ''; position: absolute; inset: 0 0 31%; pointer-events: none;
+  background: linear-gradient(120deg, #261934, #33263f 64%, #3b3047);
+  mask-image: linear-gradient(to right, transparent, black 23% 77%, transparent),
+              linear-gradient(to bottom, transparent, black 24% 86%, transparent);
+  mask-composite: intersect;
+}
+:root[data-theme="radio"] #glass:not([data-cover="unavailable"]) > .crt-smile {
+  display: block; position: absolute; pointer-events: none;
+  left: 24.87%; top: 15.67%; width: 49.83%; height: 52.74%;
+}
+.crt-smile path { filter: drop-shadow(0 0 4px #eeeeff75); }
+:root[data-theme="radio"] #glass[data-cover="unavailable"]:has(.lit) { background: transparent; }
+:root[data-theme="radio"] #glass[data-cover="unavailable"]::before {
+  inset: 64% 18% 12%;
+  mask-image: radial-gradient(ellipse closest-side, black 67%, transparent 100%);
+}
+
+#radio-door { display: none; }
+:root[data-theme="radio"] #radio-door[data-ready] {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; pointer-events: none;
+}
+/* Keep the sticky home and fixed return shot on the same visible viewport. */
+:root[data-theme="radio"] :is(#pages, #shelf, .story-viewport) { height: 100dvh; }
+:root[data-theme="radio"] #intro { height: calc(100dvh + var(--beats, 9) * 41svh); }
+:root[data-theme="radio"] #intro:focus { outline: none; }
+:root[data-theme="radio"] .story-viewport { transform-origin: 50% 32%; }
+:root[data-theme="radio"] #intro[data-exiting] .story-viewport {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+}
+:root[data-theme="radio"] #intro[data-exiting] .story-scene,
+:root[data-theme="radio"] body:has(#intro[data-exiting]) #site-header { visibility: hidden; }
+@media (max-aspect-ratio: 1/1) {
+  :root[data-theme="radio"] .story-scene {
+    background: linear-gradient(0deg, #190b30fa, #190b30ba 18%, transparent 40%);
+  }
+}
+
+#radio-passage { display: none; }
+:root[data-theme="radio"] #intro[data-passage] #radio-passage {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+:root[data-theme="radio"] #pages:has(#intro[data-exiting]) #shelf { pointer-events: none; }
+
+.radio-return-shot { display: none; }
+body[data-radio-return] .radio-return-shot {
+  display: block; position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%;
+  overflow: hidden; touch-action: none; opacity: 0; transition: opacity 90ms linear;
+}
+#radio-return { display: block; width: 100%; height: 100%; object-fit: cover; }
+body[data-radio-return="playing"] .radio-return-shot { opacity: 1; }
+body[data-radio-return] #pages { overflow: hidden; }
