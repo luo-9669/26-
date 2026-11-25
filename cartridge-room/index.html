@@ -1,0 +1,281 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151414"><title>Playroom · 卡带作品集</title><link rel="stylesheet" href="style.css?v=finale-entrance"><link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="arcade.css?v=persistent-header" id="arcade-theme"><link rel="stylesheet" href="orbit.css?v=scroll-reel"><link rel="stylesheet" href="radio.css?v=inside-lever">
+<script>
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.getElementById('arcade-theme').media = theme === 'paper' ? 'not all' : 'all';
+    document.querySelector('meta[name="theme-color"]').content = { radio: '#1d0d31', paper: '#f1ddc4', orbit: '#050505', arcade: '#171617' }[theme];
+  }
+  let initialTheme = 'radio';
+  try {
+    const saved = localStorage.getItem('playroom.theme');
+    if (['arcade', 'paper', 'orbit', 'radio'].includes(saved)) initialTheme = saved;
+  } catch {}
+  if (new URLSearchParams(location.search).get('theme') === 'radio') initialTheme = 'radio';
+  applyTheme(initialTheme);
+</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=white-recap"></head><body data-phase="shelf">
+<header id="site-header">
+  <strong class="brand" aria-label="2026年度作品集"><img class="brand-avatar" src="assets/portfolio-avatar.webp" width="36" height="36" alt=""><span>2026年度作品集</span></strong>
+  <nav aria-label="主导航">
+    <button id="nav-about" aria-current="location">我是谁</button>
+    <button id="nav-projects">项目复盘</button>
+    <button id="nav-ai">AI赋能</button>
+    <div class="theme-picker">
+      <button type="button" id="nav-style" aria-expanded="false" aria-controls="theme-options">风格</button>
+      <div id="theme-options" class="theme-options" role="group" aria-label="风格" hidden>
+        <button type="button" data-theme="arcade" aria-pressed="true">街机海报</button>
+        <button type="button" data-theme="orbit" aria-pressed="false">悬浮物件</button>
+        <button type="button" data-theme="radio" aria-pressed="false">掌上电台</button>
+        <button type="button" data-theme="paper" aria-pressed="false">暖色纸感</button>
+      </div>
+    </div>
+    <div class="resume-anchor">
+      <button id="nav-resume" type="button" aria-haspopup="dialog">邀我面试</button>
+      <div id="lanyard" aria-hidden="true" hidden></div>
+    </div>
+  </nav>
+</header>
+<dialog id="resume-dialog" aria-labelledby="resume-title">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2 id="resume-title">邀我面试</h2>
+  <p>复制这段邀请，发到我们认识的聊天窗口。</p>
+  <textarea id="invite-text" aria-label="邀请文案">你好，我看了你的作品集，想进一步聊聊 AI 产品经理的机会。方便发一份简历吗？</textarea>
+  <button id="copy-invite">复制邀请</button><span id="copy-result" role="status"></span>
+</dialog>
+<div class="radio-return-shot" aria-hidden="true">
+  <video id="radio-return" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-chair-exit-inside-lever.mp4"></video>
+</div>
+<div id="pages" tabindex="-1">
+<section id="intro" aria-label="关于我" tabindex="-1">
+  <div class="story-viewport">
+    <video id="radio-door" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-pearl-door.mp4"></video>
+    <video id="radio-passage" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-chair-entry-switch.mp4"></video>
+
+    <div class="radio-wall-prints" aria-hidden="true">
+      <div class="radio-wall-plane">
+        <img src="assets/story/props/keyring.webp" alt="" style="--x: 8.7%; --y: 20.2%; --size: 6.5%">
+        <img src="assets/story/glitch-tv-lilac.webp" alt="" style="--x: 22.6%; --y: 13.5%; --size: 7%">
+        <img src="assets/story/props/turntable.webp" alt="" style="--x: 12.6%; --y: 40.7%; --size: 7.5%">
+        <img src="assets/story/props/computer.webp" alt="" style="--x: 78.3%; --y: 18.8%; --size: 7%">
+        <img src="assets/story/props/pedal.webp" alt="" style="--x: 89.6%; --y: 13.5%; --size: 5.5%">
+        <img src="assets/story/props/slot-machine.webp" alt="" style="--x: 90.8%; --y: 40.7%; --size: 7%">
+      </div>
+    </div>
+    <div class="story-scene">
+      <button id="story-next" type="button" aria-label="切换到下一句介绍"><img id="radio-cursor" src="assets/story/glitch-tv-lilac.webp" alt="" draggable="false"></button>
+      <div class="orbit-materials" aria-hidden="true"><i></i><i></i></div>
+      <svg class="radio-wordmark" viewBox="0 0 1000 160" aria-hidden="true" focusable="false"><text x="0" y="154" textLength="1000" lengthAdjust="spacingAndGlyphs">DESIGN</text></svg>
+      <div class="poster-title" aria-hidden="true"><span>DESIGN</span><span>PLAYROOM</span></div>
+      <div class="story-copy" aria-live="polite" aria-atomic="true">
+        <h1 class="story-line" data-prop="keyring">你好，我是<em>黄清文</em>，做了 8 年 UX/UI 设计。现在，我用 AI 发散想法、推敲方案。</h1>
+        <p class="story-line" data-prop="display" hidden>在蝉妈妈工作的一年多里，我一边学用 AI，一边把它用到<em>蝉镜和 Jogg</em> 的设计中。</p>
+        <p class="story-line" data-prop="pedal" hidden>我先从蝉镜的动效做起。用 Gemini 把动效点子写成 <em>AE 脚本</em>，再做成插件，让设计团队更快产出动效。</p>
+        <p class="story-line" data-prop="computer" hidden>后来做 Jogg 首页和造人流程改版时，我让 Codex 分析使用数据、对照竞品，针对用户卡住的环节提出<em>几种交互方案</em>。</p>
+        <p class="story-line" data-prop="slot-machine" hidden>选定方向后，我用 Codex 把方案做成 <em>Vue 原型</em>，自己走一遍关键流程。哪里用起来不顺，进行调整方案。</p>
+        <p class="story-line" data-prop="turntable" hidden>有了原型，我能把为什么这么设计、用户会怎么操作讲得更清楚。团队在开发前就能<em>对齐产品意图</em>，减少因理解偏差带来的返工。</p>
+        <p class="story-line" data-prop="typewriter" hidden>作为 <em>AI 产品经理</em>，我先判断哪些用户问题值得解决，再用 AI 推演几种做法，用原型验证选定的方案。我把这套方法整理成了可复用的 AI skills。接下来，来看我的项目案例。</p>
+        <div class="radio-title" aria-hidden="true">DESIGN</div>
+        <div class="radio-scroll-cue"><i aria-hidden="true"></i>向下滚动继续观看</div>
+      </div>
+      <div class="story-art" aria-hidden="true">
+        <img src="assets/story/skytrain.webp" alt="" fetchpriority="high">
+        <img src="assets/story/garden.webp" alt="" hidden>
+        <img src="assets/story/space.webp" alt="" hidden>
+        <img src="assets/story/desert.webp" alt="" hidden>
+        <div class="story-props">
+          <img data-prop="keyring" src="assets/story/props/keyring.webp" alt="">
+          <img data-prop="turntable" src="assets/story/props/turntable.webp" alt="" hidden>
+          <img data-prop="pedal" src="assets/story/props/pedal.webp" alt="" hidden>
+          <img data-prop="typewriter" src="assets/story/props/typewriter.webp" alt="" hidden>
+          <img data-prop="computer" src="assets/story/props/computer.webp" alt="" hidden>
+          <img data-prop="display" src="assets/story/props/display.webp" alt="" hidden>
+          <img data-prop="slot-machine" src="assets/story/props/slot-machine.webp" alt="" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<main id="shelf" aria-label="项目复盘" tabindex="-1">
+<div class="table"><div class="heading"><h1>CARTRIDGE <em>CLUB</em></h1><p>AI 产品案例 <b>/</b> 选一张卡带，进入放映室。</p></div><div id="collection" aria-label="卡带收藏"></div></div>
+<footer><span><i class="led"></i> SELECT A CARTRIDGE</span><span>作品收藏 <b>/</b> <span id="workCount">08</span></span></footer></main>
+</div>
+
+<div id="stage" hidden>
+  <div id="camera">
+    <div id="room">
+      <div class="radio-player">
+        <section id="radio-wall-shelf" aria-label="电脑上方的卡带架"></section>
+        <div id="slot"><img id="mountedCart" alt="" hidden></div>
+        <div id="glass" role="group" aria-label="电脑待机">
+          <p class="radio-idle-copy"><strong><span>选一张卡带</span><span>进入复盘</span></strong><span class="radio-idle-scroll">或向下滚动查看</span></p>
+          <div id="screen" aria-hidden="true"><span id="screenType"></span><strong id="screenTitle"></strong><small>查看作品</small></div>
+        </div>
+      </div>
+      <div class="radio-room-shade" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+<div id="flight" aria-hidden="true" hidden><img alt=""><img id="flightFront" alt=""></div>
+<button id="eject" aria-label="退出复盘" hidden><span aria-hidden="true">↵</span><span class="eject-label">退出复盘</span></button><button id="enter" hidden>向下滚动进入作品　↓</button>
+<section id="theater" hidden tabindex="-1" aria-label="项目复盘和 AI 赋能">
+  <div id="recapChapter">
+  <nav id="projectSwitch" aria-label="切换项目"></nav>
+  <figure id="projectPreview" aria-hidden="true" hidden>
+    <img alt="" draggable="false">
+    <figcaption></figcaption>
+  </figure>
+  <div id="recapReader" role="region" aria-label="复盘正文" tabindex="0"></div>
+  </div>
+<section id="ai" aria-labelledby="ai-title" tabindex="-1" hidden>
+  <div id="ai-cover" class="ai-cover">
+    <div id="ai-reel-stage" class="ai-reel-stage">
+      <div class="ai-cover-copy">
+        <h1 id="ai-title"><span>AI 赋能</span></h1>
+        <p>从动效插件到产品原型</p>
+      </div>
+      <canvas class="ai-ribbon" aria-hidden="true"></canvas>
+      <nav id="ai-strip" class="ai-strip" aria-label="AI 实践目录">
+        <a class="ai-ticket" href="#ai-motion" data-position="center" aria-labelledby="ai-ticket-motion">
+          <span class="ai-ticket-paper">
+            <img src="assets/practice/desert.webp" width="720" height="405" alt="" draggable="false">
+            <span class="ai-ticket-copy">
+              <strong id="ai-ticket-motion">AE 动效插件</strong>
+              <small>用 Gemini 写插件</small>
+              <span class="ai-ticket-action" aria-hidden="true">查看实践 <svg viewBox="0 0 24 24"><use href="#wf-i-forward"></use></svg></span>
+            </span>
+            <span class="ai-ticket-stub" aria-hidden="true"><b>01</b><i></i></span>
+          </span>
+        </a>
+        <a class="ai-ticket" href="#ai-prototype" data-position="right" aria-labelledby="ai-ticket-codex">
+          <span class="ai-ticket-paper">
+            <img src="assets/practice/skytrain.webp" width="720" height="405" alt="" draggable="false">
+            <span class="ai-ticket-copy">
+              <strong id="ai-ticket-codex">Codex <span>分析、设计与开发</span></strong>
+              <small>从竞品研究到原型验证</small>
+              <span class="ai-ticket-action" aria-hidden="true">查看实践 <svg viewBox="0 0 24 24"><use href="#wf-i-forward"></use></svg></span>
+            </span>
+            <span class="ai-ticket-stub" aria-hidden="true"><b>02</b><i></i></span>
+          </span>
+        </a>
+        <a class="ai-ticket" href="#ai-skills" data-position="left" aria-labelledby="ai-ticket-skills">
+          <span class="ai-ticket-paper">
+            <img src="assets/practice/garden.webp" width="720" height="405" alt="" draggable="false">
+            <span class="ai-ticket-copy">
+              <strong id="ai-ticket-skills">产品设计 <span>skills</span></strong>
+              <small>从造人流程提炼方法</small>
+              <span class="ai-ticket-action" aria-hidden="true">查看实践 <svg viewBox="0 0 24 24"><use href="#wf-i-forward"></use></svg></span>
+            </span>
+            <span class="ai-ticket-stub" aria-hidden="true"><b>03</b><i></i></span>
+          </span>
+        </a>
+      </nav>
+      <div class="ai-strip-controls">
+        <div class="ai-ticket-choices" role="group" aria-label="选择实践票券">
+          <button type="button" data-ai-ticket="0" aria-pressed="true" aria-controls="ai-strip"><span>01</span> AE 动效</button>
+          <button type="button" data-ai-ticket="1" aria-pressed="false" aria-controls="ai-strip"><span>02</span> Codex</button>
+          <button type="button" data-ai-ticket="2" aria-pressed="false" aria-controls="ai-strip"><span>03</span> Skills</button>
+        </div>
+        <span class="ai-scroll-cue">向下滚动浏览</span>
+        <div class="ai-ticket-arrows">
+          <button type="button" id="ai-prev" aria-label="上一张票券" aria-controls="ai-strip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wf-i-back"></use></svg></button>
+          <button type="button" id="ai-next" aria-label="下一张票券" aria-controls="ai-strip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wf-i-forward"></use></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ai-notes" id="ai-motion-notes" hidden>
+    <article id="ai-motion" tabindex="-1"><h2>给设计团队做动效插件</h2><p>最早在设计团队里，我研究怎么把 AI 生成的动效用进 After Effects。我用 Gemini 做了适配 AE 的插件，再分享给同事。</p></article>
+  </div>
+  <section class="workflow" id="ai-prototype" aria-label="Codex 历史对话与工作流演示" tabindex="-1">
+    <div class="wf-desktop">
+      <svg class="wf-symbols" aria-hidden="true"><defs><symbol id="wf-i-folder" viewBox="0 0 24 24"><path d="M3 7V5.5A1.5 1.5 0 0 1 4.5 4H9l2.5 3H20a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 2h18"/></symbol><symbol id="wf-i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="wf-i-panel" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm5 0v16"/></symbol><symbol id="wf-i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z"/></symbol><symbol id="wf-i-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l-3 2"/></symbol><symbol id="wf-i-layers" viewBox="0 0 24 24"><path d="m2 12 6-7 6 7-6 7Zm8 0 6-7 6 7-6 7Z"/></symbol><symbol id="wf-i-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol><symbol id="wf-i-forward" viewBox="0 0 24 24"><path d="m14 5 7 7-7 7M21 12H3"/></symbol><symbol id="wf-i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6Zm0 5v5m0 3v.1"/></symbol><symbol id="wf-i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="wf-i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol><symbol id="wf-i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7Z"/></symbol><symbol id="wf-i-gear" viewBox="0 0 24 24"><path d="m10 3 4 0 1 3 2 1 3-.4 2 3-2 2v2l1.5 2-2 3-3-.5-2 1-1 2h-4l-1-2-2-1-2.5.5-2-3 1.5-2v-2l-1.5-2 2-3 3 .4 2-1Zm5 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol></defs></svg>
+      <div class="wf-titlebar">
+        <span class="wf-lights" aria-hidden="true"><i></i><i></i><i></i><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-back"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-forward"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></span>
+        <span class="wf-window-title"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg><strong id="wf-thread-title">评审两个页面方案</strong><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></span><span class="wf-window-end"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></span>
+      </div>
+      <div class="wf-spread">
+        <div class="wf-rail" aria-hidden="true"><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-home"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-clock"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-layers"></use></svg></span><span>···</span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-gear"></use></svg></span></div>
+        <nav class="wf-nav" aria-label="切换 Codex 任务">
+          <strong>Codex <svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></strong><small>历史对话</small><div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>jogg-web-ui</div><button type="button" data-thread="avatar-review">评审两个页面方案</button><small>工作流演示</small><div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>新建项目流程</div>
+          <div class="wf-threads"><button type="button" data-thread="competitors">竞品分析</button><button type="button" data-thread="funnel">数据分析</button><button type="button" data-thread="ui-design">UI 设计方案</button><button type="button" data-thread="development">VOE 开发</button></div>
+        </nav>
+        <section class="wf-browser" aria-label="选中对话的历史记录">
+          <div class="wf-paper" tabindex="0" aria-label="滚动阅读对话">
+            <div class="wf-messages" aria-live="polite"><p id="wf-title"></p><div id="wf-thinking" role="status" hidden>正在思考<span aria-hidden="true"><i></i><i></i><i></i></span></div><div id="wf-reply"><strong>Codex</strong><p id="wf-caption"></p></div></div>
+            <div class="wf-panel wf-history" hidden>
+
+
+              <p data-part="1">卡片菜单里的「Edit look」没有独立点击埋点，只做页面跳转。现有数据无法给出这个入口的点击量。</p>
+              <table data-part="2"><caption>Avatar 页行为 · 2026/10/19–11/17</caption><thead><tr><th>行为</th><th>次数</th><th>去重用户数</th></tr></thead><tbody><tr data-part="3"><th>页面访问</th><td>14,217</td><td>2,243</td></tr><tr data-part="4"><th>新增造型</th><td>430</td><td>149</td></tr><tr data-part="5"><th>选择已有 Look 做视频</th><td>3,557</td><td>355</td></tr><tr data-part="6"><th>管理音色</th><td>152</td><td>68</td></tr></tbody></table>
+              <p data-part="7">149 位访客新增过造型，占页面访客的 6.6%。要判断是否把「编辑已有 Look」放到卡片上，需要补采入口曝光、点击和生成成功事件。</p>
+              <details data-part="7"><summary>展开上一轮方案评审</summary><p class="wf-bubble">看下这两个页面方案</p><p>Avatar 页负责找人和复用，创建页负责造人并引导出片。两份方案需要先统一一条主线，从上传照片或选定图片开始，到生成数字人，再到做视频。</p></details>
+            </div>
+            <div class="wf-panel">
+              <small data-part="1">研究笔记 / 模拟竞品</small><h3 data-part="1">进入工作区之前，<br>需要做几个决定？</h3>
+              <table data-part="2"><thead><tr><th>创建路径</th><th>创建前必填</th><th>其余设置</th></tr></thead><tbody>
+                <tr data-part="3"><th>A · 完整配置</th><td>名称、模板、权限</td><td>创建前</td></tr>
+                <tr data-part="4"><th>B · 模板优先</th><td>模板、名称</td><td>进入后</td></tr>
+                <tr data-part="5"><th>C · 快速开始</th><td>仅名称</td><td>进入后</td></tr>
+              </tbody></table><p data-part="6" class="wf-note">待验证的假设：先进入工作区，再选择模板和权限，可能让更多人完成创建。</p>
+            </div>
+            <div class="wf-panel" hidden><small data-part="1">转化漏斗 / 模拟数据</small><h3 data-part="1">640 人开始配置，<br>只有 320 人提交。</h3>
+              <div class="wf-chart"><div data-part="2" style="--w:100%">点击新建 <strong>800</strong></div><div data-part="3" style="--w:80%">开始配置 <strong>640</strong></div><div data-part="4" style="--w:40%">提交配置 <strong>320</strong></div><div data-part="5" style="--w:38%">创建成功 <strong>304</strong></div></div>
+              <p data-part="6" class="wf-note">按用户去重。开始配置到提交流失 50%，优先验证简化配置能否改善这一环节。</p>
+            </div>
+            <div class="wf-panel" hidden><small data-part="1">UI 设计稿 / 创建页</small><h3 data-part="1">先命名，再配置。</h3>
+              <div data-part="2" class="wf-mock"><strong>新建项目</strong><label>项目名称</label><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
+              <p data-part="6" class="wf-note">采用竞品 C 的单字段入口，针对漏斗中流失最高的配置环节，将模板与权限移至项目设置。</p>
+            </div>
+            <div class="wf-panel" hidden><small data-part="1">VOE / 本地运行预览</small><h3 data-part="1">试着创建一个项目。</h3>
+              <form data-part="2" class="wf-mock" id="wf-create"><strong>新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
+              <form data-part="2" class="wf-mock" id="wf-settings" hidden><strong id="wf-project"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
+              <p role="status" id="wf-status"></p><details data-part="3"><summary>查看创建逻辑</summary><pre id="wf-source"></pre></details>
+            </div>
+            <div id="wf-local-messages" aria-live="polite"></div>
+          </div>
+          <div class="wf-dock">
+            <form id="wf-composer">
+              <textarea id="wf-draft" rows="2" maxlength="2000" aria-label="和 Codex 一起工作，本地演示输入框" placeholder="和 Codex 一起工作"></textarea>
+              <div class="wf-toolbar">
+                <button type="button" id="wf-add" title="选择演示对话" aria-label="选择演示对话" aria-expanded="false" aria-controls="wf-picker"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-plus"></use></svg></button>
+                <span class="wf-permission" title="演示权限标签"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-shield"></use></svg>完全访问</span>
+                <span class="wf-model" title="演示模型标签">6.2 Astra <span>高</span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></span>
+                <button type="submit" id="wf-submit" aria-label="发送演示消息"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-up"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-stop"></use></svg></button>
+              </div>
+              <div id="wf-picker" hidden aria-label="选择演示对话"></div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <div class="ai-notes">
+    <article><h2>用代码试交互</h2><p>接触 vibe coding 后，我做了 VOE。在视频讲解的设计里，我也用 Codex 把流程写成 Vue 原型，实际操作一遍，检查生成、切换和复位。</p><img loading="lazy" src="assets/recaps/ai-1.webp" width="1200" height="900" alt="视频讲解 Vue 原型复盘，展示交互拆解、状态逻辑与验证结果"></article>
+    <article id="ai-skills" tabindex="-1"><h2>把产品方法写成 skills</h2><p>从梳理造人流程到提出首页改版需求，我开始整理反复用到的产品设计方法，把它们写成可以继续使用的 skills。</p><img loading="lazy" src="assets/recaps/ai-2.webp" width="1200" height="900" alt="造人流程复盘，用 AI 梳理证据并确定入口规则"></article>
+  </div>
+  <section id="contact" class="invite-finale" aria-labelledby="contact-title" tabindex="-1">
+    <div class="invite-finale-copy">
+      <h2 id="contact-title"><span>一起把好点子</span><span>做成产品</span></h2>
+      <p>聊聊 AI 产品经理的机会</p>
+      <div class="invite-finale-actions">
+        <button id="finale-resume" type="button" aria-haspopup="dialog">邀我面试</button>
+        <button id="finale-replay" type="button">再看一遍</button>
+      </div>
+    </div>
+    <div class="invite-finale-art" aria-hidden="true">
+      <div class="invite-finale-performer invite-finale-oti">
+        <img src="assets/story/finale-oti.webp" width="273" height="252" alt="" decoding="async" draggable="false">
+      </div>
+      <div class="invite-finale-performer invite-finale-visor">
+        <img src="assets/story/invite-visor-cutout.webp" width="645" height="1280" alt="" decoding="async" draggable="false">
+      </div>
+      <div class="invite-finale-performer invite-finale-sprite">
+        <img src="assets/story/finale-elder-sprite.webp" width="463" height="477" alt="" decoding="async" draggable="false">
+      </div>
+    </div>
+    <p class="invite-finale-credits">
+      Blender Studio · <a href="https://studio.blender.org/projects/caminandes-3/">Caminandes</a> / <a href="https://studio.blender.org/characters/elder-sprite/v1/">Sprite Fright</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（改编）
+    </p>
+  </section>
+</section>
+</section>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=inside-lever"></script><script src="dist/portfolio-cases.js?v=white-recap"></script><script src="app.js?v=rack-swap"></script></body></html>

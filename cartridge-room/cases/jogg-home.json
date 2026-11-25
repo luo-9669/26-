@@ -1,0 +1,89 @@
+{
+  "headline": "把创作任务和手头材料放到首屏",
+  "intro": "创作者登录 Jogg Web 后，需要知道这次从哪个入口开始，并把已有的脚本、文件或链接带进制作流程。",
+  "role": "参与 Jogg 首页与移动端项目，本案例聚焦登录后的桌面首页。",
+  "sections": [
+    {
+      "label": "任务与材料",
+      "title": "选定任务，就能用手头材料起步",
+      "body": "旧版部分分组已有表单、工具和案例。改版把五类创作模式放到首屏，输入区紧跟当前模式，同时提示可用的材料和需要补齐的条件。手里已经有内容的用户，可以从熟悉的材料开始。",
+      "points": [
+        "Talking Avatar 可从脚本起步，角色和声音在同一区域设置。",
+        "Podcast Studio 可用想法、文件或链接生成播客脚本。",
+        "Presentation Tools 下的 PPT to Video 接收已有的 PPT 或 PDF。"
+      ]
+    },
+    {
+      "label": "内容分工",
+      "title": "工具卡直达能力，案例讲清做法",
+      "body": "表单下方展示当前模式的相关工具，方便用户找到具体能力。案例先给用户看成品，再在详情中交代用了什么材料、怎么制作，并让想尝试的人用自己的材料进入创作。",
+      "points": [
+        "Talking Avatar 下方的 Talking Photo 是单项工具入口。",
+        "PPT to Video 案例的「如何制作」展示源文件、讲者与页面布局。",
+        "案例的「开始创作」打开对应表单，用户可以上传自己的演示文稿。"
+      ]
+    },
+    {
+      "label": "方案取舍",
+      "title": "统一入口增加了分类和交接成本",
+      "body": "首页优先显示当前模式的工具，跨模式查找更依赖完整目录。团队也要维护各模式与输入、后续页面的对应关系，让用户提交前知道接下来会生成脚本、进入规划，还是发起渲染。",
+      "points": [
+        "侧栏的 Apps 通往全量工具，Projects 和 Library 分别承接项目与素材查找。",
+        "模式切换时，需要明确哪些输入和配置能在返回后恢复。"
+      ]
+    },
+    {
+      "label": "拟验收",
+      "title": "走查能否找对入口、带着材料继续",
+      "body": "拟请参与者把一份 PPT 做成视频、找到指定工具，并从案例出发用自己的材料起步。记录首次选择、走错后的回退和材料是否重填，再请参与者在提交前说出下一步会发生什么。",
+      "points": [
+        "切换模式再返回，核对已有草稿能否继续编辑。",
+        "商品链接分支记录目标页是否就绪，提交路径跟踪受理与成品完成。"
+      ]
+    }
+  ],
+  "takeaway": "2026 年 11 月 11–17 日全设备的 16,345 次去重首页访问中，按同页到达后 10 分钟归因，有 1,454 次访问出现提交尝试、1,054 次出现任务受理。",
+  "evidence": [
+    {
+      "label": "Figma 新版本 126286:105092｜五类模式、输入与关联内容，官方 MCP 层级和总览",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126286-105092"
+    },
+    {
+      "label": "Figma Talking Avatar 首页 127550:112758｜脚本、角色、声音与相关工具卡",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127550-112758"
+    },
+    {
+      "label": "Figma Podcast Studio 首页 126174:34352｜想法、文件与链接输入",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126174-34352"
+    },
+    {
+      "label": "Figma PPT to Video 案例 126379:69796｜成品、源文件和制作步骤",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126379-69796"
+    },
+    {
+      "label": "Figma PPT to Video 创建弹窗 126407:71316｜开始创作、PPT/PDF 上传",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126407-71316"
+    },
+    {
+      "label": "Figma 侧边栏、顶部状态栏 127004:193500｜采用该版侧栏，核对 126927:95738 悬停态及 All Tools 页面",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127004-193500"
+    },
+    {
+      "label": "首页工程复盘｜二、四、五节，旧版分流、各模式去向及导航与提交的口径",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/research/前版_首页整体工程证据.md"
+    },
+    {
+      "label": "作品大框架与核心文案｜开篇的本人参与范围与案例一",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/Jogg全产品UXUI作品集_2026-11-19/作品大框架与核心文案_2026-11-20.md"
+    },
+    {
+      "label": "Jogg Data 核验口径｜同页 600 秒访问队列，B 窗全设备，按页面 ID 去重",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/data/真实数据结论与使用边界.md"
+    }
+  ],
+  "gaps": [
+    "项目中的个人决策、协作对象及具体交付件待核实。",
+    "首选入口、工具发现、材料恢复及案例到创作的实际表现待任务走查。",
+    "生产生效日、灰度分组、流量排除及旧版同口径基线待核实，受理到成品完成的关联待补。"
+  ]
+}

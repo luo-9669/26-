@@ -1,0 +1,108 @@
+{
+  "headline": "先给游客看样片，再请他们登录",
+  "intro": "在蝉镜 Web，老师和培训制作者希望把已有 PPT 或 PDF 课件变成带数字人讲解、可以下载的课程视频。",
+  "role": "负责 PPT 转视频主页的 UI 与交互设计，参与落地页方案和功能演示动效设计。",
+  "sections": [
+    {
+      "label": "用户任务",
+      "title": "游客需要先判断课件值不值得转",
+      "body": "旧版从工作台进入 PPT 主页，点击「上传PPT/PDF」时先检查登录。推广带来的游客要先登录，才有机会用自己的课件试。新增落地页让游客先看到制作步骤和成片示例，再决定是否选文件。",
+      "points": [
+        "「PPT生成视频示例」涵盖课堂教学和企业培训。",
+        "「新手指引」演示「上传课件」「选数字人」「编辑文案」三步。"
+      ]
+    },
+    {
+      "label": "上传取舍",
+      "title": "把登录提示移到选文件之后",
+      "body": "简化验证码仍要求游客先登录，单页试用也难判断整份课件的讲解效果。述职流程允许游客先选课件，把实际上传和解析安排在登录后，以减少游客文件暂存和关联账号的成本。",
+      "points": [
+        "「上传PPT文件」标明支持 PPT、PDF，最大 100MB。",
+        "「解析中」保留文件名，便于核对正在处理的课件。"
+      ]
+    },
+    {
+      "label": "逐页内容",
+      "title": "上传时选口播来源，成片前逐页校对",
+      "body": "「自动生成口播文案」放到上传区，用户可以根据手里的材料选择生成或导入。把选择提前，是为了省去进编辑器后为解析再传一次文件的操作。口播初稿仍需对照课件页校对。",
+      "points": [
+        "「AI解析PPT/PDF」把课件内容转为分页口播文案。",
+        "用「导入Excel文本」或「导入PPT注释」复用已有讲稿。",
+        "Excel 导入弹窗提示「生成结果将会覆盖当前文本」。"
+      ]
+    },
+    {
+      "label": "视频输出",
+      "title": "样片给出预期，下载完成交付",
+      "body": "「模版示例」展示课件画面、数字人和字幕怎么组合。制作自己的视频时，用户在工作台编辑器选数字人、改文案，等内容确认后再在「导出视频」这一步确认分辨率和蝉豆消耗。",
+      "points": [
+        "直接分享在述职流程中列为改进项。"
+      ]
+    },
+    {
+      "label": "拟验收",
+      "title": "用一份课件从选文件验到下载",
+      "body": "拟用带注释的多页 PPT 走完游客到成片的路径，核对登录后能否接续已选文件、页序和口播是否匹配、下载后能否播放。再用超限与损坏文件检查错误反馈和恢复路径。",
+      "points": [
+        "跟踪同一批去重游客从选文件、注册、解析到首次下载的到达率。",
+        "切换口播来源时核对覆盖提示，以及新文案和页码的对应关系。"
+      ]
+    }
+  ],
+  "takeaway": "述职首月复盘表记录了新主页曝光 94,450 次、登录弹窗曝光 492 次和注册成功 33 人。 主页和弹窗按曝光次数计，注册按人数计。",
+  "evidence": [
+    {
+      "label": "Figma「PPT转视频」分区 14856:91116，查看背景、游客进入及新手指引说明",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=14856-91116"
+    },
+    {
+      "label": "Figma「上传成功弹出登录弹窗」10522:320301，核对登录弹窗及节点标注",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=10522-320301"
+    },
+    {
+      "label": "Figma「PPT主页-AI解析PPT/PDF」对应画面 10510:312104，核对三种口播来源与分页文案提示",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=10510-312104"
+    },
+    {
+      "label": "Figma「主页点击导入Excel文本-上传弹窗」10533:327230，分区元数据列出覆盖提示",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=10533-327230"
+    },
+    {
+      "label": "Figma「解析中」对应画面 10522:319367，核对文件名、处理状态和页缩略图占位",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=10522-319367"
+    },
+    {
+      "label": "Figma「模版示例」10534:334642，核对《美丽的小兴安岭》样片播放画面",
+      "href": "https://www.figma.com/design/rapUnWZMwZsXOGSBbUe34u/file?node-id=10534-334642"
+    },
+    {
+      "label": "本机述职稿第 2 页职责、第 9 页改版目标和第 14–16 页方案",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/import-data/deck.json"
+    },
+    {
+      "label": "述职稿第 10 页「PPT转视频功能主页·新旧交互路径」，核对选文件与登录顺序及游客文件暂存取舍",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/import-data/image33.png"
+    },
+    {
+      "label": "述职稿第 12 页「旧版本」，核对旧版「上传PPT/PDF」工作台界面",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/import-data/image36.png"
+    },
+    {
+      "label": "述职稿第 13 页「设计思考·核心操作流程」，核对编辑器重复上传问题、分辨率、蝉豆消耗和下载",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/import-data/image39.png"
+    },
+    {
+      "label": "述职稿第 16 页关联素材「PPT 新主页上线首月的数据复盘」，表格统计区间为 11 月 24 日至 12 月 23 日",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/import-data/image51.png"
+    },
+    {
+      "label": "述职稿第 13–16 页 Figma 导入回执，第 16 页节点为 128525:2",
+      "path": "/Users/cds-dn-868/Documents/生图/outputs/述职PPT转Figma/figma-batch-13-16.receipt"
+    }
+  ],
+  "gaps": [
+    "Figma 有「上传成功弹出登录弹窗」画面，述职新流程图写为选文件后登录、再上传。服务端上传的实际触发时点与登录中断后的文件接续待核。",
+    "首月复盘表的统计年份、游客队列与渠道归因待核。登录弹窗次数与注册成功人数使用不同计数口径。",
+    "逐页解析正确率、导出成功与实际下载数据，以及异常恢复的验收结果待核。"
+  ]
+}

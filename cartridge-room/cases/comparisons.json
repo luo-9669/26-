@@ -1,0 +1,193 @@
+{
+  "chanjing-app-home": {
+    "task": "有一段现成口播稿的商家第一次打开手机端，找到能让数字人出镜的入口，并进入人物选择。这次观察从首页开始，到进入对应工作区为止。",
+    "competitors": [
+      {
+        "name": "BIGVU",
+        "structure": "Projects 顶部放 Text to Video 快捷入口，进入后展示可选人像。",
+        "interaction": "从 Projects 直达选人。已打开脚本时，也可经 AI Video 进入 AI Talking Photo。",
+        "focus": "顶部的文字转视频入口 → 候选人像。",
+        "sources": [{ "label": "BIGVU 手机端口播教程", "url": "https://bigvu.tv/tutorials/ai-talking-photo/" }]
+      },
+      {
+        "name": "Captions",
+        "structure": "App 提供 Avatar 创作入口，iOS 首页往下可浏览人物库。",
+        "interaction": "从 Avatar 发起创作，也可以从首页人物库筛选或打开 All avatars 看完整目录。",
+        "focus": "创作时找 Avatar 入口。浏览人物时看缩略图和筛选项。",
+        "sources": [{ "label": "Captions 口播与 iOS 人物库说明", "url": "https://captions.ai/help/docs/project/mirage-edit" }]
+      }
+    ],
+    "observation": "两个产品都把用户引向选人，但入口组织不同。BIGVU 在项目页提供任务快捷入口，Captions 还在首页提供可直接浏览的人物库。蝉镜原稿记录，2026 年 3 至 8 月，双端月活中点过「创建视频」的比例持续下降。",
+    "hypothesis": "首次创作的人更容易理解「做口播视频」这个动作。已有可用分身的人看到自己的素材，可能更快判断这次能否直接开始。",
+    "decision": "把「做口播视频」放在首屏，分身就绪时放大口播卡。没有分身时仍可从口播入口选公共形象。把按行业找模板放在后续内容区，承接还在找灵感的人。",
+    "verification": "用同一段短稿比较原首页和改版首屏，按有无可用分身分组。先记录首次正确点击率、到达形象页的耗时和误入分身创建的次数，再以各组进入首页的参与者为分母，跟踪提交和打开成片。"
+  },
+  "chanjing-app-talk": {
+    "task": "商家在手机上用一段已有卖点制作数字人口播，确定出镜人与声音，检查讲稿和视频样式，提交一条可回看的成片。",
+    "competitors": [
+      {
+        "name": "BIGVU",
+        "structure": "依次展示人像、脚本、声音和生成结果。脚本页保留选中的人像。",
+        "interaction": "可粘贴脚本或使用 AI Writer。选好声音后先试听样段，再确认生成。",
+        "focus": "当前人像 → 脚本输入 → 语音试听 → Generate。",
+        "sources": [{ "label": "BIGVU 选人、写稿与试听步骤", "url": "https://bigvu.tv/tutorials/ai-talking-photo/" }]
+      },
+      {
+        "name": "Captions",
+        "structure": "Avatar 创作以文本提示与出镜人物为输入，人物可从库中选择。",
+        "interaction": "用提示驱动生成，系统组织口播画面、素材镜头、转场与音乐。",
+        "focus": "要表达的内容和出镜人物 → 生成后检查整条片。",
+        "sources": [{ "label": "Captions Avatar 生成说明", "url": "https://captions.ai/help/docs/project/mirage-edit" }]
+      }
+    ],
+    "observation": "BIGVU 把脚本编辑与音色试听安排在渲染前。Captions 的提示词路径会将多项剪辑工作交给模型。蝉镜项目周会记录，新用户第一次创作时路径长、操作复杂。",
+    "hypothesis": "已经有模板或旧片的商家，最先需要改的是本次讲稿。把素材带进脚本页，可以减少重复选择，同时保留对内容的控制。",
+    "decision": "从零创作按「形象、脚本、包装」推进。模板和已有作品从脚本开始，保留换人和试听入口。AI 起草后先预览，再由用户应用。已有文本时，替换前确认。",
+    "verification": "用同一条商品卖点分别从空白、模板和旧片起步，记录到脚本确认和首次提交的用时、重复选材次数。另测取消应用后原稿是否保留，并核对选定形象、声音和最终成片。"
+  },
+  "chanjing-web-create": {
+    "task": "有一张自有商品图的运营人员，在桌面端参考现成的视频拍法，把商品换成自己的，并产出一条可播放的推广视频。",
+    "competitors": [
+      {
+        "name": "Creatify",
+        "structure": "Ad Clone 展示参考广告与改编结果，并给出不同改编方式。",
+        "interaction": "用参考广告和自己的商品链接起步，可在对话里调整开头、人物或比例。",
+        "focus": "参考片及其节奏 → 自有商品 → 对照查看改编结果。",
+        "sources": [{ "label": "Creatify Ad Clone 产品演示", "url": "https://creatify.ai/features/ad-clone" }]
+      },
+      {
+        "name": "Vmake Labs",
+        "structure": "Product Showcase 用上传商品图、生成视频、保存发布来介绍创作。",
+        "interaction": "从一张商品图发起生成，支持并行生成多条任务。",
+        "focus": "首要素材是商品图，下一步看生成后的视频。",
+        "sources": [{ "label": "Vmake Labs 商品视频官方流程", "url": "https://vmake.ai/product-video" }]
+      }
+    ],
+    "observation": "Creatify 从参考片的节奏和结构起步，Vmake 从商品图起步。蝉镜的「工厂爽剧引流」把样片和商品替换表单并排，作品卡另外提供「在画布打开」。",
+    "hypothesis": "运营人员在替换素材时仍能看见样片和原素材，可能更容易区分哪些要换、哪些拍法可以沿用。还要继续编排的人需要带着素材进入编辑环境。",
+    "decision": "把样片和自有商品图、商品名称、默认数字人放在同一屏。用「做同款」承接快速替换，用「在画布打开」承接深度编辑。画布方案先预填可访问素材与参数，再由用户决定何时运行。",
+    "verification": "用同一条样片走两路。跟创要能产出可回看的成片，并核对商品外观、名称和出镜人。画布要核对登录接续、素材及参数预填、创建失败重试和实际运行计费。分别统计两路的任务完成情况。"
+  },
+  "chanjing-web-ppt": {
+    "task": "培训制作者在桌面端用一份带讲者备注的课件做讲解视频。先判断示例是否符合用途，再选择课件并校对逐页脚本，最后下载成片。",
+    "competitors": [
+      {
+        "name": "Synthesia",
+        "structure": "工作区首页提供 Import PowerPoint，导入后按场景进入编辑器。",
+        "interaction": "启用相应的可编辑导入选项后可从演讲者备注填充脚本，缺备注时可按页正文生成。",
+        "focus": "上传区 → 导入选项 → 各场景画面和脚本。",
+        "sources": [{ "label": "Synthesia PowerPoint 导入文档", "url": "https://docs.synthesia.io/docs/import-powerpoint" }]
+      },
+      {
+        "name": "Colossyan",
+        "structure": "公开页并排介绍导入和 AI 重构，演示课件转成多场景的过程。",
+        "interaction": "上传后可保留幻灯片及备注，也可让 AI 重组场景。渲染前可编辑并审批场景计划。",
+        "focus": "示例转制动画 → 导入方式 → 场景计划及脚本。",
+        "sources": [{ "label": "Colossyan PPT 转视频官方演示", "url": "https://www.colossyan.com/features/ppt-to-video/" }]
+      }
+    ],
+    "observation": "两家都提供渲染前的内容检查，Colossyan 另用公开演示说明两种转制方式。蝉镜旧流程在上传入口先检查登录，推广访客需要先判断课件转出来是什么样。",
+    "hypothesis": "游客看过与自己用途相近的样片，再用真实课件起步，可能更愿意完成登录。带讲者备注的课件，保留原讲稿的价值也需要单独验证。",
+    "decision": "落地页先展示教学和企业培训示例。述职方案在选文件后触发登录，登录后继续上传与解析。选择 AI 起草或导入已有讲稿后，在渲染前对照课件逐页校对。",
+    "verification": "用一份含备注页、无备注页和专有名词的课件，检查选文件后的登录接续、页码和讲稿对应、关键事实错误及人工校对用时。以同批去重游客跟踪选文件、解析和首次下载，并记录实际上传发生的时点。"
+  },
+  "jogg-home": {
+    "task": "创作者在桌面端已经有一份 PPT，快速找到接收课件的创建入口，并在提交前能说出下一步将发生什么。观察到课件上传入口和下一步预期为止。",
+    "competitors": [
+      {
+        "name": "Synthesia",
+        "structure": "登录首页将 Import PowerPoint 和其他创建任务放在顶部，近期项目另有 Recents。",
+        "interaction": "选 Import PowerPoint 后，在原区域下方打开上传面板。",
+        "focus": "页面顶部的任务按钮 → 紧邻按钮的上传区。",
+        "sources": [{ "label": "Synthesia 工作区首页结构", "url": "https://docs.synthesia.io/docs/home-page" }]
+      },
+      {
+        "name": "Colossyan",
+        "structure": "官方创作指南按素材来源组织入口，PowerPoint 与文档、脚本等并列。",
+        "interaction": "上传幻灯片，再说明想保留课件结构还是生成视频化初稿。比较依据为公开流程。",
+        "focus": "已有素材的类型 → 上传动作 → 首个可编辑计划。",
+        "sources": [{ "label": "Colossyan 创作起点演示", "url": "https://www.colossyan.com/features/ai-video-generator/" }]
+      }
+    ],
+    "observation": "Synthesia 有课件专门入口，Colossyan 按输入材料解释起步。Jogg 首页旧稿分组已有表单、工具和案例，本轮把五类任务与当前可用的输入放在首屏。",
+    "hypothesis": "用户会先找自己的任务，也会根据手头材料判断入口。放在一起有机会减少走错，但要检查任务命名和上传说明是否容易理解。",
+    "decision": "首屏先选任务，再紧接可用输入。工具卡承接已知能力，案例展示成片和素材，案例尾部的「开始创作」打开对应表单。",
+    "verification": "分别请用户携带一份 PPT 直接找入口、看完案例后再上传同一份 PPT。观察首选正确率、回退次数和重复上传。提交前请用户复述下一步，随后按同一任务区分提交尝试、受理与生成成功。"
+  },
+  "jogg-mobile": {
+    "task": "在手机上写一段长口播稿、选好出镜人。中途打开人物目录、返回或遇到生成额度不足，再回到同一任务继续。",
+    "competitors": [
+      {
+        "name": "BIGVU",
+        "structure": "手机端有单独的脚本编辑页、人物和声音选择页，已生成版本集中在项目内。",
+        "interaction": "脚本可保存并返回。口播教程展示选人、写稿、选声音和生成，另有额度说明。",
+        "focus": "脚本、已选人物和保存动作 → 生成前的额度信息。",
+        "sources": [
+          { "label": "BIGVU 手机脚本保存", "url": "https://bigvu.tv/tutorials/ai-script-writer" },
+          { "label": "BIGVU 手机端口播教程", "url": "https://bigvu.tv/tutorials/ai-talking-photo/" },
+          { "label": "BIGVU 额度教程", "url": "https://bigvu.tv/tutorials/credits/" }
+        ]
+      },
+      {
+        "name": "Captions",
+        "structure": "项目保存在创建它们的设备上，项目列表承担回访。",
+        "interaction": "项目可重开编辑，移动端可复制。官方说明退出登录后的本地项目无法恢复。",
+        "focus": "回访时找原项目，再进入对应编辑项。额度返回路径待走查。",
+        "sources": [{ "label": "Captions 项目管理说明", "url": "https://captions.ai/help/docs/settings/managing-projects" }]
+      }
+    ],
+    "observation": "BIGVU 在脚本页提供保存动作，Captions 把回访放在本机项目列表。Jogg 现有工程记录支持返回先收起工作区并恢复脚本。另一个终态样本里，2026 年 11 月 11–17 日的 570 次拦截有 456 次为额度不足。",
+    "hypothesis": "长稿输入和选人是用户已经付出的成本。让用户看到额度限制并能回到原任务，可能减少重填和换人造成的损失。",
+    "decision": "人物目录里先试选，确认后才应用。浏览器返回先收起工作区，重开继续写。额度预检与受限后的任务接续纳入下一轮方案。",
+    "verification": "用 iOS Safari 和 Android Chrome 测长稿、试选取消、确认换人和返回。再以受限任务为单位，记录脚本和已确认人物的恢复率、恢复后再次提交率与受理率。成片完成单独按任务关联。"
+  },
+  "jogg-avatar": {
+    "task": "已有一张可授权的人物照片，做出能在下一条口播视频使用的数字人。观察从照片入口、确认身份到在视频任务中选用角色。",
+    "competitors": [
+      {
+        "name": "Synthesia",
+        "structure": "在 Avatars 中创建 Personal Avatar；就绪后，从视频编辑器的人物面板调用。",
+        "interaction": "可上传或拍摄照片，提交同一人的授权视频。角色就绪后可加入场景。",
+        "focus": "创建方式 → 参考图与授权 → 视频中的角色卡。",
+        "sources": [{ "label": "Synthesia 照片数字人创建与使用", "url": "https://help.synthesia.io/en/articles/13603121-how-do-i-create-a-personal-avatar-from-a-photo" }]
+      },
+      {
+        "name": "D-ID Studio",
+        "structure": "在视频工作室中选择预设、上传人脸图，或用描述生成出镜肖像。",
+        "interaction": "可以把人物照片直接作为本次口播的出镜输入。跨项目复用入口待走查。",
+        "focus": "公开演示突出出镜肖像与口播画面，后续再核对跨项目角色位置。",
+        "sources": [{ "label": "D-ID Studio 肖像输入说明", "url": "https://www.d-id.com/creative-reality-studio/" }]
+      }
+    ],
+    "observation": "Synthesia 把角色建档和视频选用分开，D-ID Studio 支持在视频工作室内直接选择照片。Jogg 旧入口记录中，Photo 和 Text 分别有 1,591 与 211 名入口点击者，按入口分别去重。",
+    "hypothesis": "有照片的人更关注生成角色是否仍像同一个人。用文字起步的人要先确定长相，再讨论服装和场景。",
+    "decision": "给照片与描述保留明确起点，先确认身份或长相，再进入场景、动作和音色配置。角色就绪后从角色详情进入 Create video。候选图用于确认长相，角色资产用于后续出片。",
+    "verification": "照片路径盲评人物特征保留，描述路径逐项验角色设定。再核对返回续做、角色就绪、正确带入视频和成功渲染。按路径统计已就绪满 7 天的角色中，首周被成功视频采用的比例。"
+  },
+  "chanquanquan-landing": {
+    "task": "负责给一件新品找达人的电商商务首次访问桌面官网，判断产品适不适合找人并发出邀约，说出从哪一步开始。",
+    "competitors": [
+      {
+        "name": "巨量星图",
+        "structure": "公开首页先按客户、达人等角色分流，后续介绍找人、合作和度量。",
+        "interaction": "客户可从入驻指引及达人广场教程了解起步，用关键词、内容标签等查找达人。",
+        "focus": "客户角色入口 → 找达人能力 → 客户操作指引。",
+        "sources": [
+          { "label": "巨量星图官网", "url": "https://www.xingtu.cn/" },
+          { "label": "巨量星图达人广场指南", "url": "https://www.xingtu.cn/help-center/demander/114908" }
+        ]
+      },
+      {
+        "name": "飞瓜智星",
+        "structure": "公开页先介绍达人分销，再展开业务痛点、筛选、寄样与合作追踪。",
+        "interaction": "通过「免费试用」或「咨询解决方案」往下走，从功能区了解筛人与跟进范围。",
+        "focus": "首屏试用 → 找达人和管理能力 → 合作追踪。",
+        "sources": [{ "label": "飞瓜智星方案与试用入口", "url": "https://zhixing.feigua.cn/?chl=dygw" }]
+      }
+    ],
+    "observation": "星图从客户角色与达人资源解释合作，飞瓜智星从分销管理与团队痛点展开。蝉圈圈要在下载前讲清插件怎样从选品、筛人走到发出邀约。",
+    "hypothesis": "商家如果在首屏就看到要给插件什么、插件会给回什么，可能更容易判断值不值得安装，以及安装之后要准备什么。",
+    "decision": "用筛选达人、批量邀约、自动建联描述三项能力，把真实界面里的商品输入、达人卡和等待回复状态排在解释路径上。显著提供下载与新手教程，用三步操作承接第一次使用。",
+    "verification": "请首次访问的电商商务短看首屏，复述工具能接手的工作及需要提供的材料，再用测试商品走安装、启用、选品和提交首个邀约。分别计到达人数、用时和求助位置，邀约回复单独观察。"
+  }
+}

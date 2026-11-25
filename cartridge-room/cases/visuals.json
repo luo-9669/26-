@@ -1,0 +1,1013 @@
+{
+  "chanjing-app-home": [
+    {
+      "key": "home",
+      "file": "app-home-basic.webp",
+      "width": 375,
+      "height": 812,
+      "title": "首页 · 暂无分身",
+      "focus": "无分身时，右侧用更宽的卡片介绍 AI 分身。左侧「做口播视频」可以直接进入形象选择。",
+      "mark": [
+        5,
+        7,
+        90,
+        19
+      ],
+      "next": [
+        {
+          "action": "提交分身制作后回到首页",
+          "to": "making-avatar"
+        },
+        {
+          "action": "点「做口播视频」",
+          "to": "choose-avatar"
+        }
+      ],
+      "pin": [
+        87,
+        18
+      ]
+    },
+    {
+      "key": "making-avatar",
+      "file": "app-home-generate.webp",
+      "width": 375,
+      "height": 1336,
+      "title": "首页 · 分身制作中",
+      "focus": "制作百分比显示在分身卡里。等候期间，用户仍然可以从左侧开始做口播。",
+      "mark": [
+        51,
+        11,
+        44,
+        13
+      ],
+      "kind": "同页状态",
+      "next": [
+        {
+          "action": "分身就绪后回首页",
+          "to": "ready-avatar"
+        }
+      ],
+      "pin": [
+        88,
+        11
+      ]
+    },
+    {
+      "key": "ready-avatar",
+      "file": "app-home-avatar.webp",
+      "width": 375,
+      "height": 812,
+      "title": "首页 · 已有分身",
+      "focus": "放大口播入口并展示一条近期分身视频。右侧保留分身缩略图和数量，方便继续管理分身。",
+      "mark": [
+        5,
+        10,
+        90,
+        14
+      ],
+      "kind": "同页状态",
+      "next": [
+        {
+          "action": "点「做口播视频」",
+          "to": "choose-avatar"
+        },
+        {
+          "action": "有进行中的视频任务时回首页",
+          "to": "video-status"
+        }
+      ],
+      "pin": [
+        50,
+        17
+      ]
+    },
+    {
+      "key": "choose-avatar",
+      "file": "app-talk-avatar.webp",
+      "width": 375,
+      "height": 812,
+      "title": "口播 · 选择形象",
+      "focus": "首页的口播入口接到形象选择。先在上方核对预览，再从下方选定要出镜的数字人。",
+      "mark": [
+        5,
+        44,
+        90,
+        45
+      ],
+      "end": "选定形象后，点「下一步」进入脚本。",
+      "pin": [
+        64,
+        52
+      ]
+    },
+    {
+      "key": "video-status",
+      "file": "app-home-video-progress.webp",
+      "width": 375,
+      "height": 317,
+      "title": "首页 · 视频制作浮层",
+      "focus": "把任务预览、制作状态和批次完成数放在悬浮条里，用户浏览首页时就能看到进度。",
+      "mark": [
+        47,
+        39,
+        49,
+        34
+      ],
+      "kind": "浮层",
+      "next": [
+        {
+          "action": "生成完成后打开作品",
+          "to": "video-detail"
+        }
+      ],
+      "pin": [
+        95,
+        43
+      ]
+    },
+    {
+      "key": "video-detail",
+      "file": "app-talk-detail.webp",
+      "width": 375,
+      "height": 812,
+      "title": "视频 · 成片详情",
+      "focus": "视频占据详情页主体，底部集中提供下载、「再做一条」和「发布视频」。",
+      "mark": [
+        2,
+        88,
+        96,
+        10
+      ],
+      "kind": "结果页",
+      "pin": [
+        95,
+        92
+      ]
+    }
+  ],
+  "chanjing-app-talk": [
+    {
+      "key": "avatar",
+      "file": "app-talk-avatar.webp",
+      "width": 375,
+      "height": 812,
+      "title": "选择出镜形象",
+      "focus": "先选数字人再写稿。预览会跟随选择，让用户在离开这一步前确认谁出镜。",
+      "mark": [
+        4,
+        90,
+        92,
+        7
+      ],
+      "next": [
+        {
+          "action": "点「下一步」",
+          "to": "script"
+        }
+      ],
+      "pin": [
+        93,
+        92
+      ]
+    },
+    {
+      "key": "template",
+      "file": "app-talk-template.webp",
+      "width": 375,
+      "height": 812,
+      "title": "从模板进入脚本",
+      "focus": "想沿用模板的用户直接到脚本页，顶部提示素材来源，便于辨认哪些内容已带入。",
+      "mark": [
+        4,
+        10,
+        92,
+        7
+      ],
+      "kind": "模板分支",
+      "next": [
+        {
+          "action": "带入模板素材后继续改稿",
+          "to": "script"
+        }
+      ],
+      "pin": [
+        92,
+        14
+      ]
+    },
+    {
+      "key": "script",
+      "file": "app-talk-script.webp",
+      "width": 375,
+      "height": 812,
+      "title": "编辑口播脚本",
+      "focus": "形象、音色和口播稿在同一屏。输入区附近显示预计时长，改稿时可以估算成片长度。",
+      "mark": [
+        4,
+        53,
+        92,
+        42
+      ],
+      "next": [
+        {
+          "action": "打开 AI 文案并生成",
+          "to": "ai-copy"
+        },
+        {
+          "action": "确认脚本后点「下一步」",
+          "to": "packaging"
+        }
+      ],
+      "pin": [
+        36,
+        86.8
+      ]
+    },
+    {
+      "key": "ai-copy",
+      "file": "app-talk-result.webp",
+      "width": 375,
+      "height": 812,
+      "title": "查看 AI 文案结果",
+      "focus": "先阅读 AI 给出的文案，再选择「重新生成」或「应用脚本」。应用后回到刚才的编辑页。",
+      "mark": [
+        51,
+        89,
+        45,
+        9
+      ],
+      "kind": "可选分支",
+      "next": [
+        {
+          "action": "点「应用脚本」",
+          "to": "script"
+        }
+      ],
+      "pin": [
+        94,
+        92
+      ]
+    },
+    {
+      "key": "packaging",
+      "file": "app-talk-wrap.webp",
+      "width": 375,
+      "height": 812,
+      "title": "包装与生成",
+      "focus": "上方预览人物、字幕和包装效果，下方切换模板。「生成成片」按钮同时显示本次所需的蝉豆。",
+      "mark": [
+        4,
+        67,
+        92,
+        30
+      ],
+      "next": [
+        {
+          "action": "点「生成成片」后回首页",
+          "to": "progress"
+        }
+      ],
+      "pin": [
+        94,
+        92
+      ]
+    },
+    {
+      "key": "progress",
+      "file": "app-talk-progress.webp",
+      "width": 375,
+      "height": 812,
+      "title": "回首页查看进度",
+      "focus": "提交后，首页浮层显示当前作品和完成数。离开编辑页后仍能确认任务在制作。",
+      "mark": [
+        49,
+        70,
+        46,
+        13
+      ],
+      "kind": "首页浮层",
+      "next": [
+        {
+          "action": "生成完成后打开作品",
+          "to": "detail"
+        }
+      ],
+      "pin": [
+        95,
+        76.8
+      ]
+    },
+    {
+      "key": "detail",
+      "file": "app-talk-detail.webp",
+      "width": 375,
+      "height": 812,
+      "title": "查看并交付成片",
+      "focus": "点击画面可预览成片。底部可以下载、发布视频，或回到形象选择开始下一条。",
+      "mark": [
+        2,
+        88,
+        96,
+        10
+      ],
+      "kind": "结果页",
+      "pin": [
+        95,
+        92
+      ]
+    }
+  ],
+  "chanjing-web-create": [
+    {
+      "key": "entry",
+      "file": "web-create-live-entry.webp",
+      "title": "AI 创作 · 找一条可参考的样片",
+      "focus": "上方可直接生成，下方按题材找样片。想参考现成拍法的人能先挑一条符合商品推广场景的视频。",
+      "mark": [
+        20,
+        70,
+        77,
+        28
+      ],
+      "next": [
+        {
+          "action": "在「工厂爽剧引流」样片点「做同款」",
+          "to": "template"
+        },
+        {
+          "action": "按关键词查看相关作品",
+          "to": "search"
+        }
+      ],
+      "width": 1280,
+      "height": 619,
+      "pin": [
+        74,
+        86
+      ]
+    },
+    {
+      "file": "web-create-live-search.webp",
+      "caption": "线上搜索「工厂爽剧」后的相关作品",
+      "width": 1000,
+      "height": 515,
+      "key": "search",
+      "title": "社区搜索 · 按关键词找相关样片",
+      "focus": "输入「工厂爽剧」后，社区返回工厂招商、云逛工厂等相关作品。结果上方仍可切换作品类型。",
+      "mark": [
+        62,
+        10,
+        27,
+        10
+      ],
+      "next": [
+        {
+          "action": "返回推荐列表",
+          "to": "entry"
+        }
+      ],
+      "kind": "搜索结果",
+      "pin": [
+        84,
+        16
+      ]
+    },
+    {
+      "key": "template",
+      "file": "web-create-live-template.webp",
+      "title": "同款模板 · 换成自己的素材",
+      "focus": "左侧展示成片，右侧保留原图参考和默认数字人。创作者替换商品图和人物时，仍能对照样片效果。",
+      "mark": [
+        53,
+        31,
+        45,
+        60
+      ],
+      "next": [
+        {
+          "action": "继续向下核对改写要求和生成设置",
+          "to": "settings"
+        }
+      ],
+      "kind": "跟创页面",
+      "width": 990,
+      "height": 622,
+      "pin": [
+        97,
+        51
+      ]
+    },
+    {
+      "key": "settings",
+      "file": "web-create-live-settings.webp",
+      "title": "提交前 · 核对生成设置",
+      "focus": "选填动作、台词和场景修改，再核对模型、参考模式、比例、清晰度和时长。",
+      "mark": [
+        2,
+        61,
+        96,
+        31
+      ],
+      "next": [
+        {
+          "action": "回看商品图和出镜人物",
+          "to": "template"
+        }
+      ],
+      "kind": "同页区块",
+      "end": "表单底部提供「生成视频」和「无限画布打开」。本次走查停在提交前。",
+      "width": 777,
+      "height": 711,
+      "pin": [
+        96,
+        84
+      ]
+    }
+  ],
+  "chanjing-web-ppt": [
+    {
+      "key": "intro",
+      "file": "web-ppt-main.webp",
+      "width": 1440,
+      "height": 1467,
+      "title": "PPT 转视频主页",
+      "focus": "上传入口、制作步骤和成片示例同页出现。访客先看到课件怎么变成视频，再决定是否试自己的文件。",
+      "mark": [
+        10,
+        11,
+        80,
+        19
+      ],
+      "next": [
+        {
+          "action": "点「模版示例」",
+          "to": "sample"
+        },
+        {
+          "action": "点「上传PPT/PDF」选择文件",
+          "to": "upload"
+        }
+      ],
+      "pin": [
+        61,
+        23
+      ]
+    },
+    {
+      "key": "sample",
+      "file": "web-ppt-sample.webp",
+      "width": 866,
+      "height": 547,
+      "title": "播放样片",
+      "focus": "真实示例同时展示课件、数字人和字幕，给访客一个判断成片效果的依据。",
+      "mark": [
+        5,
+        10,
+        90,
+        85
+      ],
+      "kind": "游客分支",
+      "next": [
+        {
+          "action": "关闭示例",
+          "to": "intro"
+        }
+      ],
+      "pin": [
+        81,
+        82
+      ]
+    },
+    {
+      "key": "upload",
+      "file": "web-ppt-upload.webp",
+      "width": 1078,
+      "height": 567,
+      "title": "选择课件与口播来源",
+      "focus": "上传区提示支持的文件格式，并提供不同的口播文案来源，方便按已有材料决定怎样开始。",
+      "mark": [
+        8,
+        31,
+        84,
+        55
+      ],
+      "next": [
+        {
+          "action": "游客选定文件后触发登录",
+          "to": "login"
+        }
+      ],
+      "pin": [
+        77,
+        46
+      ]
+    },
+    {
+      "key": "login",
+      "file": "web-ppt-login.webp",
+      "width": 1048,
+      "height": 624,
+      "title": "登录并继续",
+      "focus": "把登录放到访客选完文件以后。登录成功后接着上传与解析，减少重复选择课件的操作。",
+      "mark": [
+        46,
+        10,
+        42,
+        79
+      ],
+      "kind": "条件弹窗",
+      "next": [
+        {
+          "action": "登录成功后上传并解析",
+          "to": "parsing"
+        }
+      ],
+      "pin": [
+        81,
+        67
+      ]
+    },
+    {
+      "key": "parsing",
+      "file": "web-ppt-parsing.webp",
+      "width": 1440,
+      "height": 956,
+      "title": "等待课件解析",
+      "focus": "显示正在处理的文件与逐页占位，让用户确认系统收到的是哪份课件。",
+      "mark": [
+        10,
+        33,
+        80,
+        34
+      ],
+      "kind": "处理状态",
+      "end": "解析完成后进入编辑器，逐页核对课件与口播再导出。",
+      "pin": [
+        63,
+        52.5
+      ]
+    }
+  ],
+  "jogg-home": [
+    {
+      "key": "home",
+      "file": "jogg-home-main.webp",
+      "width": 1568,
+      "height": 1328,
+      "title": "首页 · 任务与材料",
+      "focus": "首屏按成品任务组织入口，切换模式时同时更换可用材料和输入要求。",
+      "mark": [
+        25,
+        7,
+        62,
+        31
+      ],
+      "next": [
+        {
+          "action": "点案例卡片查看示例",
+          "to": "example"
+        },
+        {
+          "action": "展开新版侧栏或工作区菜单",
+          "to": "navigation"
+        }
+      ],
+      "pin": [
+        77,
+        14
+      ]
+    },
+    {
+      "key": "example",
+      "file": "jogg-home-example-detail.webp",
+      "width": 1074,
+      "height": 586,
+      "title": "案例详情",
+      "focus": "先看成片，再对照制作步骤和所用素材。想做一条类似视频时，可从当前案例继续。",
+      "mark": [
+        59,
+        13,
+        38,
+        81
+      ],
+      "kind": "弹窗",
+      "next": [
+        {
+          "action": "点案例详情底部的创作按钮",
+          "to": "start"
+        },
+        {
+          "action": "关闭案例详情",
+          "to": "home"
+        }
+      ],
+      "pin": [
+        89,
+        88
+      ]
+    },
+    {
+      "key": "start",
+      "file": "jogg-home-start.webp",
+      "width": 1568,
+      "height": 882,
+      "title": "PPT to Video · 开始创作",
+      "focus": "从参考案例切到自己的课件。右侧在上传前列出格式、语言和口播选项。",
+      "mark": [
+        57,
+        25,
+        24,
+        55
+      ],
+      "kind": "创作面板",
+      "next": [
+        {
+          "action": "关闭创作面板",
+          "to": "home"
+        }
+      ],
+      "pin": [
+        78,
+        43
+      ]
+    },
+    {
+      "key": "navigation",
+      "file": "jogg-home-sidebar.webp",
+      "width": 1480,
+      "height": 719,
+      "title": "新版全局导航",
+      "focus": "新版侧栏承接工具、项目与资产，上方根据当前工作区提供对应入口。",
+      "mark": [
+        1,
+        8,
+        17,
+        78
+      ],
+      "kind": "导航分支",
+      "next": [
+        {
+          "action": "查看侧栏入口细节",
+          "to": "navigation-closeup"
+        },
+        {
+          "action": "返回首页任务区",
+          "to": "home"
+        }
+      ],
+      "pin": [
+        13,
+        41
+      ]
+    },
+    {
+      "key": "navigation-closeup",
+      "file": "jogg-home-sidebar-detail.webp",
+      "width": 229,
+      "height": 709,
+      "title": "侧栏入口特写",
+      "focus": "Avatar、Apps、Library 和帮助入口都能从左侧找到，便于在首页任务之外进入独立能力。",
+      "mark": [
+        1,
+        29,
+        97,
+        33
+      ],
+      "kind": "界面特写",
+      "next": [
+        {
+          "action": "回到新版导航全屏",
+          "to": "navigation"
+        }
+      ],
+      "pin": [
+        63,
+        46
+      ]
+    }
+  ],
+  "jogg-mobile": [
+    {
+      "key": "home",
+      "file": "jogg-mobile-main.webp",
+      "width": 375,
+      "height": 812,
+      "title": "手机首页 · 选任务",
+      "focus": "用竖排任务卡交代可做的成品。点入任务后再展开人物素材、脚本和提交按钮。",
+      "mark": [
+        5,
+        27,
+        90,
+        15
+      ],
+      "next": [
+        {
+          "action": "点「Talking Avatar」",
+          "to": "workspace"
+        },
+        {
+          "action": "点左上角菜单",
+          "to": "navigation"
+        }
+      ],
+      "pin": [
+        91,
+        35
+      ]
+    },
+    {
+      "key": "workspace",
+      "file": "jogg-mobile-workspace.webp",
+      "width": 375,
+      "height": 812,
+      "title": "Talking Avatar 工作区",
+      "focus": "常用人物横向排列，脚本在下方编辑，Create Video 始终可从底部找到。",
+      "mark": [
+        4,
+        39,
+        92,
+        53
+      ],
+      "next": [
+        {
+          "action": "点人物条的「More」",
+          "to": "avatar"
+        },
+        {
+          "action": "用浏览器返回收起工作区",
+          "to": "home"
+        }
+      ],
+      "pin": [
+        92,
+        58
+      ]
+    },
+    {
+      "key": "avatar",
+      "file": "jogg-mobile-picker.webp",
+      "width": 375,
+      "height": 812,
+      "title": "Choose Your Avatar",
+      "focus": "打开选人面板后可先比较，再点 Confirm 应用到当前任务，原来的脚本仍留在工作区。",
+      "mark": [
+        5,
+        92,
+        90,
+        6
+      ],
+      "kind": "底部面板",
+      "next": [
+        {
+          "action": "点「Confirm」带回已选人物",
+          "to": "workspace"
+        }
+      ],
+      "pin": [
+        90,
+        91.2
+      ]
+    },
+    {
+      "key": "navigation",
+      "file": "jogg-mobile-navigation.webp",
+      "width": 375,
+      "height": 812,
+      "title": "移动端全局菜单",
+      "focus": "从独立菜单进入 Avatar、Apps、Projects 或 Library。关闭后回到首页任务入口。",
+      "mark": [
+        2,
+        8,
+        15,
+        10
+      ],
+      "kind": "导航分支",
+      "next": [
+        {
+          "action": "点左上角关闭",
+          "to": "home"
+        }
+      ],
+      "pin": [
+        14,
+        14
+      ]
+    }
+  ],
+  "jogg-avatar": [
+    {
+      "key": "entry",
+      "file": "jogg-avatar-entry.webp",
+      "width": 803,
+      "height": 517,
+      "title": "选择数字人创建方式",
+      "focus": "入口并列展示 Design AI avatar 和 Custom avatar，分别承接设计新形象和基于视频创建分身。",
+      "mark": [
+        3,
+        20,
+        46,
+        69
+      ],
+      "kind": "评审稿",
+      "next": [
+        {
+          "action": "点「Design AI avatar」",
+          "to": "identity"
+        }
+      ],
+      "pin": [
+        46,
+        61
+      ]
+    },
+    {
+      "key": "identity",
+      "file": "jogg-avatar-identity.webp",
+      "width": 821,
+      "height": 588,
+      "title": "确认人物长相",
+      "focus": "照片起点用来确认身份，描述起点用来定义长相。两类用户都可以对照左侧预览检查人物。",
+      "mark": [
+        47,
+        20,
+        48,
+        52
+      ],
+      "next": [
+        {
+          "action": "确认人物后进入场景配置",
+          "to": "scene"
+        }
+      ],
+      "pin": [
+        76,
+        44
+      ]
+    },
+    {
+      "key": "scene",
+      "file": "jogg-avatar-scene.webp",
+      "width": 1568,
+      "height": 882,
+      "title": "设置出镜场景",
+      "focus": "人物预览保留在左侧，右侧集中比较场景候选。先定人物，再调整他怎样出镜。",
+      "mark": [
+        53,
+        19,
+        19,
+        27
+      ],
+      "next": [
+        {
+          "action": "提交生成后回到「My Avatars」",
+          "to": "generating"
+        }
+      ],
+      "pin": [
+        72,
+        32
+      ]
+    },
+    {
+      "key": "generating",
+      "file": "jogg-avatar-pending.webp",
+      "width": 1568,
+      "height": 882,
+      "title": "My Avatars · 查看生成进度",
+      "focus": "在资产列表显示外观已生成的数量，任务离开配置页后还有可回访的位置。",
+      "mark": [
+        6,
+        19,
+        92,
+        13
+      ],
+      "kind": "生成状态",
+      "next": [
+        {
+          "action": "角色可用后打开数字人详情",
+          "to": "library"
+        }
+      ],
+      "pin": [
+        29,
+        26
+      ]
+    },
+    {
+      "key": "library",
+      "file": "jogg-avatar-library.webp",
+      "width": 1410,
+      "height": 371,
+      "title": "角色详情 · 带去做视频",
+      "focus": "角色的外观、音色和 Create video 在同一页，数字人就绪后能直接进入下一次创作。",
+      "mark": [
+        1,
+        81,
+        15,
+        12
+      ],
+      "kind": "资产详情",
+      "end": "点「Create video」把当前角色带入视频创作。",
+      "pin": [
+        14,
+        87
+      ]
+    }
+  ],
+  "chanquanquan-landing": [
+    {
+      "key": "hero",
+      "file": "landing-hero.webp",
+      "width": 1363,
+      "height": 680,
+      "title": "首屏 · 认识工具",
+      "focus": "用筛选达人、批量邀约和自动建联说清工具能接手的任务，下载和教程入口同屏可见。",
+      "mark": [
+        4,
+        52,
+        20,
+        15
+      ],
+      "next": [
+        {
+          "action": "向下滚动看功能示例",
+          "to": "features"
+        },
+        {
+          "action": "点「新手教程」",
+          "to": "guide"
+        }
+      ],
+      "pin": [
+        29,
+        64
+      ]
+    },
+    {
+      "key": "features",
+      "file": "landing-capability.webp",
+      "width": 1233,
+      "height": 1553,
+      "title": "功能区 · 看插件如何接手",
+      "focus": "用界面缩略图串起选品、推荐达人和发出邀约，访客能先看清自己要提供哪些信息。",
+      "mark": [
+        35,
+        5,
+        61,
+        26
+      ],
+      "kind": "同页区块",
+      "next": [
+        {
+          "action": "继续下滚到「如何操作？」",
+          "to": "guide"
+        }
+      ],
+      "pin": [
+        86,
+        25
+      ]
+    },
+    {
+      "key": "guide",
+      "file": "landing-onboarding.webp",
+      "width": 1247,
+      "height": 1139,
+      "title": "操作区 · 下载与安装",
+      "focus": "三步说明把安装、选品和提交邀约放在可切换的指引里。第一步提供下载和安装方式。",
+      "mark": [
+        25,
+        23,
+        50,
+        11
+      ],
+      "kind": "同页区块",
+      "end": "页面指引的下一步是「选择商品提出要求」，再到「设置邀约信息执行任务」。",
+      "pin": [
+        37,
+        28
+      ]
+    },
+    {
+      "key": "design",
+      "file": "landing-delivery.webp",
+      "width": 1200,
+      "height": 838,
+      "title": "定稿留档",
+      "focus": "设计方案记录了首屏、功能缩略图和三步操作的布局，便于对照落地页定稿。",
+      "mark": null,
+      "kind": "设计留档",
+      "next": [
+        {
+          "action": "回看操作区",
+          "to": "guide"
+        }
+      ],
+      "pin": [
+        67,
+        54
+      ]
+    }
+  ]
+}
