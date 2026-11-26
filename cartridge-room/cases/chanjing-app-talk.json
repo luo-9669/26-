@@ -1,7 +1,13 @@
 {
   "headline": "把口播创作拆成三步",
+  "preview": "chanjing-app-talk-preview",
   "intro": "同一条创作流程，既要让新用户做出第一条视频，也要让创作者沿用手头的素材继续出片。",
   "role": "参与蝉镜 APP 的 UI 与交互设计，本篇聚焦口播编辑、素材复用和生成后的回访。",
+  "reader": {
+    "cover": false,
+    "evidence": false,
+    "closing": false
+  },
   "sections": [
     {
       "label": "改版背景",

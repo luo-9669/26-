@@ -3,16 +3,27 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   const passage = document.getElementById('radio-passage');
   const returnClip = document.getElementById('radio-return');
   const returnShot = returnClip.parentElement;
+  const returnDesk = document.getElementById('radio-return-desk');
   const cover = intro.querySelector('.story-viewport');
+  const wordmark = cover.querySelector('.radio-wordmark');
+  const matte = wordmark.querySelector('.radio-wordmark-matte');
+  const { width: matteWidth, height: matteHeight } = matte.viewBox.baseVal;
+  const matteColumns = Number(matte.dataset.columns);
+  const shotWidth = 960, shotHeight = 540;
   const stage = document.getElementById('stage');
   const camera = document.getElementById('camera');
-  const glass = document.getElementById('glass');
-  const header = document.getElementById('site-header');
+  const roomArt = document.querySelector('.radio-player');
+  const secondaryNav = document.querySelectorAll('#site-header .theme-picker, #site-header .resume-anchor');
   const enabled = () => document.documentElement.dataset.theme === 'radio';
   const travel = () => Math.max(1, intro.offsetHeight - pages.clientHeight);
-  const clipEnd = () => Number.isFinite(video.duration) ? video.duration - 1 / 24 : 6.25;
-  // Frame 112 is the half-open pose in the reference.
-  const holdTime = () => Math.min(112.5 / 24, clipEnd());
+  const doorFrameRate = 24;
+  const doorFrameCount = 76;
+  const grippedFrame = 51;
+  const flightFrameTime = 1 / 60;
+  const shoulderStartFrame = 178;
+  const shoulderEndFrame = 202;
+  // The opening ends on the first frame of the passage. Seek inside that final frame.
+  const holdTime = () => (Number.isFinite(video.duration) ? video.duration : doorFrameCount / doorFrameRate) - 1 / (2 * doorFrameRate);
   let frame = 0, lastTick = 0, cursor = 0, target = null, wantedTime = 0;
   let manual = false, armed = true, exit = null, waiting = false;
   let guardUntil = 0, guardDirection = 0, resumeTimer = 0, touching = false;
@@ -22,40 +33,79 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   const newFlight = () => ({ idle: 0, mediaTime: 0, started: false });
   const clampUnit = value => Math.max(0, Math.min(1, value));
   const smooth = value => value * value * (3 - 2 * value);
+  const easeBetween = (time, start, end) => smooth(clampUnit((time - start) / (end - start)));
+
+  let displayedFrame = 0;
+  function showDoorFrame(index) {
+    const nextFrame = Math.max(0, Math.min(doorFrameCount - 1, index));
+    if (nextFrame === displayedFrame) return;
+    const x = nextFrame % matteColumns * matteWidth;
+    const y = Math.floor(nextFrame / matteColumns) * matteHeight;
+    matte.setAttribute('viewBox', `${x} ${y} ${matteWidth} ${matteHeight}`);
+    displayedFrame = nextFrame;
+  }
+  function syncDoorPoster() {
+    if (video.hasAttribute('data-ready')) return;
+    if (intro.matches('[data-awaiting-scroll], [data-exiting]')) showDoorFrame(doorFrameCount - 1);
+    else showDoorFrame(intro.hasAttribute('data-door-gripped') ? grippedFrame : 0);
+  }
+  function fitWordmarkMatte() {
+    if (!enabled()) return;
+    // Matte coordinates come from the 960 × 540 frames of the centered cover shot.
+    const shot = cover.getBoundingClientRect();
+    const title = wordmark.getBoundingClientRect();
+    if (!title.width || !shot.height) return;
+    const scale = Math.max(shot.width / shotWidth, shot.height / shotHeight);
+    const units = wordmark.viewBox.baseVal.width / title.width;
+    const x = (shot.x - title.x + (shot.width - shotWidth * scale) / 2) * units;
+    const y = (shot.y - title.y + (shot.height - shotHeight * scale) / 2) * units;
+    matte.parentElement.setAttribute('transform', `matrix(${scale * units} 0 0 ${scale * units} ${x} ${y})`);
+  }
+  const matteResize = new ResizeObserver(fitWordmarkMatte);
+  matteResize.observe(cover);
+  matteResize.observe(wordmark);
+
+  const hasVideoFrameCallback = typeof video.requestVideoFrameCallback === 'function';
+  if (hasVideoFrameCallback) {
+    function followDoorFrame(_, { mediaTime }) {
+      showDoorFrame(Math.round(mediaTime * doorFrameRate));
+      video.requestVideoFrameCallback(followDoorFrame);
+    }
+    video.requestVideoFrameCallback(followDoorFrame);
+  }
 
   function setControlsLocked(locked) {
-    shelf.inert = stage.inert = header.inert = locked;
+    shelf.inert = locked;
+    stage.inert = locked;
+    for (const control of secondaryNav) control.inert = locked;
   }
   function guardWheel(direction) {
     guardDirection = direction;
     guardUntil = performance.now() + 300;
   }
-  function prepareReturn() {
-    if (!returnClip.hasAttribute('src')) {
-      returnClip.preload = 'auto';
-      returnClip.src = returnClip.dataset.src;
-    }
+  function prepareFlightClip(clip) {
+    if (clip.hasAttribute('src')) return;
+    clip.preload = 'auto';
+    clip.src = clip.dataset.src;
   }
   function clearReturn() {
     if (!returnFlight) return;
     returnFlight = null;
     returnClip.pause();
-    returnClip.style.removeProperty('transform');
-    returnClip.style.removeProperty('--return-edge');
-    returnClip.style.removeProperty('--return-door-pan');
+    clearReturnDesk();
+    returnClip.style.removeProperty('--return-pan');
     returnShot.style.removeProperty('opacity');
     delete document.body.dataset.radioReturn;
     setControlsLocked(false);
   }
   function returnHome(done) {
-    if (returnFlight) return true;
-    if (!enabled() || reduced.matches || exit) return false;
+    if (!enabled() || reduced.matches || exit || returnFlight) return false;
     reset();
     armed = false;
     wantedTime = 0;
     if (!video.dataset.loading) loadClip();
     seek();
-    prepareReturn();
+    prepareFlightClip(returnClip);
     returnFlight = { ...newFlight(), done };
     document.body.dataset.radioReturn = 'loading';
     setControlsLocked(true);
@@ -86,6 +136,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   function setWaiting(value) {
     waiting = value;
     intro.toggleAttribute('data-awaiting-scroll', value);
+    syncDoorPoster();
   }
   const wheelBoostMs = 650;
   let boostUntil = -Infinity;
@@ -103,11 +154,18 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   function seek() {
     if (exit) return;
     if (!video.seeking && Number.isFinite(video.duration) && Math.abs(video.currentTime - wantedTime) >= (waiting ? .001 : 1 / 36)) {
-      video.currentTime = Math.min(video.duration - 1 / 24, wantedTime);
+      video.currentTime = Math.min(holdTime(), wantedTime);
     }
   }
-  video.addEventListener('loadeddata', () => { video.toggleAttribute('data-ready', true); seek(); });
-  video.addEventListener('seeked', seek);
+  video.addEventListener('loadeddata', () => {
+    showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
+    video.setAttribute('data-ready', '');
+    seek();
+  });
+  video.addEventListener('seeked', () => {
+    if (!hasVideoFrameCallback) showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
+    seek();
+  });
   function wake() {
     if (enabled() && !frame && !document.hidden && (exit || returnFlight || (armed && !waiting && (target !== null || (!manual && canAdvance()))))) {
       frame = requestAnimationFrame(tick);
@@ -129,98 +187,122 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     if (passage.currentTime) passage.currentTime = 0;
     intro.removeAttribute('data-passage');
     intro.removeAttribute('data-passage-handoff');
-    cover.style.removeProperty('opacity');
-    camera.style.removeProperty('translate');
-    camera.style.removeProperty('scale');
-    passage.style.removeProperty('transform');
-    passage.style.removeProperty('--entry-switch-pan');
+    passage.style.removeProperty('--entry-pan');
+    passage.style.removeProperty('--entry-mask-position');
+    passage.style.removeProperty('--entry-foreground-opacity');
   }
   passage.addEventListener('playing', () => {
     if (exit) intro.setAttribute('data-passage', '');
   });
-  function measureHandoff(clip) {
+  function measureReturnDesk() {
+    clearRoomPosition();
+    returnShot.style.removeProperty('--return-desk-position');
+    const shot = returnDesk.getBoundingClientRect();
+    const live = roomArt.getBoundingClientRect();
+    return { shot, live };
+  }
+  function clearRoomPosition() {
     camera.style.removeProperty('translate');
     camera.style.removeProperty('scale');
-    clip.style.removeProperty('transform');
-    const shot = clip.getBoundingClientRect();
-    const screen = glass.getBoundingClientRect();
-    return {
-      shot,
-      // The two clips share the same front-on shot of the CRT.
-      clipX: shot.x + shot.width * .5005,
-      clipY: shot.y + shot.height * .5605,
-      roomX: screen.x + screen.width / 2,
-      roomY: screen.y + screen.height / 2,
-      initialScale: shot.width * .2252 / screen.width,
-    };
   }
-  function placeShot(clip, { shot, clipX, clipY }, x, y, scale) {
-    clip.style.transform = `translate(${x - shot.x - (clipX - shot.x) * scale}px, ${y - shot.y - (clipY - shot.y) * scale}px) scale(${scale})`;
+  function clearReturnDesk() {
+    returnShot.removeAttribute('data-desk');
+    returnShot.style.removeProperty('--return-desk-position');
+    returnDesk.style.removeProperty('opacity');
+    returnClip.style.removeProperty('opacity');
+    returnClip.style.removeProperty('--return-crt-opacity');
+    clearRoomPosition();
   }
-  function blendIntoRoom(progress) {
-    const alignment = exit.alignment ??= measureHandoff(passage);
-    const { clipX, clipY, roomX, roomY, initialScale } = alignment;
-    intro.setAttribute('data-passage-handoff', '');
-    const eased = smooth(progress);
-    const x = clipX + (roomX - clipX) * eased;
-    const y = clipY + (roomY - clipY) * eased;
-    const roomScale = initialScale + (1 - initialScale) * eased;
-    const clipScale = roomScale / initialScale;
-
-    // Let the film and room travel together so the CRT stays registered during the dissolve.
-    camera.style.translate = `${x - roomX * roomScale}px ${y - roomY * roomScale}px`;
+  function paintReturnDesk(time, chairFade) {
+    const { shot, live } = returnFlight.alignment ??= measureReturnDesk();
+    // The live room and the moving hand share the same coordinates. Push in only after shutdown.
+    const roomScale = 1 + .035 * easeBetween(time, 34 * flightFrameTime, .81);
+    const x = (live.x + live.width / 2) * (1 - roomScale);
+    const y = (live.y + live.height / 2) * (1 - roomScale);
+    const clipScale = live.width * roomScale / shot.width;
+    camera.style.translate = `${x}px ${y}px`;
     camera.style.scale = roomScale;
-    placeShot(passage, alignment, x, y, clipScale);
-    const blend = clampUnit((progress - .18) / .68);
-    cover.style.opacity = String(1 - smooth(blend));
+    returnShot.style.setProperty('--return-desk-position',
+      `translate(${live.x * roomScale + x - shot.x}px, ${live.y * roomScale + y - shot.y}px) scale(${clipScale})`);
+    // Place the unlit frame underneath the motion before the side angle takes over.
+    returnDesk.style.opacity = String(easeBetween(time, .61, .64));
+
+    if (time < 39 * flightFrameTime) {
+      returnShot.dataset.desk = 'motion';
+      returnClip.style.opacity = String(easeBetween(time, .15, .22));
+      returnClip.style.setProperty('--return-crt-opacity', String(easeBetween(time, .429, .455)));
+    } else {
+      // Hold the last dark desk frame as the separately framed chair shot fades in.
+      returnShot.dataset.desk = 'hold';
+      returnClip.style.opacity = String(chairFade);
+    }
   }
-  function paintEntry() {
-    const time = passage.currentTime;
-    // Follow the hand toward the left jamb during the wall-switch action on narrow screens.
-    if (time < 4.35) {
-      const approach = smooth(clampUnit((time - 1.7) / .86));
-      const recenter = smooth(clampUnit((time - 3.55) / .8));
-      passage.style.setProperty('--entry-switch-pan', `${11 * approach * (1 - recenter)}%`);
-    } else if (passage.style.getPropertyValue('--entry-switch-pan')) {
-      passage.style.removeProperty('--entry-switch-pan');
+  function paintEntry(time) {
+    // Keep the switch, then the hand on the chair back, in the portrait crop.
+    let pan = 0;
+    if (time < 2.46) {
+      const approachSwitch = easeBetween(time, .60, 1);
+      const leaveSwitch = easeBetween(time, 1.52, 1.75);
+      const switchPan = 9.4 + 3.4 * easeBetween(time, .95, 1.52);
+      const approachChair = easeBetween(time, 1.62, 1.88);
+      const centerOnDesk = easeBetween(time, 2.03, 2.46);
+      pan = switchPan * approachSwitch * (1 - leaveSwitch) - 10 * approachChair * (1 - centerOnDesk);
+    } else {
+      // Keep the old monitor behind the shoulder on narrow screens until the reveal.
+      pan = 7 * easeBetween(time, 2.59, 2.92) * (1 - easeBetween(time, 2.98, 3.23));
     }
-    const remaining = passage.duration - time;
-    const handoffTime = .63;
-    if (remaining <= handoffTime) {
-      blendIntoRoom(clampUnit((handoffTime - remaining) / (handoffTime - .045)));
+    if (pan) {
+      passage.style.setProperty('--entry-pan', `${pan}%`);
+    } else if (passage.style.getPropertyValue('--entry-pan')) {
+      passage.style.removeProperty('--entry-pan');
     }
-    if (remaining <= .045) arrive();
+    const sourceFrame = Math.round(time / flightFrameTime);
+    if (sourceFrame < shoulderStartFrame) return;
+
+    // The last shot uses a 5 × 5 atlas of the character's silhouette.
+    // Reveal the live room behind the shoulder and retain the original camera motion.
+    const tile = Math.min(sourceFrame, shoulderEndFrame) - shoulderStartFrame;
+    const column = tile % 5;
+    const row = Math.floor(tile / 5);
+    const foreground = 1 - easeBetween(time, 3.26, 3.41);
+    passage.style.setProperty('--entry-mask-position', `${column * 25}% ${row * 25}%`);
+    passage.style.setProperty('--entry-foreground-opacity', String(foreground));
+    intro.setAttribute('data-passage-handoff', '');
+  }
+  const entryFrameCallback = typeof passage.requestVideoFrameCallback === 'function';
+  if (entryFrameCallback) {
+    function followPassageFrame(_, { mediaTime }) {
+      if (exit) paintEntry(mediaTime);
+      passage.requestVideoFrameCallback(followPassageFrame);
+    }
+    passage.requestVideoFrameCallback(followPassageFrame);
   }
   function paintReturn() {
     const time = returnClip.currentTime;
-    const openingTime = .43;
-    if (time < openingTime) {
-      const alignment = returnFlight.alignment ??= measureHandoff(returnClip);
-      const { clipX, clipY, roomX, roomY, initialScale } = alignment;
-      const progress = smooth(time / openingTime);
-      const scale = progress + (1 - progress) / initialScale;
-      placeShot(returnClip, alignment, roomX + (clipX - roomX) * progress,
-        roomY + (clipY - roomY) * progress, scale);
-      returnClip.style.setProperty('--return-edge', `${Math.max(0, 1 - scale) * 19}%`);
-    } else if (returnClip.style.transform) {
-      returnClip.style.removeProperty('transform');
-      returnClip.style.removeProperty('--return-edge');
+    const chairFade = easeBetween(time, .70, .91);
+    if (chairFade < 1) paintReturnDesk(time, chairFade);
+    else if (returnShot.hasAttribute('data-desk')) clearReturnDesk();
+    // Retain the subject and the door handle when the 16:9 shots fill a portrait screen.
+    const chairStart = .66;
+    const pullStart = 148 * flightFrameTime;
+    const hallStart = 201 * flightFrameTime;
+    let focus = .5;
+    if (time >= hallStart) {
+      focus += .053 * easeBetween(time, 3.44, 3.71) - .053 * easeBetween(time, 3.91, 4.83);
+    } else if (time >= pullStart) {
+      focus = .54 - .235 * easeBetween(time, 2.54, 3) + .31 * easeBetween(time, 3.16, hallStart);
+    } else if (time >= chairStart) {
+      focus = .5 - .20 * easeBetween(time, chairStart, .92)
+        + .145 * easeBetween(time, .92, 1.21) + .337 * easeBetween(time, 1.43, pullStart);
     }
-    // Keep the interior lever and the hand in frame until the cut to the hallway.
-    const gripStart = 138 / 24;
-    const gripEnd = 228 / 24;
-    if (time >= gripStart && time < gripEnd) {
-      const swing = smooth(clampUnit((time - (gripEnd - .9)) / .9));
-      returnClip.style.setProperty('--return-door-pan', `${-8 + 3 * swing}%`);
-    } else if (returnClip.style.getPropertyValue('--return-door-pan')) {
-      returnClip.style.removeProperty('--return-door-pan');
-    }
+    returnClip.style.setProperty('--return-pan', `${(0.5 - focus) * 100}%`);
     const remaining = returnClip.duration - time;
-    const handoffTime = .65;
+    const handoffTime = .52;
     if (remaining <= handoffTime) {
       stageHome();
       document.body.dataset.radioReturn = 'settling';
-      returnShot.style.opacity = String(1 - smooth(clampUnit((handoffTime - remaining) / .52)));
+      const progress = clampUnit((handoffTime - remaining) / (handoffTime - flightFrameTime));
+      returnShot.style.opacity = String(1 - smooth(progress));
     }
   }
   function tickFlight(elapsed) {
@@ -245,11 +327,10 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       });
     }
     if (returnFlight) paintReturn();
-    else paintEntry();
+    else if (!entryFrameCallback) paintEntry(passage.currentTime);
   }
   window.addEventListener('resize', () => {
-    const flight = returnFlight ?? exit;
-    if (flight) flight.alignment = null;
+    if (returnFlight) returnFlight.alignment = null;
   });
   function pauseFlight() {
     if ((exit || returnFlight) && (document.hidden || document.querySelector('#resume-dialog').open)) {
@@ -266,6 +347,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     target = null;
     exit = newFlight();
     intro.setAttribute('data-exiting', '');
+    syncDoorPoster();
     setControlsLocked(true);
     // Stage the live room behind the shot before the camera moves.
     pages.scrollTop = shelf.offsetTop;
@@ -291,7 +373,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       // Let the closed-door pose settle after the return dissolve before autoplay advances it.
       const holdingFirstFrame = guardDirection === -1 && now < guardUntil && now >= boostUntil;
       if (target !== null) {
-        cursor = Math.min(target, cursor + dt * limit / (lines.length * 480));
+        cursor = Math.min(target, cursor + dt * limit / (lines.length * 350));
         if (cursor >= target) target = null;
       } else if (manual) {
         return;
@@ -326,16 +408,18 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   function render(line) {
     if (!enabled()) return;
     const atRoom = pages.scrollTop >= shelf.offsetTop - 1;
-    if (!atRoom && !video.dataset.loading && !reduced.matches) loadClip();
-    if (!atRoom && !passage.hasAttribute('src') && !reduced.matches) {
-      passage.preload = 'auto';
-      passage.src = passage.dataset.src;
+    if (!reduced.matches) {
+      if (atRoom) prepareFlightClip(returnClip);
+      else {
+        if (!video.dataset.loading) loadClip();
+        prepareFlightClip(passage);
+      }
     }
-    if (!reduced.matches && atRoom) prepareReturn();
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
-    syncReveal(lines[line], playbackSpeed(performance.now()));
-    intro.toggleAttribute('data-last-line', line === lines.length - 1);
+    syncReveal(lines.find(item => !item.hidden), playbackSpeed(performance.now()));
+    intro.toggleAttribute('data-last-line', line === lines.length - 1 && !lines[line].hidden);
     intro.toggleAttribute('data-door-gripped', line >= 2);
+    syncDoorPoster();
     if (returnFlight) return;
     const distance = pages.scrollTop, limit = travel();
     if (distance < limit - 2) {
@@ -433,8 +517,8 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       }
     } else if (distance < 0) boostUntil = -Infinity;
     if (distance > 0 && inIntro()) {
-      // Let the same wheel gesture carry across the final line into the doorway.
-      forward(waiting || fresh);
+      // Leave the door ajar while the current wheel gesture coasts.
+      forward(fresh);
       return true;
     }
     takeControl(); return false;

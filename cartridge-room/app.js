@@ -3,8 +3,8 @@ const groups = window.playroomCaseGroups;
 const byId = id => document.getElementById(id);
 const shelf = byId('shelf'), stage = byId('stage'), room = byId('room');
 const collection = byId('collection'), projectSwitch = byId('projectSwitch');
-const camera = byId('camera'), flight = byId('flight'), reader = byId('recapReader');
-const enter = byId('enter'), eject = byId('eject'), theater = byId('theater');
+const flight = byId('flight'), reader = byId('recapReader');
+const crtScreen = byId('screen'), theater = byId('theater');
 const wallShelf = byId('radio-wall-shelf');
 const roomShade = room.querySelector('.radio-room-shade');
 const radioTheme = () => document.documentElement.dataset.theme === 'radio';
@@ -24,6 +24,7 @@ let selectedArt;
 const motions = new Set();
 function setPhase(next) {
   document.body.dataset.phase = phase = next;
+  crtScreen.disabled = next !== 'ready';
   syncShelfControls();
 }
 function syncShelfControls() {
@@ -32,7 +33,7 @@ function syncShelfControls() {
   shelf.inert = !canSelectInRoom;
 }
 function announce(text) { byId('status').textContent = text; }
-const flightMs = 1340, seatMs = 260;
+const flightMs = 950, seatMs = 200;
 const totalMs = flightMs + seatMs;
 let cartridgeTime = 0;
 const crtGlass = byId('glass');
@@ -153,7 +154,7 @@ for (const group of groups) {
     button.type = 'button';
     button.dataset.caseTheme = work.theme;
     button.setAttribute('aria-label', `插入${workName(work)}卡带`);
-    button.style.setProperty('--arrival-delay', `${index * 48}ms`);
+    button.style.setProperty('--arrival-delay', `${index * 36}ms`);
     const box = caseElement('span', 'cart-box');
     const pocket = caseElement('span', 'cart-pocket');
     const art = cartridgeImage(work.art);
@@ -207,7 +208,7 @@ const racks = rackThemes.map(({ name, themes }) => {
 });
 
 function coverUrl(work) {
-  return assetUrl(work.detailImages?.[0]?.file ?? work.cover);
+  return assetUrl(work.cover);
 }
 function caseSection({ label, title, body, points = [] }) {
   const section = caseElement('section', 'case-decision');
@@ -522,6 +523,30 @@ function caseArticle(work) {
   article.id = work.id;
   article.dataset.caseTheme = work.theme;
   article.setAttribute('aria-labelledby', title.id);
+
+  if (work.detailMarkup) {
+    const template = document.createElement('template');
+    template.innerHTML = work.detailMarkup;
+    for (const attribute of ['src', 'srcset', 'poster']) {
+      for (const media of template.content.querySelectorAll(`[${attribute}]`)) {
+        media.setAttribute(attribute, assetUrl(media.getAttribute(attribute)));
+      }
+    }
+    const content = template.content.firstElementChild;
+    article.classList.add('case-study--chanjing-home');
+    article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
+    for (const link of content.querySelectorAll('.chanjing-home-nav a')) {
+      const destination = content.querySelector(link.hash);
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        destination.scrollIntoView({ block: 'start' });
+        destination.focus({ preventScroll: true });
+      });
+    }
+    article.append(content);
+    return article;
+  }
+
   const comparison = work.comparison && caseComparison(work.id, work.comparison);
 
   if (work.detailImages?.length) {
@@ -549,44 +574,42 @@ function caseArticle(work) {
     if (index && isWordLike) title.append(document.createElement('wbr'));
     title.append(segment);
   }
+  const { cover: showCover = true, evidence: showEvidence = true, closing: showClosing = true } = work.reader ?? {};
   const hero = caseElement('div', 'case-hero');
-  const cover = new Image(1200, 740);
-  cover.className = 'case-cover';
-  cover.alt = '';
-  cover.loading = 'lazy';
-  cover.src = coverUrl(work);
-  cover.onerror = () => cover.classList.add('case-cover-unavailable');
+  if (showCover) {
+    const cover = new Image(1200, 740);
+    cover.className = 'case-cover';
+    cover.alt = '';
+    cover.loading = 'lazy';
+    cover.src = coverUrl(work);
+    cover.onerror = () => cover.classList.add('case-cover-unavailable');
+    hero.append(cover);
+  }
   const heroCopy = caseElement('div', 'case-hero-copy');
   heroCopy.append(caseElement('p', 'case-kicker', workName(work)), title, caseElement('p', 'case-intro', work.intro));
-  hero.append(cover, heroCopy);
+  hero.append(heroCopy);
 
-  const sections = work.sections.map(caseSection);
   const lead = caseElement('div', 'case-lead');
-  lead.append(caseElement('p', 'case-scope', work.role), ...sections.slice(0, 1));
+  lead.append(caseElement('p', 'case-scope', work.role), ...work.sections.slice(0, 1).map(caseSection));
   if (comparison) lead.append(comparison);
-  lead.append(...sections.slice(1, 2));
-  const closing = caseElement('div', 'case-closing');
-  closing.append(...sections.slice(2), caseElement('p', 'case-takeaway', work.takeaway));
-  article.append(hero, lead, caseEvidence(work), closing);
+  lead.append(...work.sections.slice(1, 2).map(caseSection));
+  article.append(hero, lead);
+  if (showEvidence) article.append(caseEvidence(work));
+  if (showClosing) {
+    const closing = caseElement('div', 'case-closing');
+    closing.append(...work.sections.slice(2).map(caseSection), caseElement('p', 'case-takeaway', work.takeaway));
+    article.append(closing);
+  }
   return article;
 }
 function prepareReader() {
   if (reader.childElementCount) return;
   reader.append(...works.map(caseArticle));
-  const next = document.createElement('a');
-  next.className = 'recap-next';
-  next.href = '#ai';
-  next.textContent = '下一章 · AI赋能　↓';
-  next.onclick = event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    continueToAI();
-  };
-  reader.lastElementChild.append(next);
+  mountChanjingSteps(reader);
+  mountChanjingResult(reader);
 }
 function jumpToRecap(index) {
-  const scroller = phase === 'viewing' ? theater : reader;
-  scroller.scrollTop = reader.children[index].offsetTop;
+  theater.scrollTop = reader.children[index].offsetTop;
   syncReaderSelection();
 }
 function syncReaderSelection() {
@@ -608,9 +631,8 @@ let coverRequest = 0;
 function updateScreen(work) {
   const request = ++coverRequest;
   const glass = byId('glass');
-  const screen = byId('screen');
   const url = coverUrl(work);
-  screen.style.backgroundImage = '';
+  crtScreen.style.backgroundImage = '';
   function setState(state, label) {
     glass.dataset.cover = state;
     renderBootPercent();
@@ -620,7 +642,7 @@ function updateScreen(work) {
   const image = new Image();
   image.onload = () => {
     if (request !== coverRequest) return;
-    screen.style.backgroundImage = `url("${url}")`;
+    crtScreen.style.backgroundImage = `url("${url}")`;
     setState('ready', '项目封面');
   };
   image.onerror = () => {
@@ -641,6 +663,7 @@ function selectWork(work, button) {
   byId('flightFront').src = byId('mountedCart').src = assetUrl(work.front);
   byId('screenTitle').textContent = work.title;
   byId('screenType').textContent = work.group;
+  crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
   readerButtons.forEach((mini, i) => {
     mini.setAttribute('aria-pressed', String(works[i] === work));
@@ -652,14 +675,13 @@ async function insert(work, button) {
   if ((phase !== 'shelf' && !replacing) || button.disabled || shelf.inert || (radio ? wallShelf.inert : collection.inert)) return;
   const id = ++session;
   const mounted = byId('mountedCart');
-  const screen = byId('screen');
   if (replacing) {
     setPhase('inserting');
-    enter.hidden = mounted.hidden = true;
-    screen.classList.remove('lit');
+    mounted.hidden = true;
+    crtScreen.classList.remove('lit');
     flight.hidden = reduced.matches;
     announce(`正在更换为${workName(work)}`);
-    await runCartridge(0, id, Math.min(cartridgeTime, 380));
+    await runCartridge(0, id, Math.min(cartridgeTime, 280));
     if (id !== session) return;
   } else {
     shelf.classList.add('in-view');
@@ -673,9 +695,8 @@ async function insert(work, button) {
   selectWork(work, button);
   if (radioTheme()) alignShelfCard(button);
   flight.hidden = reduced.matches;
-  stage.hidden = eject.hidden = false;
+  stage.hidden = false;
   setPhase('inserting');
-  eject.focus({ preventScroll:true });
   announce(`正在插入${workName(work)}`);
   buildTracks();
   await runCartridge(totalMs, id);
@@ -684,33 +705,21 @@ async function insert(work, button) {
   flight.hidden = true;
   renderBootPercent();
   if (!reduced.matches && crtGlass.dataset.cover !== 'unavailable') {
-    await new Promise(resolve => setTimeout(resolve, 180));
+    await new Promise(resolve => setTimeout(resolve, 120));
     if (id !== session) return;
   }
-  screen.classList.add('lit');
+  crtScreen.classList.add('lit');
   setPhase('ready');
-  enter.hidden = false;
-  enter.focus({ preventScroll:true });
-  if (radioTheme()) {
-    enter.textContent = '查看作品';
-    announce(`${work.title}已插入，可以查看作品或更换卡带`);
-  } else {
-    enter.textContent = matchMedia('(pointer:coarse)').matches ? '上滑或轻触，进入作品　↑' : '向下滚动，进入作品　↓';
-    announce(`${work.title}已开机，可以滚动或按回车进入作品`);
-  }
+  zoom(1);
 }
 function buildTracks() {
   for (const motion of motions) motion.cancel();
   motions.clear();
   const front = byId('flightFront');
-  // Read both ends of the flight in viewport coordinates before applying the CRT zoom.
-  const activeZoom = camera.style.transform;
-  camera.style.transform = '';
   const bounds = selectedArt.getBoundingClientRect();
   const opening = selected.querySelector('.cart-pocket').getBoundingClientRect().top;
   const socket = byId('slot');
   const slot = socket.getBoundingClientRect();
-  camera.style.transform = activeZoom;
   const pocketOverlap = radioTheme() ? 0 : Math.max(0, bounds.bottom - opening);
   Object.assign(flight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
   const socketStyle = getComputedStyle(socket);
@@ -743,8 +752,8 @@ function buildTracks() {
       atSlot,
     ], flightMs, 'linear');
   } else {
-    track(stage, [{ opacity: 0 }, { opacity: 1 }], 650);
-    track(room, [{ translate: '0 85svh' }, { translate: '0 0' }], 1020, 'cubic-bezier(.2,.75,.2,1)');
+    track(stage, [{ opacity: 0 }, { opacity: 1 }], 460);
+    track(room, [{ translate: '0 85svh' }, { translate: '0 0' }], 730, 'cubic-bezier(.2,.75,.2,1)');
     track(front, [{ opacity: 0 }, { opacity: 0, offset: .34 }, { opacity: 1, offset: .85 }, { opacity: 1 }], flightMs);
     track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0, offset: .85 }, { opacity: 0 }], flightMs);
     track(flight, [
@@ -760,98 +769,125 @@ function buildTracks() {
     { transform:move(dx,dy+bounds.height*scale*seatedPercent/100,scale),clipPath:`inset(0 0 ${seatedPercent}% 0)` }
   ], seatMs, 'ease-in-out', flightMs);
 }
-// Leave enough overscan for both the rounded CRT corners and the bezel stickers.
-const glassOverscan = 1.25;
-const glassHandoff = .74;
-function drawZoom(amount = progress, source) {
-  if (!source) {
-    camera.style.transform = '';
-    source = crtGlass.getBoundingClientRect();
-  }
-  const { width, height } = source;
-  if (!width || !height) return;
-  const cx = source.x + width / 2;
-  const cy = source.y + height / 2;
-  const scrollY = radioTheme() ? stage.scrollTop : 0;
-  const scale = (Math.max(innerWidth/width, innerHeight/height) * glassOverscan) ** amount;
-  const x = (1 - scale) * cx + (innerWidth / 2 - cx) * amount;
-  const y = (1 - scale) * (cy + scrollY) + (innerHeight / 2 - cy) * amount;
-  camera.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-  return scale;
+const recapEntryMs = 390;
+const interpolate = (from, to, amount) => from + (to - from) * amount;
+function recapEase(value, start, end) {
+  const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
 }
-let sharedZoom;
-function measureSharedZoom() {
-  camera.style.transform = '';
-  const source = byId('glass').getBoundingClientRect();
+let recapEntry;
+function measureRecapEntry() {
   theater.hidden = false;
   theater.inert = true;
-  theater.style.transform = '';
-  theater.style.height = '';
+  siteHeader.style.setProperty('--recap-header-start', getComputedStyle(siteHeader).color);
+  theater.dataset.recapEntry = 'fade';
   prepareReader();
   const index = cartridgeButtons.indexOf(selected);
-  const page = reader.children[index].firstElementChild;
-  const cover = page.querySelector('img');
-  cover.loading = 'eager';
-  const theaterTop = theater.offsetTop;
-  // A wide display can show a crop from below the fold of the full-size page.
-  theater.style.height = `${Math.max(innerHeight - theaterTop, reader.offsetTop + page.offsetHeight)}px`;
   jumpToRecap(index);
-  const dest = cover.getBoundingClientRect();
-  const coverScale = Math.max(source.width / dest.width, source.height / dest.height);
-  sharedZoom = { source, coverScale, centerX: dest.x + dest.width/2, centerY: dest.y - theaterTop + dest.height/2, theaterTop };
+  const article = reader.children[index];
+  const cover = article.querySelector('.chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
+  const image = cover?.matches('img') ? cover : cover?.querySelector('img[loading="lazy"]');
+  if (image) image.loading = 'eager';
+  const source = crtGlass.getBoundingClientRect();
+  const landing = cover?.getBoundingClientRect();
+  recapEntry = {};
+  if (reduced.matches || !landing || !source.width || !source.height ||
+      source.width > landing.width || source.height > landing.height ||
+      source.bottom <= theater.getBoundingClientRect().top || source.top >= innerHeight) return;
+
+  const glassStyle = getComputedStyle(crtGlass);
+  const radii = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => {
+    const [horizontal, vertical = horizontal] = glassStyle[`border${corner}Radius`].split(' ');
+    const pixels = (value, size) => parseFloat(value) * (value.endsWith('%') ? size / 100 : 1);
+    return [pixels(horizontal, source.width), pixels(vertical, source.height)];
+  });
+  cover.classList.add('recap-entry-cover');
+  theater.dataset.recapEntry = 'cover';
+  recapEntry = { cover, source, landing, radii };
 }
-function paintSharedZoom() {
-  if (!sharedZoom) measureSharedZoom();
-  const { source, coverScale, centerX, centerY, theaterTop } = sharedZoom;
-  const approach = Math.min(1, progress / glassHandoff);
-  const cameraScale = drawZoom(approach * (2 - approach), source);
-  byId('screen').style.setProperty('--screen-label', Math.max(0, 1 - approach * 1.7));
-  enter.style.opacity = Math.max(0, 1 - approach * 2);
-  if (progress <= glassHandoff) {
-    // Only the live CRT is painted while its physical surround is visible.
-    theater.style.opacity = '0';
+function paintRecapEntry() {
+  if (!recapEntry) measureRecapEntry();
+  const { cover, source, landing, radii } = recapEntry;
+  const reveal = cover ? recapEase(progress, .46, .98) : recapEase(progress, 0, 1);
+  const surroundings = `${reveal * 100}%`;
+  siteHeader.style.setProperty('--recap-surroundings', surroundings);
+  crtScreen.style.setProperty('--screen-label', 1 - recapEase(progress, 0, .3));
+  if (!cover) {
+    theater.style.opacity = reveal;
     return;
   }
-  const reveal = (progress - glassHandoff) / (1 - glassHandoff);
-  const rest = 1 - reveal * reveal * (3 - 2 * reveal);
-  const scale = (coverScale * cameraScale) ** rest;
-  // Match the full-bleed cover exactly before settling into the reader layout.
-  const x = rest * (innerWidth / 2 - centerX * scale);
-  const y = rest * (innerHeight / 2 - theaterTop - centerY * scale);
-  theater.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-  theater.style.opacity = Math.min(1, reveal * 7);
+
+  // Keep the cover at its native aspect ratio while its visible edges expand to the reader.
+  const amount = recapEase(progress, .10, .90);
+  const width = interpolate(source.width, landing.width, amount);
+  const height = interpolate(source.height, landing.height, amount);
+  const scale = Math.max(width / landing.width, height / landing.height);
+  const clipX = Math.max(0, (landing.width - width / scale) / 2);
+  const clipY = Math.max(0, (landing.height - height / scale) / 2);
+  const x = interpolate(source.left, landing.left, amount) - landing.left - clipX * scale;
+  const y = interpolate(source.top, landing.top, amount) - landing.top - clipY * scale;
+  const rounding = (1 - amount) / scale;
+  const horizontal = radii.map(([value]) => `${value * rounding}px`).join(' ');
+  const vertical = radii.map(([, value]) => `${value * rounding}px`).join(' ');
+  cover.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  cover.style.clipPath = `inset(${clipY}px ${clipX}px round ${horizontal} / ${vertical})`;
+  cover.style.opacity = recapEase(progress, 0, .24);
+  theater.style.setProperty('--recap-surroundings', surroundings);
 }
-function clearSharedZoom() {
-  sharedZoom = null;
-  for (const property of ['transform', 'opacity', 'height']) theater.style.removeProperty(property);
-  byId('screen').style.removeProperty('--screen-label');
-  enter.style.opacity = '';
+function clearRecapEntry() {
+  const cover = recapEntry?.cover;
+  if (cover) {
+    cover.classList.remove('recap-entry-cover');
+    for (const property of ['transform', 'clip-path', 'opacity']) cover.style.removeProperty(property);
+  }
+  recapEntry = null;
+  theater.removeAttribute('data-recap-entry');
+  theater.style.removeProperty('--recap-surroundings');
+  theater.style.removeProperty('opacity');
+  siteHeader.style.removeProperty('--recap-surroundings');
+  siteHeader.style.removeProperty('--recap-header-start');
+  crtScreen.style.removeProperty('--screen-label');
   theater.inert = false;
 }
-function zoomTick() {
-  if (phase !== 'ready') return;
-  progress += (target-progress)*(reduced.matches ? 1 : .17);
-  if(Math.abs(target-progress)<.001) progress=target;
+function refreshRecapEntry() {
+  if (!recapEntry) return;
+  clearRecapEntry();
+  paintRecapEntry();
+}
+function updateRecapProgress() {
   syncShelfControls();
-  paintSharedZoom();
   if (progress === 0) {
     theater.hidden = true;
-    clearSharedZoom();
-  } else if (progress===1) {
-    clearSharedZoom();
-    setPhase('viewing'); enter.hidden=true; theater.hidden=false;
+    clearRecapEntry();
+  } else if (progress === 1) {
+    prepareReader();
+    clearRecapEntry();
+    setPhase('viewing');
+    theater.hidden = false;
     aiPage.hidden = false;
-    reader.scrollTop = 0;
-    jumpToRecap(cartridgeButtons.indexOf(selected));
-    reader.focus({ preventScroll:true });
+    const index = cartridgeButtons.indexOf(selected);
+    announce(`正在查看${workName(works[index])}`);
+    jumpToRecap(index);
+    reader.focus({ preventScroll: true });
     renderStory();
-  } else if(progress!==target) animationFrame=requestAnimationFrame(zoomTick);
+  } else {
+    paintRecapEntry();
+  }
 }
 function zoom(next) {
   if (phase !== 'ready') return;
-  target=Math.min(1,Math.max(0,next));
+  target = Math.min(1, Math.max(0, next));
   cancelAnimationFrame(animationFrame);
-  animationFrame=requestAnimationFrame(zoomTick);
+  const from = progress;
+  const start = performance.now();
+  const duration = recapEntryMs * Math.abs(target - from);
+  function tick(now) {
+    const elapsed = reduced.matches || !duration ? 1 : Math.min(1, Math.max(0, (now - start) / duration));
+    progress = elapsed === 1 ? target : interpolate(from, target, elapsed);
+    updateRecapProgress();
+    if (elapsed < 1) animationFrame = requestAnimationFrame(tick);
+  }
+  animationFrame = requestAnimationFrame(tick);
 }
 // Fade the native reader over a stationary room, keeping its scroll position intact.
 let readerFade;
@@ -859,18 +895,16 @@ async function leaveReader() {
   setPhase('leaving-reader');
   hidePreview();
   theater.inert = true;
-  eject.hidden = true;
   progress = target = 0;
-  camera.style.transform = '';
   if (!reduced.matches) {
-    readerFade = theater.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' });
+    readerFade = theater.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'both' });
     try { await readerFade.finished; } catch { return false; }
     readerFade.cancel();
     readerFade = null;
   }
   theater.hidden = true;
   aiPage.hidden = true;
-  clearSharedZoom();
+  clearRecapEntry();
   return true;
 }
 async function reset() {
@@ -881,18 +915,17 @@ async function reset() {
   hidePreview();
   setPhase('returning');
   cancelAnimationFrame(animationFrame);
-  eject.hidden = enter.hidden = true;
-  if (!sharedZoom) theater.hidden = true;
-  await tween(560 * zoomFrom, t => {
-    if (id !== session) return;
-    progress = zoomFrom * (1 - t*t*(3-2*t));
-    if (sharedZoom) paintSharedZoom();
-    else drawZoom();
-  });
+  if (recapEntry) {
+    await tween(recapEntryMs * zoomFrom, t => {
+      if (id !== session) return;
+      progress = interpolate(zoomFrom, 0, t);
+      paintRecapEntry();
+    });
+  }
   if (id !== session) return;
   theater.hidden = true;
-  clearSharedZoom();
-  byId('screen').classList.remove('lit');
+  clearRecapEntry();
+  crtScreen.classList.remove('lit');
   flight.hidden = reduced.matches;
   byId('mountedCart').hidden = true;
   alignShelfCard(selected);
@@ -911,7 +944,7 @@ function closeRecap() {
   cancelAnimationFrame(animationFrame);
   readerFade?.cancel();
   readerFade = null;
-  clearSharedZoom();
+  clearRecapEntry();
   theater.scrollTop = 0;
   aiPage.hidden = true;
   aiMotionNotes.hidden = true;
@@ -919,14 +952,14 @@ function closeRecap() {
   siteHeader.classList.remove('over-ai');
   for (const motion of motions) motion.cancel();
   motions.clear();
-  byId('screen').classList.remove('lit');
+  crtScreen.classList.remove('lit');
   byId('mountedCart').hidden = true;
   delete crtGlass.dataset.cover;
   delete crtGlass.dataset.bootLabel;
   crtGlass.style.removeProperty('--boot-frame');
   crtGlass.setAttribute('aria-label', '电脑待机');
-  camera.style.transform=''; progress=target=0;
-  flight.hidden=enter.hidden=eject.hidden=theater.hidden=true;
+  progress = target = 0;
+  flight.hidden = theater.hidden = true;
   stage.hidden = !radioTheme();
   setPhase('shelf');
   shelf.inert = false;
@@ -936,13 +969,7 @@ function closeRecap() {
   alignShelfCard(selected);
   renderStory();
 }
-function continueToAI() {
-  if (phase !== 'viewing') return;
-  hidePreview();
-  theater.scrollTo({ top: aiPage.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth' });
-  aiPage.focus({ preventScroll: true });
-}
-enter.onclick=()=>zoom(1); eject.onclick=reset;
+crtScreen.onclick = () => zoom(1);
 const pages = byId('pages');
 const intro = byId('intro');
 const aiPage = byId('ai');
@@ -953,13 +980,17 @@ const storyProps = [...intro.querySelectorAll('.story-props img')];
 intro.style.setProperty('--beats', lines.length);
 const siteHeader = byId('site-header');
 let currentLine = -1;
+let displayedStoryLine = lines[0];
+let storyFade = null;
 
 const resumeDialog = byId('resume-dialog');
+const aiPreview = byId('ai-preview');
+const readerModalIsOpen = () => resumeDialog.open || aiPreview.open;
 let resumeTrigger;
-const storyInterval = 2700;
+const storyInterval = 2100;
 let autoplay = !reduced.matches;
 let storyTimer;
-const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 2300,
+const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && phase === 'shelf',
   onArrive: () => {
     history.replaceState(null, '', '#projects');
@@ -1096,13 +1127,35 @@ for (const line of lines) {
       for (const char of token) {
         const glyph = document.createElement('span');
         glyph.className = 'story-char';
-        glyph.style.setProperty('--delay', `${order++ * 17}ms`);
+      glyph.style.setProperty('--delay', `${order++ * 12}ms`);
         glyph.textContent = char;
         destination.append(glyph);
       }
     }
   }
   line.replaceChildren(plain, visible);
+}
+function showStoryLine(index, animate) {
+  const next = lines[index];
+  if (!animate) {
+    storyFade?.cancel();
+    storyFade = null;
+    if (displayedStoryLine === next) return;
+    displayedStoryLine.hidden = true;
+    next.hidden = false;
+    displayedStoryLine = next;
+    return;
+  }
+  if (displayedStoryLine === next || storyFade) return;
+  const fade = displayedStoryLine.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 105, easing: 'ease-in-out', fill: 'forwards',
+  });
+  storyFade = fade;
+  fade.onfinish = () => {
+    if (storyFade !== fade) return;
+    showStoryLine(currentLine, false);
+    doorStory.render(currentLine);
+  };
 }
 function renderStory() {
   const travel = Math.max(1, intro.offsetHeight - pages.clientHeight);
@@ -1116,11 +1169,10 @@ function renderStory() {
     if (active) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
   }
-  if (next !== currentLine) {
-    if (currentLine >= 0) lines[currentLine].hidden = true;
-    lines[next].hidden = false;
-    if (doorStory.enabled()) syncRadioCursor(next);
-  }
+  const fadeCopy = doorStory.enabled() && !reduced.matches && !onShelf && !inAI
+    && !document.body.dataset.radioReturn && !intro.hasAttribute('data-exiting');
+  if (next !== currentLine || (storyFade && !fadeCopy)) showStoryLine(next, fadeCopy && currentLine >= 0);
+  if (next !== currentLine && doorStory.enabled()) syncRadioCursor(next);
   doorStory.render(next);
   scheduleStory();
   if (next === currentLine) return;
@@ -1176,12 +1228,11 @@ themeOptions.addEventListener('click', event => {
   doorStory.reset();
   const wasOnShelf = shelfIsOpen();
   applyTheme(option.dataset.theme);
-  layoutAiRibbon();
   placeComputerRoom();
   if (wasOnShelf) pages.scrollTop = shelf.offsetTop;
   if (phase !== 'shelf') {
     buildTracks();
-    drawZoom();
+    refreshRecapEntry();
   }
   doorStory.positionChanged();
   renderStory();
@@ -1202,269 +1253,193 @@ document.addEventListener('keydown', event => {
   showThemeOptions(false);
   event.stopPropagation();
 });
-const aiCover = byId('ai-cover');
-const aiReelStage = byId('ai-reel-stage');
-const aiStrip = byId('ai-strip');
-const aiTickets = [...aiStrip.children];
-const aiTicketChoices = [...aiCover.querySelectorAll('[data-ai-ticket]')];
-const aiTicketNames = aiTickets.map(ticket => ticket.querySelector('strong').textContent.trim());
-const ticketPositions = ['center', 'right', 'left'];
-const aiTicketCount = aiTickets.length;
-let selectedAiTicket = 0;
-let renderedAiPosition = -1;
+const siteModeSwitch = byId('nav-ai-mode');
+const siteModeLabel = siteModeSwitch.querySelector('.ai-mode-label');
+function applySiteMode(mode) {
+  const overtime = mode === 'overtime';
+  document.documentElement.dataset.siteMode = mode;
+  siteModeSwitch.setAttribute('aria-checked', String(overtime));
+  siteModeLabel.textContent = overtime ? '加班中' : '上班';
+  syncThemeColor();
+}
+applySiteMode(document.documentElement.dataset.siteMode);
+siteModeSwitch.onclick = () => {
+  const next = document.documentElement.dataset.siteMode === 'overtime' ? 'work' : 'overtime';
+  hideAiSpotlight();
+  applySiteMode(next);
+  aiCardIntroPlayed = false;
+  playAiCardIntro();
+  try { localStorage.setItem(siteModeKey, next); } catch {}
+};
 
-function aiReelTravel() {
-  return aiCover.offsetHeight - aiReelStage.offsetHeight;
+const aiShowcase = byId('ai-showcase');
+const aiSpotlight = aiShowcase.querySelector('.ai-showcase-spotlight');
+const aiCardGallery = aiShowcase.querySelector('.ai-showcase-cards');
+const aiShowcaseCards = [...aiShowcase.querySelectorAll('.ai-showcase-card')];
+const aiCardIntroThreshold = .72;
+const aiCardExitThreshold = .22;
+const aiCardIntroDuration = 1380;
+let aiCardsInView = false;
+let aiCardIntroPlayed = false;
+let aiCardIntroFrame = 0;
+let aiSpotlitCard = null;
+new IntersectionObserver(([entry]) => {
+  aiCardsInView = entry.intersectionRatio >= aiCardIntroThreshold;
+  if (entry.intersectionRatio < aiCardExitThreshold) aiCardIntroPlayed = false;
+  if (aiCardsInView) playAiCardIntro();
+  else if (aiCardIntroFrame) hideAiSpotlight();
+}, { root: theater, threshold: [aiCardExitThreshold, aiCardIntroThreshold] }).observe(aiCardGallery);
+
+function setAiSpotlitCard(card) {
+  if (card === aiSpotlitCard) return;
+  aiSpotlitCard?.classList.remove('is-spotlit');
+  card?.classList.add('is-spotlit');
+  aiSpotlitCard = card;
+}
+function showAiSpotlight(x, y, card) {
+  aiSpotlight.style.setProperty('--ai-spot-x', `${x}px`);
+  aiSpotlight.style.setProperty('--ai-spot-y', `${y}px`);
+  aiShowcase.classList.add('has-spotlight');
+  setAiSpotlitCard(card);
+}
+function hideAiSpotlight() {
+  cancelAnimationFrame(aiCardIntroFrame);
+  aiCardIntroFrame = 0;
+  aiShowcase.classList.remove('has-spotlight');
+  setAiSpotlitCard(null);
 }
 
-function renderAiReel() {
-  const travel = aiReelTravel();
-  if (travel <= 0) return;
-  const progress = Math.min(1, Math.max(0, (theater.scrollTop - aiCover.offsetTop) / travel));
-  const position = progress * (aiTicketCount - 1);
-  const nearest = Math.round(position);
-  const displayPosition = reduced.matches ? nearest : position;
-  if (displayPosition === renderedAiPosition) return;
-  renderedAiPosition = displayPosition;
-  const selectionChanged = nearest !== selectedAiTicket;
-  selectedAiTicket = nearest;
-
-  aiTickets.forEach((ticket, index) => {
-    const centerDistance = index - displayPosition;
-    const halfLoop = aiTicketCount / 2;
-    // The rear face of the loop wraps beyond the visible ends of the foreground.
-    const offset = (centerDistance + halfLoop + aiTicketCount) % aiTicketCount - halfLoop;
-    const depth = Math.min(1, Math.abs(offset));
-    const edgeOpacity = Math.min(1, (halfLoop - Math.abs(offset)) / .34);
-    const mobileOffset = offset * (.22 + .78 * depth ** 4);
-    ticket.style.setProperty('--ticket-offset', offset.toFixed(4));
-    ticket.style.setProperty('--ticket-mobile-offset', mobileOffset.toFixed(4));
-    ticket.style.setProperty('--ticket-depth', depth.toFixed(4));
-    ticket.style.setProperty('--ticket-stack', String(Math.round((halfLoop - Math.abs(offset)) * 70) + 1));
-    ticket.style.opacity = edgeOpacity.toFixed(3);
-    ticket.style.pointerEvents = edgeOpacity > .25 ? '' : 'none';
-    if (!selectionChanged) return;
-    const slot = (index - nearest + aiTicketCount) % aiTicketCount;
-    ticket.dataset.position = ticketPositions[slot];
-    aiTicketChoices[index].setAttribute('aria-pressed', String(slot === 0));
-  });
-  drawAiRibbon(displayPosition);
-}
-
-function selectAiTicket(index) {
-  const target = (index + aiTicketCount) % aiTicketCount;
-  const top = aiCover.offsetTop + aiReelTravel() * target / (aiTicketCount - 1);
-  theater.scrollTo({ top, behavior: 'instant' });
-  renderAiReel();
-  return target;
-}
-
-function stepAiTicket(direction) {
-  const target = selectAiTicket(selectedAiTicket + direction);
-  announce(aiTicketNames[target]);
-}
-
-byId('ai-prev').onclick = () => stepAiTicket(-1);
-byId('ai-next').onclick = () => stepAiTicket(1);
-aiTicketChoices.forEach((choice, index) => {
-  choice.onclick = () => selectAiTicket(index);
-});
-aiStrip.addEventListener('focusin', event => {
-  const index = aiTickets.indexOf(event.target);
-  if (index >= 0 && event.target.matches(':focus-visible')) selectAiTicket(index);
-});
-aiStrip.addEventListener('click', event => {
-  const ticket = event.target.closest('a');
-  if (!ticket || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  goToSection(ticket.hash);
-});
-aiStrip.addEventListener('wheel', event => {
-  if (event.ctrlKey || resumeDialog.open) return;
-  const { deltaX, deltaY } = event;
-  const horizontal = event.shiftKey ? deltaX || deltaY : Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : 0;
-  const start = aiCover.offsetTop;
-  const end = start + aiReelTravel();
-  if (!horizontal || theater.scrollTop < start - 1 || theater.scrollTop > end + 1) return;
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? theater.clientHeight : 1;
-  event.preventDefault();
-  theater.scrollTop = Math.max(start, Math.min(end, theater.scrollTop + horizontal * unit));
-}, { passive: false });
-aiCover.addEventListener('keydown', event => {
-  const stops = { ArrowLeft: selectedAiTicket - 1, ArrowRight: selectedAiTicket + 1, Home: 0, End: aiTicketCount - 1 };
-  if (!Object.hasOwn(stops, event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
-  event.preventDefault();
-  selectAiTicket(stops[event.key]);
-  if (aiStrip.contains(event.target)) aiTickets[selectedAiTicket].focus({ preventScroll: true });
-  else if (event.target.hasAttribute('data-ai-ticket')) aiTicketChoices[selectedAiTicket].focus({ preventScroll: true });
-  else announce(aiTicketNames[selectedAiTicket]);
-});
-
-let aiSwipe = null;
-aiStrip.addEventListener('touchstart', event => {
-  const touch = event.touches[0];
-  aiSwipe = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-}, { passive: true });
-aiStrip.addEventListener('touchend', event => {
-  if (!aiSwipe) return;
-  const touch = event.changedTouches[0];
-  const x = touch.clientX - aiSwipe.x;
-  const y = touch.clientY - aiSwipe.y;
-  aiSwipe = null;
-  if (Math.abs(x) < 38 || Math.abs(x) < 1.5 * Math.abs(y)) return;
-  if (event.cancelable) event.preventDefault();
-  stepAiTicket(x < 0 ? 1 : -1);
-}, { passive: false });
-aiStrip.addEventListener('touchcancel', () => { aiSwipe = null; }, { passive: true });
-
-const aiRibbon = aiCover.querySelector('.ai-ribbon');
-const aiRibbonPaint = aiRibbon.getContext('2d');
-const aiTicketImages = aiTickets.map(ticket => ticket.querySelector('img'));
-const aiRibbonBends = [
-  {
-    upper: [[.065, 1.11], [.19, .82], [.34, .63], [.63, .53]],
-    lower: [[.135, 1.18], [.27, .94], [.38, .72], [.65, .57]],
-    offset: 2,
-    shade: .17,
-  },
-  {
-    upper: [[.28, .36], [.43, .24], [.70, .29], [.86, -.15]],
-    lower: [[.30, .40], [.51, .37], [.73, .42], [.93, -.06]],
-    offset: 1,
-    shade: .10,
-  },
-];
-
-let aiRibbonLayout;
-
-function miniatureAiTicket(image, index, palette) {
-  const tile = document.createElement('canvas');
-  tile.width = 256;
-  tile.height = 132;
-  const paint = tile.getContext('2d');
-  paint.fillStyle = palette.paper;
-  paint.fillRect(0, 0, tile.width, tile.height);
-  paint.strokeStyle = palette.line;
-  paint.lineWidth = 2.2;
-  paint.strokeRect(5, 5, 246, 122);
-  paint.fillStyle = palette.line;
-  paint.fillRect(12, 14, 100, 104);
-  if (image.naturalWidth) {
-    const cropWidth = Math.min(image.naturalWidth, image.naturalHeight * 100 / 104);
-    const cropHeight = cropWidth * 104 / 100;
-    paint.drawImage(image, (image.naturalWidth - cropWidth) * .58, (image.naturalHeight - cropHeight) / 2,
-      cropWidth, cropHeight, 12, 14, 100, 104);
-  }
-  paint.strokeRect(12, 14, 100, 104);
-  paint.setLineDash([3, 3]);
-  paint.beginPath();
-  paint.moveTo(197, 9);
-  paint.lineTo(197, 123);
-  paint.stroke();
-  paint.fillStyle = palette.ink;
-  paint.font = 'bold 21px sans-serif';
-  paint.fillText(aiTicketNames[index].split(' ')[0], 121, 38, 67);
-  paint.font = 'bold 25px sans-serif';
-  paint.fillText(String(index + 1).padStart(2, '0'), 207, 52);
-  for (let x = 204; x < 242; x += 4) paint.fillRect(x, 62, x % 3 === 0 ? 2 : 1, 30);
-  paint.fillStyle = palette.accent;
-  paint.fillRect(121, 92, 45, 15);
-  return tile;
-}
-
-function pointOnAiBend([start, lead, trail, end], t) {
-  const u = 1 - t;
-  return start.map((coordinate, axis) => u ** 3 * coordinate
-    + 3 * u * u * t * lead[axis] + 3 * u * t * t * trail[axis] + t ** 3 * end[axis]);
-}
-
-function layoutAiRibbon() {
-  const width = aiRibbon.clientWidth;
-  const height = aiRibbon.clientHeight;
-  if (!width || !height || !aiRibbonPaint) return;
-  const scale = Math.min(devicePixelRatio || 1, 1.5);
-  aiRibbon.width = Math.ceil(width * scale);
-  aiRibbon.height = Math.ceil(height * scale);
-  const style = getComputedStyle(aiReelStage);
-  const palette = {
-    paper: style.getPropertyValue('--ticket-stock').trim(),
-    ink: style.getPropertyValue('--ticket-ink').trim(),
-    line: style.getPropertyValue('--ticket-line').trim(),
-    accent: style.getPropertyValue('--ticket-accent').trim(),
-    backdrop: style.getPropertyValue('--ai-background').trim(),
+function playAiCardIntro() {
+  if (aiCardIntroPlayed || !aiCardsInView || reduced.matches || document.hidden
+    || document.documentElement.dataset.siteMode !== 'overtime') return;
+  const { left, right } = aiShowcase.getBoundingClientRect();
+  const bounds = aiShowcaseCards.map(card => card.getBoundingClientRect())
+    .filter(box => box.right > left && box.left < right);
+  if (!bounds.length) return;
+  aiCardIntroPlayed = true;
+  const path = bounds.map(box => ({
+    x: (Math.max(box.left, left) + Math.min(box.right, right)) / 2,
+    y: box.top + box.height / 2,
+  }));
+  path.unshift({ x: Math.max(bounds[0].left - 20, left), y: path[0].y });
+  path.push({ x: Math.min(bounds.at(-1).right + 20, right), y: path.at(-1).y });
+  const startScrollTop = theater.scrollTop;
+  let startTime;
+  const animate = now => {
+    startTime ??= now;
+    const progress = (now - startTime) / aiCardIntroDuration;
+    if (progress >= 1) {
+      hideAiSpotlight();
+      return;
+    }
+    const position = progress * (path.length - 1);
+    const segment = Math.floor(position);
+    const portion = position - segment;
+    const from = path[segment], to = path[segment + 1];
+    const x = from.x + (to.x - from.x) * portion;
+    const y = from.y + (to.y - from.y) * portion + startScrollTop - theater.scrollTop;
+    const card = document.elementFromPoint(x, y)?.closest('.ai-showcase-card') ?? null;
+    showAiSpotlight(x, y, card);
+    aiCardIntroFrame = requestAnimationFrame(animate);
   };
-  const tiles = aiTicketImages.map((image, index) => miniatureAiTicket(image, index, palette));
-  const tileWidth = tiles[0].width;
-  const repeatWidth = tileWidth * tiles.length;
-  const print = document.createElement('canvas');
-  print.width = repeatWidth + tileWidth;
-  print.height = tiles[0].height;
-  const printPaint = print.getContext('2d');
-  [...tiles, tiles[0]].forEach((tile, index) => printPaint.drawImage(tile, index * tileWidth, 0));
-  const columns = 96;
-  const stride = tileWidth * 6 / columns;
-  const bends = aiRibbonBends.map(bend => {
-    const upper = bend.upper.map(([x, y]) => [x * width, y * height]);
-    const lower = bend.lower.map(([x, y]) => [x * width, y * height]);
-    const path = new Path2D();
-    path.moveTo(...upper[0]);
-    path.bezierCurveTo(...upper[1], ...upper[2], ...upper[3]);
-    path.lineTo(...lower[3]);
-    path.bezierCurveTo(...lower[2], ...lower[1], ...lower[0]);
-    path.closePath();
-    const transforms = Array.from({ length: columns }, (_, column) => {
-      const t = column / columns;
-      const [x, y] = pointOnAiBend(upper, t);
-      const [nextX, nextY] = pointOnAiBend(upper, t + 1 / columns);
-      const [bottomX, bottomY] = pointOnAiBend(lower, t);
-      return [
-        scale * (nextX - x) / stride, scale * (nextY - y) / stride,
-        scale * (bottomX - x) / print.height, scale * (bottomY - y) / print.height,
-        scale * x, scale * y,
-      ];
-    });
-    return { path, transforms, offset: bend.offset, shade: bend.shade };
-  });
-  aiRibbonLayout = { width, height, scale, palette, print, tileWidth, repeatWidth, stride, bends };
-  renderAiReel();
-  drawAiRibbon(Math.max(0, renderedAiPosition));
+  aiCardIntroFrame = requestAnimationFrame(animate);
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hideAiSpotlight();
+  else playAiCardIntro();
+});
+reduced.addEventListener('change', () => {
+  if (reduced.matches) hideAiSpotlight();
+  else playAiCardIntro();
+});
 
-function drawAiRibbon(position) {
-  if (!aiRibbonLayout) return;
-  const paint = aiRibbonPaint;
-  const { width, height, scale, palette, print, tileWidth, repeatWidth, stride, bends } = aiRibbonLayout;
-  paint.setTransform(scale, 0, 0, scale, 0, 0);
-  paint.clearRect(0, 0, width, height);
-  for (const { path, transforms, offset, shade } of bends) {
-    paint.save();
-    paint.clip(path);
-    paint.fillStyle = palette.paper;
-    paint.fillRect(0, 0, width, height);
-    // Feed the repeated print through the same curves as the scroll position changes.
-    const shift = (offset + position) * tileWidth;
-    const stripWidth = stride + 2;
-    transforms.forEach((transform, column) => {
-      paint.setTransform(...transform);
-      const sourceX = (column * stride + shift) % repeatWidth;
-      paint.drawImage(print, sourceX, 0, stripWidth, print.height, 0, 0, stripWidth, print.height);
-    });
-    paint.setTransform(scale, 0, 0, scale, 0, 0);
-    paint.globalAlpha = shade;
-    paint.fillStyle = palette.backdrop;
-    paint.fillRect(0, 0, width, height);
-    paint.restore();
-    paint.strokeStyle = palette.line;
-    paint.lineWidth = 1;
-    paint.stroke(path);
+const aiPreviewArt = aiPreview.querySelector('.ai-preview-art');
+const aiPreviewImage = aiPreviewArt.querySelector('img');
+const aiPreviewLink = aiPreview.querySelector('.ai-preview-link');
+function openAiPreview(card) {
+  hideAiSpotlight();
+  const practice = card.dataset.practice ? byId(card.dataset.practice) : null;
+  const artwork = card.querySelector('template')?.content.querySelector('img') || card.querySelector('.ai-showcase-art img');
+  const origin = card.querySelector('.ai-showcase-art').getBoundingClientRect();
+  byId('ai-preview-title').textContent = card.querySelector('.ai-showcase-caption').firstChild.textContent.trim();
+  byId('ai-preview-description').textContent = card.dataset.summary || practice?.querySelector(':scope > p')?.textContent || '';
+  aiPreviewImage.alt = artwork.alt;
+  aiPreviewImage.src = artwork.getAttribute('src');
+  aiPreviewImage.style.setProperty('--ai-preview-ratio', `${artwork.getAttribute('width')} / ${artwork.getAttribute('height')}`);
+  aiPreviewLink.hidden = !practice;
+  if (practice) aiPreviewLink.href = `#${practice.id}`;
+  else aiPreviewLink.removeAttribute('href');
+  card.focus({ preventScroll: true });
+  aiPreview.showModal();
+  aiPreview.scrollTop = 0;
+  if (reduced.matches) return;
+  const frame = aiPreviewArt.getBoundingClientRect();
+  aiPreviewArt.animate([
+    { transform: `translate(${origin.left - frame.left}px, ${origin.top - frame.top}px) scale(${origin.width / frame.width}, ${origin.height / frame.height})` },
+    { transform: 'none' },
+  ], { duration: 360, easing: 'cubic-bezier(.22,.75,.22,1)' });
+}
+aiPreview.addEventListener('close', () => {
+  for (const animation of aiPreviewArt.getAnimations()) animation.cancel();
+});
+aiPreviewLink.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goToSection(aiPreviewLink.hash);
+};
+for (const card of aiShowcaseCards) {
+  card.onclick = () => openAiPreview(card);
+}
+function moveAiSpotlight(event) {
+  if (document.documentElement.dataset.siteMode !== 'overtime' || event.pointerType === 'touch') return;
+  if (aiCardIntroFrame) hideAiSpotlight();
+  showAiSpotlight(event.clientX, event.clientY, event.target.closest('.ai-showcase-card'));
+}
+function leaveAiSpotlight() {
+  if (!aiCardIntroFrame) hideAiSpotlight();
+}
+aiShowcase.addEventListener('pointermove', moveAiSpotlight);
+aiShowcase.addEventListener('pointerleave', leaveAiSpotlight);
+aiShowcase.addEventListener('pointercancel', leaveAiSpotlight);
+aiCardGallery.addEventListener('scroll', hideAiSpotlight, { passive: true });
+window.addEventListener('blur', hideAiSpotlight);
+
+const inviteFinale = byId('contact');
+const aiAnchors = new Set([
+  '#ai', '#contact',
+  ...aiShowcaseCards.filter(card => card.dataset.practice).map(card => `#${card.dataset.practice}`),
+]);
+const aiAnchorRedirects = new Map([
+  ['#ai-cover', '#ai-prototype'],
+  ['#ai-vue', '#ai'],
+  ['#ai-skills', '#ai'],
+]);
+const readerScreens = [aiShowcase, inviteFinale];
+let lastReaderStop = theater.scrollTop;
+function alignReaderScreen() {
+  const previousStop = lastReaderStop;
+  const currentStop = theater.scrollTop;
+  lastReaderStop = currentStop;
+  if (phase !== 'viewing' || aiPage.hidden) return;
+
+  const nearby = Math.min(96, theater.clientHeight * .14);
+  for (const screen of readerScreens) {
+    const top = screen.offsetTop;
+    const distance = Math.abs(top - currentStop);
+    // Align on approach so another small scroll can move away from the screen.
+    if (distance <= 1 || distance > nearby || distance >= Math.abs(top - previousStop)) continue;
+    theater.scrollTo({ top, behavior: reduced.matches ? 'instant' : 'smooth' });
+    return;
   }
 }
-
-new ResizeObserver(layoutAiRibbon).observe(aiRibbon);
-aiTicketImages.forEach(image => image.addEventListener('load', layoutAiRibbon));
-reduced.addEventListener('change', renderAiReel);
-const inviteFinale = byId('contact');
-const aiAnchors = new Set(['#ai', '#contact', ...aiTickets.map(ticket => ticket.hash)]);
+if ('onscrollend' in theater) theater.addEventListener('scrollend', alignReaderScreen);
+else {
+  let readerScrollTimer;
+  theater.addEventListener('scroll', () => {
+    clearTimeout(readerScrollTimer);
+    readerScrollTimer = setTimeout(alignReaderScreen, 160);
+  }, { passive: true });
+}
 const finaleArt = inviteFinale.querySelector('.invite-finale-art');
 const finaleEntranceThreshold = .66;
 new IntersectionObserver(entries => {
@@ -1481,14 +1456,13 @@ function openRecapEnd() {
   selectWork(works[last], card);
   shelf.inert = true;
   collection.inert = false;
-  stage.hidden = eject.hidden = theater.hidden = false;
+  stage.hidden = theater.hidden = false;
   byId('mountedCart').hidden = false;
-  byId('screen').classList.add('lit');
+  crtScreen.classList.add('lit');
   setPhase('viewing');
   cartridgeTime = totalMs;
   buildTracks();
   progress = target = 1;
-  drawZoom();
   prepareReader();
   aiPage.hidden = false;
   theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
@@ -1496,7 +1470,6 @@ function openRecapEnd() {
   announce(`已回到${works[last].title}末尾`);
 }
 function updateReadingChapter() {
-  renderAiReel();
   const inAI = theater.scrollTop >= aiPage.offsetTop - 1;
   if (inAI === document.body.hasAttribute('data-reading-ai')) return;
   document.body.toggleAttribute('data-reading-ai', inAI);
@@ -1510,7 +1483,10 @@ function updateReadingChapter() {
   renderStory();
 }
 function syncSection() {
-  const hash = location.hash;
+  hideAiSpotlight();
+  if (aiPreview.open) aiPreview.close();
+  const hash = aiAnchorRedirects.get(location.hash) ?? location.hash;
+  if (hash !== location.hash) history.replaceState(null, '', hash);
   if (hash === '#about' && phase === 'shelf' && shelfIsOpen() && doorStory.returnHome(() => {
     renderStory();
     intro.focus({ preventScroll: true });
@@ -1528,6 +1504,10 @@ function syncSection() {
       destination.focus({ preventScroll: true });
     }
     updateReadingChapter();
+    if (hash === '#ai') {
+      aiCardIntroPlayed = false;
+      playAiCardIntro();
+    }
   } else {
     if (hash === '#projects' || hash === '#about') pages.scrollTop = hash === '#projects' ? shelf.offsetTop : 0;
   }
@@ -1576,8 +1556,7 @@ function atFirstCover() {
 async function returnToComputer() {
   if (!(await leaveReader())) return;
   setPhase('ready');
-  eject.hidden = enter.hidden = false;
-  enter.focus({ preventScroll: true });
+  crtScreen.focus({ preventScroll: true });
   announce('已返回电脑，卡带 1 仍在机内');
 }
 // A wheel sequence that reached the cover from below must finish there.
@@ -1586,7 +1565,7 @@ let lastWheelTime = -Infinity, coverWheelDistance = null;
 let pendingInsert = false;
 let holdUpwardWheel = false;
 window.addEventListener('wheel', event => {
-  if (resumeDialog.open || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (readerModalIsOpen() || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
   const now = performance.now();
   const freshGesture = now - lastWheelTime > 220;
@@ -1652,7 +1631,7 @@ window.addEventListener('wheel', event => {
   event.preventDefault();
   if (phase !== 'ready') return;
   if (radioTheme() && distance > 0) {
-    if (freshGesture) zoom(1);
+    if (target !== 1) zoom(1);
     return;
   }
   if (distance < 0 && target === 0) {
@@ -1668,10 +1647,10 @@ function zoomFromScroll(delta, pixelsPerZoom) {
   target = Math.min(1, Math.max(0, next));
   cancelAnimationFrame(animationFrame);
   progress = target;
-  zoomTick();
+  updateRecapProgress();
   if (next > 1 && phase === 'viewing') theater.scrollTop += (next - 1) * pixelsPerZoom;
 }
-let lastTouchY = 0, coverTouch = null, shelfTouch = null;
+let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
   const touch = event.touches[0];
   lastTouchY = touch.clientY;
@@ -1680,7 +1659,7 @@ window.addEventListener('touchstart', event => {
   coverTouch = event.touches.length === 1 && atFirstCover() ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });
 window.addEventListener('touchmove', event => {
-  if (event.touches.length !== 1 || resumeDialog.open) return;
+  if (event.touches.length !== 1 || readerModalIsOpen()) return;
   const touch = event.touches[0];
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
@@ -1702,22 +1681,30 @@ window.addEventListener('touchmove', event => {
   if (phase === 'ready' || (phase === 'viewing' && !theater.contains(event.target))) {
     event.preventDefault();
     const distance = lastTouchY - touch.clientY;
-    if (phase === 'ready') zoomFromScroll(distance / 300, 300);
-    else theater.scrollTop += distance;
+    if (phase === 'ready') {
+      touchZoom = true;
+      zoomFromScroll(distance / 300, 300);
+    } else {
+      theater.scrollTop += distance;
+    }
     lastTouchY = touch.clientY;
   }
 }, { passive: false });
-window.addEventListener('touchend', event => {
-  if (coverTouch && atFirstCover() && !resumeDialog.open) {
+function finishTouch(event) {
+  const cancelled = event.type === 'touchcancel';
+  if (!cancelled && coverTouch && atFirstCover() && !readerModalIsOpen()) {
     const touch = event.changedTouches[0];
     const pull = touch.clientY - coverTouch.y;
     if (pull >= 100 && pull > Math.abs(touch.clientX - coverTouch.x)) returnToComputer();
   }
+  if (touchZoom && phase === 'ready') zoom(cancelled || target < .2 ? 0 : 1);
   coverTouch = null;
-}, { passive: true });
-window.addEventListener('touchcancel', () => { coverTouch = null; }, { passive: true });
+  touchZoom = false;
+}
+window.addEventListener('touchend', finishTouch, { passive: true });
+window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
-  if (resumeDialog.open) return;
+  if (readerModalIsOpen()) return;
   if (e.key === 'Escape') {
     if (previewAnchor) hidePreview();
     else reset();
@@ -1727,7 +1714,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();
     zoom(target + (e.key === 'ArrowDown' ? .25 : -.25));
   }
-  if (e.key === 'Enter' && e.target !== eject) {
+  if (e.key === 'Enter') {
     e.preventDefault();
     zoom(1);
   }
@@ -1735,7 +1722,6 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('resize', () => {
   if (phase !== 'shelf') {
     buildTracks();
-    if (sharedZoom) { measureSharedZoom(); paintSharedZoom(); }
-    else drawZoom();
+    refreshRecapEntry();
   }
 });
