@@ -6,14 +6,22 @@
   --display: Impact, 'Arial Narrow', 'Arial Black', sans-serif;
   --ui: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
+:root[data-theme="arcade"] {
+  --ai-background: var(--ink);
+  --ai-glow: #ed397443;
+  --ai-foreground: var(--paper);
+  --ai-control: #44313d;
+  --ai-control-hover: #5b3a4c;
+  --ticket-accent: var(--cyan);
+  --ticket-accent-hover: #a1e5e8;
+}
 body, .story-viewport, #shelf { background: var(--ink); color: var(--paper); }
 #site-header, #site-header.over-shelf, #shelf footer {
   color: var(--paper); border: 0;
 }
-#site-header { z-index: 6; }
 .brand { font: 22px/1 var(--display); letter-spacing: -.015em; }
 .brand i { border: 0; background: var(--cyan); box-shadow: none; border-radius: 0; width: 23px; height: 19px; clip-path: polygon(0 0,48% 0,25% 100%,0 100%,25% 0,60% 0,100% 0,72% 100%,42% 100%,65% 0); }
-#site-header #nav-resume, #copy-invite, #enter {
+#site-header #nav-resume, #copy-invite {
   color: var(--ink); background: var(--cyan); border: 0; border-radius: 1px; font-weight: 800;
 }
 #site-header #nav-resume { --resume-hover-bg: var(--paper); --resume-hover-ink: var(--ink); --resume-shadow: var(--pink); }
@@ -84,8 +92,7 @@ button:focus-visible { outline-color: var(--cyan); }
   border-radius: 2%;
 }
 #screen strong { font: 900 2.1em/1 var(--ui); }
-#eject, #theater, #projectSwitch { background: var(--ink); color: var(--paper); }
-#eject { border-radius: 1px; border: 1px solid var(--paper); }
+#theater, #projectSwitch { background: var(--ink); color: var(--paper); }
 #projectSwitch { border-bottom: 3px solid var(--pink); }
 #projectSwitch button[aria-pressed='true'] { background: var(--cyan); }
 #resume-dialog { border: 4px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink); box-shadow: 8px 8px 0 var(--pink); }

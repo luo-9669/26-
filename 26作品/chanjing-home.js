@@ -1,0 +1,135 @@
+function mountChanjingSteps(root = document) {
+  const flow = root.querySelector('.chanjing-flow');
+  if (!flow || flow.hasAttribute('data-scroll-preview')) return;
+
+  const list = flow.querySelector('.chanjing-steps');
+  const steps = Array.from(list.children);
+  const preview = document.createElement('div');
+  preview.className = 'chanjing-step-preview';
+  preview.setAttribute('aria-hidden', 'true');
+
+  const visuals = steps.map((step, index) => {
+    const visual = step.querySelector('.chanjing-step-visual').cloneNode(true);
+    visual.hidden = index !== 0;
+    visual.querySelector('img').loading = 'eager';
+    return visual;
+  });
+  preview.append(...visuals);
+  list.before(preview);
+  flow.setAttribute('data-scroll-preview', '');
+
+  const theater = flow.closest('#theater');
+  const scrollContainer = theater ?? window;
+  let active = 0;
+  let frame;
+
+  function updatePreview() {
+    frame = undefined;
+    if (!preview.getClientRects().length) return;
+
+    const viewport = theater?.getBoundingClientRect();
+    const activationY = (viewport?.top ?? 0) + (viewport?.height ?? window.innerHeight) * .36;
+    const next = Math.max(0, steps.findLastIndex(step => step.getBoundingClientRect().top <= activationY));
+    if (next === active) return;
+
+    visuals[active].hidden = true;
+    visuals[next].hidden = false;
+    active = next;
+  }
+
+  function queueUpdate() {
+    frame ??= requestAnimationFrame(updatePreview);
+  }
+
+  scrollContainer.addEventListener('scroll', queueUpdate, { passive: true });
+  window.addEventListener('resize', queueUpdate);
+  new ResizeObserver(queueUpdate).observe(flow);
+  queueUpdate();
+}
+
+function mountChanjingResult(root = document) {
+  const result = root.querySelector('.chanjing-result-phones');
+  if (!result) return;
+
+  const device = result.querySelector('.chanjing-task-device');
+  const home = device.querySelector('.chanjing-task-home');
+  const trigger = device.querySelector('.chanjing-task-trigger');
+  const overlay = device.querySelector('.chanjing-task-overlay');
+  const close = overlay.querySelector('.chanjing-task-close');
+  const list = overlay.querySelector('.chanjing-task-list');
+  const video = result.querySelector('.chanjing-result-video');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let taskScrollFrame;
+  video.controls = video.hasAttribute('src');
+
+  function stopTaskScroll() {
+    if (taskScrollFrame === undefined) return;
+    cancelAnimationFrame(taskScrollFrame);
+    taskScrollFrame = undefined;
+  }
+
+  function startTaskScroll() {
+    stopTaskScroll();
+    if (reducedMotion.matches) return;
+
+    const startTime = performance.now() + 600;
+    const pixelsPerSecond = 66;
+    let lastPosition = list.scrollTop;
+
+    function advanceTaskScroll(time) {
+      taskScrollFrame = undefined;
+      if (reducedMotion.matches || list.scrollTop !== lastPosition) return;
+
+      const bottom = list.scrollHeight - list.clientHeight;
+      const elapsed = Math.max(0, time - startTime);
+      const position = Math.min(bottom, Math.round(elapsed * pixelsPerSecond / 1000));
+      if (position !== lastPosition) {
+        list.scrollTop = position;
+        lastPosition = list.scrollTop;
+      }
+      if (position < bottom) taskScrollFrame = requestAnimationFrame(advanceTaskScroll);
+    }
+
+    taskScrollFrame = requestAnimationFrame(advanceTaskScroll);
+  }
+
+  function closeSheet(restoreFocus = true) {
+    stopTaskScroll();
+    overlay.hidden = true;
+    home.inert = false;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+
+  trigger.addEventListener('click', () => {
+    device.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    trigger.setAttribute('aria-expanded', 'true');
+    home.inert = true;
+    overlay.hidden = false;
+    list.scrollTop = 0;
+    close.focus({ preventScroll: true });
+    startTaskScroll();
+  });
+  list.addEventListener('wheel', stopTaskScroll, { passive: true });
+  list.addEventListener('pointerdown', stopTaskScroll, { passive: true });
+  list.addEventListener('focusin', stopTaskScroll);
+  close.addEventListener('click', () => closeSheet());
+  overlay.querySelector('.chanjing-task-shade').addEventListener('click', () => closeSheet());
+  overlay.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeSheet();
+  });
+  for (const view of list.querySelectorAll('.chanjing-task-view')) {
+    view.addEventListener('click', () => {
+      closeSheet(false);
+      video.focus({ preventScroll: true });
+      video.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (video.controls) video.play().catch(() => {});
+    });
+  }
+}
+
+mountChanjingSteps();
+mountChanjingResult();

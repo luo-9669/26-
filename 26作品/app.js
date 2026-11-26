@@ -1,19 +1,39 @@
 const assetUrl = path => window.playroomAssets?.[path] ?? path;
-const works = [
-  { key: 'interface', title: 'Jogg 首页改版', type: 'PRODUCT DESIGN', recap: 'home', width: 1200, heights: [1084, 917, 959, 1000, 1234, 1250, 1150, 1100, 1084] },
-  { key: 'engine', title: '移动端视频创作', type: 'MOBILE UX', recap: 'mobile', width: 1200, heights: [1017, 934, 984, 867, 1234, 1184, 1067, 1125, 867] },
-  { key: 'bay', title: '造人流程改版', type: 'INTERACTION DESIGN', recap: 'avatar', width: 1440, heights: [1000, 1320, 1460, 1460, 1680, 1640, 1700, 1140] },
-];
+const groups = window.playroomCaseGroups;
 const byId = id => document.getElementById(id);
 const shelf = byId('shelf'), stage = byId('stage'), room = byId('room');
-const camera = byId('camera'), flight = byId('flight'), reader = byId('recapReader');
-const enter = byId('enter'), eject = byId('eject'), theater = byId('theater');
+const collection = byId('collection'), projectSwitch = byId('projectSwitch');
+const flight = byId('flight'), reader = byId('recapReader');
+const crtScreen = byId('screen'), theater = byId('theater');
+const wallShelf = byId('radio-wall-shelf');
+const roomShade = room.querySelector('.radio-room-shade');
+const radioTheme = () => document.documentElement.dataset.theme === 'radio';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const works = groups.flatMap(group => group.works);
+const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+const cartridgeButtons = [];
+const readerButtons = [];
+const legacyCarts = new Map();
+const rackThemes = [
+  { name: '蝉镜', themes: ['app', 'studio'] },
+  { name: 'Jogg', themes: ['jogg'] },
+  { name: '蝉圈圈', themes: ['circle'] },
+];
 let phase = 'shelf', session = 0, selected, progress = 0, target = 0, animationFrame;
+let selectedArt;
 const motions = new Set();
-function setPhase(next) { document.body.dataset.phase = phase = next; }
+function setPhase(next) {
+  document.body.dataset.phase = phase = next;
+  crtScreen.disabled = next !== 'ready';
+  syncShelfControls();
+}
+function syncShelfControls() {
+  if (phase === 'shelf') return;
+  const canSelectInRoom = radioTheme() && (phase === 'inserting' || (phase === 'ready' && progress === 0));
+  shelf.inert = !canSelectInRoom;
+}
 function announce(text) { byId('status').textContent = text; }
-const flightMs = 1340, seatMs = 350;
+const flightMs = 950, seatMs = 200;
 const totalMs = flightMs + seatMs;
 let cartridgeTime = 0;
 const crtGlass = byId('glass');
@@ -23,8 +43,26 @@ function renderBootPercent() {
   const text = state === 'unavailable' ? '加载失败' : `${percent}%`;
   if (crtGlass.dataset.bootLabel === text) return;
   crtGlass.dataset.bootLabel = text;
-  room.style.setProperty('--digit-x', `${(percent % 10) / 9 * 100}%`);
-  room.style.setProperty('--digit-y', `${Math.floor(percent / 10) * 10}%`);
+  const column = percent % 10;
+  const row = Math.floor(percent / 10);
+  crtGlass.style.setProperty('--boot-frame', `${column * 100 / 9}% ${row * 10}%`);
+}
+
+function placeComputerRoom() {
+  const radio = radioTheme();
+  if (radio) {
+    shelf.append(stage);
+    for (const { cards, buttons } of racks) cards.append(...buttons);
+  } else {
+    byId('pages').after(stage);
+    cartridgeButtons.forEach((button, index) => legacyCarts.get(works[index].theme).append(button));
+  }
+  cartridgeButtons.forEach((button, index) => {
+    const work = works[index];
+    button.querySelector('.cart-art').src = assetUrl(radio ? work.front : work.art);
+  });
+  stage.hidden = !radio && phase === 'shelf';
+  syncShelfControls();
 }
 
 // All tracks share one playhead. Rewinding from an interrupted insertion
@@ -47,9 +85,9 @@ function tween(duration, render) {
     tick(start);
   });
 }
-function runCartridge(to, id) {
+function runCartridge(to, id, duration = Math.abs(to - cartridgeTime)) {
   const from = cartridgeTime;
-  return tween(Math.abs(to-from), t => {
+  return tween(duration, t => {
     if (id !== session) return;
     cartridgeTime = from + (to-from)*t;
     if (to === totalMs) renderBootPercent();
@@ -64,17 +102,16 @@ function positionPreview() {
   const width = projectPreview.offsetWidth;
   const left = Math.max(8, Math.min(anchor.left + (anchor.width - width) / 2, innerWidth - width - 8));
   projectPreview.style.left = `${left}px`;
-  projectPreview.style.top = `${byId('projectSwitch').getBoundingClientRect().bottom + 6}px`;
+  projectPreview.style.top = `${projectSwitch.getBoundingClientRect().bottom + 6}px`;
 }
 function showPreview(work, anchor) {
   previewAnchor = anchor;
   const image = projectPreview.querySelector('img');
   const cover = coverUrl(work);
-  projectPreview.toggleAttribute('data-unavailable', !cover);
+  projectPreview.removeAttribute('data-unavailable');
   image.onerror = () => projectPreview.setAttribute('data-unavailable', '');
-  if (cover) image.src = cover;
-  else image.removeAttribute('src');
-  projectPreview.querySelector('figcaption').textContent = work.title;
+  image.src = cover;
+  projectPreview.querySelector('figcaption').textContent = workName(work);
   projectPreview.hidden = false;
   positionPreview();
 }
@@ -83,80 +120,507 @@ function hidePreview() {
   projectPreview.hidden = true;
 }
 window.addEventListener('resize', positionPreview);
-works.forEach((work, index) => {
-  const button = document.createElement('button');
-  button.className = 'cart';
-  button.setAttribute('aria-label', `插入${work.title}卡带`);
-  button.innerHTML = `<img draggable="false" src="${assetUrl(`assets/${work.key}-cart.png`)}" alt=""><span class="caption"><small>0${index + 1}/</small>${work.title}</span>`;
-  button.onpointerenter = () => button.classList.remove('landed');
-  button.onclick = () => insert(work, button);
-  byId('collection').append(button);
-
-  const mini = document.createElement('button');
-  mini.type = 'button';
-  mini.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(work, mini); };
-  mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
-  mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
-  mini.setAttribute('aria-label', `查看${work.title}`);
-  mini.innerHTML = `<img src="${assetUrl(`assets/${work.key}-front.png`)}" alt="" draggable="false">`;
-  mini.onclick = () => {
-    hidePreview();
-    if (phase !== 'viewing' || selected === button) return;
-    jumpToRecap(index);
-  };
-  byId('projectSwitch').append(mini);
-});
-function coverUrl(work) {
-  return work.recap && work.heights?.length ? assetUrl(`assets/recaps/${work.recap}-1.webp`) : null;
+projectSwitch.addEventListener('scroll', positionPreview, { passive: true });
+function caseElement(tag, className, content) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (content) element.textContent = content;
+  return element;
 }
-function unavailablePage(message) {
-  const panel = document.createElement('div');
-  panel.className = 'recap-unavailable';
-  panel.textContent = message;
-  return panel;
+function cartridgeImage(path) {
+  const image = new Image(261, 168);
+  image.alt = '';
+  image.draggable = false;
+  image.src = assetUrl(path);
+  return image;
+}
+function workName(work) {
+  return `${work.group} · ${work.title}`;
+}
+for (const group of groups) {
+  const section = caseElement('section', 'shelf-group');
+  section.dataset.caseTheme = group.theme;
+  const heading = caseElement('h2', '', group.name);
+  heading.id = `shelf-${group.theme}`;
+  section.setAttribute('aria-labelledby', heading.id);
+  const carts = caseElement('div', 'shelf-carts');
+  legacyCarts.set(group.theme, carts);
+  section.append(heading, carts);
+  collection.append(section);
+
+  for (const [groupIndex, work] of group.works.entries()) {
+    const index = cartridgeButtons.length;
+    const button = caseElement('button', 'cart');
+    button.type = 'button';
+    button.dataset.caseTheme = work.theme;
+    button.setAttribute('aria-label', `插入${workName(work)}卡带`);
+    button.style.setProperty('--arrival-delay', `${index * 36}ms`);
+    const box = caseElement('span', 'cart-box');
+    const pocket = caseElement('span', 'cart-pocket');
+    const art = cartridgeImage(work.art);
+    art.className = 'cart-art';
+    pocket.append(caseElement('span', 'cart-brand', work.group), caseElement('span', 'caption', work.title));
+    box.append(art, pocket);
+    button.append(box);
+    button.onpointerenter = button.onblur = () => button.classList.remove('landed');
+    button.onclick = () => insert(work, button);
+    carts.append(button);
+    cartridgeButtons.push(button);
+
+    const mini = caseElement('button', groupIndex === 0 && index > 0 ? 'project-group-start' : '');
+    mini.type = 'button';
+    mini.setAttribute('aria-label', `查看${workName(work)}`);
+    mini.setAttribute('aria-controls', work.id);
+    mini.setAttribute('aria-pressed', 'false');
+    mini.append(cartridgeImage(work.front));
+    mini.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(work, mini); };
+    mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
+    mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
+    mini.onclick = () => {
+      hidePreview();
+      if (phase === 'viewing') jumpToRecap(index);
+    };
+    projectSwitch.append(mini);
+    readerButtons.push(mini);
+  }
+}
+byId('workCount').textContent = String(works.length).padStart(2, '0');
+
+const racks = rackThemes.map(({ name, themes }) => {
+  const rack = caseElement('div', 'cartridge-rack');
+  const face = caseElement('span', 'rack-face');
+  const label = caseElement('span', 'rack-name', name);
+  const cards = caseElement('div', 'rack-cards');
+  const buttons = cartridgeButtons.filter(button => themes.includes(button.dataset.caseTheme));
+  rack.dataset.caseTheme = themes[0];
+  label.id = `rack-name-${themes[0]}`;
+  rack.setAttribute('role', 'group');
+  rack.setAttribute('aria-labelledby', label.id);
+  face.append(label, caseElement('span', 'rack-count', String(buttons.length)));
+  rack.append(face, cards);
+  wallShelf.append(rack);
+
+  buttons.forEach((button, position) => {
+    button.style.setProperty('--stack-depth', position);
+    button.style.setProperty('--card-layer', buttons.length - position);
+  });
+  return { cards, buttons };
+});
+
+function coverUrl(work) {
+  return assetUrl(work.cover);
+}
+function caseSection({ label, title, body, points = [] }) {
+  const section = caseElement('section', 'case-decision');
+  section.append(
+    caseElement('p', 'case-label', label),
+    caseElement('h3', '', title),
+    caseElement('p', 'case-paragraph', body),
+  );
+  if (points.length) {
+    const list = caseElement('ul', 'case-points');
+    list.append(...points.map(point => caseElement('li', '', point)));
+    section.append(list);
+  }
+  return section;
+}
+
+function caseComparison(workId, { task, competitors, observation, hypothesis, decision, verification }) {
+  const section = caseElement('section', 'case-comparison');
+  const heading = caseElement('h3', '', '同任务竞品对比');
+  heading.id = `${workId}-comparison`;
+  section.setAttribute('aria-labelledby', heading.id);
+  const taskLine = caseElement('p', 'case-comparison-task', task);
+
+  const table = caseElement('table', 'case-comparison-table');
+  table.setAttribute('aria-label', '竞品页面结构、交互和视觉焦点动线');
+  const header = table.createTHead().insertRow();
+  for (const label of ['对比维度', ...competitors.map(({ name }) => name)]) {
+    const cell = caseElement('th', '', label);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [label, field] of [
+    ['页面结构', 'structure'],
+    ['页面交互', 'interaction'],
+    ['视觉焦点动线', 'focus'],
+  ]) {
+    const row = body.insertRow();
+    const cell = caseElement('th', '', label);
+    cell.scope = 'row';
+    row.append(cell);
+    for (const competitor of competitors) {
+      row.append(caseElement('td', '', competitor[field]));
+    }
+  }
+
+  const method = caseElement('p', 'case-comparison-method', '竞品观察依据公开产品页与官方教程。视觉焦点动线按页面层级判断。');
+  const notes = caseElement('dl', 'case-comparison-notes');
+  for (const [label, copy] of [
+    ['观察差异', observation],
+    ['用户假设', hypothesis],
+    ['设计决策', decision],
+    ['拟验证', verification],
+  ]) {
+    notes.append(caseElement('dt', '', label), caseElement('dd', '', copy));
+  }
+
+  const sources = caseElement('ul', 'case-comparison-sources');
+  sources.setAttribute('aria-label', '竞品来源');
+  for (const { label, url } of competitors.flatMap(competitor => competitor.sources)) {
+    const item = caseElement('li');
+    const link = caseElement('a', '', label);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    item.append(link);
+    sources.append(item);
+  }
+  section.append(heading, taskLine, table, method, notes, sources);
+  return section;
+}
+
+function casePrimaryFlow(path, screens) {
+  const flow = caseElement('div', 'case-primary-flow');
+  flow.setAttribute('role', 'group');
+  flow.setAttribute('aria-label', '主要操作路径');
+  flow.tabIndex = 0;
+  flow.addEventListener('wheel', scrollCaseFlow, { passive: false });
+  for (const { key, action } of path) {
+    const { number, title, file, width, height } = screens.get(key);
+    const step = caseElement('div', 'case-flow-step');
+    const frame = caseElement('span', 'case-flow-image');
+    const image = new Image(width, height);
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = assetUrl(file);
+    frame.append(image);
+    const label = caseElement('span', 'case-flow-label');
+    label.append(caseElement('strong', 'case-screen-number', number), document.createTextNode(title));
+    step.append(frame, label);
+    if (action) step.append(caseElement('p', 'case-flow-action', action));
+    flow.append(step);
+  }
+  return flow;
+}
+
+function scrollCaseFlow(event) {
+  const distance = event.deltaY;
+  if (!event.cancelable || event.ctrlKey || event.shiftKey || Math.abs(distance) <= Math.abs(event.deltaX)) return;
+  const flow = event.currentTarget;
+  const limit = flow.scrollWidth - flow.clientWidth;
+  if (limit <= 1 || (distance < 0 ? flow.scrollLeft <= 1 : flow.scrollLeft >= limit - 1)) return;
+
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? flow.clientWidth : 1;
+  event.preventDefault();
+  event.stopPropagation();
+  flow.scrollLeft += distance * unit;
+}
+
+const caseDemoObserver = new IntersectionObserver(entries => {
+  for (const { target: video, isIntersecting } of entries) {
+    if (isIntersecting) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+});
+
+function caseDemo(demo) {
+  const section = caseElement('section', 'case-demo');
+  const frame = caseElement('div', 'case-demo-media');
+  const video = caseElement('video');
+  video.width = demo.width;
+  video.height = demo.height;
+  video.loop = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.poster = assetUrl(demo.poster);
+  video.src = assetUrl(demo.file);
+  video.setAttribute('aria-label', `${demo.title}交互演示`);
+  if (demo.height > demo.width) frame.classList.add('case-demo-portrait');
+  frame.append(video);
+  caseDemoObserver.observe(video);
+  const note = caseElement('div', 'case-demo-note');
+  note.append(
+    caseElement('h4', '', demo.title),
+    caseElement('p', '', demo.copy),
+  );
+  section.append(frame, note);
+  return section;
+}
+
+const caseLeaderLayouts = new WeakMap();
+const caseLeaderObserver = new ResizeObserver(entries => {
+  const layouts = new Set(entries.map(entry => caseLeaderLayouts.get(entry.target)));
+  for (const layout of layouts) layout();
+});
+
+function caseLeaderPath(className) {
+  const layer = caseElement('div', className);
+  layer.setAttribute('aria-hidden', 'true');
+  const segments = Array.from({ length: 3 }, () => caseElement('span', 'case-leader-segment'));
+  layer.append(...segments);
+  return { layer, segments };
+}
+
+function positionCaseLine(segments, startX, startY, bendX, endX, endY) {
+  const points = [[startX, startY], [bendX, startY], [bendX, endY], [endX, endY]];
+  for (const [index, segment] of segments.entries()) {
+    const [x, y] = points[index];
+    const [nextX, nextY] = points[index + 1];
+    segment.style.left = `${Math.min(x, nextX)}px`;
+    segment.style.top = `${Math.min(y, nextY)}px`;
+    segment.style.width = `${Math.abs(nextX - x) + 1.4}px`;
+    segment.style.height = `${Math.abs(nextY - y) + 1.4}px`;
+  }
+}
+
+function positionCasePoint(element, x, y) {
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+}
+
+function caseScreenLeaders(screen, frame, shot, note, heading, label, pin, routes) {
+  const focusPath = pin && caseLeaderPath('case-screen-leader');
+  const dot = pin && caseElement('span', 'case-screen-pin');
+  if (focusPath) {
+    focusPath.layer.append(dot);
+    screen.append(focusPath.layer);
+  }
+  const wires = routes.map(({ preview }) => {
+    const path = caseLeaderPath('case-route-wire');
+    const start = caseElement('span', 'case-route-port');
+    const arrow = caseElement('span', 'case-route-arrow');
+    path.layer.append(start, arrow);
+    screen.append(path.layer);
+    return { ...path, start, arrow, preview };
+  });
+
+  function positionLeaders() {
+    if (!screen.offsetWidth) return;
+    const shotX = frame.offsetLeft + shot.offsetLeft + frame.clientLeft;
+    const shotY = frame.offsetTop + shot.offsetTop + frame.clientTop;
+    const frameRight = frame.offsetLeft + frame.offsetWidth;
+    const stacked = note.offsetLeft <= frame.offsetLeft;
+    const headingCenter = heading.offsetTop + Math.min(heading.offsetHeight, 38) / 2;
+    const noteTop = note.offsetTop;
+    const contentTop = Math.min(frame.offsetTop, noteTop);
+    const contentBottom = Math.max(frame.offsetTop + frame.offsetHeight, noteTop + note.offsetHeight);
+    const pinY = shotY + shot.offsetHeight * (pin?.[1] ?? 50) / 100;
+    const alignedTop = stacked || !pin ? noteTop
+      : Math.max(contentTop, Math.min(pinY - headingCenter, contentBottom - note.offsetHeight));
+    note.style.setProperty('--case-note-shift', `${alignedTop - noteTop}px`);
+
+    if (focusPath) {
+      const pinX = shotX + shot.offsetWidth * pin[0] / 100;
+      const bend = stacked ? frameRight + 5 : (frameRight + note.offsetLeft) / 2;
+      const endX = stacked ? Math.min(bend - 5, label.offsetLeft + label.offsetWidth + 9) : note.offsetLeft - 10;
+      const endY = stacked ? noteTop + label.offsetTop + label.offsetHeight / 2 : alignedTop + headingCenter;
+      positionCaseLine(focusPath.segments, pinX, pinY, bend, endX, endY);
+      positionCasePoint(dot, pinX, pinY);
+    }
+
+    if (!wires.length) return;
+    const routeBend = stacked ? frameRight + 10 : frameRight + (note.offsetLeft - frameRight) * .7;
+    const sourceX = shotX + shot.offsetWidth;
+    const last = wires.at(-1).preview;
+    const originY = alignedTop + last.offsetTop + last.offsetHeight / 2;
+    const sourceY = Math.min(shotY + shot.offsetHeight - 10, Math.max(shotY + 10, originY));
+    for (const wire of wires) {
+      const { preview, start, arrow } = wire;
+      const targetX = note.offsetLeft + preview.offsetLeft + (stacked ? preview.offsetWidth + 6 : -6);
+      const targetY = alignedTop + preview.offsetTop + preview.offsetHeight / 2;
+      wire.layer.classList.toggle('from-right', stacked);
+      positionCaseLine(wire.segments, sourceX, sourceY, routeBend, targetX, targetY);
+      positionCasePoint(start, sourceX, sourceY);
+      positionCasePoint(arrow, targetX, targetY);
+    }
+  }
+
+  for (const element of [screen, note, shot]) {
+    caseLeaderLayouts.set(element, positionLeaders);
+    caseLeaderObserver.observe(element);
+  }
+}
+
+function caseRoutePreview(target, action) {
+  const card = caseElement('li', 'case-screen-next');
+  const preview = caseElement('span', 'case-route-image');
+  const image = new Image(target.width, target.height);
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.src = assetUrl(target.file);
+  preview.append(image);
+  const caption = caseElement('div', 'case-route-caption');
+  const label = caseElement('span', 'case-route-label');
+  label.append(caseElement('span', 'case-screen-number', target.number), document.createTextNode(target.title));
+  caption.append(label, caseElement('p', 'case-route-action', action));
+  card.append(preview, caption);
+  return { card, preview };
+}
+
+function caseEvidence(work) {
+  const section = caseElement('section', 'case-evidence');
+  const title = caseElement('h3', '', '界面与跳转');
+  title.id = `${work.id}-screen-flow`;
+  section.setAttribute('aria-labelledby', title.id);
+  const screens = new Map(work.visuals.map((visual, index) => {
+    const screen = caseElement('figure', 'case-screen');
+    screen.id = `${work.id}-screen-${visual.key}`;
+    return [visual.key, { ...visual, screen, number: String(index + 1).padStart(2, '0') }];
+  }));
+  const header = caseElement('div', 'case-evidence-header');
+  const hint = caseElement('span', 'case-flow-hint', '滚轮横向浏览');
+  const touchHint = caseElement('span', 'case-flow-touch-hint', '左右滑动');
+  header.append(title, hint, touchHint);
+  section.append(header, casePrimaryFlow(work.primaryPath, screens));
+  if (work.demo) section.append(caseDemo(work.demo));
+
+  for (const { key, file, title, focus, width, height, pin, kind, end, next = [] } of work.visuals) {
+    const { screen, number } = screens.get(key);
+    const heading = caseElement('h4', '', title);
+    heading.id = `${screen.id}-title`;
+    screen.setAttribute('aria-labelledby', heading.id);
+    const frame = caseElement('div', 'case-image-frame');
+    const shot = caseElement('div', 'case-screen-shot');
+    shot.classList.toggle('case-screen-phone', width <= 430 && height > width * 1.45);
+    const image = new Image(width, height);
+    image.alt = `${title}的设计稿`;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = assetUrl(file);
+    shot.append(image);
+    frame.append(shot);
+
+    const note = caseElement('figcaption', 'case-screen-note');
+    const label = caseElement('div', 'case-screen-label');
+    label.append(caseElement('span', 'case-screen-number', number));
+    if (kind) label.append(caseElement('span', 'case-screen-kind', kind));
+    note.append(label, heading, caseElement('p', 'case-screen-focus', focus));
+    if (end) note.append(caseElement('p', 'case-screen-end', end));
+    const routes = next.map(({ action, to }) => caseRoutePreview(screens.get(to), action));
+    if (routes.length) {
+      const paths = caseElement('ul', 'case-screen-paths');
+      paths.setAttribute('aria-label', '下一页');
+      paths.append(...routes.map(({ card }) => card));
+      note.append(paths);
+    }
+    screen.append(frame, note);
+    if (pin || routes.length) caseScreenLeaders(screen, frame, shot, note, heading, label, pin, routes);
+    section.append(screen);
+  }
+  return section;
+}
+function caseArticle(work) {
+  const article = caseElement('article', 'case-study');
+  const title = caseElement('h2', 'case-headline');
+  title.id = `${work.id}-title`;
+  article.id = work.id;
+  article.dataset.caseTheme = work.theme;
+  article.setAttribute('aria-labelledby', title.id);
+
+  if (work.detailMarkup) {
+    const template = document.createElement('template');
+    template.innerHTML = work.detailMarkup;
+    for (const attribute of ['src', 'srcset', 'poster']) {
+      for (const media of template.content.querySelectorAll(`[${attribute}]`)) {
+        media.setAttribute(attribute, assetUrl(media.getAttribute(attribute)));
+      }
+    }
+    const content = template.content.firstElementChild;
+    article.classList.add('case-study--chanjing-home');
+    article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
+    for (const link of content.querySelectorAll('.chanjing-home-nav a')) {
+      const destination = content.querySelector(link.hash);
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        destination.scrollIntoView({ block: 'start' });
+        destination.focus({ preventScroll: true });
+      });
+    }
+    article.append(content);
+    return article;
+  }
+
+  const comparison = work.comparison && caseComparison(work.id, work.comparison);
+
+  if (work.detailImages?.length) {
+    article.classList.add('case-study-illustrated');
+    title.className = 'sr';
+    title.textContent = work.headline;
+    const [coverImage, ...sectionImages] = work.detailImages.map(({ file, width, height, alt }) => {
+      const image = new Image(width, height);
+      image.className = 'case-detail-image';
+      image.alt = alt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.src = assetUrl(file);
+      return image;
+    });
+    const firstSection = caseElement('div');
+    firstSection.append(title, coverImage);
+    article.append(firstSection);
+    if (comparison) article.append(comparison);
+    article.append(...sectionImages);
+    return article;
+  }
+
+  for (const { segment, index, isWordLike } of wordSegments.segment(work.headline)) {
+    if (index && isWordLike) title.append(document.createElement('wbr'));
+    title.append(segment);
+  }
+  const { cover: showCover = true, evidence: showEvidence = true, closing: showClosing = true } = work.reader ?? {};
+  const hero = caseElement('div', 'case-hero');
+  if (showCover) {
+    const cover = new Image(1200, 740);
+    cover.className = 'case-cover';
+    cover.alt = '';
+    cover.loading = 'lazy';
+    cover.src = coverUrl(work);
+    cover.onerror = () => cover.classList.add('case-cover-unavailable');
+    hero.append(cover);
+  }
+  const heroCopy = caseElement('div', 'case-hero-copy');
+  heroCopy.append(caseElement('p', 'case-kicker', workName(work)), title, caseElement('p', 'case-intro', work.intro));
+  hero.append(heroCopy);
+
+  const lead = caseElement('div', 'case-lead');
+  lead.append(caseElement('p', 'case-scope', work.role), ...work.sections.slice(0, 1).map(caseSection));
+  if (comparison) lead.append(comparison);
+  lead.append(...work.sections.slice(1, 2).map(caseSection));
+  article.append(hero, lead);
+  if (showEvidence) article.append(caseEvidence(work));
+  if (showClosing) {
+    const closing = caseElement('div', 'case-closing');
+    closing.append(...work.sections.slice(2).map(caseSection), caseElement('p', 'case-takeaway', work.takeaway));
+    article.append(closing);
+  }
+  return article;
 }
 function prepareReader() {
   if (reader.childElementCount) return;
-  for (const work of works) {
-    const section = document.createElement('section');
-    section.setAttribute('aria-label', work.title);
-    const heights = work.recap ? work.heights ?? [] : [];
-    if (!heights.length) section.append(unavailablePage(`${work.title} · 暂无复盘内容`));
-    heights.forEach((height, index) => {
-      const image = new Image(work.width, height);
-      image.loading = 'lazy';
-      image.onerror = () => image.replaceWith(unavailablePage(`${work.title} · 第 ${index + 1} 页加载失败`));
-      image.alt = `${work.title}，第 ${index + 1} 页`;
-      image.src = assetUrl(`assets/recaps/${work.recap}-${index + 1}.webp`);
-      section.append(image);
-    });
-    reader.append(section);
-  }
-  const next = document.createElement('a');
-  next.className = 'recap-next';
-  next.href = '#ai';
-  next.textContent = '下一章 · AI赋能　↓';
-  next.onclick = event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    continueToAI();
-  };
-  reader.lastElementChild.append(next);
+  reader.append(...works.map(caseArticle));
+  mountChanjingSteps(reader);
+  mountChanjingResult(reader);
 }
 function jumpToRecap(index) {
-  const scroller = phase === 'viewing' ? theater : reader;
-  scroller.scrollTop = reader.children[index].offsetTop;
+  theater.scrollTop = reader.children[index].offsetTop;
   syncReaderSelection();
 }
 function syncReaderSelection() {
   if (phase !== 'viewing') return;
   const midpoint = theater.scrollTop + theater.clientHeight / 2;
   const index = Array.from(reader.children).findLastIndex(section => section.offsetTop <= midpoint);
-  const button = byId('collection').children[index];
+  const button = cartridgeButtons[index];
   if (!button || button === selected) return;
   selectWork(works[index], button);
   buildTracks();
-  announce(`正在查看${works[index].title}`);
+  announce(`正在查看${workName(works[index])}`);
 }
 theater.addEventListener('scroll', () => {
   if (phase !== 'viewing') return;
@@ -167,23 +631,18 @@ let coverRequest = 0;
 function updateScreen(work) {
   const request = ++coverRequest;
   const glass = byId('glass');
-  const screen = byId('screen');
   const url = coverUrl(work);
-  screen.style.backgroundImage = '';
+  crtScreen.style.backgroundImage = '';
   function setState(state, label) {
     glass.dataset.cover = state;
     renderBootPercent();
     glass.setAttribute('aria-label', `${work.title}，${label}`);
   }
-  if (!url) {
-    setState('unavailable', '暂无复盘内容');
-    return;
-  }
   setState('loading', '封面加载中');
   const image = new Image();
   image.onload = () => {
     if (request !== coverRequest) return;
-    screen.style.backgroundImage = `url("${url}")`;
+    crtScreen.style.backgroundImage = `url("${url}")`;
     setState('ready', '项目封面');
   };
   image.onerror = () => {
@@ -192,170 +651,243 @@ function updateScreen(work) {
   image.src = url;
 }
 function selectWork(work, button) {
-  if (selected) selected.style.opacity = '';
+  if (selected) selected.disabled = false;
+  selectedArt?.removeAttribute('style');
   selected = button;
-  selected.style.opacity = 0;
-  flight.firstElementChild.src = button.querySelector('img').src;
-  byId('flightFront').src = byId('mountedCart').src = assetUrl(`assets/${work.key}-front.png`);
+  selectedArt = button.querySelector('.cart-art');
+  // Keep the takeoff position when the shelf loses hover or focus.
+  selectedArt.style.translate = getComputedStyle(selectedArt).translate;
+  selectedArt.style.visibility = 'hidden';
+  button.disabled = true;
+  flight.firstElementChild.src = selectedArt.src;
+  byId('flightFront').src = byId('mountedCart').src = assetUrl(work.front);
   byId('screenTitle').textContent = work.title;
-  byId('screenType').textContent = work.type;
+  byId('screenType').textContent = work.group;
+  crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
-  Array.from(byId('projectSwitch').children).forEach((mini, i) => {
+  readerButtons.forEach((mini, i) => {
     mini.setAttribute('aria-pressed', String(works[i] === work));
   });
 }
 async function insert(work, button) {
-  if (phase !== 'shelf') return;
+  const radio = radioTheme();
+  const replacing = radio && (phase === 'inserting' || (phase === 'ready' && target === 0));
+  if ((phase !== 'shelf' && !replacing) || button.disabled || shelf.inert || (radio ? wallShelf.inert : collection.inert)) return;
   const id = ++session;
-  shelf.classList.add('in-view');
-  const arrivals = shelf.getAnimations({ subtree: true }).filter(animation => animation.animationName === 'card-arrive');
-  if (arrivals.length) {
-    await Promise.allSettled(arrivals.map(animation => animation.finished));
-    if (id !== session || !shelf.classList.contains('in-view')) return;
+  const mounted = byId('mountedCart');
+  if (replacing) {
+    setPhase('inserting');
+    mounted.hidden = true;
+    crtScreen.classList.remove('lit');
+    flight.hidden = reduced.matches;
+    announce(`正在更换为${workName(work)}`);
+    await runCartridge(0, id, Math.min(cartridgeTime, 280));
+    if (id !== session) return;
+  } else {
+    shelf.classList.add('in-view');
+    const arrivals = shelf.getAnimations({ subtree: true }).filter(animation => animation.animationName === 'card-arrive');
+    if (arrivals.length) {
+      await Promise.allSettled(arrivals.map(animation => animation.finished));
+      if (id !== session || shelf.inert || !shelf.classList.contains('in-view')) return;
+    }
   }
   cartridgeTime = 0;
   selectWork(work, button);
-  flight.hidden = stage.hidden = eject.hidden = false;
+  if (radioTheme()) alignShelfCard(button);
+  flight.hidden = reduced.matches;
+  stage.hidden = false;
   setPhase('inserting');
-  shelf.inert = true;
-  eject.focus({ preventScroll:true });
-  announce(`正在插入${work.title}`);
+  announce(`正在插入${workName(work)}`);
   buildTracks();
   await runCartridge(totalMs, id);
   if (id !== session) return;
-  byId('mountedCart').hidden = false;
+  mounted.hidden = false;
   flight.hidden = true;
   renderBootPercent();
-  if (crtGlass.dataset.cover !== 'unavailable') {
-    await new Promise(resolve => setTimeout(resolve, 180));
+  if (!reduced.matches && crtGlass.dataset.cover !== 'unavailable') {
+    await new Promise(resolve => setTimeout(resolve, 120));
     if (id !== session) return;
   }
-  byId('screen').classList.add('lit');
+  crtScreen.classList.add('lit');
   setPhase('ready');
-  enter.hidden = false;
-  enter.focus({ preventScroll:true });
-  enter.textContent = matchMedia('(pointer:coarse)').matches ? '上滑或轻触，进入作品　↑' : '向下滚动，进入作品　↓';
-  announce(`${work.title}已开机，可以滚动或按回车进入作品`);
+  zoom(1);
 }
 function buildTracks() {
   for (const motion of motions) motion.cancel();
   motions.clear();
   const front = byId('flightFront');
-  const bounds = selected.getBoundingClientRect();
-  Object.assign(flight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
+  const bounds = selectedArt.getBoundingClientRect();
+  const opening = selected.querySelector('.cart-pocket').getBoundingClientRect().top;
   const socket = byId('slot');
-  const slot = {
-    x: (innerWidth-room.offsetWidth)/2 + socket.offsetLeft,
-    y: (innerHeight-room.offsetHeight)/2 + socket.offsetTop,
-    width: socket.offsetWidth,
-    height: socket.offsetHeight
-  };
+  const slot = socket.getBoundingClientRect();
+  const pocketOverlap = radioTheme() ? 0 : Math.max(0, bounds.bottom - opening);
+  Object.assign(flight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
   const socketStyle = getComputedStyle(socket);
   const widthFraction = parseFloat(socketStyle.getPropertyValue('--case-width')) / 100;
   const seatedPercent = parseFloat(socketStyle.getPropertyValue('--seated-edge'));
   const dx = slot.x + slot.width / 2 - bounds.x - bounds.width / 2;
   const scale = slot.width * widthFraction / bounds.width;
   const dy = slot.y + slot.height / 2 - (bounds.y + bounds.height / 2) - bounds.height * scale / 2;
-  const move = (x,y,s,angle=0) => `translate(${x}px,${y}px) scale(${s}) rotate(${angle}deg)`;
-  const angle = parseFloat(getComputedStyle(selected).getPropertyValue('--tilt'));
-  track(stage, [{ opacity: 0 }, { opacity: 1 }], 650);
-  track(room, [{translate:'0 85svh'}, {translate:'0 0'}], 1020, 'cubic-bezier(.2,.75,.2,1)');
-  track(front, [{opacity:0,offset:0}, {opacity:0,offset:.34}, {opacity:1,offset:.85}, {opacity:1}], flightMs);
-  track(flight.firstElementChild, [{opacity:1,offset:0}, {opacity:1,offset:.34}, {opacity:0,offset:.85}, {opacity:0}], flightMs);
-  track(flight,[
-    {transform:move(0,0,1,angle),offset:0},
-    {transform:move(dx*.23,-40,1.12,-5),offset:.24},
-    {transform:move(dx,dy-24,scale),offset:.86},
-    {transform:move(dx,dy,scale),offset:1}
-  ], flightMs);
+  const move = (x, y, size, yaw = 0, roll = 0) =>
+    `perspective(900px) translate(${x}px, ${y}px) scale(${size}) rotateY(${yaw}deg) rotate(${roll}deg)`;
+  const takeoff = { transform: move(0, 0, 1), clipPath: `inset(0 0 ${pocketOverlap}px 0)`, offset: 0 };
+  const atSlot = { transform: move(dx, dy, scale), clipPath: 'inset(0)', offset: 1 };
+  if (radioTheme()) {
+    const previewX = innerWidth * .51 - (bounds.x + bounds.width / 2);
+    const previewY = innerHeight * .42 - (bounds.y + bounds.height / 2);
+    const previewScale = Math.min(innerWidth * .56, 330) / bounds.width;
+    const reveal = Math.max(19, pocketOverlap + 9);
+    const faceCamera = move(previewX, previewY, previewScale);
+    track(roomShade, [
+      { opacity: 0 }, { opacity: .64, offset: .45 }, { opacity: .64, offset: .65 }, { opacity: 0 },
+    ], flightMs, 'linear');
+    track(front, [{ opacity: 0 }, { opacity: 0, offset: .31 }, { opacity: 1, offset: .38 }, { opacity: 1 }], flightMs, 'linear');
+    track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .31 }, { opacity: 0, offset: .38 }, { opacity: 0 }], flightMs, 'linear');
+    track(flight, [
+      { ...takeoff, easing: 'ease-out' },
+      { transform: move(0, -reveal, 1), clipPath: 'inset(0)', offset: .17, easing: 'ease-in' },
+      { transform: move(previewX * .72, previewY * .86, previewScale * .85, -68, -4), offset: .34, easing: 'ease-out' },
+      { transform: faceCamera, offset: .48 },
+      { transform: faceCamera, offset: .63, easing: 'cubic-bezier(.45, 0, .65, 1)' },
+      atSlot,
+    ], flightMs, 'linear');
+  } else {
+    track(stage, [{ opacity: 0 }, { opacity: 1 }], 460);
+    track(room, [{ translate: '0 85svh' }, { translate: '0 0' }], 730, 'cubic-bezier(.2,.75,.2,1)');
+    track(front, [{ opacity: 0 }, { opacity: 0, offset: .34 }, { opacity: 1, offset: .85 }, { opacity: 1 }], flightMs);
+    track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0, offset: .85 }, { opacity: 0 }], flightMs);
+    track(flight, [
+      takeoff,
+      { transform: move(0, -pocketOverlap, 1), clipPath: 'inset(0)', offset: .16 },
+      { transform: move(dx * .23, -Math.max(40, pocketOverlap + 12), 1.12, 0, -5), offset: .28 },
+      { transform: move(dx, dy - 24, scale), offset: .86 },
+      atSlot,
+    ], flightMs);
+  }
   track(flight,[
     { transform:move(dx,dy,scale), clipPath:'inset(0 0 0% 0)' },
     { transform:move(dx,dy+bounds.height*scale*seatedPercent/100,scale),clipPath:`inset(0 0 ${seatedPercent}% 0)` }
   ], seatMs, 'ease-in-out', flightMs);
 }
-// Leave enough overscan for both the rounded CRT corners and the bezel stickers.
-const glassOverscan = 1.25;
-const glassHandoff = .74;
-function drawZoom(amount = progress, source = byId('glass')) {
-  const measured = source instanceof DOMRect;
-  const width = measured ? source.width : source.offsetWidth;
-  const height = measured ? source.height : source.offsetHeight;
-  if (!width || !height) return;
-  const cx = (measured ? source.x : (innerWidth-room.offsetWidth)/2 + source.offsetLeft) + width/2;
-  const cy = (measured ? source.y : (innerHeight-room.offsetHeight)/2 + source.offsetTop) + height/2;
-  const scale = (Math.max(innerWidth/width, innerHeight/height) * glassOverscan) ** amount;
-  camera.style.transform = `translate(${(1-scale)*cx+(innerWidth/2-cx)*amount}px,${(1-scale)*cy+(innerHeight/2-cy)*amount}px) scale(${scale})`;
-  return scale;
+const recapEntryMs = 390;
+const interpolate = (from, to, amount) => from + (to - from) * amount;
+function recapEase(value, start, end) {
+  const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
 }
-let sharedZoom;
-function measureSharedZoom() {
-  camera.style.transform = '';
-  const source = byId('glass').getBoundingClientRect();
+let recapEntry;
+function measureRecapEntry() {
   theater.hidden = false;
   theater.inert = true;
-  theater.style.transform = '';
-  theater.style.height = '';
+  siteHeader.style.setProperty('--recap-header-start', getComputedStyle(siteHeader).color);
+  theater.dataset.recapEntry = 'fade';
   prepareReader();
-  const index = Array.from(byId('collection').children).indexOf(selected);
-  const page = reader.children[index].firstElementChild;
-  if (page instanceof HTMLImageElement) page.loading = 'eager';
-  // A wide display can show a crop from below the fold of the full-size page.
-  theater.style.height = `${Math.max(innerHeight, reader.offsetTop + page.offsetHeight)}px`;
+  const index = cartridgeButtons.indexOf(selected);
   jumpToRecap(index);
-  const dest = page.getBoundingClientRect();
-  const coverScale = Math.max(source.width / dest.width, source.height / dest.height);
-  sharedZoom = { source, coverScale, centerX: dest.x + dest.width/2, centerY: dest.y + dest.height/2 };
+  const article = reader.children[index];
+  const cover = article.querySelector('.chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
+  const image = cover?.matches('img') ? cover : cover?.querySelector('img[loading="lazy"]');
+  if (image) image.loading = 'eager';
+  const source = crtGlass.getBoundingClientRect();
+  const landing = cover?.getBoundingClientRect();
+  recapEntry = {};
+  if (reduced.matches || !landing || !source.width || !source.height ||
+      source.width > landing.width || source.height > landing.height ||
+      source.bottom <= theater.getBoundingClientRect().top || source.top >= innerHeight) return;
+
+  const glassStyle = getComputedStyle(crtGlass);
+  const radii = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => {
+    const [horizontal, vertical = horizontal] = glassStyle[`border${corner}Radius`].split(' ');
+    const pixels = (value, size) => parseFloat(value) * (value.endsWith('%') ? size / 100 : 1);
+    return [pixels(horizontal, source.width), pixels(vertical, source.height)];
+  });
+  cover.classList.add('recap-entry-cover');
+  theater.dataset.recapEntry = 'cover';
+  recapEntry = { cover, source, landing, radii };
 }
-function paintSharedZoom() {
-  if (!sharedZoom) measureSharedZoom();
-  const { source, coverScale, centerX, centerY } = sharedZoom;
-  const approach = Math.min(1, progress / glassHandoff);
-  const cameraScale = drawZoom(approach * (2 - approach), source);
-  byId('screen').style.setProperty('--screen-label', Math.max(0, 1 - approach * 1.7));
-  enter.style.opacity = Math.max(0, 1 - approach * 2);
-  if (progress <= glassHandoff) {
-    // Only the live CRT is painted while its physical surround is visible.
-    theater.style.opacity = '0';
+function paintRecapEntry() {
+  if (!recapEntry) measureRecapEntry();
+  const { cover, source, landing, radii } = recapEntry;
+  const reveal = cover ? recapEase(progress, .46, .98) : recapEase(progress, 0, 1);
+  const surroundings = `${reveal * 100}%`;
+  siteHeader.style.setProperty('--recap-surroundings', surroundings);
+  crtScreen.style.setProperty('--screen-label', 1 - recapEase(progress, 0, .3));
+  if (!cover) {
+    theater.style.opacity = reveal;
     return;
   }
-  const reveal = (progress - glassHandoff) / (1 - glassHandoff);
-  const rest = 1 - reveal * reveal * (3 - 2 * reveal);
-  const scale = (coverScale * cameraScale) ** rest;
-  // Match the full-bleed cover exactly before settling into the reader layout.
-  const x = rest * (innerWidth / 2 - centerX * scale);
-  const y = rest * (innerHeight / 2 - centerY * scale);
-  theater.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-  theater.style.opacity = Math.min(1, reveal * 7);
+
+  // Keep the cover at its native aspect ratio while its visible edges expand to the reader.
+  const amount = recapEase(progress, .10, .90);
+  const width = interpolate(source.width, landing.width, amount);
+  const height = interpolate(source.height, landing.height, amount);
+  const scale = Math.max(width / landing.width, height / landing.height);
+  const clipX = Math.max(0, (landing.width - width / scale) / 2);
+  const clipY = Math.max(0, (landing.height - height / scale) / 2);
+  const x = interpolate(source.left, landing.left, amount) - landing.left - clipX * scale;
+  const y = interpolate(source.top, landing.top, amount) - landing.top - clipY * scale;
+  const rounding = (1 - amount) / scale;
+  const horizontal = radii.map(([value]) => `${value * rounding}px`).join(' ');
+  const vertical = radii.map(([, value]) => `${value * rounding}px`).join(' ');
+  cover.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  cover.style.clipPath = `inset(${clipY}px ${clipX}px round ${horizontal} / ${vertical})`;
+  cover.style.opacity = recapEase(progress, 0, .24);
+  theater.style.setProperty('--recap-surroundings', surroundings);
 }
-function clearSharedZoom() {
-  sharedZoom = null;
-  for (const property of ['transform', 'opacity', 'height']) theater.style.removeProperty(property);
-  byId('screen').style.removeProperty('--screen-label');
-  enter.style.opacity = '';
+function clearRecapEntry() {
+  const cover = recapEntry?.cover;
+  if (cover) {
+    cover.classList.remove('recap-entry-cover');
+    for (const property of ['transform', 'clip-path', 'opacity']) cover.style.removeProperty(property);
+  }
+  recapEntry = null;
+  theater.removeAttribute('data-recap-entry');
+  theater.style.removeProperty('--recap-surroundings');
+  theater.style.removeProperty('opacity');
+  siteHeader.style.removeProperty('--recap-surroundings');
+  siteHeader.style.removeProperty('--recap-header-start');
+  crtScreen.style.removeProperty('--screen-label');
   theater.inert = false;
 }
-function zoomTick() {
-  if (phase !== 'ready') return;
-  progress += (target-progress)*(reduced.matches ? 1 : .17);
-  if(Math.abs(target-progress)<.001) progress=target;
-  paintSharedZoom();
+function refreshRecapEntry() {
+  if (!recapEntry) return;
+  clearRecapEntry();
+  paintRecapEntry();
+}
+function updateRecapProgress() {
+  syncShelfControls();
   if (progress === 0) {
     theater.hidden = true;
-    clearSharedZoom();
-  } else if (progress===1) {
-    clearSharedZoom();
-    setPhase('viewing'); enter.hidden=true; theater.hidden=false;
+    clearRecapEntry();
+  } else if (progress === 1) {
+    prepareReader();
+    clearRecapEntry();
+    setPhase('viewing');
+    theater.hidden = false;
     aiPage.hidden = false;
-    reader.scrollTop = 0;
-    jumpToRecap(Array.from(byId('collection').children).indexOf(selected));
-    reader.focus({ preventScroll:true });
-  } else if(progress!==target) animationFrame=requestAnimationFrame(zoomTick);
+    const index = cartridgeButtons.indexOf(selected);
+    announce(`正在查看${workName(works[index])}`);
+    jumpToRecap(index);
+    reader.focus({ preventScroll: true });
+    renderStory();
+  } else {
+    paintRecapEntry();
+  }
 }
 function zoom(next) {
   if (phase !== 'ready') return;
-  target=Math.min(1,Math.max(0,next));
+  target = Math.min(1, Math.max(0, next));
   cancelAnimationFrame(animationFrame);
-  animationFrame=requestAnimationFrame(zoomTick);
+  const from = progress;
+  const start = performance.now();
+  const duration = recapEntryMs * Math.abs(target - from);
+  function tick(now) {
+    const elapsed = reduced.matches || !duration ? 1 : Math.min(1, Math.max(0, (now - start) / duration));
+    progress = elapsed === 1 ? target : interpolate(from, target, elapsed);
+    updateRecapProgress();
+    if (elapsed < 1) animationFrame = requestAnimationFrame(tick);
+  }
+  animationFrame = requestAnimationFrame(tick);
 }
 // Fade the native reader over a stationary room, keeping its scroll position intact.
 let readerFade;
@@ -363,18 +895,16 @@ async function leaveReader() {
   setPhase('leaving-reader');
   hidePreview();
   theater.inert = true;
-  eject.hidden = true;
   progress = target = 0;
-  camera.style.transform = '';
   if (!reduced.matches) {
-    readerFade = theater.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' });
+    readerFade = theater.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'both' });
     try { await readerFade.finished; } catch { return false; }
     readerFade.cancel();
     readerFade = null;
   }
   theater.hidden = true;
   aiPage.hidden = true;
-  clearSharedZoom();
+  clearRecapEntry();
   return true;
 }
 async function reset() {
@@ -385,64 +915,88 @@ async function reset() {
   hidePreview();
   setPhase('returning');
   cancelAnimationFrame(animationFrame);
-  eject.hidden = enter.hidden = true;
-  if (!sharedZoom) theater.hidden = true;
-  await tween(560 * zoomFrom, t => {
-    progress = zoomFrom * (1 - t*t*(3-2*t));
-    if (sharedZoom) paintSharedZoom();
-    else drawZoom();
-  });
+  if (recapEntry) {
+    await tween(recapEntryMs * zoomFrom, t => {
+      if (id !== session) return;
+      progress = interpolate(zoomFrom, 0, t);
+      paintRecapEntry();
+    });
+  }
+  if (id !== session) return;
   theater.hidden = true;
-  clearSharedZoom();
-  byId('screen').classList.remove('lit');
-  flight.hidden = false;
+  clearRecapEntry();
+  crtScreen.classList.remove('lit');
+  flight.hidden = reduced.matches;
   byId('mountedCart').hidden = true;
+  alignShelfCard(selected);
+  if (radioTheme()) selectedArt.style.removeProperty('translate');
+  buildTracks();
   await runCartridge(0, id);
+  if (id !== session) return;
   closeRecap();
-  if (location.hash === '#recap-end') history.replaceState(null, '', '#projects');
+  if (location.hash === '#recap-end' || location.hash === '#ai-motion') history.replaceState(null, '', '#projects');
   selected.focus({ preventScroll: true });
   announce('已退出复盘');
 }
 function closeRecap() {
+  ++session;
+  ++coverRequest;
+  cancelAnimationFrame(animationFrame);
   readerFade?.cancel();
   readerFade = null;
-  clearSharedZoom();
+  clearRecapEntry();
   theater.scrollTop = 0;
   aiPage.hidden = true;
+  aiMotionNotes.hidden = true;
   document.body.removeAttribute('data-reading-ai');
   siteHeader.classList.remove('over-ai');
   for (const motion of motions) motion.cancel();
   motions.clear();
-  byId('screen').classList.remove('lit');
+  crtScreen.classList.remove('lit');
   byId('mountedCart').hidden = true;
-  camera.style.transform=''; progress=target=0;
-  flight.hidden=stage.hidden=enter.hidden=eject.hidden=theater.hidden=true;
-  setPhase('shelf'); shelf.inert=false; selected.classList.add('landed'); selected.style.opacity=''; 
+  delete crtGlass.dataset.cover;
+  delete crtGlass.dataset.bootLabel;
+  crtGlass.style.removeProperty('--boot-frame');
+  crtGlass.setAttribute('aria-label', '电脑待机');
+  progress = target = 0;
+  flight.hidden = theater.hidden = true;
+  stage.hidden = !radioTheme();
+  setPhase('shelf');
+  shelf.inert = false;
+  selected.classList.add('landed');
+  selected.disabled = false;
+  selectedArt.removeAttribute('style');
+  alignShelfCard(selected);
+  renderStory();
 }
-function continueToAI() {
-  if (phase !== 'viewing') return;
-  hidePreview();
-  theater.scrollTo({ top: aiPage.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth' });
-  aiPage.focus({ preventScroll: true });
-}
-enter.onclick=()=>zoom(1); eject.onclick=reset;
+crtScreen.onclick = () => zoom(1);
 const pages = byId('pages');
 const intro = byId('intro');
 const aiPage = byId('ai');
+const aiMotionNotes = byId('ai-motion-notes');
 const lines = [...intro.querySelectorAll('.story-line')];
 const poses = [...intro.querySelectorAll('.story-art > img')];
 const storyProps = [...intro.querySelectorAll('.story-props img')];
 intro.style.setProperty('--beats', lines.length);
 const siteHeader = byId('site-header');
 let currentLine = -1;
+let displayedStoryLine = lines[0];
+let storyFade = null;
 
 const resumeDialog = byId('resume-dialog');
-const storyInterval = 2700;
+const aiPreview = byId('ai-preview');
+const readerModalIsOpen = () => resumeDialog.open || aiPreview.open;
+let resumeTrigger;
+const storyInterval = 2100;
 let autoplay = !reduced.matches;
 let storyTimer;
-const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 2300,
+const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && phase === 'shelf',
-  onArrive: () => { shelf.focus({ preventScroll: true }); renderStory(); }
+  onArrive: () => {
+    history.replaceState(null, '', '#projects');
+    shelf.focus({ preventScroll: true });
+    renderStory();
+  }
 });
 
 function storyCanPlay() {
@@ -538,54 +1092,87 @@ function setAutoplay(enabled) {
 }
 reduced.addEventListener('change', () => setAutoplay(!reduced.matches));
 document.addEventListener('visibilitychange', scheduleStory);
-resumeDialog.addEventListener('close', scheduleStory);
+resumeDialog.addEventListener('close', () => {
+  resumeTrigger?.focus({ preventScroll: true });
+  resumeTrigger = null;
+  scheduleStory();
+});
 
 // Keep an intact reading copy for assistive technology; stagger only the visible glyphs.
+const trailingPunctuation = /^(?![\p{Ps}\p{Pi}])\p{P}$/u;
 for (const line of lines) {
   const plain = document.createElement('span');
   plain.className = 'sr';
   plain.textContent = line.textContent;
   const visible = document.createElement('span');
   visible.setAttribute('aria-hidden', 'true');
-  visible.append(...line.childNodes);
   let order = 0;
-  const walker = document.createTreeWalker(visible, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  for (const node of nodes) {
-    const fragment = document.createDocumentFragment();
+  let word = null;
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const formatting = node.parentElement === line ? null : node.parentElement;
     for (const token of node.textContent.match(/(?:[A-Za-z0-9/]+)|\s+|./gu) || []) {
-      if (token.trim() === '') { fragment.append(token); continue; }
-      const word = document.createElement('span');
-      word.className = 'story-word';
+      if (token.trim() === '') {
+        visible.append(token);
+        word = null;
+        continue;
+      }
+      // Keep punctuation with the preceding word, even across an emphasis boundary.
+      if (!word || !trailingPunctuation.test(token)) {
+        word = document.createElement('span');
+        word.className = 'story-word';
+        visible.append(word);
+      }
+      const destination = formatting ? word.appendChild(formatting.cloneNode(false)) : word;
       for (const char of token) {
         const glyph = document.createElement('span');
         glyph.className = 'story-char';
-        glyph.style.setProperty('--delay', `${order++ * 17}ms`);
+      glyph.style.setProperty('--delay', `${order++ * 12}ms`);
         glyph.textContent = char;
-        word.append(glyph);
+        destination.append(glyph);
       }
-      fragment.append(word);
     }
-    node.replaceWith(fragment);
   }
-  line.append(plain, visible);
+  line.replaceChildren(plain, visible);
+}
+function showStoryLine(index, animate) {
+  const next = lines[index];
+  if (!animate) {
+    storyFade?.cancel();
+    storyFade = null;
+    if (displayedStoryLine === next) return;
+    displayedStoryLine.hidden = true;
+    next.hidden = false;
+    displayedStoryLine = next;
+    return;
+  }
+  if (displayedStoryLine === next || storyFade) return;
+  const fade = displayedStoryLine.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 105, easing: 'ease-in-out', fill: 'forwards',
+  });
+  storyFade = fade;
+  fade.onfinish = () => {
+    if (storyFade !== fade) return;
+    showStoryLine(currentLine, false);
+    doorStory.render(currentLine);
+  };
 }
 function renderStory() {
   const travel = Math.max(1, intro.offsetHeight - pages.clientHeight);
   const next = Math.min(lines.length - 1, Math.max(0, Math.floor(pages.scrollTop / travel * lines.length)));
-  const onShelf = !intro.hasAttribute('data-exiting') && pages.scrollTop >= shelf.offsetTop - siteHeader.offsetHeight / 2;
+  const readingCases = phase === 'viewing' || phase === 'leaving-reader';
+  const onShelf = readingCases || pages.scrollTop >= shelf.offsetTop - siteHeader.offsetHeight / 2;
+  wallShelf.inert = !onShelf || intro.hasAttribute('data-exiting');
   const inAI = document.body.hasAttribute('data-reading-ai');
   siteHeader.classList.toggle('over-shelf', onShelf || inAI);
   for (const [button, active] of [[byId('nav-about'), !inAI && !onShelf], [byId('nav-projects'), !inAI && onShelf], [byId('nav-ai'), inAI]]) {
     if (active) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
   }
-  if (next !== currentLine) {
-    if (currentLine >= 0) lines[currentLine].hidden = true;
-    lines[next].hidden = false;
-    if (doorStory.enabled()) syncRadioCursor(next);
-  }
+  const fadeCopy = doorStory.enabled() && !reduced.matches && !onShelf && !inAI
+    && !document.body.dataset.radioReturn && !intro.hasAttribute('data-exiting');
+  if (next !== currentLine || (storyFade && !fadeCopy)) showStoryLine(next, fadeCopy && currentLine >= 0);
+  if (next !== currentLine && doorStory.enabled()) syncRadioCursor(next);
   doorStory.render(next);
   scheduleStory();
   if (next === currentLine) return;
@@ -596,9 +1183,21 @@ function renderStory() {
 }
 pages.addEventListener('scroll', renderStory, { passive: true });
 window.addEventListener('resize', renderStory);
+placeComputerRoom();
 renderStory();
 setAutoplay(autoplay);
 const shelfIsOpen = () => pages.scrollTop >= shelf.offsetTop - 1;
+const shelfScroller = () => radioTheme() ? stage : collection;
+const shelfCanScroll = () => shelfScroller().scrollHeight > shelfScroller().clientHeight + 1;
+function alignShelfCard(card) {
+  if (!shelfCanScroll()) return;
+  const scroller = shelfScroller();
+  const viewport = scroller.getBoundingClientRect();
+  const bounds = card.getBoundingClientRect();
+  const top = viewport.top + (radioTheme() ? siteHeader.offsetHeight : 0);
+  if (bounds.top < top + 12) scroller.scrollTop += bounds.top - top - 12;
+  else if (bounds.bottom > viewport.bottom - 12) scroller.scrollTop += bounds.bottom - viewport.bottom + 12;
+}
 new IntersectionObserver(([entry]) => {
   if (entry.intersectionRatio >= .6) shelf.classList.add('in-view');
   else if (!entry.isIntersecting) shelf.classList.remove('in-view');
@@ -627,7 +1226,15 @@ themeOptions.addEventListener('click', event => {
   const option = event.target.closest('button[data-theme]');
   if (!option) return;
   doorStory.reset();
+  const wasOnShelf = shelfIsOpen();
   applyTheme(option.dataset.theme);
+  placeComputerRoom();
+  if (wasOnShelf) pages.scrollTop = shelf.offsetTop;
+  if (phase !== 'shelf') {
+    buildTracks();
+    refreshRecapEntry();
+  }
+  doorStory.positionChanged();
   renderStory();
   try { localStorage.setItem('playroom.theme', option.dataset.theme); } catch {}
   markSelectedTheme();
@@ -646,36 +1253,216 @@ document.addEventListener('keydown', event => {
   showThemeOptions(false);
   event.stopPropagation();
 });
-const aiStrip = byId('ai-strip');
-const aiPrev = byId('ai-prev');
-const aiNext = byId('ai-next');
-function updateStripControls() {
-  aiPrev.disabled = aiStrip.scrollLeft <= 1;
-  aiNext.disabled = aiStrip.scrollLeft >= aiStrip.scrollWidth - aiStrip.clientWidth - 1;
+const siteModeSwitch = byId('nav-ai-mode');
+const siteModeLabel = siteModeSwitch.querySelector('.ai-mode-label');
+function applySiteMode(mode) {
+  const overtime = mode === 'overtime';
+  document.documentElement.dataset.siteMode = mode;
+  siteModeSwitch.setAttribute('aria-checked', String(overtime));
+  siteModeLabel.textContent = overtime ? '加班中' : '上班';
+  syncThemeColor();
 }
-function stepStrip(direction) {
-  const distance = aiStrip.firstElementChild.offsetWidth + parseFloat(getComputedStyle(aiStrip).columnGap);
-  aiStrip.scrollBy({ left: direction * distance, behavior: reduced.matches ? 'instant' : 'smooth' });
+applySiteMode(document.documentElement.dataset.siteMode);
+siteModeSwitch.onclick = () => {
+  const next = document.documentElement.dataset.siteMode === 'overtime' ? 'work' : 'overtime';
+  hideAiSpotlight();
+  applySiteMode(next);
+  aiCardIntroPlayed = false;
+  playAiCardIntro();
+  try { localStorage.setItem(siteModeKey, next); } catch {}
+};
+
+const aiShowcase = byId('ai-showcase');
+const aiSpotlight = aiShowcase.querySelector('.ai-showcase-spotlight');
+const aiCardGallery = aiShowcase.querySelector('.ai-showcase-cards');
+const aiShowcaseCards = [...aiShowcase.querySelectorAll('.ai-showcase-card')];
+const aiCardIntroThreshold = .72;
+const aiCardExitThreshold = .22;
+const aiCardIntroDuration = 1380;
+let aiCardsInView = false;
+let aiCardIntroPlayed = false;
+let aiCardIntroFrame = 0;
+let aiSpotlitCard = null;
+new IntersectionObserver(([entry]) => {
+  aiCardsInView = entry.intersectionRatio >= aiCardIntroThreshold;
+  if (entry.intersectionRatio < aiCardExitThreshold) aiCardIntroPlayed = false;
+  if (aiCardsInView) playAiCardIntro();
+  else if (aiCardIntroFrame) hideAiSpotlight();
+}, { root: theater, threshold: [aiCardExitThreshold, aiCardIntroThreshold] }).observe(aiCardGallery);
+
+function setAiSpotlitCard(card) {
+  if (card === aiSpotlitCard) return;
+  aiSpotlitCard?.classList.remove('is-spotlit');
+  card?.classList.add('is-spotlit');
+  aiSpotlitCard = card;
 }
-aiPrev.onclick = () => stepStrip(-1);
-aiNext.onclick = () => stepStrip(1);
-aiStrip.addEventListener('scroll', updateStripControls, { passive: true });
-new ResizeObserver(updateStripControls).observe(aiStrip);
-const aiAnchors = new Set(['#ai', ...Array.from(aiPage.querySelectorAll('.ai-strip a'), link => link.hash)]);
+function showAiSpotlight(x, y, card) {
+  aiSpotlight.style.setProperty('--ai-spot-x', `${x}px`);
+  aiSpotlight.style.setProperty('--ai-spot-y', `${y}px`);
+  aiShowcase.classList.add('has-spotlight');
+  setAiSpotlitCard(card);
+}
+function hideAiSpotlight() {
+  cancelAnimationFrame(aiCardIntroFrame);
+  aiCardIntroFrame = 0;
+  aiShowcase.classList.remove('has-spotlight');
+  setAiSpotlitCard(null);
+}
+
+function playAiCardIntro() {
+  if (aiCardIntroPlayed || !aiCardsInView || reduced.matches || document.hidden
+    || document.documentElement.dataset.siteMode !== 'overtime') return;
+  const { left, right } = aiShowcase.getBoundingClientRect();
+  const bounds = aiShowcaseCards.map(card => card.getBoundingClientRect())
+    .filter(box => box.right > left && box.left < right);
+  if (!bounds.length) return;
+  aiCardIntroPlayed = true;
+  const path = bounds.map(box => ({
+    x: (Math.max(box.left, left) + Math.min(box.right, right)) / 2,
+    y: box.top + box.height / 2,
+  }));
+  path.unshift({ x: Math.max(bounds[0].left - 20, left), y: path[0].y });
+  path.push({ x: Math.min(bounds.at(-1).right + 20, right), y: path.at(-1).y });
+  const startScrollTop = theater.scrollTop;
+  let startTime;
+  const animate = now => {
+    startTime ??= now;
+    const progress = (now - startTime) / aiCardIntroDuration;
+    if (progress >= 1) {
+      hideAiSpotlight();
+      return;
+    }
+    const position = progress * (path.length - 1);
+    const segment = Math.floor(position);
+    const portion = position - segment;
+    const from = path[segment], to = path[segment + 1];
+    const x = from.x + (to.x - from.x) * portion;
+    const y = from.y + (to.y - from.y) * portion + startScrollTop - theater.scrollTop;
+    const card = document.elementFromPoint(x, y)?.closest('.ai-showcase-card') ?? null;
+    showAiSpotlight(x, y, card);
+    aiCardIntroFrame = requestAnimationFrame(animate);
+  };
+  aiCardIntroFrame = requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hideAiSpotlight();
+  else playAiCardIntro();
+});
+reduced.addEventListener('change', () => {
+  if (reduced.matches) hideAiSpotlight();
+  else playAiCardIntro();
+});
+
+const aiPreviewArt = aiPreview.querySelector('.ai-preview-art');
+const aiPreviewImage = aiPreviewArt.querySelector('img');
+const aiPreviewLink = aiPreview.querySelector('.ai-preview-link');
+function openAiPreview(card) {
+  hideAiSpotlight();
+  const practice = card.dataset.practice ? byId(card.dataset.practice) : null;
+  const artwork = card.querySelector('template')?.content.querySelector('img') || card.querySelector('.ai-showcase-art img');
+  const origin = card.querySelector('.ai-showcase-art').getBoundingClientRect();
+  byId('ai-preview-title').textContent = card.querySelector('.ai-showcase-caption').firstChild.textContent.trim();
+  byId('ai-preview-description').textContent = card.dataset.summary || practice?.querySelector(':scope > p')?.textContent || '';
+  aiPreviewImage.alt = artwork.alt;
+  aiPreviewImage.src = artwork.getAttribute('src');
+  aiPreviewImage.style.setProperty('--ai-preview-ratio', `${artwork.getAttribute('width')} / ${artwork.getAttribute('height')}`);
+  aiPreviewLink.hidden = !practice;
+  if (practice) aiPreviewLink.href = `#${practice.id}`;
+  else aiPreviewLink.removeAttribute('href');
+  card.focus({ preventScroll: true });
+  aiPreview.showModal();
+  aiPreview.scrollTop = 0;
+  if (reduced.matches) return;
+  const frame = aiPreviewArt.getBoundingClientRect();
+  aiPreviewArt.animate([
+    { transform: `translate(${origin.left - frame.left}px, ${origin.top - frame.top}px) scale(${origin.width / frame.width}, ${origin.height / frame.height})` },
+    { transform: 'none' },
+  ], { duration: 360, easing: 'cubic-bezier(.22,.75,.22,1)' });
+}
+aiPreview.addEventListener('close', () => {
+  for (const animation of aiPreviewArt.getAnimations()) animation.cancel();
+});
+aiPreviewLink.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goToSection(aiPreviewLink.hash);
+};
+for (const card of aiShowcaseCards) {
+  card.onclick = () => openAiPreview(card);
+}
+function moveAiSpotlight(event) {
+  if (document.documentElement.dataset.siteMode !== 'overtime' || event.pointerType === 'touch') return;
+  if (aiCardIntroFrame) hideAiSpotlight();
+  showAiSpotlight(event.clientX, event.clientY, event.target.closest('.ai-showcase-card'));
+}
+function leaveAiSpotlight() {
+  if (!aiCardIntroFrame) hideAiSpotlight();
+}
+aiShowcase.addEventListener('pointermove', moveAiSpotlight);
+aiShowcase.addEventListener('pointerleave', leaveAiSpotlight);
+aiShowcase.addEventListener('pointercancel', leaveAiSpotlight);
+aiCardGallery.addEventListener('scroll', hideAiSpotlight, { passive: true });
+window.addEventListener('blur', hideAiSpotlight);
+
+const inviteFinale = byId('contact');
+const aiAnchors = new Set([
+  '#ai', '#contact',
+  ...aiShowcaseCards.filter(card => card.dataset.practice).map(card => `#${card.dataset.practice}`),
+]);
+const aiAnchorRedirects = new Map([
+  ['#ai-cover', '#ai-prototype'],
+  ['#ai-vue', '#ai'],
+  ['#ai-skills', '#ai'],
+]);
+const readerScreens = [aiShowcase, inviteFinale];
+let lastReaderStop = theater.scrollTop;
+function alignReaderScreen() {
+  const previousStop = lastReaderStop;
+  const currentStop = theater.scrollTop;
+  lastReaderStop = currentStop;
+  if (phase !== 'viewing' || aiPage.hidden) return;
+
+  const nearby = Math.min(96, theater.clientHeight * .14);
+  for (const screen of readerScreens) {
+    const top = screen.offsetTop;
+    const distance = Math.abs(top - currentStop);
+    // Align on approach so another small scroll can move away from the screen.
+    if (distance <= 1 || distance > nearby || distance >= Math.abs(top - previousStop)) continue;
+    theater.scrollTo({ top, behavior: reduced.matches ? 'instant' : 'smooth' });
+    return;
+  }
+}
+if ('onscrollend' in theater) theater.addEventListener('scrollend', alignReaderScreen);
+else {
+  let readerScrollTimer;
+  theater.addEventListener('scroll', () => {
+    clearTimeout(readerScrollTimer);
+    readerScrollTimer = setTimeout(alignReaderScreen, 160);
+  }, { passive: true });
+}
+const finaleArt = inviteFinale.querySelector('.invite-finale-art');
+const finaleEntranceThreshold = .66;
+new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.intersectionRatio >= finaleEntranceThreshold) finaleArt.classList.add('has-arrived');
+    else if (!entry.isIntersecting) finaleArt.classList.remove('has-arrived');
+  }
+}, { root: theater, threshold: [0, finaleEntranceThreshold] }).observe(finaleArt);
 function openRecapEnd() {
   const last = works.length - 1;
   pages.scrollTop = shelf.offsetTop;
-  const card = byId('collection').children[last];
+  const card = cartridgeButtons[last];
+  alignShelfCard(card);
   selectWork(works[last], card);
   shelf.inert = true;
-  stage.hidden = eject.hidden = theater.hidden = false;
+  collection.inert = false;
+  stage.hidden = theater.hidden = false;
   byId('mountedCart').hidden = false;
-  byId('screen').classList.add('lit');
+  crtScreen.classList.add('lit');
   setPhase('viewing');
   cartridgeTime = totalMs;
   buildTracks();
   progress = target = 1;
-  drawZoom();
   prepareReader();
   aiPage.hidden = false;
   theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
@@ -689,27 +1476,39 @@ function updateReadingChapter() {
   siteHeader.classList.toggle('over-ai', inAI);
   hidePreview();
   if (inAI && !aiAnchors.has(location.hash)) history.replaceState(null, '', '#ai');
-  if (!inAI && aiAnchors.has(location.hash)) history.replaceState(null, '', '#recap-end');
+  if (!inAI && aiAnchors.has(location.hash)) {
+    history.replaceState(null, '', '#recap-end');
+    aiMotionNotes.hidden = true;
+  }
   renderStory();
 }
 function syncSection() {
-  const hash = location.hash;
+  hideAiSpotlight();
+  if (aiPreview.open) aiPreview.close();
+  const hash = aiAnchorRedirects.get(location.hash) ?? location.hash;
+  if (hash !== location.hash) history.replaceState(null, '', hash);
   if (hash === '#about' && phase === 'shelf' && shelfIsOpen() && doorStory.returnHome(() => {
     renderStory();
     intro.focus({ preventScroll: true });
   })) return;
   doorStory.reset();
-  if (phase === 'leaving-reader') closeRecap();
-  if (aiAnchors.has(hash) || hash === '#recap-end') {
+  const readerDestination = aiAnchors.has(hash) || hash === '#recap-end';
+  if (phase !== 'shelf' && !(phase === 'viewing' && readerDestination)) closeRecap();
+  aiMotionNotes.hidden = hash !== '#ai-motion';
+  if (readerDestination) {
     if (phase !== 'viewing') openRecapEnd();
     if (hash === '#recap-end') theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
     else {
-      byId(hash.slice(1)).scrollIntoView({ block: 'start' });
-      aiPage.focus({ preventScroll: true });
+      const destination = byId(hash.slice(1));
+      destination.scrollIntoView({ block: 'start' });
+      destination.focus({ preventScroll: true });
     }
     updateReadingChapter();
+    if (hash === '#ai') {
+      aiCardIntroPlayed = false;
+      playAiCardIntro();
+    }
   } else {
-    if (phase === 'viewing') closeRecap();
     if (hash === '#projects' || hash === '#about') pages.scrollTop = hash === '#projects' ? shelf.offsetTop : 0;
   }
   doorStory.positionChanged();
@@ -721,32 +1520,43 @@ function goToSection(hash) {
 }
 window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
-byId('nav-projects').onclick = () => goToSection('#projects');
+byId('nav-projects').onclick = () => {
+  goToSection('#projects');
+  if (radioTheme()) shelf.focus({ preventScroll: true });
+};
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
-byId('nav-resume').onclick = () => {
+function openResume(event) {
+  resumeTrigger = event.currentTarget;
   byId('copy-result').textContent = '';
-  window.PlayroomBadge.close();
+  window.PlayroomBadge?.close();
   resumeDialog.showModal();
   scheduleStory();
+}
+byId('nav-resume').onclick = openResume;
+byId('finale-resume').onclick = openResume;
+byId('finale-replay').onclick = () => {
+  goToSection('#about');
+  intro.focus({ preventScroll: true });
 };
 byId('copy-invite').onclick = async () => {
   try {
     await navigator.clipboard.writeText(byId('invite-text').value);
     byId('copy-result').textContent = '已复制';
   } catch {
-    byId('invite-text').select();
+    const inviteText = byId('invite-text');
+    inviteText.focus({ preventScroll: true });
+    inviteText.select();
     byId('copy-result').textContent = '请手动复制选中的文字';
   }
 };
 function atFirstCover() {
-  return phase === 'viewing' && theater.scrollTop <= 1 && selected === byId('collection').firstElementChild;
+  return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];
 }
 async function returnToComputer() {
   if (!(await leaveReader())) return;
   setPhase('ready');
-  eject.hidden = enter.hidden = false;
-  enter.focus({ preventScroll: true });
+  crtScreen.focus({ preventScroll: true });
   announce('已返回电脑，卡带 1 仍在机内');
 }
 // A wheel sequence that reached the cover from below must finish there.
@@ -755,14 +1565,14 @@ let lastWheelTime = -Infinity, coverWheelDistance = null;
 let pendingInsert = false;
 let holdUpwardWheel = false;
 window.addEventListener('wheel', event => {
-  if (resumeDialog.open || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (readerModalIsOpen() || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
   const now = performance.now();
-  if (doorStory.consumeWheel(distance, now)) { event.preventDefault(); return; }
   const freshGesture = now - lastWheelTime > 220;
+  lastWheelTime = now;
+  if (doorStory.consumeWheel(distance, now)) { event.preventDefault(); return; }
   if (freshGesture || distance > 0) holdUpwardWheel = false;
   if (freshGesture) coverWheelDistance = atFirstCover() && distance < 0 ? 0 : null;
-  lastWheelTime = now;
   // Consume the momentum of a backward gesture at the page it just reached.
   if (holdUpwardWheel) {
     event.preventDefault();
@@ -785,20 +1595,32 @@ window.addEventListener('wheel', event => {
     return;
   }
   if (phase === 'shelf') {
+    const onShelf = shelfIsOpen();
+    const inComputerRoom = onShelf && radioTheme();
+    const scroller = shelfScroller();
+    const scrollShelf = distance > 0 ? !inComputerRoom : scroller.scrollTop > 1;
+    if (onShelf && scrollShelf && shelfCanScroll()) {
+      if (!scroller.contains(event.target)) {
+        event.preventDefault();
+        scroller.scrollTop += distance;
+      }
+      return;
+    }
     if (distance < 0) {
       ++session;
-      if (shelfIsOpen() && doorStory.enabled()) {
+      if (inComputerRoom) {
         event.preventDefault();
         goToSection('#about');
         return;
       }
     }
-    if (distance > 0 && shelfIsOpen()) {
+    if (distance > 0 && onShelf) {
       event.preventDefault();
-      if (!pendingInsert) {
-        const card = document.elementFromPoint(event.clientX, event.clientY)?.closest('#collection .cart') ?? byId('collection').firstElementChild;
+      if (!pendingInsert && (!inComputerRoom || freshGesture)) {
+        const hovered = inComputerRoom ? null : document.elementFromPoint(event.clientX, event.clientY)?.closest('#collection .cart');
+        const button = hovered ?? cartridgeButtons[0];
         pendingInsert = true;
-        insert(works[Array.from(card.parentNode.children).indexOf(card)], card).finally(() => { pendingInsert = false; });
+        insert(works[cartridgeButtons.indexOf(button)], button).finally(() => { pendingInsert = false; });
       }
     } else if (!pages.contains(event.target)) {
       event.preventDefault();
@@ -808,6 +1630,10 @@ window.addEventListener('wheel', event => {
   }
   event.preventDefault();
   if (phase !== 'ready') return;
+  if (radioTheme() && distance > 0) {
+    if (target !== 1) zoom(1);
+    return;
+  }
   if (distance < 0 && target === 0) {
     holdUpwardWheel = true;
     reset();
@@ -821,22 +1647,23 @@ function zoomFromScroll(delta, pixelsPerZoom) {
   target = Math.min(1, Math.max(0, next));
   cancelAnimationFrame(animationFrame);
   progress = target;
-  zoomTick();
+  updateRecapProgress();
   if (next > 1 && phase === 'viewing') theater.scrollTop += (next - 1) * pixelsPerZoom;
 }
-let lastTouchY = 0, coverTouch = null, shelfTouch = null;
+let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
   const touch = event.touches[0];
   lastTouchY = touch.clientY;
-  shelfTouch = doorStory.enabled() && phase === 'shelf' && shelfIsOpen() && event.touches.length === 1
+  shelfTouch = doorStory.enabled() && phase === 'shelf' && shelfIsOpen() && shelfScroller().scrollTop <= 1 && event.touches.length === 1
     ? { x: touch.clientX, y: touch.clientY } : null;
   coverTouch = event.touches.length === 1 && atFirstCover() ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });
 window.addEventListener('touchmove', event => {
-  if (event.touches.length !== 1 || resumeDialog.open) return;
+  if (event.touches.length !== 1 || readerModalIsOpen()) return;
   const touch = event.touches[0];
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
+    if (pull < -10) shelfTouch = null;
     if (pull > 0 && pull > Math.abs(touch.clientX - shelfTouch.x)) {
       if (event.cancelable) event.preventDefault();
       if (pull > 20) { shelfTouch = null; goToSection('#about'); }
@@ -854,32 +1681,47 @@ window.addEventListener('touchmove', event => {
   if (phase === 'ready' || (phase === 'viewing' && !theater.contains(event.target))) {
     event.preventDefault();
     const distance = lastTouchY - touch.clientY;
-    if (phase === 'ready') zoomFromScroll(distance / 300, 300);
-    else theater.scrollTop += distance;
+    if (phase === 'ready') {
+      touchZoom = true;
+      zoomFromScroll(distance / 300, 300);
+    } else {
+      theater.scrollTop += distance;
+    }
     lastTouchY = touch.clientY;
   }
 }, { passive: false });
-window.addEventListener('touchend', event => {
-  if (coverTouch && atFirstCover() && !resumeDialog.open) {
+function finishTouch(event) {
+  const cancelled = event.type === 'touchcancel';
+  if (!cancelled && coverTouch && atFirstCover() && !readerModalIsOpen()) {
     const touch = event.changedTouches[0];
     const pull = touch.clientY - coverTouch.y;
     if (pull >= 100 && pull > Math.abs(touch.clientX - coverTouch.x)) returnToComputer();
   }
+  if (touchZoom && phase === 'ready') zoom(cancelled || target < .2 ? 0 : 1);
   coverTouch = null;
-}, { passive: true });
-window.addEventListener('touchcancel', () => { coverTouch = null; }, { passive: true });
+  touchZoom = false;
+}
+window.addEventListener('touchend', finishTouch, { passive: true });
+window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
+  if (readerModalIsOpen()) return;
   if (e.key === 'Escape') {
     if (previewAnchor) hidePreview();
     else reset();
   }
-  if(phase==='ready' && (e.key==='ArrowDown'||e.key==='ArrowUp')) { e.preventDefault(); zoom(target+(e.key==='ArrowDown'?.25:-.25)); }
-  if(phase==='ready' && e.key==='Enter' && e.target!==eject) { e.preventDefault(); zoom(1); }
+  if (phase !== 'ready' || siteHeader.contains(e.target) || wallShelf.contains(e.target)) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    zoom(target + (e.key === 'ArrowDown' ? .25 : -.25));
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    zoom(1);
+  }
 });
 window.addEventListener('resize', () => {
   if (phase !== 'shelf') {
     buildTracks();
-    if (sharedZoom) { measureSharedZoom(); paintSharedZoom(); }
-    else drawZoom();
+    refreshRecapEntry();
   }
 });

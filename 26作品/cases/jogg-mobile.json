@@ -1,0 +1,97 @@
+{
+  "headline": "手机首页适配，先保住正在写的脚本",
+  "intro": "登录后打开 Jogg Web 的手机首页，用户需要选好数字人、写脚本并发起一条口播视频。",
+  "role": "参与 Jogg 首页与移动端项目。本篇聚焦手机首页的脚本输入、人物选择和返回。",
+  "sections": [
+    {
+      "label": "任务入口",
+      "title": "从任务卡片进入创作工作区",
+      "body": "手机首页先展示创作任务卡片。点开 Talking Avatar 后，人物素材横排在脚本输入区上方，底部用 Create Video 承接提交。首屏留给任务入口，开始填写要多一次展开。",
+      "points": [
+        "脚本输入框提供 Try Sample，用户可以从示例起步。"
+      ]
+    },
+    {
+      "label": "人物选择",
+      "title": "横滑看常用人物，确认后再应用",
+      "body": "常用数字人可以横滑浏览，点 More 打开底部的 Choose Your Avatar。用户先在目录里暂选，再点 Confirm 应用到当前任务。多一次确认，给用户留出比较候选的空间。",
+      "points": [
+        "目录用 Public Avatars 和 My Avatars 区分公共与个人数字人。"
+      ]
+    },
+    {
+      "label": "输入与返回",
+      "title": "返回先收起工作区，重开可以接着写",
+      "body": "按工程记录，浏览器返回优先收起工作区，重开同一任务可从脚本草稿继续。Create Video 独立于内容滚动区，占用一部分可视高度，换来稳定的提交位置。",
+      "points": [
+        "Talking Avatar 标题旁的下拉箭头也可收起工作区。",
+        "全局导航从左上角菜单独立展开，可前往 Projects、Library 等页面。"
+      ]
+    },
+    {
+      "label": "拟验收",
+      "title": "用一段长脚本走查完整往返",
+      "body": "用真机录下长脚本输入。两次进入人物目录，先试选后关闭，再确认换人。用浏览器返回收起工作区并重新打开，核对脚本、已确认的人物和提交入口。",
+      "points": [
+        "在 iOS Safari 和 Android Chrome 检查软键盘展开时的光标可见性。",
+        "检查试选后关闭是否保留原人物，点 Confirm 后是否显示新人物。",
+        "全局导航单独走查打开、关闭和返回落点。"
+      ]
+    },
+    {
+      "label": "数据观测",
+      "title": "视频开始占比上升，受理占比下降",
+      "body": "2026 年 11 月的两个观测窗为 4–10 日和 11–17 日，移动 UA 样本包含平板。两项占比均以有效首页访问为分母，统计到达首页后同页 10 分钟内的事件。 同期另按视频终态事件时间取样，11 月 11–17 日的 570 次拦截中，456 次记录为额度不足。这个终态样本用于排查费用提示和受限恢复。",
+      "points": [
+        "视频开始访问占比从 4.55% 升至 4.76%。",
+        "视频受理访问占比从 2.83% 降至 1.45%。",
+        "受理表示提交请求已被接受，成片需另查任务完成状态。"
+      ]
+    }
+  ],
+  "takeaway": "真机录屏可核查脚本、人物与返回落点，按实际曝光版本对齐的访问数据可复核视频开始与受理的变化。",
+  "evidence": [
+    {
+      "label": "Jogg-Web「首页v4.0-手机端适配」127283:87073，核对源稿节点树与展开、收起和素材条批注",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127283-87073"
+    },
+    {
+      "label": "Jogg-Web「首页」127283:88238，手机首页任务卡片",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127283-88238"
+    },
+    {
+      "label": "Jogg-Web「Talking Avatar」127348:106398，人物条、脚本区、Try Sample 与 Create Video",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127348-106398"
+    },
+    {
+      "label": "Jogg-Web「Talking Avatar」127372:117841，Choose Your Avatar 面板、选中态与 Confirm",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=127372-117841"
+    },
+    {
+      "label": "Jogg-Web「首页/更多」126991:179198，全局导航菜单",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126991-179198"
+    },
+    {
+      "label": "《移动端代码证据与复盘底稿》「改动主题与证据表」第 1–6 项，草稿、暂选、返回、键盘与提交底栏",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/research/移动端代码证据与复盘底稿.md"
+    },
+    {
+      "label": "《真实数据结论与使用边界》「一、同页600秒访问队列」，两期移动 UA 首页访问 6,993／7,523 次",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/data/真实数据结论与使用边界.md"
+    },
+    {
+      "label": "《作品大框架与核心文案》「作品的主张」的本人确认范围与「案例一」的移动专项",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/Jogg全产品UXUI作品集_2026-11-19/作品大框架与核心文案_2026-11-20.md"
+    },
+    {
+      "label": "本机 Figma 节点映射第 2 行，「26 作品」共同竖版参照 143:3449",
+      "path": "/Users/cds-dn-868/Documents/生图/Jogg项目复盘_2026-11-18/Jogg全产品UXUI作品集_2026-11-19/figma/code.js"
+    }
+  ],
+  "gaps": [
+    "具体负责的设计决策、协作分工与交付边界待项目记录确认。",
+    "长脚本与软键盘、人物选择、草稿恢复和导航分支的连续真机操作待验收。",
+    "生产生效时间、实际曝光版本、灰度队列与内部流量排除待核实。",
+    "视频受理记录与成片、实际采用的关联待核实。"
+  ]
+}

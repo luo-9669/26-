@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import Lanyard from './Lanyard';
-import front from './card-front.png';
-import back from './card-back.png';
+import doll from '../../assets/story/invite-visor-cutout.webp';
 import strap from './band.png';
 
 const button = document.getElementById('nav-resume');
@@ -23,10 +22,13 @@ function open() {
   host.hidden = false;
   root = createRoot(host);
   root.render(<>
-    <Lanyard anchorElement={button} frontImage={front} backImage={back} strapImage={strap}
-      cardColor="#faead4" finish="matte" anchor="center" size={0.59}
+    <Lanyard anchorElement={button} frontImage={doll} cutoutAspect={645 / 1280} imageFit="contain"
+      strapImage={strap} anchor="center" size={0.59}
       strapLength={0.31} damping={0.84} breeze={0} />
-    <img className="badge-fallback" src={front} alt="" />
+    <div className="lanyard-fallback">
+      <span className="lanyard-fallback-strap" style={{ backgroundImage: 'url(' + strap + ')' }} />
+      <img src={doll} alt="" />
+    </div>
   </>);
 }
 export function close() {

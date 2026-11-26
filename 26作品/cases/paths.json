@@ -1,0 +1,10 @@
+{
+  "chanjing-app-home": ["home", "making-avatar", "ready-avatar", "choose-avatar"],
+  "chanjing-app-talk": ["avatar", "script", "packaging", "progress", "detail"],
+  "chanjing-web-create": ["entry", "template", "settings"],
+  "chanjing-web-ppt": ["intro", "upload", "login", "parsing"],
+  "jogg-home": ["home", "example", "start"],
+  "jogg-mobile": ["home", "workspace", "avatar"],
+  "jogg-avatar": ["entry", "identity", "scene", "generating", "library"],
+  "chanquanquan-landing": ["hero", "features", "guide"]
+}

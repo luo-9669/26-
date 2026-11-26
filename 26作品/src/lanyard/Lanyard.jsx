@@ -214,11 +214,12 @@ const loadImage = (cache, url) => {
   return promise;
 };
 
-const cardLayout = (orientation, cornerRadius) => {
-  const [width, height] = CARD_SIZES[orientation] || CARD_SIZES.portrait;
+const cardLayout = (orientation, cornerRadius, cutoutAspect) => {
+  const [cardWidth, height] = CARD_SIZES[orientation] || CARD_SIZES.portrait;
+  const width = cutoutAspect ? height * cutoutAspect : cardWidth;
   const radius = mix(0.03, Math.min(width, height) * 0.2, clamp(cornerRadius, 0, 1));
   const slot = { width: 0.34, height: 0.07, y: height / 2 - 0.13 };
-  const ringY = height / 2 - 0.055;
+  const ringY = height / 2 + (cutoutAspect ? 0.035 : -0.055);
   return { width, height, radius, slot, ringY, hangY: ringY + RING_RADIUS };
 };
 
@@ -426,8 +427,11 @@ const drawFitted = (ctx, image, width, height, fit) => {
 const paintFace = (canvas, image, color, fit) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.fillStyle = toCss(color);
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (color) {
+    ctx.fillStyle = toCss(color);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
 };
 
@@ -704,6 +708,7 @@ const stepSimulation = (sim, dt, physics, time) => {
 const Lanyard = ({
   frontImage,
   backImage,
+  cutoutAspect,
   imageFit = 'cover',
   cardColor = '#ffffff',
   orientation = 'portrait',
@@ -760,6 +765,7 @@ const Lanyard = ({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
+    const cutout = cutoutAspect > 0;
 
     let renderer;
     try {
@@ -803,7 +809,7 @@ const Lanyard = ({
     const strapTexture = makeCanvasTexture(strapCanvas, anisotropy);
     strapTexture.wrapS = THREE.ClampToEdgeWrapping;
     strapTexture.wrapT = THREE.RepeatWrapping;
-    const grain = buildGrainTexture();
+    const grain = cutout ? null : buildGrainTexture();
     const weave = buildWeaveTexture();
     const foilUniforms = {
       foilStrength: { value: 0 },
@@ -822,18 +828,25 @@ const Lanyard = ({
         .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
     };
 
-    const frontMaterial = new THREE.MeshPhysicalMaterial({
-      map: frontTexture,
-      normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
-    });
-    const backMaterial = new THREE.MeshPhysicalMaterial({
-      map: backTexture,
-      normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
-    });
-    frontMaterial.onBeforeCompile = injectFoil;
-    backMaterial.onBeforeCompile = injectFoil;
+    const makeFaceMaterial = texture => {
+      if (cutout) {
+        return new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          alphaTest: 0.035,
+          toneMapped: false
+        });
+      }
+      const material = new THREE.MeshPhysicalMaterial({
+        map: texture,
+        normalMap: grain,
+        normalScale: new THREE.Vector2(0.06, 0.06)
+      });
+      material.onBeforeCompile = injectFoil;
+      return material;
+    };
+    const frontMaterial = makeFaceMaterial(frontTexture);
+    const backMaterial = makeFaceMaterial(backTexture);
     const edgeMaterial = new THREE.MeshPhysicalMaterial();
     const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
     const bandMaterial = new THREE.MeshPhysicalMaterial({
@@ -849,12 +862,14 @@ const Lanyard = ({
 
     const cardGroup = new THREE.Group();
     const bodyMesh = new THREE.Mesh(undefined, edgeMaterial);
+    bodyMesh.visible = !cutout;
     const frontMesh = new THREE.Mesh(undefined, frontMaterial);
     const backMesh = new THREE.Mesh(undefined, backMaterial);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 18, 72), metalMaterial);
     ring.rotation.y = Math.PI / 2 - 0.7;
     cardGroup.add(bodyMesh, frontMesh, backMesh, ring);
     scene.add(cardGroup);
+    const pickMeshes = cutout ? [frontMesh, backMesh] : [bodyMesh, frontMesh, backMesh];
 
     const bandGeometry = buildBandGeometry(SAMPLES);
     const band = new THREE.Mesh(bandGeometry, bandMaterial);
@@ -891,9 +906,9 @@ const Lanyard = ({
 
     const paintFaces = () => {
       const s = settingsRef.current;
-      const color = parseColor(s.cardColor, [1, 1, 1]);
-      const width = FACE_WIDTH;
-      const height = Math.round((FACE_WIDTH * layout.height) / layout.width);
+      const color = cutout ? null : parseColor(s.cardColor, [1, 1, 1]);
+      const width = cutout ? Math.round(FACE_WIDTH * cutoutAspect) : FACE_WIDTH;
+      const height = Math.round((width * layout.height) / layout.width);
       if (frontCanvas.width !== width || frontCanvas.height !== height) {
         frontCanvas.width = width;
         frontCanvas.height = height;
@@ -958,14 +973,18 @@ const Lanyard = ({
       const s = settingsRef.current;
       const layoutKey = `${s.orientation}|${s.cornerRadius}`;
       if (layoutKey !== applied.layoutKey) {
-        layout = cardLayout(s.orientation, s.cornerRadius);
-        const geometry = buildCardGeometry(layout);
-        bodyMesh.geometry.dispose();
+        layout = cardLayout(s.orientation, s.cornerRadius, cutoutAspect);
+        const { body, face } = cutout
+          ? { face: new THREE.PlaneGeometry(layout.width, layout.height) }
+          : buildCardGeometry(layout);
+        if (body) {
+          bodyMesh.geometry.dispose();
+          bodyMesh.geometry = body;
+        }
         frontMesh.geometry.dispose();
         backMesh.geometry.dispose();
-        bodyMesh.geometry = geometry.body;
-        frontMesh.geometry = geometry.face;
-        backMesh.geometry = geometry.face.clone();
+        frontMesh.geometry = face;
+        backMesh.geometry = face.clone();
         frontMesh.position.z = THICKNESS / 2 + BEVEL + 0.0006;
         backMesh.rotation.y = Math.PI;
         backMesh.position.z = -(THICKNESS / 2 + BEVEL + 0.0006);
@@ -1003,22 +1022,24 @@ const Lanyard = ({
       if (faceKey !== applied.faceKey) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
-      const finish = FINISHES[s.finish] || FINISHES.glossy;
-      const card = parseColor(s.cardColor, [1, 1, 1]);
-      [frontMaterial, backMaterial].forEach(material => {
-        material.roughness = finish.roughness;
-        material.metalness = finish.metalness;
-        material.clearcoat = finish.clearcoat;
-        material.clearcoatRoughness = finish.clearcoatRoughness;
-        material.anisotropy = finish.anisotropy;
-      });
-      foilUniforms.foilStrength.value = finish.foil;
-      foilUniforms.foilAspect.value = layout.height / layout.width;
-      edgeMaterial.color.setRGB(card[0] * 0.92, card[1] * 0.92, card[2] * 0.92, THREE.SRGBColorSpace);
-      edgeMaterial.roughness = Math.min(finish.roughness, 0.35);
-      edgeMaterial.metalness = finish.metalness;
-      edgeMaterial.clearcoat = 1;
-      edgeMaterial.clearcoatRoughness = 0.08;
+      if (!cutout) {
+        const finish = FINISHES[s.finish] || FINISHES.glossy;
+        const card = parseColor(s.cardColor, [1, 1, 1]);
+        [frontMaterial, backMaterial].forEach(material => {
+          material.roughness = finish.roughness;
+          material.metalness = finish.metalness;
+          material.clearcoat = finish.clearcoat;
+          material.clearcoatRoughness = finish.clearcoatRoughness;
+          material.anisotropy = finish.anisotropy;
+        });
+        foilUniforms.foilStrength.value = finish.foil;
+        foilUniforms.foilAspect.value = layout.height / layout.width;
+        edgeMaterial.color.setRGB(card[0] * 0.92, card[1] * 0.92, card[2] * 0.92, THREE.SRGBColorSpace);
+        edgeMaterial.roughness = Math.min(finish.roughness, 0.35);
+        edgeMaterial.metalness = finish.metalness;
+        edgeMaterial.clearcoat = 1;
+        edgeMaterial.clearcoatRoughness = 0.08;
+      }
       const metalLook = METALS[s.metal] || METALS.silver;
       metalMaterial.color.set(metalLook.color);
       metalMaterial.roughness = metalLook.roughness;
@@ -1119,7 +1140,7 @@ const Lanyard = ({
       updateBand();
       renderer.render(scene, camera);
       if (anchorElement) {
-        // Only the projected badge receives input. The rest of the canvas is transparent to clicks.
+        // Limit the drag surface to the projected pendant bounds.
         const polygon = corners.map((point, i) => {
           point.set((i === 0 || i === 3 ? -0.5 : 0.5) * layout.width,
             (i < 2 ? 0.5 : -0.5) * layout.height, 0);
@@ -1196,7 +1217,7 @@ const Lanyard = ({
 
     const pickCard = () => {
       cardGroup.updateMatrixWorld();
-      const hits = raycaster.intersectObjects([bodyMesh, frontMesh, backMesh], false);
+      const hits = raycaster.intersectObjects(pickMeshes, false);
       return hits[0] || null;
     };
 
@@ -1311,17 +1332,16 @@ const Lanyard = ({
       hitArea.removeEventListener('touchstart', onTouchStart);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
-      [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
+      [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture?.dispose());
       environment.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       if (hitArea !== canvas) hitArea.remove();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, [anchorElement]);
+  }, [anchorElement, cutoutAspect]);
 
   return <div ref={containerRef} className={`lanyard ${className}`.trim()} style={style} />;
 };
 
 export default Lanyard;
-

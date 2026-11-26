@@ -5,21 +5,29 @@
   --pink: #c4a9ff;
   --cyan: #dec8ff;
   --shell: #dcd2ff;
+  --radio-room: #1d0d31;
+  --radio-amber: #ffcb65;
+  --ai-background: var(--radio-room);
+  --ai-glow: #a566d55c;
+  --ai-foreground: var(--paper);
+  --ai-muted: var(--shell);
+  --ai-rule: #c4a9ff52;
+  --ai-control: #3c2559;
+  --ai-control-hover: #55357a;
+  --ai-shadow: #100719aa;
+  --ticket-stock: var(--paper);
+  --ticket-ink: var(--ink);
+  --ticket-accent: var(--radio-amber);
 }
-:root[data-theme="radio"] :is(#site-header, #shelf) { background: var(--shell); color: var(--ink); }
-:root[data-theme="radio"] #shelf .table {
-  background: radial-gradient(ellipse at 33% 25%, #e4d6ef, transparent 68%), #c3addc;
-}
-:root[data-theme="radio"] #shelf .table::before {
-  background-image: repeating-conic-gradient(#71548729 0 25%, transparent 0 50%);
-}
+:root[data-theme="radio"] #site-header { background: var(--shell); color: var(--ink); }
 :root[data-theme="radio"] .brand i { background: var(--ink); }
 :root[data-theme="radio"] #site-header [aria-current]::after { background: var(--ink); }
 :root[data-theme="radio"] .story-viewport {
-  background: #1d0d31 url(assets/story/radio-purple-1.webp) center / cover no-repeat;
+  background: var(--radio-room) url(assets/story/radio-room-closed-reference.webp) center / cover no-repeat;
   color: white;
 }
-:root[data-theme="radio"] #intro[data-door-gripped] .story-viewport { background-image: url(assets/story/radio-purple-2.webp); }
+:root[data-theme="radio"] #intro[data-door-gripped] .story-viewport { background-image: url(assets/story/radio-room-gripped-reference.webp); }
+:root[data-theme="radio"] #intro:is([data-awaiting-scroll], [data-exiting]) .story-viewport { background-image: url(assets/story/radio-room-half-open-reference.webp); }
 :root[data-theme="radio"] #site-header:not(.over-shelf) { background: transparent; color: white; text-shadow: 0 1px 4px #160824; }
 :root[data-theme="radio"] #site-header:not(.over-shelf) .brand i,
 :root[data-theme="radio"] #site-header:not(.over-shelf) [aria-current]::after { background: #fff; }
@@ -35,8 +43,7 @@
 :root[data-theme="radio"] .radio-wall-prints {
   display: block; position: absolute; left: 50%; top: 50%;
   width: max(100%, calc(100svh * 1920 / 1072)); aspect-ratio: 1920 / 1072;
-  transform-origin: 50% 44%;
-  transform: translate(-50%, -50%) translateY(var(--wall-pan, 0%)) scale(var(--wall-zoom, 1));
+  transform: translate(-50%, -50%);
   pointer-events: none; user-select: none;
 }
 /* A shared tilted plane puts the verticals on the same vanishing point as the door jambs. */
@@ -73,11 +80,12 @@
 :root[data-theme="radio"] .story-copy > .story-line { grid-area: 1 / 1; align-self: start; }
 /* Reserve the final paragraph's wrapped height throughout the sequence. */
 :root[data-theme="radio"] .story-line[data-prop="typewriter"][hidden] {
-  display: block !important; visibility: hidden;
+  display: block !important; visibility: hidden; opacity: 0;
+  transition-property: none;
 }
 :root[data-theme="radio"] .story-scene:has(.story-line:first-child[hidden]) .radio-title { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-theme="radio"] .radio-title { transition: opacity 450ms ease-out; }
+  :root[data-theme="radio"] .radio-title { transition: opacity 330ms ease-out; }
 }
 :root[data-theme="radio"] #intro[data-last-line] .radio-scroll-cue {
   display: grid; justify-items: center; gap: clamp(6px, .5vw, 8px); position: absolute; inset-inline: 0;
@@ -93,11 +101,11 @@
 }
 .radio-scroll-cue i::before { content: ''; margin-top: .2em; width: 2px; height: .4em; border-radius: 2px; background: currentColor; }
 :root[data-theme="radio"] .story-line {
-  font: 600 36px/1.45 var(--ui); letter-spacing: -.035em;
+  font: 600 clamp(20px, min(8.5vw, 6svh), 36px)/1.45 var(--ui); letter-spacing: -.035em;
   padding: 0; background: none; color: white; box-shadow: none; max-width: 29em; margin-inline: auto; text-wrap: balance;
 }
 :root[data-theme="radio"] .story-line em {
-  color: #ffcb65;
+  color: var(--radio-amber);
   text-shadow: 0 1px 3px #310d48b3;
 }
 #radio-cursor { display: none; }
@@ -111,61 +119,357 @@
 :root[data-theme="radio"] #story-next[data-tracking] #radio-cursor { left: var(--cursor-x); top: var(--cursor-y); }
 :root[data-theme="radio"] #story-next:active #radio-cursor { transform: translate(-50%, -50%) scale(.85); }
 :root[data-theme="radio"] #story-next:focus-visible { outline-color: var(--ink); }
+@media (max-width: 600px) and (orientation: portrait) {
+  :root[data-theme="radio"] #radio-cursor { display: none; }
+  :root[data-theme="radio"] #story-next[data-tracking] { cursor: auto; }
+}
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="radio"] .radio-title { font-size: clamp(32px, 9vw, 64px); }
   :root[data-theme="radio"] .story-copy { --copy-top: calc(82svh - 60px - 104.4px); }
 }
 
-/* Map the cartridge and live display to the CRT in the radio room artwork. */
-:root[data-theme="radio"] #room {
-  width: max(100vw, 179.5512svh);
-  aspect-ratio: 2880 / 1604;
-  background-image: url(assets/radio-machine-base.webp);
+.radio-player { display: contents; }
+#radio-wall-shelf, .radio-room-shade, .radio-room-wall-art, .cart-brand, .radio-idle-copy { display: none; }
+
+:root[data-theme="radio"] #shelf {
+  display: block;
+  overflow: clip;
+  background: #1c1323;
 }
-/* The 86 × 50 patch sits at (1310, 899) in the 2880 × 1604 room art.
-   Select the digit frame from the actual boot progress, including on replay. */
-:root[data-theme="radio"] #room:not(:has(#glass[data-cover="ready"] > #screen.lit, #glass[data-cover="unavailable"]))::before {
-  content: ''; position: absolute; pointer-events: none;
-  left: 45.486111%; top: 56.047382%; width: 2.986111%; height: 3.117207%;
-  background: url(assets/radio-digits.webp) var(--digit-x, 0%) var(--digit-y, 0%) / 1000% 1100% no-repeat;
+:root[data-theme="radio"] #shelf:focus { outline: none; }
+:root[data-theme="radio"] #shelf :is(.table, footer) { display: none; }
+:root[data-theme="radio"] body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.over-shelf {
+  color: #fcf0f5;
+  background: transparent;
+  border-color: #f7e0ff20;
+  text-shadow: 0 1px 5px #160a20;
+}
+:root[data-theme="radio"] body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.over-shelf [aria-current]::after { background: #e3aed1; }
+
+:root[data-theme="radio"] #stage {
+  position: absolute;
+  opacity: 1;
+  background: #140d1d;
+}
+:root[data-theme="radio"] #camera { position: absolute; }
+:root[data-theme="radio"] #room {
+  --room-art: url(assets/radio-room-figma-wide.webp);
+  --shelf-height-fraction: .211;
+  --shelf-clearance-top: clamp(162px, 21dvh, 202px);
+  --room-fit-height: calc((100dvh - var(--shelf-clearance-top) - 8px) / (1 - var(--shelf-height-fraction)));
+  --room-art-width: min(
+    clamp(min(100vw, 200dvh), calc(100dvh * 16 / 9), 122vw),
+    max(320px, calc(var(--room-fit-height) * 16 / 9))
+  );
+  --room-art-height: calc(var(--room-art-width) * 9 / 16);
+  --room-art-top: max(
+    calc((100dvh - var(--room-art-height)) * .53 - var(--room-art-height) * .067),
+    calc(var(--shelf-clearance-top) - var(--room-art-height) * var(--shelf-height-fraction))
+  );
+  --room-edge-top: max(0px, var(--room-art-top));
+  --room-edge-side: max(0px, calc((100vw - var(--room-art-width)) / 2));
+  --room-edge-bottom: max(0px, calc(100dvh - var(--room-art-top) - var(--room-art-height)));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  will-change: auto;
+  background: none;
+}
+:root[data-theme="radio"] .radio-player {
+  display: block;
+  position: absolute;
+  top: var(--room-art-top);
+  left: calc((100% - var(--room-art-width)) / 2);
+  width: var(--room-art-width);
+  height: var(--room-art-height);
+  isolation: isolate;
+  /* The screen and picture crops share the exported room's 16:9 coordinates. */
+  --glass-left: 38.5%; --glass-top: 39.35%; --glass-width: 23.16%; --glass-height: 33.94%;
+  --slot-left: 45.5%; --slot-top: 33%; --slot-width: 9%;
+  --shelf-width: 27.4%;
+}
+/* Overlap the photo edge so fractional scaling can't expose the stage beneath it. */
+:root[data-theme="radio"] .radio-player::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--room-edge-top) - 1px) calc(-1 * var(--room-edge-side) - 1px)
+    calc(-1 * var(--room-edge-bottom) - 1px);
+  border-style: solid;
+  border-width: calc(var(--room-edge-top) + 6px) calc(var(--room-edge-side) + 6px)
+    calc(var(--room-edge-bottom) + 6px);
+  border-image: var(--room-art) 1 stretch;
+  pointer-events: none;
+}
+:root[data-theme="radio"] .radio-player::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--room-art) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-theme="radio"] .radio-room-wall-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.radio-room-wall-art img { position: absolute; object-fit: cover; }
+.radio-room-wall-art [data-frame="upper-left"] {
+  left: 23.8021%; top: 18.7963%; width: 9.4531%; height: 21.0648%;
+}
+.radio-room-wall-art [data-frame="lower-left"] {
+  left: 16.0156%; top: 43.75%; width: 7.8906%; height: 20.9259%;
+}
+.radio-room-wall-art [data-frame="upper-right"] {
+  left: 72.2135%; top: 11.4815%; width: 8.3854%; height: 19.6759%;
+}
+.radio-room-wall-art [data-frame="lower-right"] {
+  left: 79.2708%; top: 36.4815%; width: 7.1094%; height: 17.4537%;
+}
+:root[data-theme="radio"] #room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --ceiling-fade: calc(var(--room-edge-top) + min(28px, var(--room-edge-top)));
+  --floor-fade: calc(var(--room-edge-bottom) + min(22px, var(--room-edge-bottom)));
+  background:
+    linear-gradient(#140d1d 12%, #140d1d9c 64%, transparent) top / 100% var(--ceiling-fade) no-repeat,
+    linear-gradient(0deg, #140d1d calc(100% - min(36px, 100%)), transparent) bottom / 100% var(--floor-fade) no-repeat;
+  pointer-events: none;
 }
 :root[data-theme="radio"] #slot {
-  left: 45.5%;
-  top: 26.25%;
-  width: 9%;
-  height: .5%;
-  background: #251828;
-  box-shadow: 0 1px 1px #73506c;
+  z-index: 2;
+  left: var(--slot-left); top: var(--slot-top);
+  width: var(--slot-width); height: .55%;
+  background: #241728;
+  box-shadow: none;
 }
 :root[data-theme="radio"] #glass {
-  left: 38.9%;
-  top: 32.8%;
-  width: 22.3%;
-  height: 33.1%;
-  border-radius: 12% / 13%;
+  --crt-surface: radial-gradient(ellipse at 50% 52%, #3b3648 3%, #2c2939 58%, #1c1a28 90%);
+  left: var(--glass-left); top: var(--glass-top);
+  width: var(--glass-width); height: var(--glass-height);
+  border-radius: 6%;
   clip-path: none;
-  background: transparent;
+  container-type: inline-size;
+  background: var(--crt-surface);
+  box-shadow: inset 0 0 14px #14121e, inset 0 1px 2px #ad9cc23a;
+}
+:root[data-theme="radio"] #glass:not([data-cover]) .radio-idle-copy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(4px, 3cqw, 11px);
+  margin: 0;
+  padding: 8%;
+  color: #e1f4ed;
+  text-align: center;
+  text-shadow: 0 1px 6px #101a25;
+  font: 500 clamp(10px, 4.8cqw, 16px)/1.35 var(--ui);
+  pointer-events: none;
+}
+.radio-idle-copy strong {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: clamp(11px, 6.8cqw, 22px);
+  font-weight: 650;
+}
+.radio-idle-copy strong span { white-space: nowrap; }
+.radio-idle-scroll { color: #b8d6cc; }
+@media (any-hover: none) {
+  .radio-idle-scroll { display: none; }
+}
+:root[data-theme="radio"] #glass[data-cover]:not([data-cover="unavailable"], :has(#screen.lit))::before {
+  content: '% 完成';
+  position: absolute;
+  left: 44%;
+  top: 75%;
+  translate: 0 -50%;
+  color: #cae8df;
+  font: 600 clamp(7px, 5cqw, 17px)/1 var(--mono);
+  pointer-events: none;
+}
+:root[data-theme="radio"] #glass[data-cover]:not([data-cover="unavailable"], :has(#screen.lit))::after {
+  content: '';
+  position: absolute;
+  /* The original 86 × 50 digit patch, positioned relative to the glass. */
+  left: 29.53%;
+  top: 70.23%;
+  width: 13.39%;
+  height: 9.42%;
+  background: url(assets/radio-digits.webp) var(--boot-frame, 0% 0%) / 1000% 1100% no-repeat;
+  pointer-events: none;
+}
+:root[data-theme="radio"] #glass[data-cover="unavailable"]:not(:has(#screen.lit))::before {
+  content: attr(data-boot-label);
+  position: absolute;
+  bottom: 11%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #cae8df;
+  font: 600 clamp(8px, 1.15vw, 14px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="radio"] #glass[data-cover="unavailable"]:has(.lit) { background: #17141b; }
+:root[data-theme="radio"] #glass[data-cover="unavailable"]:has(.lit)::before {
+  content: '封面加载失败'; position: absolute; inset: 8% 0 auto; text-align: center;
+  color: #f1dbe8; font: 500 clamp(9px, 1vw, 14px)/1 var(--ui);
 }
 
-/* Align the face with the printed CRT artwork and let the cover fade over it. */
-.crt-smile { display: none; }
-/* Blend a clean area of glass over the expression baked into the room art. */
-:root[data-theme="radio"] #glass:not([data-cover="unavailable"])::before {
-  content: ''; position: absolute; inset: 0 0 31%; pointer-events: none;
-  background: linear-gradient(120deg, #261934, #33263f 64%, #3b3047);
-  mask-image: linear-gradient(to right, transparent, black 23% 77%, transparent),
-              linear-gradient(to bottom, transparent, black 24% 86%, transparent);
-  mask-composite: intersect;
+:root[data-theme="radio"] #radio-wall-shelf {
+  --stack-width: clamp(66px, 8vw, 132px);
+  --stack-step: clamp(6px, 1.1dvh, 10px);
+  --rack-lip: clamp(22px, 3.3dvh, 31px);
+  --shelf-y: calc(var(--room-art-top) + var(--room-art-height) * var(--shelf-height-fraction));
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  inset-inline: 0;
+  width: var(--shelf-width);
+  margin-inline: auto;
+  bottom: calc(100% * (1 - var(--shelf-height-fraction)));
+  height: 100px;
+  pointer-events: none;
 }
-:root[data-theme="radio"] #glass:not([data-cover="unavailable"]) > .crt-smile {
-  display: block; position: absolute; pointer-events: none;
-  left: 24.87%; top: 15.67%; width: 49.83%; height: 52.74%;
+
+.cartridge-rack {
+  --rack-body: #695069;
+  --rack-edge: #b3869e;
+  --rack-ink: #fff1f5;
+  --rack-inset: max(4px, calc((100% - var(--stack-width) - 12px) / 2));
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
 }
-.crt-smile path { filter: drop-shadow(0 0 4px #eeeeff75); }
-:root[data-theme="radio"] #glass[data-cover="unavailable"]:has(.lit) { background: transparent; }
-:root[data-theme="radio"] #glass[data-cover="unavailable"]::before {
-  inset: 64% 18% 12%;
-  mask-image: radial-gradient(ellipse closest-side, black 67%, transparent 100%);
+.cartridge-rack::before {
+  content: '';
+  position: absolute;
+  inset: auto calc(var(--rack-inset) + 2px) 3px;
+  height: calc(var(--rack-lip) + 6px);
+  border: 1px solid var(--rack-edge);
+  border-radius: 6px;
+  background: repeating-linear-gradient(0deg, #201322 0 3px, var(--rack-body) 3px 5px);
+  box-shadow: inset 0 2px #efd9ed38;
+}
+
+.rack-face {
+  position: absolute;
+  z-index: 2;
+  inset: auto var(--rack-inset) 0;
+  height: var(--rack-lip);
+  color: var(--rack-ink);
+  display: flex;
+  min-width: 0;
+  padding: 0 clamp(3px, .6vw, 9px);
+  gap: 3px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--rack-edge);
+  border-bottom-color: #311e30;
+  border-radius: 5px 5px 7px 7px;
+  background: linear-gradient(180deg, #fff1 0%, transparent 38%), var(--rack-body);
+  box-shadow: inset 0 2px #e9bbcf55, inset 0 -3px #1f112e42, 0 3px 4px #10091499;
+  font: 650 clamp(10px, 1vw, 14px)/1 var(--ui);
+  white-space: nowrap;
+}
+.cartridge-rack[data-case-theme="app"] { --rack-body: #795366; --rack-edge: #b78299; }
+.cartridge-rack[data-case-theme="jogg"] { --rack-body: #4d526b; --rack-edge: #848fae; }
+.cartridge-rack[data-case-theme="circle"] { --rack-body: #77604e; --rack-edge: #ad8f74; }
+.rack-count { color: #ffeafa; opacity: .8; font: 600 .8em var(--mono); }
+
+.rack-cards {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+#radio-wall-shelf .cart {
+  --card-width: min(var(--stack-width), calc(100cqw - 14px));
+  --card-height: calc(var(--card-width) * 168 / 261);
+  --card-bottom: calc(5px + var(--stack-depth) * var(--stack-step));
+  --card-hit-height: var(--stack-step);
+  --lift-clearance: calc(var(--shelf-y) - var(--card-bottom) - var(--card-height) - var(--site-header-height) - 6px);
+  --card-lift: clamp(0px, var(--lift-clearance), calc(var(--card-height) * .66));
+  position: absolute;
+  top: auto;
+  left: calc(50% + var(--stack-depth) * 1px);
+  bottom: calc(var(--card-bottom) + var(--card-height) - var(--card-hit-height));
+  z-index: var(--card-layer);
+  width: var(--card-width);
+  height: var(--card-hit-height);
+  min-height: 0;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  animation: none;
+  opacity: 1;
+  touch-action: manipulation;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#radio-wall-shelf .cart:disabled { pointer-events: none; }
+#radio-wall-shelf .cart:nth-child(1 of .cart:not(:disabled)) {
+  --card-hit-height: max(var(--stack-step), calc(var(--card-height) + 5px - var(--rack-lip)));
+}
+#radio-wall-shelf .cart:focus-visible { outline: none; }
+#radio-wall-shelf .cart:focus-visible .cart-art { outline: 2px solid #f6cfe5; outline-offset: 2px; }
+/* Keep the exposed edge as the hit area while the artwork moves above it. */
+#radio-wall-shelf .cart-box {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 261 / 168;
+  pointer-events: none;
+}
+#radio-wall-shelf .cart-box::before { content: none; }
+#radio-wall-shelf .cart .cart-art {
+  inset: 0;
+  width: 100%;
+  height: auto;
+  transform: none;
+  translate: 0 calc(-1 * var(--card-lift) * var(--card-lifted, 0));
+  border-radius: 4px;
+  filter: brightness(calc(1 + .12 * var(--card-lifted, 0))) drop-shadow(1px 3px 3px #160a21c4);
+  transition: translate 245ms cubic-bezier(.2,.72,.24,1), filter 180ms ease;
+}
+#radio-wall-shelf .cart-pocket { display: none; }
+body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: none; }
+#radio-wall-shelf .cart:focus-visible {
+  --card-lifted: 1;
+}
+@media (hover: hover) {
+  #radio-wall-shelf .cart:hover {
+    --card-lifted: 1;
+  }
+  #radio-wall-shelf:has(.cart:hover) .cart:focus-visible:not(:hover) {
+    --card-lifted: 0;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  :root[data-theme="radio"] #radio-wall-shelf { --stack-step: clamp(13px, 4vw, 20px); }
+}
+:root[data-theme="radio"] .radio-room-shade {
+  display: block; position: absolute; inset: 0; z-index: 2;
+  opacity: 0; pointer-events: none;
+  background: #110818;
+}
+:root[data-theme="radio"] #flight { filter: drop-shadow(0 10px 16px #0a0410a8); }
+
+@media (max-width: 850px) and (orientation: portrait), (max-width: 530px) {
+  :root[data-theme="radio"] #radio-wall-shelf {
+    --shelf-width: max(27.4%, 174px);
+    --stack-width: clamp(44px, 12.9vw, 100px);
+    --rack-lip: clamp(21px, 6.4vw, 28px);
+  }
 }
 
 #radio-door { display: none; }
@@ -179,10 +483,12 @@
 :root[data-theme="radio"] #intro:focus { outline: none; }
 :root[data-theme="radio"] .story-viewport { transform-origin: 50% 32%; }
 :root[data-theme="radio"] #intro[data-exiting] .story-viewport {
-  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  position: fixed; inset: 0; z-index: 5; pointer-events: none; will-change: opacity;
 }
-:root[data-theme="radio"] #intro[data-exiting] .story-scene,
-:root[data-theme="radio"] body:has(#intro[data-exiting]) #site-header { visibility: hidden; }
+:root[data-theme="radio"] #intro[data-exiting] :is(.story-scene, .radio-wall-prints) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="radio"] #intro :is(.story-scene, .radio-wall-prints) { transition: opacity 160ms ease-in-out; }
+}
 @media (max-aspect-ratio: 1/1) {
   :root[data-theme="radio"] .story-scene {
     background: linear-gradient(0deg, #190b30fa, #190b30ba 18%, transparent 40%);
@@ -190,16 +496,74 @@
 }
 
 #radio-passage { display: none; }
-:root[data-theme="radio"] #intro[data-passage] #radio-passage {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+:root[data-theme="radio"] #intro[data-exiting] #radio-passage,
+body[data-radio-return] :is(#radio-return, #radio-return-desk) {
+  --shot-width: max(100%, calc(100dvh * 16 / 9));
+  --shot-height: max(100%, calc(100vw * 9 / 16));
+  display: block;
+  position: absolute;
+  left: calc((100% - var(--shot-width)) / 2);
+  top: calc((100% - var(--shot-height)) / 2);
+  width: var(--shot-width);
+  height: var(--shot-height);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+:root[data-theme="radio"] #intro[data-exiting] #radio-passage {
+  --shoulder-matte: url(assets/story/radio-room-entry-foreground.webp);
+  opacity: 0;
+  transition: opacity 90ms linear;
+  will-change: transform, opacity;
+  /* Load the matte while the solid layer keeps the full shot visible. */
+  mask-image: var(--shoulder-matte), linear-gradient(black 0 0);
+}
+:root[data-theme="radio"] #intro[data-passage] #radio-passage { opacity: 1; }
+@media (max-aspect-ratio: 3/4) {
+  :root[data-theme="radio"] #intro[data-exiting] #radio-passage {
+    translate: var(--entry-pan, 0%) 0;
+  }
+}
+:root[data-theme="radio"] #intro[data-passage-handoff] .story-viewport {
+  background: transparent;
+  /* Keep the masked video's fractional raster edge outside the composite. */
+  clip-path: inset(2px);
+}
+:root[data-theme="radio"] #intro[data-passage-handoff] .story-viewport::before {
+  content: none;
+}
+:root[data-theme="radio"] #intro[data-passage-handoff] #radio-door { visibility: hidden; }
+:root[data-theme="radio"] #intro[data-passage-handoff] #radio-passage {
+  opacity: var(--entry-foreground-opacity, 1);
+  transition: none;
+  mask-image: var(--shoulder-matte);
+  mask-size: 500% 500%;
+  mask-position: var(--entry-mask-position, 0 0);
+  mask-repeat: no-repeat;
 }
 :root[data-theme="radio"] #pages:has(#intro[data-exiting]) #shelf { pointer-events: none; }
 
 .radio-return-shot { display: none; }
 body[data-radio-return] .radio-return-shot {
-  display: block; position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%;
-  overflow: hidden; touch-action: none; opacity: 0; transition: opacity 90ms linear;
+  display: block; position: fixed; inset: 0; z-index: 10; width: 100%; height: 100dvh;
+  overflow: hidden; touch-action: none; opacity: 0; transition: opacity 170ms ease;
 }
-#radio-return { display: block; width: 100%; height: 100%; object-fit: cover; }
+#radio-return-desk {
+  transform: var(--return-desk-position, none);
+  opacity: 0;
+}
+.radio-return-shot[data-desk="motion"] #radio-return {
+  transform: var(--return-desk-position);
+  mask-image:
+    url(assets/story/radio-room-power-hand.webp),
+    url(assets/story/radio-room-power-crt.webp),
+    linear-gradient(rgb(0 0 0 / var(--return-crt-opacity, 0)) 0 0);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: add, intersect;
+}
+@media (max-aspect-ratio: 3/4) {
+  .radio-return-shot:not([data-desk="motion"]) #radio-return { translate: var(--return-pan, 0%) 0; }
+}
 body[data-radio-return="playing"] .radio-return-shot { opacity: 1; }
+body[data-radio-return="settling"] .radio-return-shot { transition: none; }
 body[data-radio-return] #pages { overflow: hidden; }

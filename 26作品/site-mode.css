@@ -1,0 +1,157 @@
+:root[data-site-mode="overtime"] {
+  --night-background: #141413;
+  --night-surface: #1c1c19;
+  --night-control: #292820;
+  --night-hover: #33322b;
+  --night-ink: #f7f6ef;
+  --night-muted: #bdb9ac;
+  --night-line: #403e35;
+  --night-accent: #fff058;
+  --night-room-light: 58%;
+}
+
+:root[data-site-mode="overtime"] body {
+  background: var(--night-background);
+  color: var(--night-ink);
+}
+
+:root[data-site-mode="overtime"] body[data-phase] #site-header:not(.over-ai) {
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] #site-header #nav-resume {
+  --resume-hover-bg: var(--night-accent);
+  --resume-hover-ink: var(--night-background);
+  --resume-shadow: var(--night-line);
+  background-color: var(--night-surface);
+  color: var(--night-ink);
+  border: 1px solid var(--night-line);
+}
+:root[data-site-mode="overtime"] #site-header #nav-resume:is(:hover, :focus-visible) {
+  background: var(--resume-hover-bg);
+  color: var(--resume-hover-ink);
+}
+:root[data-site-mode="overtime"] #site-header #nav-ai-mode { background: var(--night-hover); }
+:root[data-site-mode="overtime"] #site-header #nav-ai-mode:hover { background: #464335; }
+:root[data-site-mode="overtime"] #site-header #nav-ai-mode:focus-visible { outline-color: var(--night-accent); }
+:root[data-site-mode="overtime"] #site-header:not(.over-shelf) [aria-current]::after,
+:root[data-site-mode="overtime"] body[data-phase] #site-header.over-shelf [aria-current]::after {
+  background: var(--night-accent);
+}
+:root[data-site-mode="overtime"] #site-header .theme-options {
+  --panel: var(--night-surface);
+  --panel-text: var(--night-ink);
+  --panel-line: var(--night-line);
+  --highlight: var(--night-hover);
+  box-shadow: 0 12px 28px #0008;
+}
+
+/* Match the brightness of the radio room stills, moving shots and extended edges. */
+:root[data-site-mode="overtime"][data-theme="radio"] #intro:not([data-passage-handoff]) .story-viewport {
+  background-color: hsl(0 0% var(--night-room-light));
+  background-blend-mode: multiply;
+}
+:root[data-site-mode="overtime"] :is(#radio-door, #radio-passage, #radio-return, #radio-return-desk),
+:root[data-site-mode="overtime"][data-theme="radio"] .radio-player::before,
+:root[data-site-mode="overtime"][data-theme="radio"] .radio-player::after,
+:root[data-site-mode="overtime"][data-theme="radio"] .radio-room-wall-art,
+:root[data-site-mode="overtime"][data-theme="radio"] #room::after {
+  filter: brightness(var(--night-room-light));
+}
+:root[data-site-mode="overtime"][data-theme="radio"] #stage { background-color: #0c080f; }
+:root[data-site-mode="overtime"] #shelf { background: var(--night-background); }
+:root[data-site-mode="overtime"] .story-line em { color: var(--night-accent); }
+:root[data-site-mode="overtime"] #story-next:focus-visible { outline-color: var(--night-accent); }
+:root[data-site-mode="overtime"][data-theme="radio"] .radio-idle-copy strong { color: var(--night-accent); }
+
+:root[data-site-mode="overtime"]:not([data-theme="radio"]) :is(.story-viewport, .story-scene, #shelf .table) {
+  background: radial-gradient(ellipse at 48% 34%, #383224, var(--night-background) 80%);
+  color: var(--night-ink);
+}
+:root[data-site-mode="overtime"]:not([data-theme="radio"]) #room {
+  background-color: hsl(0 0% var(--night-room-light));
+  background-blend-mode: multiply;
+}
+:root[data-site-mode="overtime"] :is(.shelf-group, #shelf .caption) {
+  background: var(--night-surface);
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] :is(.story-line, #shelf .heading p) {
+  background: none;
+  color: var(--night-ink);
+  box-shadow: none;
+}
+
+/* Keep the outer background and project controls on the site palette. */
+:root[data-site-mode="overtime"] #theater {
+  background: var(--night-background);
+  color: var(--night-ink);
+  color-scheme: dark;
+}
+:root[data-site-mode="overtime"] :is(#site-header, #projectSwitch, #projectPreview) {
+  --recap-background: var(--night-background);
+  --recap-ink: var(--night-ink);
+  --recap-line: var(--night-line);
+}
+
+:root[data-site-mode="overtime"] .workflow {
+  color: var(--night-ink);
+  color-scheme: dark;
+}
+:root[data-site-mode="overtime"] .wf-desktop {
+  background: var(--night-surface);
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] :is(.wf-titlebar, .wf-rail, .wf-nav, #wf-composer, #wf-picker, .wf-mock) {
+  background: var(--night-background);
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] :is(
+  .wf-browser, .wf-address, #wf-address, .wf-attachment, .wf-history details, .wf-panel th, .wf-panel td
+) {
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] :is(
+  .wf-tab, .wf-rail span:first-child, .wf-nav button:is(:hover, [aria-pressed="true"]),
+  #wf-title, .wf-bubble, .wf-panel :is(pre, thead), #wf-add:hover, #wf-picker button:hover
+) {
+  background: var(--night-control);
+  color: var(--night-ink);
+}
+:root[data-site-mode="overtime"] :is(
+  .wf-nav > small, .wf-history details, .wf-panel > small, .wf-model, .wf-model span,
+  .wf-note, .wf-address, #wf-address, .wf-attachment small
+) {
+  color: var(--night-muted);
+}
+:root[data-site-mode="overtime"] #wf-draft { color: var(--night-ink); }
+:root[data-site-mode="overtime"] #wf-draft::placeholder { color: var(--night-muted); }
+:root[data-site-mode="overtime"] :is(.wf-permission, #wf-add) { color: var(--night-accent); }
+:root[data-site-mode="overtime"] :is(.wf-fileicon, .wf-field, .wf-mock input, .wf-mock select, #wf-submit:disabled) {
+  background: var(--night-surface);
+  color: var(--night-muted);
+  border-color: var(--night-line);
+}
+:root[data-site-mode="overtime"] :is(.wf-action, #wf-submit:enabled, #copy-invite) {
+  background: var(--night-accent);
+  color: var(--night-background);
+}
+:root[data-site-mode="overtime"] .workflow :focus-visible { outline-color: var(--night-accent); }
+:root[data-site-mode="overtime"] .wf-chart > div::before { background: var(--night-hover); }
+:root[data-site-mode="overtime"] .wf-chart > div:nth-child(3)::before { background: #604924; }
+
+:root[data-site-mode="overtime"] #resume-dialog {
+  background: var(--night-surface);
+  color: var(--night-ink);
+  border-color: var(--night-line);
+  box-shadow: 0 14px 44px #0008;
+}
+:root[data-site-mode="overtime"] #resume-dialog::backdrop { background: #000a; }
+:root[data-site-mode="overtime"] #resume-title { background: none; color: var(--night-ink); }
+:root[data-site-mode="overtime"] #invite-text {
+  background: var(--night-background);
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}

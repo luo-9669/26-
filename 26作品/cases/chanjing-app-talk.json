@@ -1,0 +1,131 @@
+{
+  "headline": "把口播创作拆成三步",
+  "preview": "chanjing-app-talk-preview",
+  "intro": "同一条创作流程，既要让新用户做出第一条视频，也要让创作者沿用手头的素材继续出片。",
+  "role": "参与蝉镜 APP 的 UI 与交互设计，本篇聚焦口播编辑、素材复用和生成后的回访。",
+  "reader": {
+    "cover": false,
+    "evidence": false,
+    "closing": false
+  },
+  "sections": [
+    {
+      "label": "改版背景",
+      "title": "新用户的首条创作路径太长",
+      "body": "同期项目周会记录了新用户创作路径长、操作复杂的问题，并计划跟踪首创率和成片转化。模板调研也发现，数字人口播创作规模更大，有更多用户跨日创作，已有素材能否继续用也是流程需要解决的问题。",
+      "points": [
+        "模板方案把「替换自己的内容」放在预览之后，并把脚本作为主要输入。选好样式后，用户可以从改稿开始。"
+      ]
+    },
+    {
+      "label": "改版方案",
+      "title": "从零创作按三步走，有素材直接改稿",
+      "body": "新建口播依次经过「形象」「脚本」「包装」，先定谁出镜，再写要说的话，最后决定视频怎么呈现。模板和已有作品已经带有素材，两路都从「脚本」开始。",
+      "points": [
+        "从零新建可选「我的形象」或「公共形象」。",
+        "用模板起步时，带入形象和模板，并提示素材来源。",
+        "「基于作品新建」带入形象、声音、背景、模板和脚本，五项均可修改。"
+      ]
+    },
+    {
+      "label": "脚本编辑",
+      "title": "写稿时就能换形象和试听音色",
+      "body": "在「脚本」页保留形象预览和预计时长，并默认带入数字人的音色。用户可就地换形象、试听或切换声音，也能换背景。配乐在下一步「包装」里调整。",
+      "points": [
+        "没有稿件时，可以用「AI写脚本」起草，预览后通过「应用脚本」带回编辑页。已有文案时，需要先确认替换。"
+      ]
+    },
+    {
+      "label": "生成与回访",
+      "title": "在包装页提交，回首页看制作进度",
+      "body": "「包装」页先预览效果，再显示所需蝉豆并提交生成。用户回首页看到「视频制作中」，作品完成后可在详情页播放、下载或发布。",
+      "points": [
+        "「蝉豆不足」弹窗提示已编辑的内容会保留。",
+        "视频详情页的「再做一条」回到形象选择，开启一次新创作。"
+      ]
+    },
+    {
+      "label": "拟验证",
+      "title": "分别衡量首次创作和素材复用",
+      "body": "拟对照从零创作、使用模板和基于作品新建三类任务，记录到首次提交生成的耗时和重复选材次数。以各组已开始的任务为分母，跟踪成功打开成片的比例。",
+      "points": [
+        "更换形象和声音后，核对成片的出镜形象和音色。",
+        "取消替换 AI 文案后，检查原稿是否保留。",
+        "遇到「蝉豆不足」后退出并返回，检查已编辑内容能否恢复。"
+      ]
+    }
+  ],
+  "takeaway": "用模板和基于作品新建的任务还要检查，修改后的脚本和素材只应用于这一次生成。",
+  "evidence": [
+    {
+      "label": "钉钉《蝉镜2026Q4双周会》App 端进展，记录新用户路径长、操作复杂，以及拟跟踪的首创率与成片转化",
+      "href": "https://alidocs.dingtalk.com/i/nodes/o14dA3GK8g50qP59FvXLObNjV9ekBD76"
+    },
+    {
+      "label": "钉钉《APP的模板方案》§2.1、§5，跨日创作观察和预览模板、替换内容、默认带入人物的流程规划",
+      "href": "https://alidocs.dingtalk.com/i/nodes/o14dA3GK8g50qP59FvN62nr9V9ekBD76"
+    },
+    {
+      "label": "Figma「口播路径改版」总览，含主线、复用路径和状态标注",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78126-218693"
+    },
+    {
+      "label": "Figma「数字人-最小展示区域」，核对第一步的形象选择和「下一步」",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78126-246311"
+    },
+    {
+      "label": "Figma「写脚本」，核对形象预览、音色、文案输入与预计时长",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78126-246850"
+    },
+    {
+      "label": "Figma「口播-脚本页面」交互说明，核对形象选择、默认音色和播放状态",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78494-143547"
+    },
+    {
+      "label": "Figma「声音」面板，核对音色选择与确认入口",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78126-218694"
+    },
+    {
+      "label": "Figma「2.1.3、脚本结果」，核对「应用脚本」",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78143-385249"
+    },
+    {
+      "label": "Figma「温馨提示」对话框，核对已有文案时的替换确认",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78448-52946"
+    },
+    {
+      "label": "Figma 模板进入「写脚本」状态，核对「知识干货」来源和带入项",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78333-357275"
+    },
+    {
+      "label": "Figma 基于作品新建的「写脚本」状态，核对「开学季招生口播」来源和带入项",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78499-149552"
+    },
+    {
+      "label": "Figma「视频包装」，核对「换音乐」和「生成成片」按钮",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78165-389046"
+    },
+    {
+      "label": "Figma「首页」，核对「视频制作中」悬浮状态",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78461-110298"
+    },
+    {
+      "label": "Figma「蝉豆不足」，核对已编辑内容保留提示",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78158-386591"
+    },
+    {
+      "label": "Figma「视频详情」，核对下载入口、「再做一条」和「发布视频」",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78336-357943"
+    },
+    {
+      "label": "Figma「再做一条」标注，指向选形象流程",
+      "href": "https://www.figma.com/design/a5UAva27sGqwRNtxo1BRv1/file?node-id=78499-150264"
+    }
+  ],
+  "gaps": [
+    "同期周会记录了改版问题和评审进度。独立口播 PRD、旧版完整流程、个人分工和正式发版范围待核实。",
+    "外部音频导入、录音及音频异常状态待核实。",
+    "额度拦截后的恢复、生成失败后的重试与扣豆规则待核实。",
+    "专项任务测试记录及 APP 端提交、生成和成片查看数据待核实。"
+  ]
+}

@@ -1,4 +1,5 @@
 .orbit-materials { display: none; }
+:root[data-theme="orbit"] { --ai-background: #050505; --ai-glow: #a14c324f; }
 .theme-options [data-theme="orbit"]::before { background: linear-gradient(125deg, #070707 50%, #ff632c 50%); }
 
 /* The same story layers become an edge-to-edge exhibition poster. */
@@ -71,7 +72,7 @@
 }
 :root[data-theme="orbit"] .brand i { clip-path: none; border-radius: 50%; width: 16px; height: 16px; }
 :root[data-theme="orbit"] #site-header #nav-resume,
-:root[data-theme="orbit"] :is(#copy-invite, #enter, #eject) { border-radius: 99px; }
+:root[data-theme="orbit"] #copy-invite { border-radius: 99px; }
 :root[data-theme="orbit"] #shelf .table {
   width: 100%; border-radius: 0;
   background: radial-gradient(ellipse at 60% 65%, #222321 0, var(--ink) 70%);
@@ -99,7 +100,6 @@
   content: ''; position: absolute; inset: 0; pointer-events: none; background: inherit;
   filter: grayscale(1) sepia(.3) brightness(.76);
 }
-:root[data-theme="orbit"] #eject { background: var(--orbit-panel); border-color: var(--orbit-line); }
 :root[data-theme="orbit"] #projectSwitch { background-color: var(--ink); border-bottom: 1px solid var(--orbit-line); }
 :root[data-theme="orbit"] #projectSwitch button[aria-pressed='true'] { background: #392017; box-shadow: inset 0 -2px var(--orbit-accent); }
 :root[data-theme="orbit"] #projectPreview,
@@ -109,15 +109,8 @@
 }
 :root[data-theme="orbit"] #projectPreview:not([data-unavailable]) { background-image: none; }
 :root[data-theme="orbit"] #projectPreview img { border-radius: 9px; }
-:root[data-theme="orbit"] .recap-next { background: var(--ink); color: var(--orbit-accent); }
-:root[data-theme="orbit"] :is(#ai, .ai-cover, #site-header.over-ai, .workflow) { background: var(--ink); }
-:root[data-theme="orbit"] .ai-face { background: radial-gradient(ellipse at 65% 40%, #34261f, var(--ink) 75%); }
-:root[data-theme="orbit"] .ai-face::after { background: linear-gradient(90deg, #050505, transparent 68%), linear-gradient(0deg, var(--ink), transparent 58%); }
-:root[data-theme="orbit"] :is(.ai-cover-copy h1, .ai-cover-copy h1 span, .ai-notes h2, #resume-title) { color: var(--orbit-accent); }
-:root[data-theme="orbit"] .ai-cover-copy h1 { font-weight: 850; }
-:root[data-theme="orbit"] .ai-strip img { border-radius: 10px; }
-:root[data-theme="orbit"] .ai-strip a:is(:hover, :focus-visible) span { color: var(--orbit-accent); }
-:root[data-theme="orbit"] .ai-strip-controls button { background: var(--orbit-panel); border-color: var(--orbit-line); color: var(--paper); }
-:root[data-theme="orbit"] .wf-desktop { --wf-ring: var(--orbit-accent); border-color: var(--orbit-line); }
+:root[data-theme="orbit"] :is(#ai, #site-header.over-ai, .workflow) { background: var(--ink); }
+:root[data-theme="orbit"] :is(.ai-notes h2, #resume-title) { color: var(--orbit-accent); }
+:root[data-theme="orbit"] .wf-desktop { border-color: var(--orbit-line); }
 :root[data-theme="orbit"] #resume-dialog h2 { padding: 0; background: none; transform: none; color: var(--orbit-accent); }
 :root[data-theme="orbit"] #invite-text { color: var(--paper); background: var(--ink); border: 1px solid var(--orbit-line); border-radius: 8px; }
