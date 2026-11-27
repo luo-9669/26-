@@ -1361,7 +1361,7 @@ function openAiPreview(card) {
   const practice = card.dataset.practice ? byId(card.dataset.practice) : null;
   const artwork = card.querySelector('template')?.content.querySelector('img') || card.querySelector('.ai-showcase-art img');
   const origin = card.querySelector('.ai-showcase-art').getBoundingClientRect();
-  byId('ai-preview-title').textContent = card.querySelector('.ai-showcase-caption').firstChild.textContent.trim();
+  byId('ai-preview-title').textContent = card.getAttribute('aria-label');
   byId('ai-preview-description').textContent = card.dataset.summary || practice?.querySelector(':scope > p')?.textContent || '';
   aiPreviewImage.alt = artwork.alt;
   aiPreviewImage.src = artwork.getAttribute('src');
