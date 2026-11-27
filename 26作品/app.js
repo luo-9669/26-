@@ -1,19 +1,17 @@
 const assetUrl = path => window.playroomAssets?.[path] ?? path;
 const groups = window.playroomCaseGroups;
 const byId = id => document.getElementById(id);
-const shelf = byId('shelf'), stage = byId('stage'), room = byId('room');
-const collection = byId('collection'), projectSwitch = byId('projectSwitch');
+const shelf = byId('shelf'), stage = byId('stage');
+const projectSwitch = byId('projectSwitch');
 const flight = byId('flight'), reader = byId('recapReader');
 const crtScreen = byId('screen'), theater = byId('theater');
 const wallShelf = byId('radio-wall-shelf');
-const roomShade = room.querySelector('.radio-room-shade');
-const radioTheme = () => document.documentElement.dataset.theme === 'radio';
+const roomShade = stage.querySelector('.radio-room-shade');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const works = groups.flatMap(group => group.works);
 const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 const cartridgeButtons = [];
 const readerButtons = [];
-const legacyCarts = new Map();
 const rackThemes = [
   { name: '蝉镜', themes: ['app', 'studio'] },
   { name: 'Jogg', themes: ['jogg'] },
@@ -29,7 +27,7 @@ function setPhase(next) {
 }
 function syncShelfControls() {
   if (phase === 'shelf') return;
-  const canSelectInRoom = radioTheme() && (phase === 'inserting' || (phase === 'ready' && progress === 0));
+  const canSelectInRoom = phase === 'inserting' || (phase === 'ready' && progress === 0);
   shelf.inert = !canSelectInRoom;
 }
 function announce(text) { byId('status').textContent = text; }
@@ -46,23 +44,6 @@ function renderBootPercent() {
   const column = percent % 10;
   const row = Math.floor(percent / 10);
   crtGlass.style.setProperty('--boot-frame', `${column * 100 / 9}% ${row * 10}%`);
-}
-
-function placeComputerRoom() {
-  const radio = radioTheme();
-  if (radio) {
-    shelf.append(stage);
-    for (const { cards, buttons } of racks) cards.append(...buttons);
-  } else {
-    byId('pages').after(stage);
-    cartridgeButtons.forEach((button, index) => legacyCarts.get(works[index].theme).append(button));
-  }
-  cartridgeButtons.forEach((button, index) => {
-    const work = works[index];
-    button.querySelector('.cart-art').src = assetUrl(radio ? work.front : work.art);
-  });
-  stage.hidden = !radio && phase === 'shelf';
-  syncShelfControls();
 }
 
 // All tracks share one playhead. Rewinding from an interrupted insertion
@@ -138,33 +119,16 @@ function workName(work) {
   return `${work.group} · ${work.title}`;
 }
 for (const group of groups) {
-  const section = caseElement('section', 'shelf-group');
-  section.dataset.caseTheme = group.theme;
-  const heading = caseElement('h2', '', group.name);
-  heading.id = `shelf-${group.theme}`;
-  section.setAttribute('aria-labelledby', heading.id);
-  const carts = caseElement('div', 'shelf-carts');
-  legacyCarts.set(group.theme, carts);
-  section.append(heading, carts);
-  collection.append(section);
-
   for (const [groupIndex, work] of group.works.entries()) {
     const index = cartridgeButtons.length;
     const button = caseElement('button', 'cart');
     button.type = 'button';
     button.dataset.caseTheme = work.theme;
     button.setAttribute('aria-label', `插入${workName(work)}卡带`);
-    button.style.setProperty('--arrival-delay', `${index * 36}ms`);
-    const box = caseElement('span', 'cart-box');
-    const pocket = caseElement('span', 'cart-pocket');
-    const art = cartridgeImage(work.art);
+    const art = cartridgeImage(work.front);
     art.className = 'cart-art';
-    pocket.append(caseElement('span', 'cart-brand', work.group), caseElement('span', 'caption', work.title));
-    box.append(art, pocket);
-    button.append(box);
-    button.onpointerenter = button.onblur = () => button.classList.remove('landed');
+    button.append(art);
     button.onclick = () => insert(work, button);
-    carts.append(button);
     cartridgeButtons.push(button);
 
     const mini = caseElement('button', groupIndex === 0 && index > 0 ? 'project-group-start' : '');
@@ -184,9 +148,7 @@ for (const group of groups) {
     readerButtons.push(mini);
   }
 }
-byId('workCount').textContent = String(works.length).padStart(2, '0');
-
-const racks = rackThemes.map(({ name, themes }) => {
+for (const { name, themes } of rackThemes) {
   const rack = caseElement('div', 'cartridge-rack');
   const face = caseElement('span', 'rack-face');
   const label = caseElement('span', 'rack-name', name);
@@ -197,6 +159,7 @@ const racks = rackThemes.map(({ name, themes }) => {
   rack.setAttribute('role', 'group');
   rack.setAttribute('aria-labelledby', label.id);
   face.append(label, caseElement('span', 'rack-count', String(buttons.length)));
+  cards.append(...buttons);
   rack.append(face, cards);
   wallShelf.append(rack);
 
@@ -204,8 +167,7 @@ const racks = rackThemes.map(({ name, themes }) => {
     button.style.setProperty('--stack-depth', position);
     button.style.setProperty('--card-layer', buttons.length - position);
   });
-  return { cards, buttons };
-});
+}
 
 function coverUrl(work) {
   return assetUrl(work.cover);
@@ -670,9 +632,8 @@ function selectWork(work, button) {
   });
 }
 async function insert(work, button) {
-  const radio = radioTheme();
-  const replacing = radio && (phase === 'inserting' || (phase === 'ready' && target === 0));
-  if ((phase !== 'shelf' && !replacing) || button.disabled || shelf.inert || (radio ? wallShelf.inert : collection.inert)) return;
+  const replacing = phase === 'inserting' || (phase === 'ready' && target === 0);
+  if ((phase !== 'shelf' && !replacing) || button.disabled || shelf.inert || wallShelf.inert) return;
   const id = ++session;
   const mounted = byId('mountedCart');
   if (replacing) {
@@ -683,19 +644,11 @@ async function insert(work, button) {
     announce(`正在更换为${workName(work)}`);
     await runCartridge(0, id, Math.min(cartridgeTime, 280));
     if (id !== session) return;
-  } else {
-    shelf.classList.add('in-view');
-    const arrivals = shelf.getAnimations({ subtree: true }).filter(animation => animation.animationName === 'card-arrive');
-    if (arrivals.length) {
-      await Promise.allSettled(arrivals.map(animation => animation.finished));
-      if (id !== session || shelf.inert || !shelf.classList.contains('in-view')) return;
-    }
   }
   cartridgeTime = 0;
   selectWork(work, button);
-  if (radioTheme()) alignShelfCard(button);
+  alignShelfCard(button);
   flight.hidden = reduced.matches;
-  stage.hidden = false;
   setPhase('inserting');
   announce(`正在插入${workName(work)}`);
   buildTracks();
@@ -717,10 +670,8 @@ function buildTracks() {
   motions.clear();
   const front = byId('flightFront');
   const bounds = selectedArt.getBoundingClientRect();
-  const opening = selected.querySelector('.cart-pocket').getBoundingClientRect().top;
   const socket = byId('slot');
   const slot = socket.getBoundingClientRect();
-  const pocketOverlap = radioTheme() ? 0 : Math.max(0, bounds.bottom - opening);
   Object.assign(flight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
   const socketStyle = getComputedStyle(socket);
   const widthFraction = parseFloat(socketStyle.getPropertyValue('--case-width')) / 100;
@@ -730,40 +681,25 @@ function buildTracks() {
   const dy = slot.y + slot.height / 2 - (bounds.y + bounds.height / 2) - bounds.height * scale / 2;
   const move = (x, y, size, yaw = 0, roll = 0) =>
     `perspective(900px) translate(${x}px, ${y}px) scale(${size}) rotateY(${yaw}deg) rotate(${roll}deg)`;
-  const takeoff = { transform: move(0, 0, 1), clipPath: `inset(0 0 ${pocketOverlap}px 0)`, offset: 0 };
+  const takeoff = { transform: move(0, 0, 1), clipPath: 'inset(0)', offset: 0 };
   const atSlot = { transform: move(dx, dy, scale), clipPath: 'inset(0)', offset: 1 };
-  if (radioTheme()) {
-    const previewX = innerWidth * .51 - (bounds.x + bounds.width / 2);
-    const previewY = innerHeight * .42 - (bounds.y + bounds.height / 2);
-    const previewScale = Math.min(innerWidth * .56, 330) / bounds.width;
-    const reveal = Math.max(19, pocketOverlap + 9);
-    const faceCamera = move(previewX, previewY, previewScale);
-    track(roomShade, [
-      { opacity: 0 }, { opacity: .64, offset: .45 }, { opacity: .64, offset: .65 }, { opacity: 0 },
-    ], flightMs, 'linear');
-    track(front, [{ opacity: 0 }, { opacity: 0, offset: .31 }, { opacity: 1, offset: .38 }, { opacity: 1 }], flightMs, 'linear');
-    track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .31 }, { opacity: 0, offset: .38 }, { opacity: 0 }], flightMs, 'linear');
-    track(flight, [
-      { ...takeoff, easing: 'ease-out' },
-      { transform: move(0, -reveal, 1), clipPath: 'inset(0)', offset: .17, easing: 'ease-in' },
-      { transform: move(previewX * .72, previewY * .86, previewScale * .85, -68, -4), offset: .34, easing: 'ease-out' },
-      { transform: faceCamera, offset: .48 },
-      { transform: faceCamera, offset: .63, easing: 'cubic-bezier(.45, 0, .65, 1)' },
-      atSlot,
-    ], flightMs, 'linear');
-  } else {
-    track(stage, [{ opacity: 0 }, { opacity: 1 }], 460);
-    track(room, [{ translate: '0 85svh' }, { translate: '0 0' }], 730, 'cubic-bezier(.2,.75,.2,1)');
-    track(front, [{ opacity: 0 }, { opacity: 0, offset: .34 }, { opacity: 1, offset: .85 }, { opacity: 1 }], flightMs);
-    track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0, offset: .85 }, { opacity: 0 }], flightMs);
-    track(flight, [
-      takeoff,
-      { transform: move(0, -pocketOverlap, 1), clipPath: 'inset(0)', offset: .16 },
-      { transform: move(dx * .23, -Math.max(40, pocketOverlap + 12), 1.12, 0, -5), offset: .28 },
-      { transform: move(dx, dy - 24, scale), offset: .86 },
-      atSlot,
-    ], flightMs);
-  }
+  const previewX = innerWidth * .51 - (bounds.x + bounds.width / 2);
+  const previewY = innerHeight * .42 - (bounds.y + bounds.height / 2);
+  const previewScale = Math.min(innerWidth * .56, 330) / bounds.width;
+  const faceCamera = move(previewX, previewY, previewScale);
+  track(roomShade, [
+    { opacity: 0 }, { opacity: .64, offset: .45 }, { opacity: .64, offset: .65 }, { opacity: 0 },
+  ], flightMs, 'linear');
+  track(front, [{ opacity: 0 }, { opacity: 0, offset: .31 }, { opacity: 1, offset: .38 }, { opacity: 1 }], flightMs, 'linear');
+  track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .31 }, { opacity: 0, offset: .38 }, { opacity: 0 }], flightMs, 'linear');
+  track(flight, [
+    { ...takeoff, easing: 'ease-out' },
+    { transform: move(0, -19, 1), clipPath: 'inset(0)', offset: .17, easing: 'ease-in' },
+    { transform: move(previewX * .72, previewY * .86, previewScale * .85, -68, -4), offset: .34, easing: 'ease-out' },
+    { transform: faceCamera, offset: .48 },
+    { transform: faceCamera, offset: .63, easing: 'cubic-bezier(.45, 0, .65, 1)' },
+    atSlot,
+  ], flightMs, 'linear');
   track(flight,[
     { transform:move(dx,dy,scale), clipPath:'inset(0 0 0% 0)' },
     { transform:move(dx,dy+bounds.height*scale*seatedPercent/100,scale),clipPath:`inset(0 0 ${seatedPercent}% 0)` }
@@ -929,7 +865,7 @@ async function reset() {
   flight.hidden = reduced.matches;
   byId('mountedCart').hidden = true;
   alignShelfCard(selected);
-  if (radioTheme()) selectedArt.style.removeProperty('translate');
+  selectedArt.style.removeProperty('translate');
   buildTracks();
   await runCartridge(0, id);
   if (id !== session) return;
@@ -960,10 +896,8 @@ function closeRecap() {
   crtGlass.setAttribute('aria-label', '电脑待机');
   progress = target = 0;
   flight.hidden = theater.hidden = true;
-  stage.hidden = !radioTheme();
   setPhase('shelf');
   shelf.inert = false;
-  selected.classList.add('landed');
   selected.disabled = false;
   selectedArt.removeAttribute('style');
   alignShelfCard(selected);
@@ -975,8 +909,6 @@ const intro = byId('intro');
 const aiPage = byId('ai');
 const aiMotionNotes = byId('ai-motion-notes');
 const lines = [...intro.querySelectorAll('.story-line')];
-const poses = [...intro.querySelectorAll('.story-art > img')];
-const storyProps = [...intro.querySelectorAll('.story-props img')];
 intro.style.setProperty('--beats', lines.length);
 const siteHeader = byId('site-header');
 let currentLine = -1;
@@ -987,9 +919,7 @@ const resumeDialog = byId('resume-dialog');
 const aiPreview = byId('ai-preview');
 const readerModalIsOpen = () => resumeDialog.open || aiPreview.open;
 let resumeTrigger;
-const storyInterval = 2100;
 let autoplay = !reduced.matches;
-let storyTimer;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && phase === 'shelf',
   onArrive: () => {
@@ -999,26 +929,14 @@ const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyIn
   }
 });
 
-function storyCanPlay() {
-  return autoplay && aiPage.hidden && !document.hidden && !resumeDialog.open && phase === 'shelf'
-    && pages.scrollTop <= intro.offsetHeight - pages.clientHeight;
-}
-function nextStoryLine() {
-  if (doorStory.enabled()) { doorStory.next(currentLine); return; }
-  const next = (currentLine + 1) % lines.length;
-  const step = (intro.offsetHeight - pages.clientHeight) / lines.length;
-  pages.scrollTo({ top: Math.ceil(next * step), behavior: 'instant' });
-  renderStory();
-}
 const storyNext = byId('story-next');
-storyNext.addEventListener('click', nextStoryLine);
+storyNext.addEventListener('click', () => doorStory.next(currentLine));
 
 const radioCursor = byId('radio-cursor');
-const cursorImages = [radioCursor.src, ...storyProps.map(prop => prop.src)];
-const lineCursorIndices = lines.map(line => storyProps.findIndex(prop => prop.dataset.prop === line.dataset.prop) + 1);
+const cursorImages = [radioCursor.getAttribute('src'), ...lines.map(line => line.dataset.cursorSrc)];
 function syncRadioCursor(line) {
-  const index = lineCursorIndices[line];
-  if (index === undefined || index === cursorIndex) return;
+  const index = line + 1;
+  if (index === cursorIndex) return;
   cursorIndex = index;
   cursorDistance = 0;
   radioCursor.src = cursorImages[index];
@@ -1047,7 +965,6 @@ function hideRadioCursor() {
 }
 function trackRadioPointer(event) {
   if (event.pointerType === 'touch') return;
-  if (document.documentElement.dataset.theme !== 'radio') return;
   if (lastCursorPoint) {
     advanceRadioCursor(Math.hypot(event.clientX - lastCursorPoint.x, event.clientY - lastCursorPoint.y));
   }
@@ -1060,7 +977,7 @@ storyNext.addEventListener('pointerleave', hideRadioCursor);
 storyNext.addEventListener('pointercancel', hideRadioCursor);
 window.addEventListener('blur', hideRadioCursor);
 storyNext.addEventListener('wheel', event => {
-  if (event.ctrlKey || document.documentElement.dataset.theme !== 'radio') return;
+  if (event.ctrlKey) return;
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pages.clientHeight : 1;
   if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
     advanceRadioCursor(Math.hypot(event.deltaX, event.deltaY) * unit);
@@ -1074,28 +991,20 @@ let touchY;
 storyNext.addEventListener('touchstart', event => { touchY = event.touches[0].clientY; }, { passive: true });
 storyNext.addEventListener('touchmove', event => {
   const y = event.touches[0].clientY;
-  if (document.documentElement.dataset.theme === 'radio' && touchY != null) advanceRadioCursor(Math.abs(y - touchY));
+  if (touchY != null) advanceRadioCursor(Math.abs(y - touchY));
   touchY = y;
 }, { passive: true });
-function scheduleStory() {
-  clearTimeout(storyTimer);
-  if (doorStory.enabled()) { doorStory.wake(); return; }
-  if (!storyCanPlay()) return;
-  storyTimer = setTimeout(() => {
-    if (storyCanPlay()) nextStoryLine();
-  }, storyInterval);
-}
 function setAutoplay(enabled) {
   autoplay = enabled;
   intro.querySelector('.story-copy').setAttribute('aria-live', enabled ? 'off' : 'polite');
-  scheduleStory();
+  doorStory.wake();
 }
 reduced.addEventListener('change', () => setAutoplay(!reduced.matches));
-document.addEventListener('visibilitychange', scheduleStory);
+document.addEventListener('visibilitychange', doorStory.wake);
 resumeDialog.addEventListener('close', () => {
   resumeTrigger?.focus({ preventScroll: true });
   resumeTrigger = null;
-  scheduleStory();
+  doorStory.wake();
 });
 
 // Keep an intact reading copy for assistive technology; stagger only the visible glyphs.
@@ -1169,90 +1078,28 @@ function renderStory() {
     if (active) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
   }
-  const fadeCopy = doorStory.enabled() && !reduced.matches && !onShelf && !inAI
+  const fadeCopy = !reduced.matches && !onShelf && !inAI
     && !document.body.dataset.radioReturn && !intro.hasAttribute('data-exiting');
   if (next !== currentLine || (storyFade && !fadeCopy)) showStoryLine(next, fadeCopy && currentLine >= 0);
-  if (next !== currentLine && doorStory.enabled()) syncRadioCursor(next);
+  if (next !== currentLine) syncRadioCursor(next);
   doorStory.render(next);
-  scheduleStory();
-  if (next === currentLine) return;
-  const poseIndex = next === lines.length - 1 ? 1 : next % poses.length;
-  poses.forEach((pose, index) => { pose.hidden = index !== poseIndex; });
-  for (const prop of storyProps) prop.hidden = prop.dataset.prop !== lines[next].dataset.prop;
+  doorStory.wake();
   currentLine = next;
 }
 pages.addEventListener('scroll', renderStory, { passive: true });
 window.addEventListener('resize', renderStory);
-placeComputerRoom();
 renderStory();
 setAutoplay(autoplay);
 const shelfIsOpen = () => pages.scrollTop >= shelf.offsetTop - 1;
-const shelfScroller = () => radioTheme() ? stage : collection;
-const shelfCanScroll = () => shelfScroller().scrollHeight > shelfScroller().clientHeight + 1;
+const shelfCanScroll = () => stage.scrollHeight > stage.clientHeight + 1;
 function alignShelfCard(card) {
   if (!shelfCanScroll()) return;
-  const scroller = shelfScroller();
-  const viewport = scroller.getBoundingClientRect();
+  const viewport = stage.getBoundingClientRect();
   const bounds = card.getBoundingClientRect();
-  const top = viewport.top + (radioTheme() ? siteHeader.offsetHeight : 0);
-  if (bounds.top < top + 12) scroller.scrollTop += bounds.top - top - 12;
-  else if (bounds.bottom > viewport.bottom - 12) scroller.scrollTop += bounds.bottom - viewport.bottom + 12;
+  const top = viewport.top + siteHeader.offsetHeight;
+  if (bounds.top < top + 12) stage.scrollTop += bounds.top - top - 12;
+  else if (bounds.bottom > viewport.bottom - 12) stage.scrollTop += bounds.bottom - viewport.bottom + 12;
 }
-new IntersectionObserver(([entry]) => {
-  if (entry.intersectionRatio >= .6) shelf.classList.add('in-view');
-  else if (!entry.isIntersecting) shelf.classList.remove('in-view');
-}, { root: pages, threshold: [0, .6] }).observe(shelf);
-const themeTrigger = byId('nav-style');
-const themePicker = themeTrigger.parentElement;
-const themeOptions = byId('theme-options');
-function showThemeOptions(open) {
-  themeTrigger.setAttribute('aria-expanded', String(open));
-  themeOptions.hidden = !open;
-}
-function markSelectedTheme() {
-  for (const option of themeOptions.children) {
-    option.setAttribute('aria-pressed', String(option.dataset.theme === document.documentElement.dataset.theme));
-  }
-}
-markSelectedTheme();
-themePicker.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') showThemeOptions(true);
-});
-themePicker.addEventListener('pointerleave', event => {
-  if (event.pointerType === 'mouse' && !themeOptions.contains(document.activeElement)) showThemeOptions(false);
-});
-themeTrigger.onclick = event => showThemeOptions(event.pointerType === 'mouse' || themeOptions.hidden);
-themeOptions.addEventListener('click', event => {
-  const option = event.target.closest('button[data-theme]');
-  if (!option) return;
-  doorStory.reset();
-  const wasOnShelf = shelfIsOpen();
-  applyTheme(option.dataset.theme);
-  placeComputerRoom();
-  if (wasOnShelf) pages.scrollTop = shelf.offsetTop;
-  if (phase !== 'shelf') {
-    buildTracks();
-    refreshRecapEntry();
-  }
-  doorStory.positionChanged();
-  renderStory();
-  try { localStorage.setItem('playroom.theme', option.dataset.theme); } catch {}
-  markSelectedTheme();
-  themeTrigger.focus({ preventScroll: true });
-  showThemeOptions(false);
-});
-themePicker.addEventListener('focusout', event => {
-  if (!themePicker.contains(event.relatedTarget)) showThemeOptions(false);
-});
-document.addEventListener('pointerdown', event => {
-  if (!themePicker.contains(event.target)) showThemeOptions(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || themeOptions.hidden) return;
-  if (themePicker.contains(document.activeElement)) themeTrigger.focus({ preventScroll: true });
-  showThemeOptions(false);
-  event.stopPropagation();
-});
 const siteModeSwitch = byId('nav-ai-mode');
 const siteModeLabel = siteModeSwitch.querySelector('.ai-mode-label');
 function applySiteMode(mode) {
@@ -1454,9 +1301,7 @@ function openRecapEnd() {
   const card = cartridgeButtons[last];
   alignShelfCard(card);
   selectWork(works[last], card);
-  shelf.inert = true;
-  collection.inert = false;
-  stage.hidden = theater.hidden = false;
+  theater.hidden = false;
   byId('mountedCart').hidden = false;
   crtScreen.classList.add('lit');
   setPhase('viewing');
@@ -1522,7 +1367,7 @@ window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
 byId('nav-projects').onclick = () => {
   goToSection('#projects');
-  if (radioTheme()) shelf.focus({ preventScroll: true });
+  shelf.focus({ preventScroll: true });
 };
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
@@ -1531,7 +1376,7 @@ function openResume(event) {
   byId('copy-result').textContent = '';
   window.PlayroomBadge?.close();
   resumeDialog.showModal();
-  scheduleStory();
+  doorStory.wake();
 }
 byId('nav-resume').onclick = openResume;
 byId('finale-resume').onclick = openResume;
@@ -1596,19 +1441,16 @@ window.addEventListener('wheel', event => {
   }
   if (phase === 'shelf') {
     const onShelf = shelfIsOpen();
-    const inComputerRoom = onShelf && radioTheme();
-    const scroller = shelfScroller();
-    const scrollShelf = distance > 0 ? !inComputerRoom : scroller.scrollTop > 1;
-    if (onShelf && scrollShelf && shelfCanScroll()) {
-      if (!scroller.contains(event.target)) {
+    if (onShelf && distance < 0 && stage.scrollTop > 1 && shelfCanScroll()) {
+      if (!stage.contains(event.target)) {
         event.preventDefault();
-        scroller.scrollTop += distance;
+        stage.scrollTop += distance;
       }
       return;
     }
     if (distance < 0) {
       ++session;
-      if (inComputerRoom) {
+      if (onShelf) {
         event.preventDefault();
         goToSection('#about');
         return;
@@ -1616,11 +1458,9 @@ window.addEventListener('wheel', event => {
     }
     if (distance > 0 && onShelf) {
       event.preventDefault();
-      if (!pendingInsert && (!inComputerRoom || freshGesture)) {
-        const hovered = inComputerRoom ? null : document.elementFromPoint(event.clientX, event.clientY)?.closest('#collection .cart');
-        const button = hovered ?? cartridgeButtons[0];
+      if (!pendingInsert && freshGesture) {
         pendingInsert = true;
-        insert(works[cartridgeButtons.indexOf(button)], button).finally(() => { pendingInsert = false; });
+        insert(works[0], cartridgeButtons[0]).finally(() => { pendingInsert = false; });
       }
     } else if (!pages.contains(event.target)) {
       event.preventDefault();
@@ -1630,7 +1470,7 @@ window.addEventListener('wheel', event => {
   }
   event.preventDefault();
   if (phase !== 'ready') return;
-  if (radioTheme() && distance > 0) {
+  if (distance > 0) {
     if (target !== 1) zoom(1);
     return;
   }
@@ -1654,7 +1494,7 @@ let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
   const touch = event.touches[0];
   lastTouchY = touch.clientY;
-  shelfTouch = doorStory.enabled() && phase === 'shelf' && shelfIsOpen() && shelfScroller().scrollTop <= 1 && event.touches.length === 1
+  shelfTouch = phase === 'shelf' && shelfIsOpen() && stage.scrollTop <= 1 && event.touches.length === 1
     ? { x: touch.clientX, y: touch.clientY } : null;
   coverTouch = event.touches.length === 1 && atFirstCover() ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });

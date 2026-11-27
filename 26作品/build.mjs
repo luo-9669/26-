@@ -65,7 +65,6 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
     return {
       id, title, group: name, theme, headline, intro, role, sections, takeaway, reader,
       comparison: comparisons[id],
-      art: `${portrait}${cartridge}-cart.png`,
       front: `${portrait}${cartridge}-front.png`,
       cover: portrait + cover,
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
@@ -85,18 +84,19 @@ await writeFile(caseScript, `window.playroomCaseGroups = ${JSON.stringify(groups
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-for (const file of ['style.css','workflow.css','arcade.css','orbit.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','ai-showcase.css','site-mode.css']) {
+for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','ai-showcase.css','site-mode.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
-  const attrs = file === 'arcade.css' ? ' id="arcade-theme"' : '';
-  html = html.replace(`<link rel="stylesheet" href="${file}"${attrs}>`, () => `<style${attrs}>${css}</style>`);
+  html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
-for (const [,path] of [...html.matchAll(/(?:src|href)="(assets\/[^" ]+)"/g)]) html=html.replaceAll(path,await asset(path));
+for (const [,path] of html.matchAll(/\s(?:src|href|data-src|data-cursor-src)="(assets\/[^" ]+)"/g)) {
+  html = html.replaceAll(path, await asset(path));
+}
 const assets = {};
 for (const { works } of groups) {
   for (const work of works) {
     const files = [
-      work.art, work.front, work.cover,
+      work.front, work.cover,
       ...work.visuals.map(visual => visual.file),
       ...work.detailImages.map(image => image.file),
     ];

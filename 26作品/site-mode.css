@@ -38,50 +38,24 @@
 :root[data-site-mode="overtime"] body[data-phase] #site-header.over-shelf [aria-current]::after {
   background: var(--night-accent);
 }
-:root[data-site-mode="overtime"] #site-header .theme-options {
-  --panel: var(--night-surface);
-  --panel-text: var(--night-ink);
-  --panel-line: var(--night-line);
-  --highlight: var(--night-hover);
-  box-shadow: 0 12px 28px #0008;
-}
-
 /* Match the brightness of the radio room stills, moving shots and extended edges. */
-:root[data-site-mode="overtime"][data-theme="radio"] #intro:not([data-passage-handoff]) .story-viewport {
+:root[data-site-mode="overtime"] #intro:not([data-passage-handoff]) .story-viewport {
   background-color: hsl(0 0% var(--night-room-light));
   background-blend-mode: multiply;
 }
 :root[data-site-mode="overtime"] :is(#radio-door, #radio-passage, #radio-return, #radio-return-desk),
-:root[data-site-mode="overtime"][data-theme="radio"] .radio-player::before,
-:root[data-site-mode="overtime"][data-theme="radio"] .radio-player::after,
-:root[data-site-mode="overtime"][data-theme="radio"] .radio-room-wall-art,
-:root[data-site-mode="overtime"][data-theme="radio"] #room::after {
+:root[data-site-mode="overtime"] .radio-player::before,
+:root[data-site-mode="overtime"] .radio-player::after,
+:root[data-site-mode="overtime"] .radio-room-wall-art,
+:root[data-site-mode="overtime"] #room::after {
   filter: brightness(var(--night-room-light));
 }
-:root[data-site-mode="overtime"][data-theme="radio"] #stage { background-color: #0c080f; }
+:root[data-site-mode="overtime"] #stage { background-color: #0c080f; }
 :root[data-site-mode="overtime"] #shelf { background: var(--night-background); }
+:root[data-site-mode="overtime"] .story-line { color: var(--night-ink); }
 :root[data-site-mode="overtime"] .story-line em { color: var(--night-accent); }
 :root[data-site-mode="overtime"] #story-next:focus-visible { outline-color: var(--night-accent); }
-:root[data-site-mode="overtime"][data-theme="radio"] .radio-idle-copy strong { color: var(--night-accent); }
-
-:root[data-site-mode="overtime"]:not([data-theme="radio"]) :is(.story-viewport, .story-scene, #shelf .table) {
-  background: radial-gradient(ellipse at 48% 34%, #383224, var(--night-background) 80%);
-  color: var(--night-ink);
-}
-:root[data-site-mode="overtime"]:not([data-theme="radio"]) #room {
-  background-color: hsl(0 0% var(--night-room-light));
-  background-blend-mode: multiply;
-}
-:root[data-site-mode="overtime"] :is(.shelf-group, #shelf .caption) {
-  background: var(--night-surface);
-  color: var(--night-ink);
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] :is(.story-line, #shelf .heading p) {
-  background: none;
-  color: var(--night-ink);
-  box-shadow: none;
-}
+:root[data-site-mode="overtime"] .radio-idle-copy strong { color: var(--night-accent); }
 
 /* Keep the outer background and project controls on the site palette. */
 :root[data-site-mode="overtime"] #theater {

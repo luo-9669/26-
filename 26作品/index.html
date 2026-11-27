@@ -1,28 +1,17 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151414"><title>Playroom · 卡带作品集</title><link rel="stylesheet" href="style.css?v=full-reader-screens"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="arcade.css?v=crt-entry" id="arcade-theme"><link rel="stylesheet" href="orbit.css?v=recap-native-scroll"><link rel="stylesheet" href="radio.css?v=seated-camera">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1d0d31"><title>Playroom · 卡带作品集</title><link rel="stylesheet" href="style.css?v=radio-only"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=radio-only">
 <script>
   const siteModeKey = 'playroom.aiMode';
   function syncThemeColor() {
-    const { theme, siteMode } = document.documentElement.dataset;
-    document.querySelector('meta[name="theme-color"]').content = siteMode === 'overtime'
-      ? '#141413'
-      : { radio: '#1d0d31', paper: '#f1ddc4', orbit: '#050505', arcade: '#171617' }[theme];
+    document.querySelector('meta[name="theme-color"]').content =
+      document.documentElement.dataset.siteMode === 'overtime' ? '#141413' : '#1d0d31';
   }
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    document.getElementById('arcade-theme').media = theme === 'paper' ? 'not all' : 'all';
-    syncThemeColor();
-  }
-  let initialTheme = 'radio';
   let initialSiteMode = 'work';
   try {
-    const saved = localStorage.getItem('playroom.theme');
-    if (['arcade', 'paper', 'orbit', 'radio'].includes(saved)) initialTheme = saved;
     if (localStorage.getItem(siteModeKey) === 'overtime') initialSiteMode = 'overtime';
   } catch {}
-  if (new URLSearchParams(location.search).get('theme') === 'radio') initialTheme = 'radio';
   document.documentElement.dataset.siteMode = initialSiteMode;
-  applyTheme(initialTheme);
-</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-native-scroll"><link rel="stylesheet" href="chanjing-home.css"><link rel="stylesheet" href="ai-showcase.css?v=ai-artwork-shadow"><link rel="stylesheet" href="site-mode.css?v=crt-figma-2x-shelf"></head><body data-phase="shelf">
+  syncThemeColor();
+</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=radio-only"><link rel="stylesheet" href="chanjing-home.css"><link rel="stylesheet" href="ai-showcase.css?v=figma-copy"><link rel="stylesheet" href="site-mode.css?v=radio-only"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand" aria-label="2026年度作品集"><img class="brand-avatar" src="assets/portfolio-avatar.webp" width="36" height="36" alt=""><span>2026年度作品集</span></strong>
   <nav aria-label="主导航">
@@ -32,15 +21,6 @@
     <button id="nav-ai-mode" type="button" role="switch" aria-label="全站加班模式" aria-checked="false" title="切换全站明暗模式">
       <span class="ai-mode-track" aria-hidden="true"></span><span class="ai-mode-label" aria-hidden="true">上班</span>
     </button>
-    <div class="theme-picker">
-      <button type="button" id="nav-style" aria-expanded="false" aria-controls="theme-options">风格</button>
-      <div id="theme-options" class="theme-options" role="group" aria-label="风格" hidden>
-        <button type="button" data-theme="arcade" aria-pressed="true">街机海报</button>
-        <button type="button" data-theme="orbit" aria-pressed="false">悬浮物件</button>
-        <button type="button" data-theme="radio" aria-pressed="false">掌上电台</button>
-        <button type="button" data-theme="paper" aria-pressed="false">暖色纸感</button>
-      </div>
-    </div>
     <div class="resume-anchor">
       <button id="nav-resume" type="button" aria-haspopup="dialog">邀我面试</button>
       <div id="lanyard" aria-hidden="true" hidden></div>
@@ -89,7 +69,6 @@
     </div>
     <div class="story-scene">
       <button id="story-next" type="button" aria-label="切换到下一句介绍"><img id="radio-cursor" src="assets/story/glitch-tv-lilac.webp" alt="" draggable="false"></button>
-      <div class="orbit-materials" aria-hidden="true"><i></i><i></i></div>
       <svg class="radio-wordmark" viewBox="0 0 1000 160" aria-hidden="true" focusable="false">
         <defs>
           <mask id="radio-wordmark-mask" maskContentUnits="userSpaceOnUse">
@@ -103,42 +82,22 @@
         </defs>
         <text x="0" y="154" textLength="1000" lengthAdjust="spacingAndGlyphs" mask="url(#radio-wordmark-mask)">DESIGN</text>
       </svg>
-      <div class="poster-title" aria-hidden="true"><span>DESIGN</span><span>PLAYROOM</span></div>
       <div class="story-copy" aria-live="polite" aria-atomic="true">
-        <h1 class="story-line" data-prop="keyring">你好，我是<em>黄清文</em>，做了 8 年 UX/UI 设计。现在，我用 AI 发散想法、推敲方案。</h1>
-        <p class="story-line" data-prop="display" hidden>在蝉妈妈工作的一年多里，我一边学用 AI，一边把它用到<em>蝉镜和 Jogg</em> 的设计中。</p>
-        <p class="story-line" data-prop="pedal" hidden>我先从蝉镜的动效做起。用 Gemini 把动效点子写成 <em>AE 脚本</em>，再做成插件，让设计团队更快产出动效。</p>
-        <p class="story-line" data-prop="computer" hidden>后来做 Jogg 首页和造人流程改版时，我让 Codex 分析使用数据、对照竞品，针对用户卡住的环节提出<em>几种交互方案</em>。</p>
-        <p class="story-line" data-prop="slot-machine" hidden>选定方向后，我用 Codex 把方案做成 <em>Vue 原型</em>，自己走一遍关键流程。哪里用起来不顺，进行调整方案。</p>
-        <p class="story-line" data-prop="turntable" hidden>有了原型，我能把为什么这么设计、用户会怎么操作讲得更清楚。团队在开发前就能<em>对齐产品意图</em>，减少因理解偏差带来的返工。</p>
-        <p class="story-line" data-prop="typewriter" hidden>作为 <em>AI 产品经理</em>，我先判断哪些用户问题值得解决，再用 AI 推演几种做法，用原型验证选定的方案。我把这套方法整理成了可复用的 AI skills。接下来，来看我的项目案例。</p>
+        <h1 class="story-line" data-cursor-src="assets/story/props/keyring.webp">你好，我是<em>黄清文</em>，做了 8 年 UX/UI 设计。现在，我用 AI 发散想法、推敲方案。</h1>
+        <p class="story-line" data-cursor-src="assets/story/props/display.webp" hidden>在蝉妈妈工作的一年多里，我一边学用 AI，一边把它用到<em>蝉镜和 Jogg</em> 的设计中。</p>
+        <p class="story-line" data-cursor-src="assets/story/props/pedal.webp" hidden>我先从蝉镜的动效做起。用 Gemini 把动效点子写成 <em>AE 脚本</em>，再做成插件，让设计团队更快产出动效。</p>
+        <p class="story-line" data-cursor-src="assets/story/props/computer.webp" hidden>后来做 Jogg 首页和造人流程改版时，我让 Codex 分析使用数据、对照竞品，针对用户卡住的环节提出<em>几种交互方案</em>。</p>
+        <p class="story-line" data-cursor-src="assets/story/props/slot-machine.webp" hidden>选定方向后，我用 Codex 把方案做成 <em>Vue 原型</em>，自己走一遍关键流程。哪里用起来不顺，进行调整方案。</p>
+        <p class="story-line" data-cursor-src="assets/story/props/turntable.webp" hidden>有了原型，我能把为什么这么设计、用户会怎么操作讲得更清楚。团队在开发前就能<em>对齐产品意图</em>，减少因理解偏差带来的返工。</p>
+        <p class="story-line story-line-final" data-cursor-src="assets/story/props/typewriter.webp" hidden>作为 <em>AI 产品经理</em>，我先判断哪些用户问题值得解决，再用 AI 推演几种做法，用原型验证选定的方案。我把这套方法整理成了可复用的 AI skills。接下来，来看我的项目案例。</p>
         <div class="radio-title" aria-hidden="true">DESIGN</div>
         <div class="radio-scroll-cue"><i aria-hidden="true"></i>向下滚动继续观看</div>
-      </div>
-      <div class="story-art" aria-hidden="true">
-        <img src="assets/story/skytrain.webp" alt="" fetchpriority="high">
-        <img src="assets/story/garden.webp" alt="" hidden>
-        <img src="assets/story/space.webp" alt="" hidden>
-        <img src="assets/story/desert.webp" alt="" hidden>
-        <div class="story-props">
-          <img data-prop="keyring" src="assets/story/props/keyring.webp" alt="">
-          <img data-prop="turntable" src="assets/story/props/turntable.webp" alt="" hidden>
-          <img data-prop="pedal" src="assets/story/props/pedal.webp" alt="" hidden>
-          <img data-prop="typewriter" src="assets/story/props/typewriter.webp" alt="" hidden>
-          <img data-prop="computer" src="assets/story/props/computer.webp" alt="" hidden>
-          <img data-prop="display" src="assets/story/props/display.webp" alt="" hidden>
-          <img data-prop="slot-machine" src="assets/story/props/slot-machine.webp" alt="" hidden>
-        </div>
       </div>
     </div>
   </div>
 </section>
 <main id="shelf" aria-label="项目复盘" tabindex="-1">
-<div class="table"><div class="heading"><h1>CARTRIDGE <em>CLUB</em></h1><p>AI 产品案例 <b>/</b> 选一张卡带，进入放映室。</p></div><div id="collection" aria-label="卡带收藏"></div></div>
-<footer><span><i class="led"></i> SELECT A CARTRIDGE</span><span>作品收藏 <b>/</b> <span id="workCount">08</span></span></footer></main>
-</div>
-
-<div id="stage" hidden>
+<div id="stage">
   <div id="camera">
     <div id="room">
       <div class="radio-player">
@@ -159,6 +118,8 @@
     </div>
   </div>
 </div>
+</main>
+</div>
 <div id="flight" aria-hidden="true" hidden><img alt=""><img id="flightFront" alt=""></div>
 <section id="theater" hidden tabindex="-1" aria-label="项目复盘和 AI 实践">
   <div id="recapChapter">
@@ -173,7 +134,11 @@
   <div id="ai-showcase" class="ai-showcase">
     <div class="ai-showcase-spotlight" aria-hidden="true"></div>
     <div class="ai-showcase-layout">
-      <h1 class="ai-showcase-title" id="ai-title">用 AI 做产品</h1>
+      <div class="ai-showcase-heading">
+        <span class="ai-showcase-wordmark" lang="en" aria-hidden="true">DESIGN</span>
+        <h1 class="ai-showcase-title" id="ai-title" lang="en">AIGC DESIGN</h1>
+        <p class="ai-showcase-subtitle">这里是使用AI工具提效案例</p>
+      </div>
       <ul class="ai-showcase-cards" aria-label="实践项目">
         <li>
           <button class="ai-showcase-card" type="button" aria-label="AE 动效插件" data-practice="ai-motion" aria-haspopup="dialog" aria-controls="ai-preview">
@@ -317,4 +282,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=seated-camera"></script><script src="dist/portfolio-cases.js?v=app-case-previews"></script><script src="chanjing-home.js"></script><script src="app.js?v=ai-card-stack"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=radio-only"></script><script src="dist/portfolio-cases.js?v=radio-only"></script><script src="chanjing-home.js"></script><script src="app.js?v=radio-only"></script></body></html>
