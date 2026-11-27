@@ -1340,11 +1340,44 @@ else {
   }, { passive: true });
 }
 const finaleArt = inviteFinale.querySelector('.invite-finale-art');
+let activeFinaleCharacter = null;
+function showFinaleCharacter(character) {
+  if (activeFinaleCharacter === character) return;
+  activeFinaleCharacter?.setAttribute('aria-expanded', 'false');
+  activeFinaleCharacter = character;
+  character?.setAttribute('aria-expanded', 'true');
+}
+for (const character of finaleArt.querySelectorAll('.finale-character')) {
+  character.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') showFinaleCharacter(character);
+  });
+  character.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'touch' && activeFinaleCharacter === character) {
+      showFinaleCharacter(finaleArt.querySelector('.finale-character:focus-visible'));
+    }
+  });
+  character.addEventListener('focus', () => {
+    if (character.matches(':focus-visible')) showFinaleCharacter(character);
+  });
+  character.addEventListener('blur', () => {
+    if (activeFinaleCharacter === character) showFinaleCharacter(null);
+  });
+  character.addEventListener('click', () => {
+    showFinaleCharacter(activeFinaleCharacter === character ? null : character);
+  });
+}
+document.addEventListener('pointerdown', event => {
+  if (activeFinaleCharacter && !event.target.closest('.finale-character')) showFinaleCharacter(null);
+});
+
 const finaleEntranceThreshold = .66;
 new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (entry.intersectionRatio >= finaleEntranceThreshold) finaleArt.classList.add('has-arrived');
-    else if (!entry.isIntersecting) finaleArt.classList.remove('has-arrived');
+    else if (!entry.isIntersecting) {
+      finaleArt.classList.remove('has-arrived');
+      showFinaleCharacter(null);
+    }
   }
 }, { root: theater, threshold: [0, finaleEntranceThreshold] }).observe(finaleArt);
 function openRecapReader(index) {
@@ -1602,10 +1635,6 @@ function openResume(event) {
 }
 byId('nav-resume').onclick = openResume;
 byId('finale-resume').onclick = openResume;
-byId('finale-replay').onclick = () => {
-  goToSection('#about');
-  intro.focus({ preventScroll: true });
-};
 byId('copy-invite').onclick = async () => {
   try {
     await navigator.clipboard.writeText(byId('invite-text').value);
@@ -1770,6 +1799,11 @@ window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
   if (e.defaultPrevented || projectDirectory.isOpen || readerModalIsOpen()) return;
   if (e.key === 'Escape') {
+    if (activeFinaleCharacter) {
+      showFinaleCharacter(null);
+      e.preventDefault();
+      return;
+    }
     if (previewAnchor) hidePreview();
     else reset();
   }
