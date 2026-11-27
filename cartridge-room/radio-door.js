@@ -414,7 +414,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     }
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
     syncReveal(lines.find(item => !item.hidden), playbackSpeed(performance.now()));
-    intro.toggleAttribute('data-last-line', line === lines.length - 1 && !lines[line].hidden);
     intro.toggleAttribute('data-door-gripped', line >= 2);
     syncDoorPoster();
     if (returnFlight) return;

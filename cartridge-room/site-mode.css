@@ -15,29 +15,6 @@
   color: var(--night-ink);
 }
 
-:root[data-site-mode="overtime"] body[data-phase] #site-header:not(.over-ai) {
-  color: var(--night-ink);
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] #site-header #nav-resume {
-  --resume-hover-bg: var(--night-accent);
-  --resume-hover-ink: var(--night-background);
-  --resume-shadow: var(--night-line);
-  background-color: var(--night-surface);
-  color: var(--night-ink);
-  border: 1px solid var(--night-line);
-}
-:root[data-site-mode="overtime"] #site-header #nav-resume:is(:hover, :focus-visible) {
-  background: var(--resume-hover-bg);
-  color: var(--resume-hover-ink);
-}
-:root[data-site-mode="overtime"] #site-header #nav-ai-mode { background: var(--night-hover); }
-:root[data-site-mode="overtime"] #site-header #nav-ai-mode:hover { background: #464335; }
-:root[data-site-mode="overtime"] #site-header #nav-ai-mode:focus-visible { outline-color: var(--night-accent); }
-:root[data-site-mode="overtime"] #site-header:not(.over-shelf) [aria-current]::after,
-:root[data-site-mode="overtime"] body[data-phase] #site-header.over-shelf [aria-current]::after {
-  background: var(--night-accent);
-}
 /* Match the brightness of the radio room stills, moving shots and extended edges. */
 :root[data-site-mode="overtime"] #intro:not([data-passage-handoff]) .story-viewport {
   background-color: hsl(0 0% var(--night-room-light));
@@ -46,6 +23,7 @@
 :root[data-site-mode="overtime"] :is(#radio-door, #radio-passage, #radio-return, #radio-return-desk),
 :root[data-site-mode="overtime"] .radio-player::before,
 :root[data-site-mode="overtime"] .radio-player::after,
+:root[data-site-mode="overtime"] #radio-wall-shelf::before,
 :root[data-site-mode="overtime"] .radio-room-wall-art,
 :root[data-site-mode="overtime"] #room::after {
   filter: brightness(var(--night-room-light));
@@ -63,7 +41,7 @@
   color: var(--night-ink);
   color-scheme: dark;
 }
-:root[data-site-mode="overtime"] :is(#site-header, #projectSwitch, #projectPreview) {
+:root[data-site-mode="overtime"] :is(#projectSwitch, #projectPreview) {
   --recap-background: var(--night-background);
   --recap-ink: var(--night-ink);
   --recap-line: var(--night-line);

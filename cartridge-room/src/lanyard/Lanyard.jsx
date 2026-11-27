@@ -435,7 +435,7 @@ const paintFace = (canvas, image, color, fit) => {
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
 };
 
-const paintStrap = (canvas, image, color) => {
+const paintStrap = (canvas, image, color, printColors) => {
   const across = 192;
   const along = image ? Math.max(64, Math.round((image.width / image.height) * across)) : across * 2;
   canvas.width = across;
@@ -443,6 +443,13 @@ const paintStrap = (canvas, image, color) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return along / across;
   ctx.fillStyle = toCss(color);
+  if (image && printColors) {
+    // The transparent lettering in the strap tile reveals the ink beneath it.
+    const ink = ctx.createLinearGradient(0, 0, across, 0);
+    ink.addColorStop(0, printColors[0]);
+    ink.addColorStop(1, printColors[1]);
+    ctx.fillStyle = ink;
+  }
   ctx.fillRect(0, 0, across, along);
   if (image) {
     ctx.save();
@@ -719,6 +726,7 @@ const Lanyard = ({
   anchorElement,
   strapLength = 0.5,
   strapImage,
+  strapPrintColors,
   strapColor = '#111111',
   strapWidth = 0.65,
   metal = 'silver',
@@ -747,6 +755,7 @@ const Lanyard = ({
     anchor,
     strapLength,
     strapImage,
+    strapPrintColors,
     strapColor,
     strapWidth,
     metal,
@@ -926,7 +935,7 @@ const Lanyard = ({
 
     const repaintStrap = () => {
       const s = settingsRef.current;
-      tileRatio = paintStrap(strapCanvas, images.strap, parseColor(s.strapColor, [0.07, 0.07, 0.07]));
+      tileRatio = paintStrap(strapCanvas, images.strap, parseColor(s.strapColor, [0.07, 0.07, 0.07]), s.strapPrintColors);
       weave.repeat.set(2, 2 * tileRatio);
       strapTexture.dispose();
       strapTexture.needsUpdate = true;
@@ -1020,7 +1029,8 @@ const Lanyard = ({
       }
       const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
       if (faceKey !== applied.faceKey) paintFaces();
-      if (s.strapColor !== applied.strapColor) repaintStrap();
+      const strapPaintKey = [s.strapColor, ...(s.strapPrintColors ?? [])].join('|');
+      if (strapPaintKey !== applied.strapPaintKey) repaintStrap();
 
       if (!cutout) {
         const finish = FINISHES[s.finish] || FINISHES.glossy;
@@ -1050,7 +1060,7 @@ const Lanyard = ({
       }
       canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
 
-      applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
+      applied = { layoutKey, framingKey, imageKey, faceKey, strapPaintKey, strapScale };
       start();
     };
 

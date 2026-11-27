@@ -1,31 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1d0d31"><title>Playroom · 卡带作品集</title><link rel="stylesheet" href="style.css?v=radio-only"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=radio-only">
+<!doctype html><html lang="zh-CN" data-site-mode="overtime"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141413"><title>Playroom · 卡带作品集</title>
 <script>
   const siteModeKey = 'playroom.aiMode';
   function syncThemeColor() {
     document.querySelector('meta[name="theme-color"]').content =
       document.documentElement.dataset.siteMode === 'overtime' ? '#141413' : '#1d0d31';
   }
-  let initialSiteMode = 'work';
   try {
-    if (localStorage.getItem(siteModeKey) === 'overtime') initialSiteMode = 'overtime';
+    if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
-  document.documentElement.dataset.siteMode = initialSiteMode;
   syncThemeColor();
-</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=radio-only"><link rel="stylesheet" href="chanjing-home.css"><link rel="stylesheet" href="ai-showcase.css?v=figma-copy"><link rel="stylesheet" href="site-mode.css?v=radio-only"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=nav-strap-palette"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=portfolio-2026"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=computer-shelf-height"><link rel="stylesheet" href="project-directory.css?v=centered-directory-inline-works"></head><body data-phase="shelf">
 <header id="site-header">
-  <strong class="brand" aria-label="2026年度作品集"><img class="brand-avatar" src="assets/portfolio-avatar.webp" width="36" height="36" alt=""><span>2026年度作品集</span></strong>
+  <strong class="brand"><img class="brand-avatar" src="assets/nav-avatar.png" width="32" height="32" alt=""><span>求职中...</span></strong>
   <nav aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
-    <button id="nav-projects">项目复盘</button>
-    <button id="nav-ai">AI 实践</button>
-    <button id="nav-ai-mode" type="button" role="switch" aria-label="全站加班模式" aria-checked="false" title="切换全站明暗模式">
-      <span class="ai-mode-track" aria-hidden="true"></span><span class="ai-mode-label" aria-hidden="true">上班</span>
-    </button>
+    <span class="nav-projects-tab">
+      <button id="nav-projects" type="button" aria-controls="project-directory" aria-expanded="false" aria-keyshortcuts="ArrowDown">项目复盘<span class="nav-projects-chevron" aria-hidden="true"></span></button>
+      <button id="nav-directory-toggle" type="button" aria-label="项目目录" aria-controls="project-directory" aria-expanded="false"><span class="nav-projects-chevron" aria-hidden="true"></span></button>
+    </span>
+    <button id="nav-ai">AIGC</button>
+  </nav>
+  <div class="header-actions">
+    <div class="mode-anchor">
+      <button id="nav-ai-mode" type="button" role="switch" aria-label="加班模式" aria-checked="true">
+        <span class="mode-cassette" aria-hidden="true">
+          <span class="cassette-face cassette-a"></span><span class="cassette-face cassette-b"></span>
+        </span>
+      </button>
+      <span id="nav-mode-tip" role="tooltip" hidden></span>
+    </div>
     <div class="resume-anchor">
       <button id="nav-resume" type="button" aria-haspopup="dialog">邀我面试</button>
       <div id="lanyard" aria-hidden="true" hidden></div>
     </div>
-  </nav>
+  </div>
 </header>
 <dialog id="resume-dialog" aria-labelledby="resume-title">
   <form method="dialog"><button aria-label="关闭">×</button></form>
@@ -110,8 +118,15 @@
         <section id="radio-wall-shelf" aria-label="电脑上方的卡带架"></section>
         <div id="slot"><img id="mountedCart" alt="" hidden></div>
         <div id="glass" role="group" aria-label="电脑待机">
-          <p class="radio-idle-copy"><strong><span>选一张卡带</span><span>进入复盘</span></strong><span class="radio-idle-scroll">或向下滚动查看</span></p>
-          <button id="screen" type="button" aria-controls="theater" disabled><span id="screenType"></span><strong id="screenTitle"></strong><small>查看作品</small></button>
+          <div class="radio-idle-copy">
+            <strong><span>选一张卡带</span><span>进入复盘</span></strong>
+            <span class="radio-idle-scroll">或向下滚动查看</span>
+          </div>
+          <span id="boot-progress"></span>
+          <button id="screen" type="button" aria-controls="theater" disabled>
+            <span id="screen-cover" aria-hidden="true"></span>
+            <span id="screenType"></span><strong id="screenTitle"></strong><small>查看作品</small>
+          </button>
         </div>
       </div>
       <div class="radio-room-shade" aria-hidden="true"></div>
@@ -120,7 +135,32 @@
 </div>
 </main>
 </div>
-<div id="flight" aria-hidden="true" hidden><img alt=""><img id="flightFront" alt=""></div>
+<main id="project-directory" aria-labelledby="directory-title" hidden>
+  <div id="directory-scroll" tabindex="-1" role="region" aria-label="项目目录">
+    <div class="directory-track">
+      <div class="directory-stage">
+        <div class="directory-canvas">
+          <h1 id="directory-title"><img src="assets/project-directory/title-star.svg" alt="">项目目录</h1>
+          <nav id="directory-categories" aria-label="项目分类"></nav>
+          <div id="directory-projects">
+            <div class="directory-rail" role="group" aria-label="项目卡带"></div>
+          </div>
+          <div class="directory-light" aria-hidden="true"></div>
+          <span id="directory-selection" class="sr" role="status"></span>
+        </div>
+      </div>
+      <div class="directory-stops" aria-hidden="true"></div>
+    </div>
+  </div>
+</main>
+<dialog id="directory-preview" aria-labelledby="directory-preview-title">
+  <div class="directory-preview-header">
+    <h2 id="directory-preview-title"></h2>
+    <form method="dialog"><button aria-label="关闭预览" autofocus>×</button></form>
+  </div>
+  <img alt="">
+</dialog>
+<div id="flight" aria-hidden="true" hidden><img alt=""><img id="flightFront" alt=""><div id="flightDirectoryCard" hidden></div></div>
 <section id="theater" hidden tabindex="-1" aria-label="项目复盘和 AI 实践">
   <div id="recapChapter">
   <nav id="projectSwitch" aria-label="切换项目"></nav>
@@ -282,4 +322,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=radio-only"></script><script src="dist/portfolio-cases.js?v=radio-only"></script><script src="chanjing-home.js"></script><script src="app.js?v=radio-only"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow.js"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=portfolio-2026"></script><script src="chanjing-home.js"></script><script src="project-directory.js?v=centered-directory-inline-works"></script><script src="app.js?v=portfolio-2026-inline-works"></script></body></html>
