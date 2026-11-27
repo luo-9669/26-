@@ -1340,6 +1340,27 @@ else {
   }, { passive: true });
 }
 const finaleArt = inviteFinale.querySelector('.invite-finale-art');
+const finaleImages = finaleArt.querySelectorAll('img[data-src]');
+function syncFinaleMotion() {
+  const animate = finaleArt.classList.contains('has-arrived') && !reduced.matches && !document.hidden;
+  for (const image of finaleImages) {
+    if (animate && image.dataset.src) {
+      if (!image.hasAttribute('srcset')) image.srcset = image.dataset.src;
+    } else {
+      image.removeAttribute('srcset');
+    }
+  }
+}
+for (const image of finaleImages) {
+  image.addEventListener('error', () => {
+    if (!image.hasAttribute('srcset')) return;
+    delete image.dataset.src;
+    image.removeAttribute('srcset');
+  });
+}
+reduced.addEventListener('change', syncFinaleMotion);
+document.addEventListener('visibilitychange', syncFinaleMotion);
+
 let activeFinaleCharacter = null;
 function showFinaleCharacter(character) {
   if (activeFinaleCharacter === character) return;
@@ -1379,6 +1400,7 @@ new IntersectionObserver(entries => {
       showFinaleCharacter(null);
     }
   }
+  syncFinaleMotion();
 }, { root: theater, threshold: [0, finaleEntranceThreshold] }).observe(finaleArt);
 function openRecapReader(index) {
   pages.scrollTop = shelf.offsetTop;
