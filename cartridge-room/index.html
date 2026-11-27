@@ -22,7 +22,7 @@
   if (new URLSearchParams(location.search).get('theme') === 'radio') initialTheme = 'radio';
   document.documentElement.dataset.siteMode = initialSiteMode;
   applyTheme(initialTheme);
-</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-native-scroll"><link rel="stylesheet" href="chanjing-home.css"><link rel="stylesheet" href="ai-showcase.css?v=ai-mobile-swipe"><link rel="stylesheet" href="site-mode.css?v=crt-figma-2x-shelf"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-native-scroll"><link rel="stylesheet" href="chanjing-home.css"><link rel="stylesheet" href="ai-showcase.css?v=ai-hover-fill"><link rel="stylesheet" href="site-mode.css?v=crt-figma-2x-shelf"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand" aria-label="2026年度作品集"><img class="brand-avatar" src="assets/portfolio-avatar.webp" width="36" height="36" alt=""><span>2026年度作品集</span></strong>
   <nav aria-label="主导航">
@@ -173,33 +173,27 @@
   <div id="ai-showcase" class="ai-showcase">
     <div class="ai-showcase-spotlight" aria-hidden="true"></div>
     <div class="ai-showcase-layout">
-      <div class="ai-showcase-heading">
-        <h1 id="ai-title">用 AI 做产品</h1>
-        <p>从数据里找卡点，用原型验证方案，<br>再把跑通的方法写成 skills。</p>
-      </div>
-      <ul class="ai-showcase-cards" aria-label="AI 实践">
+      <h1 class="ai-showcase-title" id="ai-title">用 AI 做产品</h1>
+      <ul class="ai-showcase-cards" aria-label="实践项目">
         <li>
-          <button class="ai-showcase-card" type="button" data-practice="ai-motion" aria-haspopup="dialog" aria-controls="ai-preview">
+          <button class="ai-showcase-card" type="button" aria-label="AE 动效插件" data-practice="ai-motion" aria-haspopup="dialog" aria-controls="ai-preview">
             <span class="ai-showcase-art"><img src="assets/practice/desert.webp" width="720" height="405" alt="" decoding="async" draggable="false"></span>
-            <span class="ai-showcase-caption">AE 动效插件<span aria-hidden="true">↗</span></span>
           </button>
         </li>
         <li>
-          <button class="ai-showcase-card" type="button" data-practice="ai-prototype" data-summary="用 Codex 评审方案，串联竞品分析、数据分析与原型验证。" aria-haspopup="dialog" aria-controls="ai-preview">
+          <button class="ai-showcase-card" type="button" aria-label="Codex 工作流" data-practice="ai-prototype" data-summary="用 Codex 评审方案，串联竞品分析、数据分析与原型验证。" aria-haspopup="dialog" aria-controls="ai-preview">
             <span class="ai-showcase-art"><img src="assets/practice/skytrain.webp" width="720" height="405" alt="" decoding="async" draggable="false"></span>
-            <span class="ai-showcase-caption">Codex 工作流<span aria-hidden="true">↗</span></span>
           </button>
         </li>
         <li>
-          <button class="ai-showcase-card" type="button" data-summary="接触 vibe coding 后，我做了 VOE。在视频讲解的设计里，我也用 Codex 把流程写成 Vue 原型，实际操作一遍，检查生成、切换和复位。" aria-haspopup="dialog" aria-controls="ai-preview">
-            <span class="ai-showcase-art" aria-hidden="true"><img src="assets/recaps/ai-1.webp" width="1200" height="900" alt="视频讲解 Vue 原型复盘，展示交互拆解、状态逻辑与验证结果" decoding="async" draggable="false"></span>
-            <span class="ai-showcase-caption">Vue 原型复盘<span aria-hidden="true">↗</span></span>
+          <button class="ai-showcase-card" type="button" aria-label="Vue 原型复盘" data-summary="接触 vibe coding 后，我做了 VOE。在视频讲解的设计里，我也用 Codex 把流程写成 Vue 原型，实际操作一遍，检查生成、切换和复位。" aria-haspopup="dialog" aria-controls="ai-preview">
+            <span class="ai-showcase-art"><img src="assets/practice/space.webp" width="720" height="405" alt="" decoding="async" draggable="false"></span>
+            <template><img src="assets/recaps/ai-1.webp" width="1200" height="900" alt="视频讲解 Vue 原型复盘，展示交互拆解、状态逻辑与验证结果"></template>
           </button>
         </li>
         <li>
-          <button class="ai-showcase-card" type="button" data-summary="从梳理造人流程到提出首页改版需求，我开始整理反复用到的产品设计方法，把它们写成可以继续使用的 skills。" aria-haspopup="dialog" aria-controls="ai-preview">
+          <button class="ai-showcase-card" type="button" aria-label="产品设计 skills" data-summary="从梳理造人流程到提出首页改版需求，我开始整理反复用到的产品设计方法，把它们写成可以继续使用的 skills。" aria-haspopup="dialog" aria-controls="ai-preview">
             <span class="ai-showcase-art"><img src="assets/practice/garden.webp" width="720" height="405" alt="" decoding="async" draggable="false"></span>
-            <span class="ai-showcase-caption">产品设计 skills<span aria-hidden="true">↗</span></span>
             <template><img src="assets/recaps/ai-2.webp" width="1200" height="900" alt="造人流程复盘，用 AI 梳理证据并确定入口规则"></template>
           </button>
         </li>
@@ -323,4 +317,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=seated-camera"></script><script src="dist/portfolio-cases.js?v=app-case-previews"></script><script src="chanjing-home.js"></script><script src="app.js?v=ai-mobile-swipe"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=visor-lanyard-2"></script><script src="workflow.js"></script><script src="radio-door.js?v=seated-camera"></script><script src="dist/portfolio-cases.js?v=app-case-previews"></script><script src="chanjing-home.js"></script><script src="app.js?v=ai-card-stack"></script></body></html>
