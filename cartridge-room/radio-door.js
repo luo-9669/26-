@@ -13,8 +13,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   const stage = document.getElementById('stage');
   const camera = document.getElementById('camera');
   const roomArt = document.querySelector('.radio-player');
-  const secondaryNav = document.querySelectorAll('#site-header .theme-picker, #site-header .resume-anchor');
-  const enabled = () => document.documentElement.dataset.theme === 'radio';
+  const resumeAnchor = document.querySelector('#site-header .resume-anchor');
   const travel = () => Math.max(1, intro.offsetHeight - pages.clientHeight);
   const doorFrameRate = 24;
   const doorFrameCount = 76;
@@ -50,7 +49,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     else showDoorFrame(intro.hasAttribute('data-door-gripped') ? grippedFrame : 0);
   }
   function fitWordmarkMatte() {
-    if (!enabled()) return;
     // Matte coordinates come from the 960 × 540 frames of the centered cover shot.
     const shot = cover.getBoundingClientRect();
     const title = wordmark.getBoundingClientRect();
@@ -77,7 +75,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   function setControlsLocked(locked) {
     shelf.inert = locked;
     stage.inert = locked;
-    for (const control of secondaryNav) control.inert = locked;
+    resumeAnchor.inert = locked;
   }
   function guardWheel(direction) {
     guardDirection = direction;
@@ -99,7 +97,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     setControlsLocked(false);
   }
   function returnHome(done) {
-    if (!enabled() || reduced.matches || exit || returnFlight) return false;
+    if (reduced.matches || exit || returnFlight) return false;
     reset();
     armed = false;
     wantedTime = 0;
@@ -167,7 +165,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     seek();
   });
   function wake() {
-    if (enabled() && !frame && !document.hidden && (exit || returnFlight || (armed && !waiting && (target !== null || (!manual && canAdvance()))))) {
+    if (!frame && !document.hidden && (exit || returnFlight || (armed && !waiting && (target !== null || (!manual && canAdvance()))))) {
       frame = requestAnimationFrame(tick);
     }
   }
@@ -361,7 +359,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     const elapsed = lastTick ? Math.max(0, now - lastTick) : 0;
     const dt = Math.min(60, elapsed);
     lastTick = now;
-    if (!enabled() || document.hidden) return;
+    if (document.hidden) return;
     if (exit || returnFlight) {
       if (document.querySelector('#resume-dialog').open) { pauseFlight(); return; }
       tickFlight(elapsed);
@@ -406,7 +404,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     video.src = source;
   }
   function render(line) {
-    if (!enabled()) return;
     const atRoom = pages.scrollTop >= shelf.offsetTop - 1;
     if (!reduced.matches) {
       if (atRoom) prepareFlightClip(returnClip);
@@ -446,14 +443,14 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     }, 1200);
   }
   function takeControl() {
-    if (!enabled() || exit) return;
+    if (exit) return;
     boostUntil = -Infinity;
     syncReveal(visibleLine, 1);
     manual = true; target = null; cursor = pages.scrollTop;
     resumeAfterIdle();
   }
   pages.addEventListener('scroll', () => { if (manual) resumeAfterIdle(); }, { passive: true });
-  const inIntro = () => enabled() && armed && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
+  const inIntro = () => armed && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
   function forward(fresh) {
     if (waiting && fresh) beginExit();
     else if (reduced.matches && fresh) next(lines.findIndex(line => !line.hidden));
@@ -495,7 +492,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     } else if (['ArrowUp','PageUp','Home'].includes(event.key)) takeControl();
   });
   function consumeWheel(distance, now) {
-    if (!enabled()) return false;
     const fresh = now - lastWheel > 180;
     lastWheel = now;
     if (returnFlight) return true;
@@ -550,5 +546,5 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     syncReveal(visibleLine, 1);
     lastWheel = -Infinity; guardUntil = guardDirection = 0; positionChanged();
   }
-  return { enabled, render, wake, next, reset, returnHome, positionChanged, consumeWheel };
+  return { render, wake, next, reset, returnHome, positionChanged, consumeWheel };
 }
