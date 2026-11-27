@@ -50,66 +50,14 @@
   --ai-focus: var(--ai-accent);
 }
 
-:root[data-site-mode] :is(#ai, #site-header.over-ai, #ai-preview) {
+:root[data-site-mode] :is(#ai, #ai-preview) {
   color: var(--ai-foreground);
   background: var(--ai-background);
   color-scheme: light;
 }
-:root[data-site-mode="overtime"] :is(#ai, #site-header.over-ai, #ai-preview) { color-scheme: dark; }
+:root[data-site-mode="overtime"] :is(#ai, #ai-preview) { color-scheme: dark; }
 :root[data-site-mode] #ai :is(.workflow, .invite-finale) { background: var(--ai-background); }
 :root[data-site-mode] #ai .ai-notes h2 { color: var(--ai-foreground); }
-:root[data-site-mode] #site-header.over-ai { border-color: var(--ai-rule); }
-#site-header.over-ai #nav-resume {
-  --resume-hover-bg: var(--ai-foreground);
-  --resume-hover-ink: var(--ai-background);
-  --resume-shadow: var(--ai-rule);
-}
-#site-header.over-ai [aria-current]::after { background: currentColor; }
-
-#site-header #nav-ai-mode {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: max-content;
-  min-height: 36px;
-  padding: 4px 9px;
-  border: 1px solid var(--ai-rule);
-  border-radius: 99px;
-  background: var(--ai-control);
-  color: var(--ai-foreground);
-  font-weight: 650;
-  text-shadow: none;
-}
-#site-header #nav-ai-mode:hover { background: var(--ai-control-hover); }
-#site-header #nav-ai-mode:focus-visible {
-  outline: 2px solid var(--ai-focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ai-background);
-}
-.ai-mode-label { min-width: 3em; text-align: center; }
-.ai-mode-track {
-  display: block;
-  position: relative;
-  width: 24px;
-  height: 14px;
-  border: 1px solid #79766c;
-  border-radius: 10px;
-}
-.ai-mode-track::before {
-  content: '';
-  position: absolute;
-  inset: 2px auto 2px 2px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: currentColor;
-  transition: translate 160ms ease;
-}
-#nav-ai-mode[aria-checked="true"] .ai-mode-track { border-color: var(--ai-accent); }
-#nav-ai-mode[aria-checked="true"] .ai-mode-track::before {
-  translate: 10px;
-  background: var(--ai-accent);
-}
 
 .ai-showcase {
   position: relative;
@@ -385,11 +333,6 @@
 }
 @media (max-width: 650px) {
   .ai-preview-art img { max-height: 48svh; }
-}
-@media (max-width: 460px) {
-  #site-header #nav-ai-mode { padding-inline: 6px; gap: 4px; }
-  .ai-mode-track { width: 20px; height: 12px; }
-  #nav-ai-mode[aria-checked="true"] .ai-mode-track::before { translate: 8px; }
 }
 @media (max-width: 650px), (pointer: coarse) and (max-height: 620px) {
   .ai-showcase-heading { --ai-title-size: clamp(28px, min(10.5vw, 11svh), 64px); }

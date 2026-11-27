@@ -4,8 +4,13 @@ const byId = id => document.getElementById(id);
 const shelf = byId('shelf'), stage = byId('stage');
 const projectSwitch = byId('projectSwitch');
 const flight = byId('flight'), reader = byId('recapReader');
+const flightDirectoryCard = byId('flightDirectoryCard');
 const crtScreen = byId('screen'), theater = byId('theater');
 const wallShelf = byId('radio-wall-shelf');
+const navProjects = byId('nav-projects');
+const directoryToggle = byId('nav-directory-toggle');
+const projectTab = navProjects.parentElement;
+const directoryPanel = byId('project-directory');
 const roomShade = stage.querySelector('.radio-room-shade');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const works = groups.flatMap(group => group.works);
@@ -18,7 +23,7 @@ const rackThemes = [
   { name: '蝉圈圈', themes: ['circle'] },
 ];
 let phase = 'shelf', session = 0, selected, progress = 0, target = 0, animationFrame;
-let selectedArt;
+let selectedArt, directoryTakeoff;
 const motions = new Set();
 function setPhase(next) {
   document.body.dataset.phase = phase = next;
@@ -27,7 +32,7 @@ function setPhase(next) {
 }
 function syncShelfControls() {
   if (phase === 'shelf') return;
-  const canSelectInRoom = phase === 'inserting' || (phase === 'ready' && progress === 0);
+  const canSelectInRoom = !directoryTakeoff && (phase === 'inserting' || (phase === 'ready' && progress === 0));
   shelf.inert = !canSelectInRoom;
 }
 function announce(text) { byId('status').textContent = text; }
@@ -35,15 +40,12 @@ const flightMs = 950, seatMs = 200;
 const totalMs = flightMs + seatMs;
 let cartridgeTime = 0;
 const crtGlass = byId('glass');
+const crtCover = byId('screen-cover');
+const bootProgress = byId('boot-progress');
 function renderBootPercent() {
-  const state = crtGlass.dataset.cover;
   const percent = Math.floor(100 * cartridgeTime / totalMs);
-  const text = state === 'unavailable' ? '加载失败' : `${percent}%`;
-  if (crtGlass.dataset.bootLabel === text) return;
-  crtGlass.dataset.bootLabel = text;
-  const column = percent % 10;
-  const row = Math.floor(percent / 10);
-  crtGlass.style.setProperty('--boot-frame', `${column * 100 / 9}% ${row * 10}%`);
+  const text = crtGlass.dataset.cover === 'unavailable' ? '加载失败' : `${percent}% 完成`;
+  if (bootProgress.textContent !== text) bootProgress.textContent = text;
 }
 
 // All tracks share one playhead. Rewinding from an interrupted insertion
@@ -116,7 +118,7 @@ function cartridgeImage(path) {
   return image;
 }
 function workName(work) {
-  return `${work.group} · ${work.title}`;
+  return work.group ? `${work.group} · ${work.title}` : work.title;
 }
 for (const group of groups) {
   for (const [groupIndex, work] of group.works.entries()) {
@@ -497,14 +499,6 @@ function caseArticle(work) {
     const content = template.content.firstElementChild;
     article.classList.add('case-study--chanjing-home');
     article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
-    for (const link of content.querySelectorAll('.chanjing-home-nav a')) {
-      const destination = content.querySelector(link.hash);
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        destination.scrollIntoView({ block: 'start' });
-        destination.focus({ preventScroll: true });
-      });
-    }
     article.append(content);
     return article;
   }
@@ -592,19 +586,19 @@ theater.addEventListener('scroll', () => {
 let coverRequest = 0;
 function updateScreen(work) {
   const request = ++coverRequest;
-  const glass = byId('glass');
   const url = coverUrl(work);
-  crtScreen.style.backgroundImage = '';
+  crtScreen.style.removeProperty('--screen-art');
   function setState(state, label) {
-    glass.dataset.cover = state;
+    crtGlass.dataset.cover = state;
     renderBootPercent();
-    glass.setAttribute('aria-label', `${work.title}，${label}`);
+    crtGlass.setAttribute('aria-label', `${work.title}，${label}`);
   }
   setState('loading', '封面加载中');
   const image = new Image();
   image.onload = () => {
     if (request !== coverRequest) return;
-    crtScreen.style.backgroundImage = `url("${url}")`;
+    crtScreen.style.setProperty('--screen-art', `url("${url}")`);
+    crtCover.style.borderImageWidth = image.naturalWidth >= image.naturalHeight ? '50% 0' : '0 50%';
     setState('ready', '项目封面');
   };
   image.onerror = () => {
@@ -616,24 +610,38 @@ function selectWork(work, button) {
   if (selected) selected.disabled = false;
   selectedArt?.removeAttribute('style');
   selected = button;
-  selectedArt = button.querySelector('.cart-art');
-  // Keep the takeoff position when the shelf loses hover or focus.
-  selectedArt.style.translate = getComputedStyle(selectedArt).translate;
-  selectedArt.style.visibility = 'hidden';
-  button.disabled = true;
-  flight.firstElementChild.src = selectedArt.src;
-  byId('flightFront').src = byId('mountedCart').src = assetUrl(work.front);
+  selectedArt = button?.querySelector('.cart-art');
+  if (selectedArt) {
+    // Keep the takeoff position when the shelf loses hover or focus.
+    selectedArt.style.translate = getComputedStyle(selectedArt).translate;
+    selectedArt.style.visibility = 'hidden';
+    button.disabled = true;
+  }
+  const frontAsset = assetUrl(work.front ?? work.cover);
+  flight.firstElementChild.src = selectedArt?.src ?? frontAsset;
+  for (const image of [byId('flightFront'), byId('mountedCart')]) {
+    image.src = frontAsset;
+    image.toggleAttribute('data-preview', !button);
+  }
   byId('screenTitle').textContent = work.title;
-  byId('screenType').textContent = work.group;
+  byId('screenType').textContent = work.group ?? '';
   crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
   readerButtons.forEach((mini, i) => {
     mini.setAttribute('aria-pressed', String(works[i] === work));
   });
 }
-async function insert(work, button) {
+function setDirectoryTakeoff(takeoff) {
+  if (!directoryTakeoff && !takeoff) return;
+  directoryTakeoff = takeoff;
+  flight.toggleAttribute('data-directory-takeoff', Boolean(takeoff));
+  flightDirectoryCard.hidden = !takeoff;
+  flightDirectoryCard.classList.toggle('directory-card-print', Boolean(takeoff?.printed));
+  flightDirectoryCard.replaceChildren(...(takeoff?.art ?? []));
+}
+async function insert(work, button, { takeoff, onOpen } = {}) {
   const replacing = phase === 'inserting' || (phase === 'ready' && target === 0);
-  if ((phase !== 'shelf' && !replacing) || button.disabled || shelf.inert || wallShelf.inert) return;
+  if ((phase !== 'shelf' && !replacing) || button?.disabled || shelf.inert || wallShelf.inert) return;
   const id = ++session;
   const mounted = byId('mountedCart');
   if (replacing) {
@@ -646,8 +654,9 @@ async function insert(work, button) {
     if (id !== session) return;
   }
   cartridgeTime = 0;
+  setDirectoryTakeoff(takeoff);
   selectWork(work, button);
-  alignShelfCard(button);
+  if (button) alignShelfCard(button);
   flight.hidden = reduced.matches;
   setPhase('inserting');
   announce(`正在插入${workName(work)}`);
@@ -662,14 +671,24 @@ async function insert(work, button) {
     if (id !== session) return;
   }
   crtScreen.classList.add('lit');
-  setPhase('ready');
-  zoom(1);
+  setDirectoryTakeoff(null);
+  if (onOpen) {
+    setPhase('previewing');
+    onOpen();
+  } else {
+    setPhase('ready');
+    zoom(1);
+  }
 }
 function buildTracks() {
   for (const motion of motions) motion.cancel();
   motions.clear();
   const front = byId('flightFront');
-  const bounds = selectedArt.getBoundingClientRect();
+  const bounds = directoryTakeoff?.bounds ?? selectedArt?.getBoundingClientRect();
+  if (!bounds) return;
+  const back = directoryTakeoff ? flightDirectoryCard : flight.firstElementChild;
+  const startingRoll = directoryTakeoff?.roll ?? 0;
+  const backOpacity = directoryTakeoff?.opacity ?? 1;
   const socket = byId('slot');
   const slot = socket.getBoundingClientRect();
   Object.assign(flight.style, { left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
@@ -681,7 +700,7 @@ function buildTracks() {
   const dy = slot.y + slot.height / 2 - (bounds.y + bounds.height / 2) - bounds.height * scale / 2;
   const move = (x, y, size, yaw = 0, roll = 0) =>
     `perspective(900px) translate(${x}px, ${y}px) scale(${size}) rotateY(${yaw}deg) rotate(${roll}deg)`;
-  const takeoff = { transform: move(0, 0, 1), clipPath: 'inset(0)', offset: 0 };
+  const takeoff = { transform: move(0, 0, 1, 0, startingRoll), clipPath: 'inset(0)', offset: 0 };
   const atSlot = { transform: move(dx, dy, scale), clipPath: 'inset(0)', offset: 1 };
   const previewX = innerWidth * .51 - (bounds.x + bounds.width / 2);
   const previewY = innerHeight * .42 - (bounds.y + bounds.height / 2);
@@ -691,10 +710,10 @@ function buildTracks() {
     { opacity: 0 }, { opacity: .64, offset: .45 }, { opacity: .64, offset: .65 }, { opacity: 0 },
   ], flightMs, 'linear');
   track(front, [{ opacity: 0 }, { opacity: 0, offset: .31 }, { opacity: 1, offset: .38 }, { opacity: 1 }], flightMs, 'linear');
-  track(flight.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: .31 }, { opacity: 0, offset: .38 }, { opacity: 0 }], flightMs, 'linear');
+  track(back, [{ opacity: backOpacity }, { opacity: 1, offset: .31 }, { opacity: 0, offset: .38 }, { opacity: 0 }], flightMs, 'linear');
   track(flight, [
     { ...takeoff, easing: 'ease-out' },
-    { transform: move(0, -19, 1), clipPath: 'inset(0)', offset: .17, easing: 'ease-in' },
+    { transform: move(0, -19, 1, 0, startingRoll * .65), clipPath: 'inset(0)', offset: .17, easing: 'ease-in' },
     { transform: move(previewX * .72, previewY * .86, previewScale * .85, -68, -4), offset: .34, easing: 'ease-out' },
     { transform: faceCamera, offset: .48 },
     { transform: faceCamera, offset: .63, easing: 'cubic-bezier(.45, 0, .65, 1)' },
@@ -712,10 +731,12 @@ function recapEase(value, start, end) {
   return t * t * (3 - 2 * t);
 }
 let recapEntry;
+function currentCoverSurface() {
+  return crtGlass.dataset.cover === 'ready' ? crtCover : crtGlass;
+}
 function measureRecapEntry() {
   theater.hidden = false;
   theater.inert = true;
-  siteHeader.style.setProperty('--recap-header-start', getComputedStyle(siteHeader).color);
   theater.dataset.recapEntry = 'fade';
   prepareReader();
   const index = cartridgeButtons.indexOf(selected);
@@ -724,16 +745,17 @@ function measureRecapEntry() {
   const cover = article.querySelector('.chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
   const image = cover?.matches('img') ? cover : cover?.querySelector('img[loading="lazy"]');
   if (image) image.loading = 'eager';
-  const source = crtGlass.getBoundingClientRect();
+  const surface = currentCoverSurface();
+  const source = surface.getBoundingClientRect();
   const landing = cover?.getBoundingClientRect();
   recapEntry = {};
   if (reduced.matches || !landing || !source.width || !source.height ||
       source.width > landing.width || source.height > landing.height ||
       source.bottom <= theater.getBoundingClientRect().top || source.top >= innerHeight) return;
 
-  const glassStyle = getComputedStyle(crtGlass);
+  const surfaceStyle = getComputedStyle(surface);
   const radii = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => {
-    const [horizontal, vertical = horizontal] = glassStyle[`border${corner}Radius`].split(' ');
+    const [horizontal, vertical = horizontal] = surfaceStyle[`border${corner}Radius`].split(' ');
     const pixels = (value, size) => parseFloat(value) * (value.endsWith('%') ? size / 100 : 1);
     return [pixels(horizontal, source.width), pixels(vertical, source.height)];
   });
@@ -746,7 +768,6 @@ function paintRecapEntry() {
   const { cover, source, landing, radii } = recapEntry;
   const reveal = cover ? recapEase(progress, .46, .98) : recapEase(progress, 0, 1);
   const surroundings = `${reveal * 100}%`;
-  siteHeader.style.setProperty('--recap-surroundings', surroundings);
   crtScreen.style.setProperty('--screen-label', 1 - recapEase(progress, 0, .3));
   if (!cover) {
     theater.style.opacity = reveal;
@@ -780,8 +801,6 @@ function clearRecapEntry() {
   theater.removeAttribute('data-recap-entry');
   theater.style.removeProperty('--recap-surroundings');
   theater.style.removeProperty('opacity');
-  siteHeader.style.removeProperty('--recap-surroundings');
-  siteHeader.style.removeProperty('--recap-header-start');
   crtScreen.style.removeProperty('--screen-label');
   theater.inert = false;
 }
@@ -804,7 +823,8 @@ function updateRecapProgress() {
     const index = cartridgeButtons.indexOf(selected);
     announce(`正在查看${workName(works[index])}`);
     jumpToRecap(index);
-    reader.focus({ preventScroll: true });
+    if (pages.inert) theater.inert = true;
+    else reader.focus({ preventScroll: true });
     renderStory();
   } else {
     paintRecapEntry();
@@ -845,6 +865,16 @@ async function leaveReader() {
 }
 async function reset() {
   if (phase === 'shelf' || phase === 'returning' || phase === 'leaving-reader') return;
+  if (directoryTakeoff || !selected) {
+    closeRecap();
+    if (projectDirectory.indexForHash(location.hash) !== -1) {
+      syncSection({ directoryFromComputer: true });
+    } else {
+      history.replaceState(null, '', '#projects');
+      shelf.focus({ preventScroll: true });
+    }
+    return;
+  }
   if (phase === 'viewing' && !(await leaveReader())) return;
   const id = ++session;
   const zoomFrom = progress;
@@ -870,7 +900,9 @@ async function reset() {
   await runCartridge(0, id);
   if (id !== session) return;
   closeRecap();
-  if (location.hash === '#recap-end' || location.hash === '#ai-motion') history.replaceState(null, '', '#projects');
+  if (location.hash === '#recap-end' || location.hash === '#ai-motion' || location.hash.startsWith('#recap/')) {
+    history.replaceState(null, '', '#projects');
+  }
   selected.focus({ preventScroll: true });
   announce('已退出复盘');
 }
@@ -891,16 +923,19 @@ function closeRecap() {
   crtScreen.classList.remove('lit');
   byId('mountedCart').hidden = true;
   delete crtGlass.dataset.cover;
-  delete crtGlass.dataset.bootLabel;
-  crtGlass.style.removeProperty('--boot-frame');
+  crtScreen.style.removeProperty('--screen-art');
+  bootProgress.textContent = '';
   crtGlass.setAttribute('aria-label', '电脑待机');
   progress = target = 0;
   flight.hidden = theater.hidden = true;
+  setDirectoryTakeoff(null);
   setPhase('shelf');
   shelf.inert = false;
-  selected.disabled = false;
-  selectedArt.removeAttribute('style');
-  alignShelfCard(selected);
+  if (selected) {
+    selected.disabled = false;
+    selectedArt.removeAttribute('style');
+    alignShelfCard(selected);
+  }
   renderStory();
 }
 crtScreen.onclick = () => zoom(1);
@@ -917,11 +952,12 @@ let storyFade = null;
 
 const resumeDialog = byId('resume-dialog');
 const aiPreview = byId('ai-preview');
-const readerModalIsOpen = () => resumeDialog.open || aiPreview.open;
+const directoryPreview = byId('directory-preview');
+const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open;
 let resumeTrigger;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
-  canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && phase === 'shelf',
+  canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
   onArrive: () => {
     history.replaceState(null, '', '#projects');
     shelf.focus({ preventScroll: true });
@@ -1074,7 +1110,7 @@ function renderStory() {
   wallShelf.inert = !onShelf || intro.hasAttribute('data-exiting');
   const inAI = document.body.hasAttribute('data-reading-ai');
   siteHeader.classList.toggle('over-shelf', onShelf || inAI);
-  for (const [button, active] of [[byId('nav-about'), !inAI && !onShelf], [byId('nav-projects'), !inAI && onShelf], [byId('nav-ai'), inAI]]) {
+  for (const [button, active] of [[byId('nav-about'), !inAI && !onShelf], [navProjects, !inAI && onShelf], [byId('nav-ai'), inAI]]) {
     if (active) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
   }
@@ -1101,12 +1137,16 @@ function alignShelfCard(card) {
   else if (bounds.bottom > viewport.bottom - 12) stage.scrollTop += bounds.bottom - viewport.bottom + 12;
 }
 const siteModeSwitch = byId('nav-ai-mode');
-const siteModeLabel = siteModeSwitch.querySelector('.ai-mode-label');
+const siteModeTip = byId('nav-mode-tip');
+let modeTipTimer;
+function hideModeTip() {
+  clearTimeout(modeTipTimer);
+  siteModeTip.hidden = true;
+  siteModeSwitch.removeAttribute('aria-describedby');
+}
 function applySiteMode(mode) {
-  const overtime = mode === 'overtime';
   document.documentElement.dataset.siteMode = mode;
-  siteModeSwitch.setAttribute('aria-checked', String(overtime));
-  siteModeLabel.textContent = overtime ? '加班中' : '上班';
+  siteModeSwitch.setAttribute('aria-checked', String(mode === 'overtime'));
   syncThemeColor();
 }
 applySiteMode(document.documentElement.dataset.siteMode);
@@ -1114,10 +1154,22 @@ siteModeSwitch.onclick = () => {
   const next = document.documentElement.dataset.siteMode === 'overtime' ? 'work' : 'overtime';
   hideAiSpotlight();
   applySiteMode(next);
+  clearTimeout(modeTipTimer);
+  siteModeTip.textContent = next === 'overtime' ? '加班中' : '上班';
+  siteModeTip.hidden = false;
+  siteModeSwitch.setAttribute('aria-describedby', siteModeTip.id);
+  modeTipTimer = setTimeout(hideModeTip, 2000);
   aiCardIntroPlayed = false;
   playAiCardIntro();
   try { localStorage.setItem(siteModeKey, next); } catch {}
 };
+siteModeSwitch.addEventListener('blur', hideModeTip);
+siteModeSwitch.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !siteModeTip.hidden) {
+    hideModeTip();
+    event.stopPropagation();
+  }
+});
 
 const aiShowcase = byId('ai-showcase');
 const aiSpotlight = aiShowcase.querySelector('.ai-showcase-spotlight');
@@ -1295,12 +1347,11 @@ new IntersectionObserver(entries => {
     else if (!entry.isIntersecting) finaleArt.classList.remove('has-arrived');
   }
 }, { root: theater, threshold: [0, finaleEntranceThreshold] }).observe(finaleArt);
-function openRecapEnd() {
-  const last = works.length - 1;
+function openRecapReader(index) {
   pages.scrollTop = shelf.offsetTop;
-  const card = cartridgeButtons[last];
+  const card = cartridgeButtons[index];
   alignShelfCard(card);
-  selectWork(works[last], card);
+  selectWork(works[index], card);
   theater.hidden = false;
   byId('mountedCart').hidden = false;
   crtScreen.classList.add('lit');
@@ -1310,9 +1361,6 @@ function openRecapEnd() {
   progress = target = 1;
   prepareReader();
   aiPage.hidden = false;
-  theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
-  reader.focus({ preventScroll: true });
-  announce(`已回到${works[last].title}末尾`);
 }
 function updateReadingChapter() {
   const inAI = theater.scrollTop >= aiPage.offsetTop - 1;
@@ -1320,54 +1368,228 @@ function updateReadingChapter() {
   document.body.toggleAttribute('data-reading-ai', inAI);
   siteHeader.classList.toggle('over-ai', inAI);
   hidePreview();
-  if (inAI && !aiAnchors.has(location.hash)) history.replaceState(null, '', '#ai');
+  if (inAI && !aiAnchors.has(location.hash)) history.replaceState(history.state, '', '#ai');
   if (!inAI && aiAnchors.has(location.hash)) {
-    history.replaceState(null, '', '#recap-end');
+    history.replaceState(history.state, '', '#recap-end');
     aiMotionNotes.hidden = true;
   }
   renderStory();
 }
-function syncSection() {
+function positionComputer() {
+  pages.scrollTop = shelf.offsetTop;
+  doorStory.positionChanged();
+  renderStory();
+}
+let directoryNavOrigin;
+let transientDirectory = false;
+let directoryTimer, focusBeforeDirectory;
+
+function setDirectoryExpanded(expanded) {
+  clearTimeout(directoryTimer);
+  navProjects.setAttribute('aria-expanded', String(expanded));
+  directoryToggle.setAttribute('aria-expanded', String(expanded));
+  pages.inert = expanded;
+  if (phase === 'viewing') theater.inert = expanded;
+}
+
+function openNavDirectory(focus = false) {
+  clearTimeout(directoryTimer);
+  if (readerModalIsOpen()) return;
+  if (projectDirectory.isOpen) {
+    if (focus) byId('directory-scroll').focus({ preventScroll: true });
+    return;
+  }
+  focusBeforeDirectory = document.activeElement;
+  transientDirectory = true;
+  hidePreview();
+  setDirectoryExpanded(true);
+  projectDirectory.show(undefined, { focus });
+}
+
+function hideDirectory(transition) {
+  transientDirectory = false;
+  projectDirectory.hide(transition);
+  setDirectoryExpanded(false);
+  doorStory.wake();
+}
+
+function dismissNavDirectory(restoreFocus = false) {
+  if (!transientDirectory || readerModalIsOpen()) return;
+  const focusInPanel = directoryPanel.contains(document.activeElement);
+  hideDirectory('dropdown');
+  if (restoreFocus || focusInPanel) navProjects.focus({ preventScroll: true });
+  else if (document.activeElement === document.body) focusBeforeDirectory?.focus({ preventScroll: true });
+}
+
+function syncSection({ directoryFromComputer = false } = {}) {
+  clearTimeout(directoryTimer);
   hideAiSpotlight();
   if (aiPreview.open) aiPreview.close();
+  if (directoryPreview.open) directoryPreview.close();
   const hash = aiAnchorRedirects.get(location.hash) ?? location.hash;
   if (hash !== location.hash) history.replaceState(null, '', hash);
-  if (hash === '#about' && phase === 'shelf' && shelfIsOpen() && doorStory.returnHome(() => {
+  const directoryIndex = projectDirectory.indexForHash(hash);
+  const directoryWasOpen = projectDirectory.isOpen;
+  if (directoryIndex !== -1) {
+    if (!directoryWasOpen || transientDirectory) {
+      transientDirectory = false;
+      directoryNavOrigin = history.state?.fromProjectNav;
+      doorStory.reset();
+      if (phase !== 'shelf') closeRecap();
+      setDirectoryExpanded(true);
+      if (!directoryNavOrigin) positionComputer();
+    }
+    projectDirectory.show(directoryIndex, { transition: directoryFromComputer ? 'computer' : 'dropdown' });
+    return;
+  }
+  const returningToNav = directoryWasOpen && !transientDirectory && directoryNavOrigin?.hash === hash;
+  if (directoryWasOpen) {
+    hideDirectory(transientDirectory ? 'none' : 'dropdown');
+    navProjects.focus({ preventScroll: true });
+  }
+  if (!returningToNav && hash === '#about' && phase === 'shelf' && shelfIsOpen() && doorStory.returnHome(() => {
     renderStory();
     intro.focus({ preventScroll: true });
   })) return;
   doorStory.reset();
-  const readerDestination = aiAnchors.has(hash) || hash === '#recap-end';
+  const recapIndex = hash.startsWith('#recap/') ? works.findIndex(work => work.id === hash.slice(7)) : -1;
+  const readerDestination = recapIndex !== -1 || aiAnchors.has(hash) || hash === '#recap-end';
   if (phase !== 'shelf' && !(phase === 'viewing' && readerDestination)) closeRecap();
   aiMotionNotes.hidden = hash !== '#ai-motion';
   if (readerDestination) {
-    if (phase !== 'viewing') openRecapEnd();
-    if (hash === '#recap-end') theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
-    else {
+    const openingReader = phase !== 'viewing';
+    if (openingReader) openRecapReader(recapIndex === -1 ? works.length - 1 : recapIndex);
+    if (recapIndex !== -1) {
+      jumpToRecap(recapIndex);
+      reader.focus({ preventScroll: true });
+      announce('正在查看' + workName(works[recapIndex]));
+    } else if (hash === '#recap-end') {
+      theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
+      if (openingReader) {
+        reader.focus({ preventScroll: true });
+        announce('已回到' + works.at(-1).title + '末尾');
+      }
+    } else {
       const destination = byId(hash.slice(1));
       destination.scrollIntoView({ block: 'start' });
       destination.focus({ preventScroll: true });
     }
+    if (returningToNav && directoryNavOrigin.readerTop != null) theater.scrollTop = directoryNavOrigin.readerTop;
     updateReadingChapter();
     if (hash === '#ai') {
       aiCardIntroPlayed = false;
       playAiCardIntro();
     }
-  } else {
-    if (hash === '#projects' || hash === '#about') pages.scrollTop = hash === '#projects' ? shelf.offsetTop : 0;
+  } else if (returningToNav) {
+    pages.scrollTop = directoryNavOrigin.scrollTop;
+  } else if (hash === '#projects' || hash === '#about') {
+    pages.scrollTop = hash === '#projects' ? shelf.offsetTop : 0;
   }
   doorStory.positionChanged();
   renderStory();
 }
-function goToSection(hash) {
-  if (location.hash !== hash) history.pushState(null, '', hash);
+function goToSection(hash, state = null) {
+  if (location.hash !== hash) history.pushState(state, '', hash);
   syncSection();
 }
+function openDirectoryProject(item, card, categoryHash) {
+  if (!projectDirectory.isOpen) return;
+  if (transientDirectory) {
+    // Only choosing a card adds the directory to Back history.
+    directoryNavOrigin = { hash: location.hash, scrollTop: pages.scrollTop };
+    if (phase === 'viewing') directoryNavOrigin.readerTop = theater.scrollTop;
+    history.pushState({ fromProjectNav: directoryNavOrigin }, '', categoryHash);
+    transientDirectory = false;
+  }
+  if (phase !== 'shelf') closeRecap();
+  if (!shelfIsOpen()) positionComputer();
+
+  const rect = card.getBoundingClientRect();
+  const cardStyle = getComputedStyle(card);
+  const cardTransform = new DOMMatrixReadOnly(cardStyle.transform);
+  const cardScale = Math.hypot(cardTransform.a, cardTransform.b);
+  const railScale = parseFloat(getComputedStyle(card.closest('.directory-rail')).scale) || 1;
+  const scale = directoryPanel.getBoundingClientRect().width / directoryPanel.offsetWidth * railScale * cardScale;
+  const width = card.offsetWidth * scale, height = card.offsetHeight * scale;
+  const left = rect.left + (rect.width - width) / 2;
+  const top = rect.top + (rect.height - height) / 2;
+  const takeoff = {
+    bounds: { x: left, y: top, left, top, width, height },
+    roll: Math.atan2(cardTransform.b, cardTransform.a) * 180 / Math.PI,
+    opacity: parseFloat(cardStyle.opacity),
+    printed: card.classList.contains('directory-card-print'),
+    art: Array.from(card.children, child => child.cloneNode(true)),
+  };
+  const button = cartridgeButtons[works.indexOf(item)];
+  if (button) history.pushState(null, '', card.hash);
+  card.setAttribute('data-departing', '');
+  hideDirectory('computer');
+  insert(item, button, {
+    takeoff,
+    onOpen: button ? null : () => projectDirectory.openPreview(item, card),
+  });
+}
+const projectDirectory = createProjectDirectory({
+  works,
+  assetUrl,
+  screen: crtGlass,
+  currentCoverSurface,
+  reducedMotion: reduced,
+  onChoose: openDirectoryProject,
+  onPreviewClose() {
+    if (phase === 'previewing') syncSection({ directoryFromComputer: true });
+  },
+  onCategoryChange(hash) {
+    if (!transientDirectory && hash !== location.hash) history.replaceState(history.state, '', hash);
+  },
+  onExit: dismissDirectory,
+});
+function dismissDirectory(restoreFocus = true) {
+  if (!projectDirectory.isOpen || readerModalIsOpen()) return;
+  if (transientDirectory) dismissNavDirectory(restoreFocus);
+  else if (history.state?.fromProjectShelf || history.state?.fromProjectNav) history.back();
+  else {
+    history.replaceState(null, '', '#projects');
+    syncSection();
+  }
+}
+
+const insideDirectoryMenu = node => node instanceof Node && (projectTab.contains(node) || directoryPanel.contains(node));
+projectTab.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'touch') return;
+  clearTimeout(directoryTimer);
+  if (!projectDirectory.isOpen) directoryTimer = setTimeout(openNavDirectory, 90);
+});
+directoryPanel.addEventListener('pointerenter', () => clearTimeout(directoryTimer));
+for (const region of [projectTab, directoryPanel]) {
+  region.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch' || insideDirectoryMenu(event.relatedTarget)) return;
+    clearTimeout(directoryTimer);
+    if (projectDirectory.isOpen) directoryTimer = setTimeout(() => dismissDirectory(false), 170);
+  });
+}
+document.addEventListener('focusin', event => {
+  if (transientDirectory && !insideDirectoryMenu(event.target)) dismissNavDirectory();
+});
+navProjects.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  openNavDirectory(true);
+});
+directoryToggle.onclick = event => {
+  if (projectDirectory.isOpen) dismissDirectory();
+  else openNavDirectory(event.detail === 0);
+};
 window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
-byId('nav-projects').onclick = () => {
-  goToSection('#projects');
-  shelf.focus({ preventScroll: true });
+navProjects.onclick = () => {
+  const { item, card, displayOnly } = projectDirectory.featured;
+  if (displayOnly) return openNavDirectory();
+  if (item.id) goToSection('#recap/' + item.id);
+  else {
+    openNavDirectory();
+    projectDirectory.openPreview(item, card, false);
+  }
 };
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
@@ -1401,7 +1623,7 @@ function atFirstCover() {
 async function returnToComputer() {
   if (!(await leaveReader())) return;
   setPhase('ready');
-  crtScreen.focus({ preventScroll: true });
+  crtScreen.focus({ preventScroll: true, focusVisible: false });
   announce('已返回电脑，卡带 1 仍在机内');
 }
 // A wheel sequence that reached the cover from below must finish there.
@@ -1410,7 +1632,7 @@ let lastWheelTime = -Infinity, coverWheelDistance = null;
 let pendingInsert = false;
 let holdUpwardWheel = false;
 window.addEventListener('wheel', event => {
-  if (readerModalIsOpen() || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (projectDirectory.isOpen || readerModalIsOpen() || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
   const now = performance.now();
   const freshGesture = now - lastWheelTime > 220;
@@ -1492,6 +1714,7 @@ function zoomFromScroll(delta, pixelsPerZoom) {
 }
 let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
+  if (projectDirectory.isOpen) return;
   const touch = event.touches[0];
   lastTouchY = touch.clientY;
   shelfTouch = phase === 'shelf' && shelfIsOpen() && stage.scrollTop <= 1 && event.touches.length === 1
@@ -1499,7 +1722,7 @@ window.addEventListener('touchstart', event => {
   coverTouch = event.touches.length === 1 && atFirstCover() ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });
 window.addEventListener('touchmove', event => {
-  if (event.touches.length !== 1 || readerModalIsOpen()) return;
+  if (projectDirectory.isOpen || event.touches.length !== 1 || readerModalIsOpen()) return;
   const touch = event.touches[0];
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
@@ -1531,6 +1754,7 @@ window.addEventListener('touchmove', event => {
   }
 }, { passive: false });
 function finishTouch(event) {
+  if (projectDirectory.isOpen) return;
   const cancelled = event.type === 'touchcancel';
   if (!cancelled && coverTouch && atFirstCover() && !readerModalIsOpen()) {
     const touch = event.changedTouches[0];
@@ -1544,7 +1768,7 @@ function finishTouch(event) {
 window.addEventListener('touchend', finishTouch, { passive: true });
 window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
-  if (readerModalIsOpen()) return;
+  if (e.defaultPrevented || projectDirectory.isOpen || readerModalIsOpen()) return;
   if (e.key === 'Escape') {
     if (previewAnchor) hidePreview();
     else reset();

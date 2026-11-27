@@ -29,7 +29,6 @@
   --case-dark: #282017;
 }
 
-body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading-ai]) #site-header,
 #theater,
 #recapReader {
   background: var(--recap-background);
@@ -42,35 +41,19 @@ body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading
   color-scheme: light;
 }
 
-body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading-ai]) #site-header {
-  color: var(--ink);
-  border-color: var(--recap-line);
-}
-
-body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading-ai]) #site-header button:focus-visible {
-  outline-color: var(--recap-ink);
-}
-
 body:not([data-reading-ai]) #theater {
   color-scheme: light;
 }
 
-body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading-ai]) #site-header #nav-resume {
-  background-color: var(--recap-background);
-  color: inherit;
-  border: 1px solid var(--recap-line);
-  --resume-shadow: var(--recap-line);
-}
-
 #theater #projectSwitch {
-  background: var(--recap-background);
+  background: var(--header-page-bg);
   color: var(--recap-ink);
   border-bottom: 0;
 }
 
 #projectSwitch {
   justify-content: safe center;
-  padding: max(8px, env(safe-area-inset-top)) clamp(110px, 12vw, 170px) 8px;
+  padding: max(8px, env(safe-area-inset-top)) 8px 8px;
   gap: 5px;
   margin-top: 0;
   overflow-x: auto;
@@ -89,7 +72,7 @@ body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading
 }
 
 #theater #projectSwitch button[aria-pressed="true"] {
-  background: var(--recap-background);
+  background: var(--header-page-bg);
   box-shadow: inset 0 0 0 1px currentColor;
 }
 
@@ -668,12 +651,6 @@ body:is([data-phase="viewing"], [data-phase="leaving-reader"]):not([data-reading
   padding: clamp(14px, 2.8vw, 32px);
   border-inline-start: 3px solid var(--case-accent);
   font-weight: 650;
-}
-
-@media (max-width: 760px) {
-  #projectSwitch {
-    padding-inline: 65px 8px;
-  }
 }
 
 @media (pointer: coarse) {

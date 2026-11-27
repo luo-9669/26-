@@ -52,8 +52,7 @@
 
 .chanjing-home :where(h1, h2, h3, p, figure, ul, ol) { margin: 0; }
 .chanjing-home :where(img) { display: block; }
-.chanjing-home :is(section, a) { scroll-margin-block-start: 60px; }
-.chanjing-home a:focus-visible { outline: 2px solid #ff985d; outline-offset: 4px; }
+.chanjing-home section { scroll-margin-block-start: 60px; }
 
 .chanjing-hero {
   position: relative;
@@ -147,16 +146,14 @@
 
 .chanjing-portfolio-label,
 .chanjing-portfolio-label span,
-.chanjing-home-nav {
+.chanjing-portfolio-topics {
   display: flex;
   align-items: center;
 }
 
 .chanjing-portfolio-label { gap: calc(16 * var(--design-unit)); }
 .chanjing-portfolio-label span { gap: 4px; }
-.chanjing-home-nav { gap: calc(8 * var(--design-unit)); }
-.chanjing-home-nav a { color: #ffffffb3; text-decoration: none; white-space: nowrap; }
-.chanjing-home-nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+.chanjing-portfolio-topics { gap: calc(8 * var(--design-unit)); color: #ffffffb3; white-space: nowrap; }
 .chanjing-portfolio-symbol { width: calc(13 * var(--design-unit)); }
 .chanjing-portfolio-mark { width: calc(36.16 * var(--design-unit)); margin-left: calc(10 * var(--design-unit)); }
 .chanjing-nav-separator { width: calc(3.21 * var(--design-unit)); }
@@ -889,8 +886,8 @@
 
 @container chanjing-home (width <= 1080px) {
   .chanjing-topbar { font-size: .8125rem; }
-  .chanjing-home-nav { gap: 6px; }
-  .chanjing-home-nav a {
+  .chanjing-portfolio-topics { gap: 6px; }
+  .chanjing-portfolio-topics span {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

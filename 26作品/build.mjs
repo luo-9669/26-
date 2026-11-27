@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 
 await build({
   entryPoints: ['src/lanyard/header.jsx'],
@@ -13,7 +13,7 @@ await build({
 });
 
 const read = file => readFile(file,'utf8');
-const assetTypes = { mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf' };
+const assetTypes = { mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2' };
 const asset = async file => {
   const extension = file.split('.').at(-1);
   return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
@@ -84,7 +84,7 @@ await writeFile(caseScript, `window.playroomCaseGroups = ${JSON.stringify(groups
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','ai-showcase.css','site-mode.css']) {
+for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','ai-showcase.css','site-mode.css','project-directory.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
@@ -109,7 +109,13 @@ for (const { works } of groups) {
     }
   }
 }
-for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','app.js']) {
+const directoryArt = 'assets/project-directory/art';
+for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
+  if (!entry.isFile() || entry.name.startsWith('.')) continue;
+  const file = directoryArt + '/' + entry.name;
+  assets[file] = await asset(file);
+}
+for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','project-directory.js','app.js']) {
   const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + await read(file);
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }

@@ -1,0 +1,282 @@
+@font-face {
+  font-family: 'Directory Rounded';
+  src: url(assets/project-directory/alimama-directory.woff2) format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+#project-directory {
+  --directory-ink: #fff;
+  --directory-muted: #716d7b;
+  --directory-background: #020014;
+  --directory-accent: #ff9959;
+  --directory-height: calc(100dvh - var(--site-header-height));
+  --directory-gutter: 80px;
+  position: fixed;
+  inset: var(--site-header-height) 0 0;
+  z-index: 10;
+  color: var(--directory-ink);
+}
+#directory-scroll {
+  height: 100%;
+  background: var(--directory-background);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-x pinch-zoom;
+}
+#directory-scroll[data-dragging] { scroll-snap-type: none; }
+#directory-scroll::-webkit-scrollbar { display: none; }
+#directory-scroll:focus { outline: none; }
+.directory-track { position: relative; display: grid; }
+.directory-stage, .directory-stops { grid-area: 1 / 1; }
+.directory-stops > div {
+  height: clamp(96px, 17dvh, 158px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.directory-stops > :last-child { height: var(--directory-height); }
+.directory-stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: var(--directory-height);
+  overflow: clip;
+  container-type: size;
+}
+.directory-canvas {
+  position: relative;
+  isolation: isolate;
+  width: calc(100% - 2 * var(--directory-gutter));
+  height: min(100cqh, 64.7222cqw);
+  container-type: size;
+}
+
+#directory-title {
+  position: absolute;
+  z-index: 3;
+  top: 9.12%;
+  left: 0;
+  margin: 0;
+  padding-inline-start: .82em;
+  font: 900 min(2.7778cqw, 4.292cqh)/1.4 'Alibaba PuHuiTi 3.0', var(--ui);
+}
+#directory-title img {
+  position: absolute;
+  z-index: -1;
+  top: -.61em;
+  left: 0;
+  width: 1.30em;
+  height: auto;
+}
+#directory-categories {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 12.8755%;
+  display: grid;
+  justify-items: start;
+  gap: min(1.6667cqw, 2.5751cqh);
+}
+#directory-categories button {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--directory-muted);
+  font: 700 min(3.3333cqw, 5.1502cqh)/1.22 'Directory Rounded', 'Poppins', var(--ui);
+  font-variation-settings: 'BEVL' 100;
+  text-align: left;
+  transition: color 200ms ease;
+}
+#directory-categories button:hover { color: #ded7e3; }
+#directory-categories button[aria-current="true"] { color: var(--directory-ink); }
+#project-directory :is(a, button):focus-visible {
+  outline: 2px solid var(--directory-accent);
+  outline-offset: 5px;
+}
+#directory-projects, .directory-panel, .directory-rail { position: absolute; inset: 0; }
+#directory-projects { pointer-events: none; }
+.directory-scene {
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: 25%;
+  width: 39%;
+  height: 63%;
+  display: grid;
+  place-items: center;
+  --depth: 1;
+  --distance: max(var(--depth), calc(-1 * var(--depth)));
+  opacity: 0;
+  transform-origin: 58% 46%;
+  transform: perspective(100cqw) translate3d(calc(var(--depth) * -6cqw), calc(var(--distance) * -8cqw), calc(var(--distance) * -65cqw))
+             rotateY(calc(var(--depth) * 17deg)) rotateX(calc(var(--depth) * -6deg));
+}
+.directory-scene > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
+}
+[data-category="chanjing"] .directory-scene {
+  top: 26.5021%;
+  width: 25.7065%;
+  height: 65.2554%;
+}
+[data-category="chanjing"] .directory-scene > img { width: 98.5455%; height: 99.4687%; rotate: .51deg; }
+[data-category="jogg"] .directory-scene {
+  top: 21.8348%;
+  width: 45.0694%;
+  height: 67.1674%;
+}
+[data-category="aigc-h5"] .directory-scene > img,
+[data-category="ip-design"] .directory-scene > img {
+  width: auto;
+  max-width: 100%;
+  border-radius: clamp(8px, 1cqw, 14px);
+}
+.directory-rail {
+  z-index: 1;
+  container-type: size;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(to bottom, black 87%, transparent 94%);
+}
+.directory-rail::before {
+  content: '';
+  position: absolute;
+  inset: 6% 0 0 60%;
+  pointer-events: auto;
+  cursor: grab;
+}
+.directory-card {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  width: min(22.064cqw, 34.09cqh);
+  height: auto;
+  aspect-ratio: 317.718 / 207.207;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  opacity: var(--card-opacity);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.directory-card-display { cursor: grab; }
+#directory-scroll[data-dragging] .directory-rail::before,
+#directory-scroll[data-dragging] .directory-card { cursor: grabbing; }
+.directory-card[data-departing] { visibility: hidden; }
+.directory-card[data-position="featured"] { z-index: 1; }
+.directory-card:focus-visible { z-index: 2; }
+@media (hover: hover) {
+  .directory-card:is(a, button):hover { filter: brightness(1.12); }
+}
+.directory-card img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.directory-card-inset {
+  position: absolute;
+  inset: 6.5% 6.5% auto;
+  aspect-ratio: 276.655 / 140.458;
+  overflow: hidden;
+}
+.directory-card-inset img { height: 138.35%; object-fit: fill; }
+.directory-card-print {
+  padding: 4px;
+  background: #4e4059;
+  border: 1px solid #9982a3;
+}
+.directory-card-print img { object-fit: cover; object-position: top; border-radius: 2px; }
+#flight[data-directory-takeoff] { z-index: 13; }
+#flight[data-directory-takeoff] > img:first-child { visibility: hidden; }
+#flightDirectoryCard { position: absolute; inset: 0; }
+#flightDirectoryCard img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#flightDirectoryCard .directory-card-inset img { height: 138.35%; object-fit: fill; }
+#flightDirectoryCard.directory-card-print > img,
+#flightFront[data-preview], #mountedCart[data-preview] { object-fit: cover; object-position: top; }
+#mountedCart[data-preview] { aspect-ratio: 261 / 168; }
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-scene { transform: none; }
+  #directory-categories button { transition-duration: 0s; }
+}
+
+/* The isolated Figma spotlight overlays the individual device and card art. */
+.directory-light {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: url(assets/project-directory/spotlight.webp) left center no-repeat;
+  background-size: calc(100% + min(10cqw, 15.45cqh)) 100%;
+  pointer-events: none;
+}
+
+#directory-preview {
+  width: fit-content;
+  max-width: min(94vw, 1060px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #82718f;
+  border-radius: 8px;
+  background: #211a2c;
+  color: white;
+}
+#directory-preview::backdrop { background: #080313ce; }
+@media (prefers-reduced-motion: no-preference) {
+  #directory-preview::backdrop { animation: fade-in 300ms ease-out both; }
+}
+.directory-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 6px 12px;
+}
+.directory-preview-header h2 { margin: 0; font: 700 16px/1.4 var(--ui); }
+.directory-preview-header button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff12;
+  font-size: 24px;
+}
+#directory-preview > img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(90dvh - 54px);
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  #project-directory { --directory-gutter: clamp(16px, 5vw, 32px); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .directory-stops > div:not(:last-child) { height: clamp(84px, 13dvh, 116px); }
+  .directory-canvas {
+    --directory-category-inset: max(48px, calc(env(safe-area-inset-bottom) + 38px));
+    width: 100%; height: 100%;
+  }
+  #directory-title { top: max(30px, calc(env(safe-area-inset-top) + 10px)); left: var(--directory-gutter); font-size: clamp(22px, 6cqw, 34px); }
+  #directory-categories {
+    inset: auto var(--directory-gutter) var(--directory-category-inset);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+  }
+  #directory-categories button { min-height: 44px; font-size: clamp(20px, 5.8cqw, 32px); }
+  #directory-projects { inset: 11% 0 calc(var(--directory-category-inset) + 164px); }
+  .directory-rail { mask-image: none; }
+  .directory-panel .directory-scene { inset-inline-end: 18%; top: 8%; width: 48%; height: 78%; }
+  [data-category="chanjing"] .directory-scene { height: 81%; }
+  [data-category="jogg"] .directory-scene { top: 5%; height: 83%; }
+  .directory-card { width: min(28cqw, 32cqh); }
+  .directory-light { inset: 0 auto auto -50%; width: 190%; aspect-ratio: 1440 / 932; }
+}

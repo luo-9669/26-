@@ -10,7 +10,6 @@
   --ui: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
-#site-header { background: var(--shell); color: var(--ink); }
 #intro { position: relative; height: calc(100dvh + var(--beats, 9) * 41svh); }
 #intro:focus { outline: none; }
 .story-viewport {
@@ -21,9 +20,6 @@
 }
 #intro[data-door-gripped] .story-viewport { background-image: url(assets/story/radio-room-gripped-reference.webp); }
 #intro:is([data-awaiting-scroll], [data-exiting]) .story-viewport { background-image: url(assets/story/radio-room-half-open-reference.webp); }
-#site-header:not(.over-shelf) { background: transparent; color: white; text-shadow: 0 1px 4px #160824; }
-#site-header:not(.over-shelf) [aria-current]::after { background: #fff; }
-#site-header nav > button:not([aria-current]) { font-weight: 400; }
 .story-scene {
   position: relative; isolation: isolate; overflow: hidden;
   width: 100%; height: 100%; padding: 0 4.4vw;
@@ -64,14 +60,16 @@
   font: 900 clamp(42px, min(5.7vw, 11svh), 148px)/1 var(--display); letter-spacing: -.025em;
 }
 .story-copy {
-  /* Share one first-line position and leave room below for the final prompt. */
+  /* The first row fits the active sentence. The cue starts directly below it. */
   --copy-top: calc(83svh - 60px - 52.2px);
-  display: grid; top: 0; z-index: 1; width: 91%; margin: 0; align-self: start; text-align: center;
+  display: grid; grid-template-rows: max-content 1fr;
+  top: 0; z-index: 1; width: 91%; margin: 0; align-self: start; text-align: center;
   transform: translate(-50%, min(var(--copy-top), calc(100svh - 100% - 80px)));
 }
 .story-copy > .story-line { grid-area: 1 / 1; align-self: start; }
-/* Reserve the final paragraph's wrapped height throughout the sequence. */
+/* Reserve the final paragraph's height across both rows to keep the text aligned. */
 .story-line-final[hidden] {
+  grid-row: 1 / 3;
   display: block !important; visibility: hidden; opacity: 0;
   transition-property: none;
 }
@@ -79,10 +77,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .radio-title { transition: opacity 330ms ease-out; }
 }
-.radio-scroll-cue { display: none; }
-#intro[data-last-line] .radio-scroll-cue {
+.radio-scroll-cue {
   display: grid; justify-items: center; gap: clamp(6px, .5vw, 8px); position: absolute; inset-inline: 0;
-  top: 100%; margin-top: 20px; color: var(--paper); opacity: .78;
+  grid-area: 2 / 1; top: 0; margin-top: 20px; color: var(--paper); opacity: .78;
   font: 500 14px/1.3 var(--ui); pointer-events: none;
 }
 @media (max-height: 600px) {
@@ -125,19 +122,13 @@
   background: #1c1323; color: var(--paper);
 }
 #shelf:focus { outline: none; }
-body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.over-shelf {
-  color: #fcf0f5;
-  background: transparent;
-  border-color: #f7e0ff20;
-  text-shadow: 0 1px 5px #160a20;
-}
-body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.over-shelf [aria-current]::after { background: #e3aed1; }
 
 #stage { position: absolute; inset: 0; overflow: hidden; background: #140d1d; }
 #camera { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 #room {
   --room-art: url(assets/radio-room-figma-wide.webp);
   --shelf-height-fraction: .211;
+  --shelf-drop: .048;
   --shelf-clearance-top: clamp(162px, 21dvh, 202px);
   --room-fit-height: calc((100dvh - var(--shelf-clearance-top) - 8px) / (1 - var(--shelf-height-fraction)));
   --room-art-width: min(
@@ -166,7 +157,7 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   isolation: isolate;
   /* The screen and picture crops share the exported room's 16:9 coordinates. */
   --glass-left: 38.5%; --glass-top: 39.35%; --glass-width: 23.16%; --glass-height: 33.94%;
-  --slot-left: 45.5%; --slot-top: 33%; --slot-width: 9%;
+  --slot-left: 45.5%; --slot-top: 34%; --slot-width: 9%; --slot-height: .75%;
   --shelf-width: 27.4%;
 }
 /* Overlap the photo edge so fractional scaling can't expose the stage beneath it. */
@@ -220,10 +211,10 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
 }
 #slot {
   --case-width: 92%;
-  --seated-edge: 14%;
+  --seated-edge: 30%;
   position: absolute; z-index: 2;
   left: var(--slot-left); top: var(--slot-top);
-  width: var(--slot-width); height: .55%;
+  width: var(--slot-width); height: var(--slot-height);
   background: #241728; border-radius: 50%;
 }
 #mountedCart {
@@ -239,7 +230,7 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   left: var(--glass-left); top: var(--glass-top);
   width: var(--glass-width); height: var(--glass-height);
   position: absolute; border-radius: 6%; overflow: hidden;
-  container-type: inline-size;
+  container-type: size;
   background: var(--crt-surface);
   box-shadow: inset 0 0 14px #14121e, inset 0 1px 2px #ad9cc23a;
 }
@@ -250,7 +241,7 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   display: flex; flex-direction: column; align-items: flex-start; justify-content: end; gap: .6em;
   width: 100%; height: 100%; padding: 8%;
   border: 0; border-radius: inherit;
-  background-color: transparent; background-size: cover; background-position: center;
+  background: transparent;
   color: white; font-size: max(.7vw, 1.25vh); text-align: left; text-shadow: 0 1px 5px #0008;
   opacity: 0; transition: opacity .32s;
 }
@@ -260,12 +251,29 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
 #screen:disabled { pointer-events: none; }
 #screen:focus-visible { outline-offset: -5px; }
 #screen:enabled:is(:hover, :focus-visible) small { text-decoration: underline; }
-#screen::before {
+#screen-cover { display: none; }
+#glass[data-cover="ready"] #screen {
+  align-items: center; justify-content: center; padding: 0;
+  background: #000;
+}
+#glass[data-cover="ready"] #screen-cover {
+  display: block; position: relative;
+  width: 96cqmin; aspect-ratio: 1;
+  /* Extend the artwork's outermost pixels into the square's unused space. */
+  border-image-source: var(--screen-art);
+  border-image-slice: 1 fill;
+}
+#screen-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--screen-art) center / contain no-repeat;
+}
+#glass[data-cover="unavailable"] #screen::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(transparent 10%, #100c0bd9);
   opacity: var(--screen-label, 1);
 }
-#screen > * { opacity: var(--screen-label, 1); }
+#glass:not([data-cover="unavailable"]) #screen > :not(#screen-cover) { display: none; }
+#glass[data-cover="unavailable"] #screen > * { opacity: var(--screen-label, 1); }
 
 .radio-idle-copy { display: none; }
 #glass:not([data-cover]) .radio-idle-copy {
@@ -295,37 +303,27 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
 @media (any-hover: none) {
   .radio-idle-scroll { display: none; }
 }
-#glass[data-cover]:not([data-cover="unavailable"], :has(#screen.lit))::before {
-  content: '% 完成';
+#boot-progress {
+  display: none;
   position: absolute;
-  left: 44%;
+  inset-inline: 0;
   top: 75%;
   translate: 0 -50%;
   color: #cae8df;
-  font: 600 clamp(7px, 5cqw, 17px)/1 var(--mono);
-  pointer-events: none;
-}
-#glass[data-cover]:not([data-cover="unavailable"], :has(#screen.lit))::after {
-  content: '';
-  position: absolute;
-  /* The original 86 × 50 digit patch, positioned relative to the glass. */
-  left: 29.53%;
-  top: 70.23%;
-  width: 13.39%;
-  height: 9.42%;
-  background: url(assets/radio-digits.webp) var(--boot-frame, 0% 0%) / 1000% 1100% no-repeat;
-  pointer-events: none;
-}
-#glass[data-cover="unavailable"]:not(:has(#screen.lit))::before {
-  content: attr(data-boot-label);
-  position: absolute;
-  bottom: 11%;
-  left: 0;
-  right: 0;
   text-align: center;
-  color: #cae8df;
-  font: 600 clamp(8px, 1.15vw, 14px)/1 var(--mono);
+  font: 600 clamp(7px, 5cqw, 17px)/1.2 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#glass[data-cover]:not(:has(#screen.lit)) #boot-progress,
+#glass[data-cover="loading"] #boot-progress {
+  display: block;
+}
+#glass[data-cover="unavailable"] #boot-progress {
+  top: auto;
+  bottom: 11%;
+  translate: none;
+  font-size: clamp(8px, 1.15vw, 14px);
 }
 #glass[data-cover="unavailable"]:has(.lit) { background: #17141b; }
 #glass[data-cover="unavailable"]:has(.lit)::before {
@@ -337,7 +335,8 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   --stack-width: clamp(66px, 8vw, 132px);
   --stack-step: clamp(6px, 1.1dvh, 10px);
   --rack-lip: clamp(22px, 3.3dvh, 31px);
-  --shelf-y: calc(var(--room-art-top) + var(--room-art-height) * var(--shelf-height-fraction));
+  --shelf-position: calc(var(--shelf-height-fraction) + var(--shelf-drop));
+  --shelf-y: calc(var(--room-art-top) + var(--room-art-height) * var(--shelf-position));
   position: absolute;
   z-index: 2;
   display: grid;
@@ -345,9 +344,30 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   inset-inline: 0;
   width: var(--shelf-width);
   margin-inline: auto;
-  bottom: calc(100% * (1 - var(--shelf-height-fraction)));
+  bottom: calc(100% * (1 - var(--shelf-position)));
   height: 100px;
   pointer-events: none;
+}
+#radio-wall-shelf::before {
+  /* Shift the painted shelf with the cards and blend the surrounding wall into the room. */
+  --shelf-art-inset: .336;
+  --shelf-art-top: .13;
+  --shelf-art-bottom: .327;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(var(--room-art-height) * (var(--shelf-position) - var(--shelf-art-bottom)));
+  width: calc(var(--room-art-width) * (1 - 2 * var(--shelf-art-inset)));
+  height: calc(var(--room-art-height) * (var(--shelf-art-bottom) - var(--shelf-art-top)));
+  transform: translateX(-50%);
+  background: var(--room-art)
+    calc(-1 * var(--room-art-width) * var(--shelf-art-inset))
+    calc(var(--room-art-height) * (var(--shelf-drop) - var(--shelf-art-top))) /
+    var(--room-art-width) var(--room-art-height) no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 25%, #000 87%, transparent);
+  mask-composite: intersect;
 }
 
 .cartridge-rack {
@@ -408,8 +428,9 @@ body:not([data-phase="viewing"], [data-phase="leaving-reader"]) #site-header.ove
   --card-height: calc(var(--card-width) * 168 / 261);
   --card-bottom: calc(5px + var(--stack-depth) * var(--stack-step));
   --card-hit-height: var(--stack-step);
-  --lift-clearance: calc(var(--shelf-y) - var(--card-bottom) - var(--card-height) - var(--site-header-height) - 6px);
-  --card-lift: clamp(0px, var(--lift-clearance), calc(var(--card-height) * .66));
+  /* Use the transparent space below the navigation controls. */
+  --lift-clearance: calc(var(--shelf-y) - var(--card-bottom) - var(--card-height) - var(--site-header-height) + 6px);
+  --card-lift: clamp(0px, var(--lift-clearance), calc(var(--card-height) * .82));
   position: absolute;
   left: calc(50% + var(--stack-depth) * 1px);
   bottom: calc(var(--card-bottom) + var(--card-height) - var(--card-hit-height));
@@ -465,7 +486,7 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
   position: fixed; z-index: 3; pointer-events: none; transform-origin: 50% 50%;
   filter: drop-shadow(0 10px 16px #0a0410a8);
 }
-#flight img { display: block; width: 100%; height: 100%; }
+#flight > img { display: block; width: 100%; height: 100%; }
 #flightFront { position: absolute; inset: 0; opacity: 0; }
 
 @media (max-width: 850px) and (orientation: portrait), (max-width: 530px) {
