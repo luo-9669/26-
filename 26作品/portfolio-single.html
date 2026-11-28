@@ -4018,6 +4018,51 @@ body:not([data-reading-ai]) #theater {
   top: 21.8348%;
   width: 45.0694%;
   height: 67.1674%;
+  container-type: size;
+}
+.directory-laptop {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 649 / 626));
+  aspect-ratio: 649 / 626;
+}
+.directory-laptop > img { display: block; width: 100%; height: 100%; }
+
+@property --jogg-lid-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory-laptop {
+    /* Angle measured back from the fully open photograph. */
+    --lid-entry-angle: 50deg;
+    --jogg-lid-angle: var(--lid-entry-angle);
+    /* Project the photographed lid around its diagonal hinge. At 0deg the projection is the original image. */
+    --lid-sin: sin(var(--jogg-lid-angle));
+    --lid-cos: cos(var(--jogg-lid-angle));
+    --lid-height: calc(var(--lid-cos) - .48 * var(--lid-sin));
+    --lid-shear: calc(.32 * (var(--lid-cos) - 1) + .56 * var(--lid-sin));
+    transition: --jogg-lid-angle 280ms ease-in-out;
+  }
+  #project-directory:not([inert]) [data-laptop-visible] .directory-laptop {
+    --jogg-lid-angle: 0deg;
+    transition: --jogg-lid-angle 600ms cubic-bezier(.24,.32,.26,1);
+  }
+  @starting-style {
+    #project-directory:not([inert]) [data-laptop-visible] .directory-laptop { --jogg-lid-angle: var(--lid-entry-angle); }
+  }
+  .directory-laptop > img { clip-path: polygon(0 41.30%, 100% 68.58%, 100% 100%, 0 100%); }
+  .directory-laptop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 68.67%, 0 41.39%);
+    transform-origin: 63.33% 58.63%;
+    transform: rotate(14.744deg) matrix(1, 0, var(--lid-shear), var(--lid-height), 0, 0) rotate(-14.744deg);
+    background: var(--laptop-art) center / 100% 100% no-repeat;
+    filter: brightness(clamp(.32, calc(.32 + .82 * var(--lid-height)), 1));
+  }
 }
 [data-category="aigc-h5"] .directory-scene > img,
 [data-category="ip-design"] .directory-scene > img {
@@ -4088,6 +4133,7 @@ body:not([data-reading-ai]) #theater {
 
 @media (prefers-reduced-motion: reduce) {
   .directory-scene { transform: none; }
+  .directory-laptop { transition-property: none; }
   #directory-categories button { transition-duration: 0s; }
 }
 
@@ -9795,7 +9841,16 @@ mountChanjingResult();
     const scene = document.createElement('div');
     scene.className = 'directory-scene';
     if (!entry.displayOnly) scene.setAttribute('aria-hidden', 'true');
-    scene.append(picture(entry.scene ?? entry.items[0].cover));
+    const artwork = picture(entry.scene ?? entry.items[0].cover);
+    if (entry.slug === 'jogg') {
+      const laptop = document.createElement('div');
+      laptop.className = 'directory-laptop';
+      laptop.style.setProperty('--laptop-art', `url("${artwork.src}")`);
+      laptop.append(artwork);
+      scene.append(laptop);
+    } else {
+      scene.append(artwork);
+    }
     panel.append(scene);
     projects.insertBefore(panel, rail);
     scenes.push(scene);
@@ -9844,7 +9899,7 @@ mountChanjingResult();
       categories.children[category].setAttribute('aria-current', 'true');
       scenes[category].parentElement.inert = false;
       // Decode the neighboring artwork before it comes into the light.
-      for (const scene of scenes.slice(Math.max(0, category - 1), category + 2)) scene.firstChild.loading = 'eager';
+      for (const scene of scenes.slice(Math.max(0, category - 1), category + 2)) scene.querySelector('img').loading = 'eager';
       onCategoryChange(hashFor(category));
     }
     selection.textContent = entries[category].name + '，' + name;
@@ -9905,6 +9960,8 @@ mountChanjingResult();
       const distance = Math.abs(depth);
       const fade = Math.max(0, 1 - distance / (depth < 0 ? .70 : .90));
       scene.style.opacity = reducedMotion.matches ? 1 - distance : fade * fade * (3 - 2 * fade);
+      // Start the hinge on the first visible frame, including during a drag between categories.
+      if (entries[category].slug === 'jogg') scene.toggleAttribute('data-laptop-visible', fade > 0);
     }
     selectStep(Math.round(at));
   }
