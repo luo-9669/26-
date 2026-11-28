@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=finale-role-bubbles"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=portfolio-2026"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=computer-shelf-height"><link rel="stylesheet" href="project-directory.css?v=centered-directory-inline-works"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=finale-key-light"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=portfolio-2026"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=computer-shelf-height"><link rel="stylesheet" href="project-directory.css?v=centered-directory-inline-works"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><img class="brand-avatar" src="assets/nav-avatar.png" width="32" height="32" alt=""><span>求职中...</span></strong>
   <nav aria-label="主导航">
@@ -302,17 +302,41 @@
       </div>
     </div>
     <div class="invite-finale-art" role="group" aria-label="IP 角色合影">
+      <svg class="finale-light-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="finale-key-light" primitiveUnits="objectBoundingBox" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
+            <!-- Blur the silhouette and material values into a soft relief. Sample it on either side of the light direction. -->
+            <feComponentTransfer in="SourceGraphic" result="opaqueColor">
+              <feFuncA type="linear" slope="0" intercept="1"/>
+            </feComponentTransfer>
+            <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .11 .20 .04 .65 0"/>
+            <feGaussianBlur stdDeviation=".063 .051" result="form"/>
+            <feOffset in="form" dx="-.10" dy="-.075" result="towardLight"/>
+            <feOffset in="form" dx=".10" dy=".075" result="awayFromLight"/>
+            <feComposite in="towardLight" in2="awayFromLight" operator="arithmetic" k2=".5" k3="-.5" k4=".5"/>
+            <feColorMatrix values="0 0 0 .32 .34  0 0 0 .29 .355  0 0 0 .25 .375  0 0 0 0 1" result="illumination"/>
+            <!-- Keep dark eyes rich under the key and allow white fabric to pick up shade. -->
+            <feBlend in="illumination" in2="opaqueColor" mode="hard-light" result="shaded"/>
+            <feBlend in="illumination" in2="opaqueColor" mode="overlay"/>
+            <feBlend in2="shaded" mode="darken"/>
+            <feComposite in2="SourceAlpha" operator="in"/>
+          </filter>
+        </defs>
+      </svg>
       <div class="invite-finale-lineup">
         <button class="finale-character finale-cicada" type="button" aria-expanded="false">
+          <span class="finale-cast" aria-hidden="true"></span>
           <img src="assets/story/finale-cicada.webp" data-src="assets/story/finale-cicada-idle.webp" width="456" height="445" alt="" loading="lazy" decoding="async" draggable="false">
           <span class="finale-thought">蝉大师</span>
         </button>
         <div class="finale-duo">
+          <span class="finale-cast" aria-hidden="true"></span>
           <img src="assets/story/finale-researcher-and-deer.webp" data-src="assets/story/finale-researcher-and-deer-idle.webp" width="1125" height="1207" alt="" loading="lazy" decoding="async" draggable="false">
           <button class="finale-character finale-researcher" type="button" aria-expanded="false"><span class="finale-thought">克隆师</span></button>
           <button class="finale-character finale-deer" type="button" aria-expanded="false"><span class="finale-thought">录音师</span></button>
         </div>
         <button class="finale-character finale-wand" type="button" aria-expanded="false">
+          <span class="finale-cast" aria-hidden="true"></span>
           <img src="assets/story/finale-wand.webp" data-src="assets/story/finale-wand-idle.webp" width="653" height="804" alt="" loading="lazy" decoding="async" draggable="false">
           <span class="finale-thought">选品师</span>
         </button>
@@ -321,4 +345,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow.js"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=portfolio-2026"></script><script src="chanjing-home.js"></script><script src="project-directory.js?v=centered-directory-inline-works"></script><script src="app.js?v=portfolio-2026-inline-works-role-bubbles-ip-motion"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow.js"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=portfolio-2026"></script><script src="chanjing-home.js"></script><script src="project-directory.js?v=centered-directory-inline-works"></script><script src="app.js?v=portfolio-2026-inline-works-role-bubbles-ip-motion-key-light"></script></body></html>
