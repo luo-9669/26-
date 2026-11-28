@@ -1352,6 +1352,12 @@ function syncFinaleMotion() {
   }
 }
 for (const image of finaleImages) {
+  const cast = image.parentElement.querySelector('.finale-cast');
+  function syncSilhouette() {
+    cast.style.setProperty('--silhouette', 'url("' + image.currentSrc + '")');
+  }
+  image.addEventListener('load', syncSilhouette);
+  if (image.complete && image.naturalWidth) syncSilhouette();
   image.addEventListener('error', () => {
     if (!image.hasAttribute('srcset')) return;
     delete image.dataset.src;

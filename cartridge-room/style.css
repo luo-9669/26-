@@ -347,6 +347,9 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 .ai-notes img { display: block; width: 100%; height: auto; margin-top: 24px; }
 
 .invite-finale {
+  --floor-key: rgb(224 211 193 / .20);
+  --floor-fill: rgb(184 191 202 / .14);
+  --cast-opacity: .32;
   --ticket-ink: var(--ink);
   --ticket-accent: var(--radio-amber);
   --ticket-accent-hover: #ffdc91;
@@ -362,6 +365,12 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   overflow: clip;
   color: var(--ai-foreground);
   background: radial-gradient(ellipse at 50% 81%, var(--ai-glow), transparent 71%), var(--ai-background);
+}
+:root[data-site-mode="overtime"] .invite-finale {
+  --floor-key: rgb(181 166 144 / .28);
+  --floor-fill: rgb(116 124 142 / .24);
+  --cast-opacity: .71;
+  --scene-exposure: .96;
 }
 .invite-finale:focus { outline: none; }
 .invite-finale::before, .invite-finale::after {
@@ -420,16 +429,48 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   flex: 1 0 0px;
   min-height: clamp(124px, 28svh, 244px);
   max-height: var(--finale-art-height);
-  margin: 0 clamp(12px, 4vw, 56px) clamp(12px, 2.5svh, 28px);
+  margin: 0 clamp(12px, 4vw, 56px) clamp(19px, 4.5svh, 46px);
   pointer-events: none;
 }
 .invite-finale-lineup {
   --thought-size: clamp(54px, min(6.4vw, 11.6svh), 90px);
   position: relative;
-  width: min(100%, 242cqh);
+  width: min(94%, 242cqh);
   aspect-ratio: 2.42;
+  isolation: isolate;
+}
+.finale-light-defs { position: absolute; pointer-events: none; }
+.invite-finale-lineup::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 56% -24% -25%;
+  background:
+    radial-gradient(ellipse 43% 43% at 44% 52%, var(--floor-key), transparent),
+    radial-gradient(ellipse 41% 36% at 58% 63%, var(--floor-fill), transparent);
+  pointer-events: none;
+}
+.finale-cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--cast-opacity);
+  filter: blur(clamp(1.7px, .30cqw, 4px));
+}
+.finale-cast::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--silhouette, none) center / 100% 100% no-repeat;
+  filter: brightness(0);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / .22), rgb(0 0 0 / .54) 60%, black 96%);
+  /* Project points above the soles onto the floor, towards the lower right. */
+  transform-origin: 50% var(--sole-line);
+  transform: matrix(1, 0, -.31, -.089, 0, 0);
 }
 .invite-finale-lineup img {
+  position: relative;
+  filter: url(#finale-key-light) brightness(calc(var(--scene-exposure, 1) * var(--figure-exposure, 1)));
   display: block;
   width: 100%;
   height: 100%;
@@ -452,12 +493,12 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   touch-action: manipulation;
 }
 .finale-character:focus-visible { outline: 2px dashed var(--ai-focus); outline-offset: 2px; }
-.finale-cicada { left: 0; height: 64%; aspect-ratio: 456 / 445; --thought-x: 39%; }
-.finale-duo { left: 50%; height: 100%; aspect-ratio: 1125 / 1207; translate: -50% 0; }
+.finale-cicada { --sole-line: 94.3%; left: 0; height: 64%; aspect-ratio: 456 / 445; --thought-x: 39%; }
+.finale-duo { --sole-line: 95.9%; left: 50%; height: 100%; aspect-ratio: 1125 / 1207; translate: -50% 0; }
 /* The two center characters share one image. Each target follows its figure within that image. */
 .finale-researcher { inset: 19% 42% 4% 4%; --thought-x: 0%; --thought-lift: min(calc(var(--thought-size) * -.15), calc(24% - var(--thought-size) - 3px)); }
 .finale-deer { inset: 2% 4% 4% 59%; --thought-x: calc(96% + var(--thought-size) * .55); --thought-lift: calc(-1 * var(--thought-size)); }
-.finale-wand { right: 0; height: 71%; aspect-ratio: 653 / 804; --thought-x: 73%; }
+.finale-wand { --sole-line: 94.6%; --figure-exposure: .98; right: 0; height: 71%; aspect-ratio: 653 / 804; --thought-x: 73%; }
 .finale-deer { --middle-dot-x: -17%; --small-dot-x: -34%; }
 .finale-wand { --middle-dot-x: 10%; --small-dot-x: 0%; }
 
@@ -528,7 +569,8 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   .invite-finale-art { max-height: none; place-items: center; }
-  .invite-finale-lineup { width: min(100%, 126cqh); aspect-ratio: 1.26; }
+  .invite-finale-lineup { width: min(96%, 126cqh); aspect-ratio: 1.26; }
+  .finale-cast::before { transform: matrix(1, 0, -.25, -.074, 0, 0); }
   .finale-cicada { height: 39%; z-index: 1; }
   .invite-finale-lineup .finale-duo { bottom: 16%; height: 80%; }
   .finale-wand { height: 44%; }
