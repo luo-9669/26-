@@ -468,9 +468,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   transform-origin: 50% var(--sole-line);
   transform: matrix(1, 0, -.31, -.089, 0, 0);
 }
+.invite-finale-lineup img, .finale-pose {
+  filter: url(#finale-key-light) brightness(calc(var(--scene-exposure, 1) * var(--figure-exposure, 1)));
+}
 .invite-finale-lineup img {
   position: relative;
-  filter: url(#finale-key-light) brightness(calc(var(--scene-exposure, 1) * var(--figure-exposure, 1)));
   display: block;
   width: 100%;
   height: 100%;
@@ -501,6 +503,35 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 .finale-wand { --sole-line: 94.6%; --figure-exposure: .98; right: 0; height: 71%; aspect-ratio: 653 / 804; --thought-x: 73%; }
 .finale-deer { --middle-dot-x: -17%; --small-dot-x: -34%; }
 .finale-wand { --middle-dot-x: 10%; --small-dot-x: 0%; }
+
+/* All actors, their shadows, and the travelling star sample one animated image.
+   Slot coordinates match scripts/render-finale-motion.py. */
+.finale-cicada {
+  --tile-x: 722; --tile-y: 4; --tile-w: 492; --tile-h: 481;
+  --pose-top: -8.09%; --pose-side: -3.947%; --pose-sole: 94.73%;
+}
+.finale-duo  { --tile-x: 4; --tile-y: 4; --tile-w: 710; --tile-h: 762; }
+.finale-wand { --tile-x: 722; --tile-y: 496; --tile-w: 408; --tile-h: 502; }
+.finale-pose, .finale-spark { display: none; position: absolute; pointer-events: none; }
+.finale-pose, .is-playing .finale-cast::before {
+  inset: var(--pose-top, 0) var(--pose-side, 0) 0;
+}
+.is-playing .finale-cast::before { transform-origin: 50% var(--pose-sole, var(--sole-line)); }
+.is-playing .finale-pose, .is-playing .finale-spark, .is-playing .finale-cast::before {
+  display: block;
+  background-image: var(--scene-film);
+  background-repeat: no-repeat;
+  background-size: calc(100% * 1224 / var(--tile-w)) calc(100% * 1104 / var(--tile-h));
+  background-position: calc(100% * var(--tile-x) / (1224 - var(--tile-w))) calc(100% * var(--tile-y) / (1104 - var(--tile-h)));
+}
+.invite-finale-lineup.is-playing img { visibility: hidden; }
+.finale-spark {
+  --tile-x: 4; --tile-y: 774; --tile-w: 480; --tile-h: 322;
+  left: calc(100% * 540 / 1210); top: 6.4%;
+  width: calc(100% * 480 / 1210); height: 64.4%;
+  z-index: 1;
+}
+.finale-character[aria-expanded="true"], .finale-duo:has([aria-expanded="true"]) { z-index: 2; }
 
 .finale-thought {
   position: absolute;
@@ -571,6 +602,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   .invite-finale-art { max-height: none; place-items: center; }
   .invite-finale-lineup { width: min(96%, 126cqh); aspect-ratio: 1.26; }
   .finale-cast::before { transform: matrix(1, 0, -.25, -.074, 0, 0); }
+  .finale-spark {
+    --tile-x: 492; --tile-y: 774; --tile-w: 215; --tile-h: 292;
+    left: calc(100% * 214 / 504); top: 6%;
+    width: calc(100% * 215 / 504); height: 73%;
+  }
   .finale-cicada { height: 39%; z-index: 1; }
   .invite-finale-lineup .finale-duo { bottom: 16%; height: 80%; }
   .finale-wand { height: 44%; }
