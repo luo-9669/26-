@@ -228,7 +228,16 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     const scene = document.createElement('div');
     scene.className = 'directory-scene';
     if (!entry.displayOnly) scene.setAttribute('aria-hidden', 'true');
-    scene.append(picture(entry.scene ?? entry.items[0].cover));
+    const artwork = picture(entry.scene ?? entry.items[0].cover);
+    if (entry.slug === 'jogg') {
+      const laptop = document.createElement('div');
+      laptop.className = 'directory-laptop';
+      laptop.style.setProperty('--laptop-art', `url("${artwork.src}")`);
+      laptop.append(artwork);
+      scene.append(laptop);
+    } else {
+      scene.append(artwork);
+    }
     panel.append(scene);
     projects.insertBefore(panel, rail);
     scenes.push(scene);
@@ -277,7 +286,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
       categories.children[category].setAttribute('aria-current', 'true');
       scenes[category].parentElement.inert = false;
       // Decode the neighboring artwork before it comes into the light.
-      for (const scene of scenes.slice(Math.max(0, category - 1), category + 2)) scene.firstChild.loading = 'eager';
+      for (const scene of scenes.slice(Math.max(0, category - 1), category + 2)) scene.querySelector('img').loading = 'eager';
       onCategoryChange(hashFor(category));
     }
     selection.textContent = entries[category].name + '，' + name;
@@ -338,6 +347,8 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
       const distance = Math.abs(depth);
       const fade = Math.max(0, 1 - distance / (depth < 0 ? .70 : .90));
       scene.style.opacity = reducedMotion.matches ? 1 - distance : fade * fade * (3 - 2 * fade);
+      // Start the hinge on the first visible frame, including during a drag between categories.
+      if (entries[category].slug === 'jogg') scene.toggleAttribute('data-laptop-visible', fade > 0);
     }
     selectStep(Math.round(at));
   }
