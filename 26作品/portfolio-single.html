@@ -58,13 +58,11 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
   display: grid; place-items: center; width: 54px; height: 48px;
   padding: 0; border: 0; border-radius: 6px; background: transparent;
 }
-#projectSwitch button[aria-pressed] { transition: transform .18s ease-out; }
 #projectSwitch img { width: 70%; opacity: .72; transition: transform .18s ease-out, opacity .18s; }
 #projectSwitch button:focus-visible img { opacity: 1; transform: scale(1.3); }
 #projectSwitch button[aria-pressed="true"] img { opacity: 1; transform: scale(1.4); }
 @media (hover: hover) and (pointer: fine) {
   #projectSwitch button[aria-pressed="false"]:hover img { opacity: 1; transform: scale(1.3); }
-  #projectSwitch button[aria-pressed="true"]:hover { transform: scale(1.06); }
 }
 #projectPreview {
   position: fixed; z-index: 2; pointer-events: none; width: min(256px, calc(100vw - 16px));
@@ -84,8 +82,7 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
   #projectSwitch { margin-top: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #site-header, #site-header *, #projectSwitch,
-  #projectSwitch button[aria-pressed], #projectSwitch img { transition: none; }
+  #site-header, #site-header *, #projectSwitch, #projectSwitch img { transition: none; }
 }
 
 
@@ -9739,14 +9736,14 @@ mountChanjingResult();
     return image;
   }
 
-  function openPreview(item, trigger, fromComputer = true) {
+  function openPreview(item, trigger) {
     if (preview.open) return;
     previewTrigger = trigger;
     previewTitle.textContent = item.title;
     previewImage.src = assetUrl(item.cover);
     previewImage.alt = item.title;
     preview.showModal();
-    const motion = previewMotion = fromComputer ? playScreenMotion(preview, true) : null;
+    const motion = previewMotion = playScreenMotion(preview, true);
     if (motion) motion.finished.then(() => {
       if (previewMotion !== motion) return;
       previewMotion = null;
@@ -10108,8 +10105,7 @@ mountChanjingResult();
     indexForHash,
     openPreview,
     get isOpen() { return !root.hidden && !root.inert; },
-    get featured() { return steps[current] ?? steps[0]; },
-    show(index = this.featured.category, { transition = 'dropdown', focus = true } = {}) {
+    show(index = steps[current]?.category ?? 0, { transition = 'dropdown', focus = true } = {}) {
       const entering = root.hidden || root.inert;
       const currentFrame = entering ? cancelDirectoryMotion() : undefined;
       if (entering) {
@@ -10276,7 +10272,11 @@ for (const group of groups) {
     mini.setAttribute('aria-controls', work.id);
     mini.setAttribute('aria-pressed', 'false');
     mini.append(cartridgeImage(work.front));
-    mini.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(work, mini); };
+    mini.onpointerenter = event => {
+      if (event.pointerType === 'touch') return;
+      if (mini.getAttribute('aria-pressed') === 'true') hidePreview();
+      else showPreview(work, mini);
+    };
     mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
     mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
     mini.onclick = () => {
@@ -10765,7 +10765,9 @@ function selectWork(work, button) {
   crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
   readerButtons.forEach((mini, i) => {
-    mini.setAttribute('aria-pressed', String(works[i] === work));
+    const isCurrent = works[i] === work;
+    mini.setAttribute('aria-pressed', String(isCurrent));
+    if (isCurrent && previewAnchor === mini) hidePreview();
   });
 }
 function setDirectoryTakeoff(takeoff) {
@@ -11778,15 +11780,7 @@ directoryToggle.onclick = event => {
 };
 window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
-navProjects.onclick = () => {
-  const { item, card, displayOnly } = projectDirectory.featured;
-  if (displayOnly) return openNavDirectory();
-  if (item.id) goToSection('#recap/' + item.id);
-  else {
-    openNavDirectory();
-    projectDirectory.openPreview(item, card, false);
-  }
-};
+navProjects.onclick = () => goToSection('#projects');
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
 function openResume(event) {

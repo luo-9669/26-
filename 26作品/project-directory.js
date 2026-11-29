@@ -126,14 +126,14 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     return image;
   }
 
-  function openPreview(item, trigger, fromComputer = true) {
+  function openPreview(item, trigger) {
     if (preview.open) return;
     previewTrigger = trigger;
     previewTitle.textContent = item.title;
     previewImage.src = assetUrl(item.cover);
     previewImage.alt = item.title;
     preview.showModal();
-    const motion = previewMotion = fromComputer ? playScreenMotion(preview, true) : null;
+    const motion = previewMotion = playScreenMotion(preview, true);
     if (motion) motion.finished.then(() => {
       if (previewMotion !== motion) return;
       previewMotion = null;
@@ -495,8 +495,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     indexForHash,
     openPreview,
     get isOpen() { return !root.hidden && !root.inert; },
-    get featured() { return steps[current] ?? steps[0]; },
-    show(index = this.featured.category, { transition = 'dropdown', focus = true } = {}) {
+    show(index = steps[current]?.category ?? 0, { transition = 'dropdown', focus = true } = {}) {
       const entering = root.hidden || root.inert;
       const currentFrame = entering ? cancelDirectoryMotion() : undefined;
       if (entering) {
