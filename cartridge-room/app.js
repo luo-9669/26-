@@ -139,7 +139,11 @@ for (const group of groups) {
     mini.setAttribute('aria-controls', work.id);
     mini.setAttribute('aria-pressed', 'false');
     mini.append(cartridgeImage(work.front));
-    mini.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(work, mini); };
+    mini.onpointerenter = event => {
+      if (event.pointerType === 'touch') return;
+      if (mini.getAttribute('aria-pressed') === 'true') hidePreview();
+      else showPreview(work, mini);
+    };
     mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
     mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
     mini.onclick = () => {
@@ -628,7 +632,9 @@ function selectWork(work, button) {
   crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
   readerButtons.forEach((mini, i) => {
-    mini.setAttribute('aria-pressed', String(works[i] === work));
+    const isCurrent = works[i] === work;
+    mini.setAttribute('aria-pressed', String(isCurrent));
+    if (isCurrent && previewAnchor === mini) hidePreview();
   });
 }
 function setDirectoryTakeoff(takeoff) {
@@ -1641,15 +1647,7 @@ directoryToggle.onclick = event => {
 };
 window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
-navProjects.onclick = () => {
-  const { item, card, displayOnly } = projectDirectory.featured;
-  if (displayOnly) return openNavDirectory();
-  if (item.id) goToSection('#recap/' + item.id);
-  else {
-    openNavDirectory();
-    projectDirectory.openPreview(item, card, false);
-  }
-};
+navProjects.onclick = () => goToSection('#projects');
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
 function openResume(event) {
