@@ -15,7 +15,7 @@ async function saveImage(id, extension, bytes) {
   return path;
 }
 
-// Runs in Chromium. Keep the shell and its colour swatch, and print the current cover.
+// Runs in Chromium. Print the cover over the shell's entire paper label.
 async function printCartridge({ shell, cover }) {
   async function load(src) {
     const image = new Image();
@@ -31,13 +31,12 @@ async function printCartridge({ shell, cover }) {
   ctx.scale(2, 2);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(frame, 0, 0, 261, 168);
-  const x = 22, y = 23, width = 228, height = 102;
-  ctx.fillStyle = '#f7ead8';
-  ctx.fillRect(x, 8, 198, y - 8); // Blank the heading up to the colour swatch.
-  ctx.fillRect(x, y, width, 128 - y); // Reuse the old caption strip for artwork.
+  const x = 22, y = 8, width = 228, height = 120;
   ctx.beginPath();
   ctx.rect(x, y, width, height);
   ctx.clip();
+  // Opaque artwork underneath the feathered edges also covers the original colour swatch.
+  ctx.drawImage(art, x, y, width, height);
   const scale = Math.min(width / art.width, height / art.height);
   const w = art.width * scale, h = art.height * scale;
   const left = x + (width - w) / 2, top = y + (height - h) / 2;
