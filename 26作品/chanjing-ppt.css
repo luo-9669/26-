@@ -183,7 +183,16 @@
 }
 .ppt-before::after { left: 64.6%; top: calc(484 * var(--u)); width: calc(200 * var(--u)); height: calc(103 * var(--u)); transform: rotate(90deg); background-image: url(assets/chanjing-ppt/compare-down.svg); }
 .ppt-after { grid-template-columns: 785fr 427fr; gap: calc(68 * var(--u)); margin-top: calc(196 * var(--u)); }
-.ppt-after .ppt-home-shot { aspect-ratio: 785 / 474; }
+.ppt-after .ppt-home-shot > img { height: auto; }
+/* Align the hover area and its two file layers to the 2880 × 1739 homepage artwork. */
+.ppt-home-upload {
+  position: absolute; left: calc(100% * 350 / 2880); top: calc(100% * 528 / 1739);
+  width: calc(100% * 2180 / 2880); height: calc(100% * 720 / 1739); border-radius: 2.2% / 6.67%;
+}
+.ppt-home-upload .ppt-file-pair {
+  position: absolute; left: calc(100% * 896 / 2180); top: calc(100% * 253 / 720);
+  width: calc(100% * 96 / 2180); background-color: #fbfafb;
+}
 .ppt-home-shot figcaption { position: absolute; left: 50%; bottom: calc(100% + 16 * var(--u)); transform: translateX(-50%); background: black; color: white; border-radius: 2em; padding: .7em 1.3em; font-size: calc(15 * var(--u)); font-weight: 700; white-space: nowrap; }
 .ppt-after .ppt-note li + li { margin-top: .45em; }
 .ppt-after::after { z-index: 1; left: calc(-46 * var(--u)); top: calc(356 * var(--u)); width: calc(439 * var(--u)); height: calc(246.5 * var(--u)); transform: rotate(-90deg); background-image: url(assets/chanjing-ppt/detail-path.svg); }
@@ -206,11 +215,36 @@
   min-height: calc(240 * var(--u)); padding: calc(20 * var(--u)); border: 2px solid white; border-radius: calc(24 * var(--u));
   background: linear-gradient(130.46deg,#fffaf9 7.89%,#f6f9ff 86.4%); color: #1d2129; font-size: calc(14 * var(--u));
 }
-.ppt-upload-ready { z-index: 1; scroll-margin-block-start: 80px; border: 2px solid transparent; background: linear-gradient(130deg,#fffaf9,#f6f9ff) padding-box, linear-gradient(110deg,#ff9f44,#ff7878,#ff78df,#6975ff,#409dff) border-box; }
+.ppt-upload-ready { z-index: 1; scroll-margin-block-start: 80px; }
 .ppt-upload-ready:has(.ppt-example-state[hidden]) { cursor: pointer; }
+.ppt-hover-upload { --ppt-spread: 0; }
+.ppt-hover-upload::before {
+  content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg,#ff9f44,#ff7878,#ff78df,#6975ff,#409dff);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude; opacity: var(--ppt-spread);
+}
+.ppt-upload-ready::before { inset: -2px; padding: 2px; }
+.ppt-upload-ready:has(.ppt-pick:focus-visible), .ppt-upload-ready[data-dragging] { --ppt-spread: 1; }
+@media (hover: hover) {
+  .ppt-home-upload:hover, .ppt-upload-ready:hover:has(.ppt-example-state[hidden]) { --ppt-spread: 1; }
+}
 .ppt-pick, .ppt-upload strong, .ppt-status { display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
-.ppt-upload .ppt-pick { background: none; border: 0; font-weight: 700; font-size: calc(24 * var(--u)); padding: 0; }
-.ppt-pick img { width: 2em; height: auto; }
+.ppt-upload .ppt-pick { gap: .13em; background: none; border: 0; font-weight: 700; font-size: calc(24 * var(--u)); padding: 0; }
+.ppt-file-pair { position: relative; display: inline-block; flex: none; width: 2em; aspect-ratio: 96 / 70; pointer-events: none; }
+.ppt-file-pair::before, .ppt-file-pair::after {
+  content: ""; position: absolute; background: center / contain no-repeat;
+}
+.ppt-file-pair::before {
+  left: 16%; top: 17%; width: 45%; height: 71%;
+  background-image: url(assets/chanjing-ppt/file-pdf.webp);
+  transform: translateX(calc(-66% * var(--ppt-spread))) rotate(calc(-9deg - 8deg * var(--ppt-spread)));
+}
+.ppt-file-pair::after {
+  left: 42%; top: 11.4%; width: 48%; height: 75%;
+  background-image: url(assets/chanjing-ppt/file.svg);
+  transform: translateX(calc(16% * var(--ppt-spread))) rotate(calc(6deg + 5deg * var(--ppt-spread)));
+}
 .ppt-ready-content > p { color: #687483; text-align: center; }
 .ppt-upload strong { font-size: calc(20 * var(--u)); }
 .ppt-file, .ppt-progress-icon { width: 1.25em; flex: none; }
@@ -218,16 +252,16 @@
 .ppt-ready-content > p { margin-top: calc(-5 * var(--u)); }
 .ppt-tools { display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); }
 .ppt-tools button {
-  display: flex; align-items: center; gap: .25em; padding: .35em .6em; font: 400 calc(13 * var(--u))/1.2 "PPT MiSans",sans-serif; cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: .25em; padding: .35em .6em; font: 400 calc(13 * var(--u))/1.2 "PPT MiSans",sans-serif; cursor: pointer;
   border: 1px solid #e5e6ec; border-radius: 2em; background: white; color: #7672c9; white-space: nowrap;
 }
 .ppt-tools i { position: relative; width: 2.1em; height: 1.2em; background: #e5e6ec; border-radius: 2em; }
 .ppt-tools i::before { content: ""; position: absolute; inset: .17em auto .17em .17em; aspect-ratio: 1; background: white; border-radius: 50%; }
 .ppt-tools [aria-pressed="true"] i { background: #ff7752; }
 .ppt-tools [aria-pressed="true"] i::before { left: auto; right: .17em; }
+.ppt-tools button > span { background: linear-gradient(105deg,#049dfb,#896df5 65%,#dd658c); background-clip: text; color: transparent; }
 .ppt-animation button > img { width: 1.15em; height: 1.15em; }
-.ppt-script-toggle { position: relative; }
-.ppt-script-toggle::after { content: ""; position: absolute; width: .6em; height: .6em; right: .15em; top: 0; background: url(assets/chanjing-ppt/feature-badge.svg) center / contain; }
+.ppt-tools button::after { content: ""; position: absolute; width: .6em; height: .6em; right: .15em; top: 0; background: url(assets/chanjing-ppt/feature-badge.svg) center / contain; }
 .ppt-animation { position: relative; }
 .ppt-tooltip { --tip-gap: calc(8 * var(--u)); position: absolute; z-index: 2; bottom: calc(100% + var(--tip-gap)); left: 50%; transform: translateX(-50%); width: calc(306 * var(--u)); padding: calc(12 * var(--u)); color: white; background: #151518eb; border-radius: calc(16 * var(--u)); text-align: center; cursor: default; }
 .ppt-tooltip::before { content: ""; position: absolute; inset: 100% 0 auto; height: var(--tip-gap); }
@@ -267,7 +301,6 @@
   gap: .45em; background: linear-gradient(130deg,#fffaf9,#eff3ff); color: #454d80;
   font-weight: 700; font-size: calc(20 * var(--u)); opacity: 0;
 }
-.ppt-drop-prompt::before { content: ""; width: 2.8em; height: 2.4em; background: url(assets/chanjing-ppt/upload-still.webp) center / contain no-repeat; }
 .ppt-upload[data-dragging] > .ppt-drop-prompt { opacity: 1; }
 .ppt-demo-controls { position: absolute; z-index: 1; top: 1%; right: 2%; display: flex; }
 .ppt-demo-controls button {
@@ -303,8 +336,8 @@
     animation: ppt-slide-shimmer 1.4s ease infinite;
   }
   .ppt-upload[data-dragging] > .ppt-drop-prompt { transition: opacity .2s ease-in-out; }
-  .ppt-pick picture { transition: transform .2s ease-in-out; }
-  .ppt-pick:is(:hover,:focus-visible) picture { transform: translateY(-2px) scale(1.04); }
+  .ppt-file-pair::before, .ppt-file-pair::after { transition: transform 220ms cubic-bezier(.2,.7,.2,1); }
+  .ppt-hover-upload::before { transition: opacity 180ms ease-out; }
   [data-ppt-stage="upload"][data-state="playing"] .ppt-filename {
     animation: ppt-file-dock .52s cubic-bezier(.19,.77,.23,1) both;
   }

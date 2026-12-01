@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff4e8">
   <title>蝉镜 Web · PPT 转视频功能与交互体验设计</title>
   <link rel="stylesheet" href="chanjing-home.css">
-  <link rel="stylesheet" href="chanjing-ppt.css?v=direct-parse">
+  <link rel="stylesheet" href="chanjing-ppt.css?v=upload-file-hover">
 </head>
 <body class="chanjing-page">
 <main>
@@ -149,17 +149,21 @@
           <div class="ppt-note"><h3>旧版本视觉问题</h3><ul><li>视觉重心偏移：上传入口偏居右侧，视觉权重弱，用户第一眼找不到核心动作</li><li>信息混杂：引导形象、步骤、上传区混排，没有明确模块边界，主次混乱</li><li>表达枯燥：纯文字罗列步骤，缺少案例佐证，用户无法预判最终效果</li></ul></div>
         </div>
         <div class="ppt-story-row ppt-after">
-          <figure class="ppt-home-shot"><figcaption>新版本</figcaption><img src="assets/chanjing-ppt/new-home.webp" width="2880" height="1739" alt="新版主页把上传区居中，下方展示四个成品案例" loading="lazy"></figure>
+          <figure class="ppt-home-shot">
+            <figcaption>新版本</figcaption>
+            <img src="assets/chanjing-ppt/new-home.webp" width="2880" height="1739" alt="新版主页把上传区居中，下方展示四个成品案例" loading="lazy">
+            <span class="ppt-home-upload ppt-hover-upload" aria-hidden="true"><span class="ppt-file-pair"></span></span>
+          </figure>
           <div class="ppt-note"><h3>功能页改版</h3><ul><li>重心强化：居中超大上传按钮，第一视觉聚焦核心动作</li><li>信息分层：【P2 步骤引导区 → P1 上传操作区 → P3 成品案例区】自上而下递进</li><li>信任建立：增加 PPT 转视频成品样例，直观展示产出效果，撬动用户行动</li><li>流程轻量化：简化步骤文案，短句串联，搭配卡片动效，1 秒读懂链路</li></ul></div>
         </div>
         <div class="ppt-story-row ppt-features" id="ppt-upload-motion">
-          <div class="ppt-upload ppt-upload-ready" id="ppt-upload-demo">
+          <div class="ppt-upload ppt-upload-ready ppt-hover-upload" id="ppt-upload-demo">
             <div class="ppt-ready-content">
-              <button type="button" class="ppt-pick" aria-label="选择本地 PPT 或 PDF，体验上传动效"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/chanjing-ppt/upload-still.webp"><img src="assets/chanjing-ppt/upload-folder-video.webp" alt=""></picture>上传PPT文件</button>
-              <p>本地演示，可拖入 PPT、PPTX 或 PDF，最大 100 MB</p>
+              <button type="button" class="ppt-pick" aria-label="选择本地 PPT 或 PDF，体验上传动效" aria-description="本地演示，也可拖入 PPT、PPTX 或 PDF 文件，最大 100 MB"><span class="ppt-file-pair" aria-hidden="true"></span>上传PPT文件</button>
+              <p>支持格式：PPT、PDF，最大100MB</p>
               <div class="ppt-tools">
                 <div class="ppt-animation">
-                  <button type="button" aria-pressed="false" aria-describedby="ppt-animation-preview"><i></i><span>还原PPT自带动画</span><img src="assets/chanjing-ppt/crown.png" alt=""></button>
+                  <button type="button" aria-pressed="true" aria-describedby="ppt-animation-preview"><i></i><span>还原PPT自带动画</span><img src="assets/chanjing-ppt/crown.png" alt=""></button>
                   <div class="ppt-tooltip" id="ppt-animation-preview" role="tooltip" hidden>
                     <div class="ppt-tooltip-pair">
                       <p>还原PPT自带动画，自动生成原始PPT动画效果</p>
@@ -247,6 +251,6 @@
     </section>
   </article>
 </main>
-<script src="chanjing-ppt.js?v=parse-hints"></script>
+<script src="chanjing-ppt.js?v=upload-file-hover"></script>
 </body>
 </html>

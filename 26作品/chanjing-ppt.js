@@ -42,7 +42,7 @@ function mountChanjingPpt(root = document) {
     const prompt = document.createElement('span');
     prompt.className = 'ppt-drop-prompt';
     prompt.setAttribute('aria-hidden', 'true');
-    prompt.textContent = '松开以上传课件';
+    prompt.append(zone.querySelector('.ppt-file-pair').cloneNode(false), '松开以上传课件');
     zone.append(input, prompt);
 
     function useFiles(files, point) {

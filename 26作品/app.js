@@ -19,6 +19,8 @@ const works = [...featuredWorks, ...catalog.filter(work => !featuredIds.includes
 const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 const cartridgeButtons = [];
 const readerButtons = [];
+const rackTitles = new Map();
+const shelfHover = matchMedia('(hover: hover)');
 const rackThemes = [
   { name: '蝉镜', themes: ['app', 'studio'] },
   { name: 'Jogg', themes: ['jogg'] },
@@ -31,6 +33,7 @@ function setPhase(next) {
   document.body.dataset.phase = phase = next;
   crtScreen.disabled = next !== 'ready';
   syncShelfControls();
+  syncRackTitle();
 }
 function syncShelfControls() {
   if (phase === 'shelf') return;
@@ -122,6 +125,16 @@ function cartridgeImage(path) {
 function workName(work) {
   return work.group ? `${work.group} · ${work.title}` : work.title;
 }
+function syncRackTitle() {
+  const hovered = shelfHover.matches && wallShelf.querySelector('.cart:enabled:hover');
+  const active = hovered || wallShelf.querySelector('.cart:enabled:focus-visible');
+  for (const [button, title] of rackTitles) {
+    title.classList.toggle('is-current', button === active);
+  }
+}
+for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
+  wallShelf.addEventListener(event, () => requestAnimationFrame(syncRackTitle));
+}
 for (const [index, work] of works.entries()) {
   const button = caseElement('button', 'cart');
   button.type = 'button';
@@ -132,6 +145,9 @@ for (const [index, work] of works.entries()) {
   button.append(art);
   button.onclick = () => insert(work, button);
   cartridgeButtons.push(button);
+  const rackTitle = caseElement('span', 'rack-work-name', work.title);
+  rackTitle.setAttribute('aria-hidden', 'true');
+  rackTitles.set(button, rackTitle);
 
   const startsGroup = index > 0 && works[index - 1].group !== work.group;
   const mini = caseElement('button', startsGroup ? 'project-group-start' : '');
@@ -157,13 +173,15 @@ for (const [index, work] of works.entries()) {
 for (const { name, themes } of rackThemes) {
   const rack = caseElement('div', 'cartridge-rack');
   const face = caseElement('span', 'rack-face');
-  const label = caseElement('span', 'rack-name', name);
+  const label = caseElement('span', 'rack-name');
+  const category = caseElement('span', 'rack-category', name);
   const cards = caseElement('div', 'rack-cards');
   const buttons = cartridgeButtons.filter(button => themes.includes(button.dataset.caseTheme));
   rack.dataset.caseTheme = themes[0];
-  label.id = `rack-name-${themes[0]}`;
+  category.id = `rack-name-${themes[0]}`;
   rack.setAttribute('role', 'group');
-  rack.setAttribute('aria-labelledby', label.id);
+  rack.setAttribute('aria-labelledby', category.id);
+  label.append(category, ...buttons.map(button => rackTitles.get(button)));
   face.append(label, caseElement('span', 'rack-count', String(buttons.length)));
   cards.append(...buttons);
   rack.append(face, cards);
