@@ -44,20 +44,20 @@ async function readDetailPage(file) {
 }
 
 const caseGroups = [
-  { name: '蝉镜 APP', theme: 'app', cases: [
+  { name: '蝉镜 APP', theme: 'app', device: 'phone', cases: [
     ['chanjing-app-home', '首页改版'],
     ['chanjing-app-talk', '口播改版'],
   ] },
-  { name: '蝉镜 Web', theme: 'studio', cases: [
+  { name: '蝉镜 Web', theme: 'studio', device: 'laptop', cases: [
     ['chanjing-web-create', 'AI创作'],
     ['chanjing-web-ppt', 'PPT 转视频'],
   ] },
-  { name: 'Jogg Web', theme: 'jogg', cases: [
+  { name: 'Jogg Web', theme: 'jogg', device: 'laptop', cases: [
     ['jogg-home', '首页改版'],
-    ['jogg-mobile', '首页移动适配'],
+    ['jogg-mobile', '首页移动适配', 'phone'],
     ['jogg-avatar', '造人流程改版'],
   ] },
-  { name: '蝉圈圈网页', theme: 'circle', cases: [
+  { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', cases: [
     ['chanquanquan-landing', '落地页'],
   ] },
 ];
@@ -66,10 +66,10 @@ const paths = JSON.parse(await read('cases/paths.json'));
 const demos = JSON.parse(await read('cases/demos.json'));
 const comparisons = JSON.parse(await read('cases/comparisons.json'));
 const portrait = 'assets/recaps/portrait/';
-const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) => ({
+const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, cases }) => ({
   name,
   theme,
-  works: await Promise.all(cases.map(async ([id, title]) => {
+  works: await Promise.all(cases.map(async ([id, title, projectDevice = device]) => {
     const { headline, intro, role, sections, takeaway, reader, coverImage, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
     const usesReaderImage = !detailPages[id] && !detailImages.length && reader?.cover !== false;
     const demo = demos[id];
@@ -82,7 +82,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
       return { key, action };
     });
     return {
-      id, title, group: name, theme, headline, intro, role, sections, takeaway, reader,
+      id, title, group: name, theme, device: projectDevice, headline, intro, role, sections, takeaway, reader,
       comparison: comparisons[id],
       ...(usesReaderImage && { readerImage: coverImage ?? `${portrait}${id}-cover-white.webp` }),
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
