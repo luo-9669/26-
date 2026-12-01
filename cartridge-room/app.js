@@ -1000,24 +1000,65 @@ const storyNext = byId('story-next');
 storyNext.addEventListener('click', () => doorStory.next(currentLine));
 
 const radioCursor = byId('radio-cursor');
-const cursorImages = [radioCursor.getAttribute('src'), ...lines.map(line => line.dataset.cursorSrc)];
-function syncRadioCursor(line) {
-  const index = line + 1;
-  if (index === cursorIndex) return;
-  cursorIndex = index;
-  cursorDistance = 0;
-  radioCursor.src = cursorImages[index];
-}
+const cursorImages = [...radioCursor.querySelectorAll('img')];
 const cursorStep = 90;
 let cursorIndex = 0;
 let cursorDistance = 0;
 let lastCursorPoint;
+let keyringFrame = 0;
+let keyringLastTick = 0;
+let keyringAngle = 0;
+let keyringVelocity = 0;
+function stopKeyringSwing() {
+  cancelAnimationFrame(keyringFrame);
+  keyringFrame = 0;
+  keyringAngle = 0;
+  keyringVelocity = 0;
+  radioCursor.style.removeProperty('--keyring-angle');
+}
+function animateKeyring(now) {
+  const elapsed = Math.max(0, Math.min((now - keyringLastTick) / 1000, .05));
+  keyringLastTick = now;
+  // Integrate in small steps so the rebound feels the same across refresh rates.
+  const steps = Math.max(1, Math.ceil(elapsed * 120));
+  const dt = elapsed / steps;
+  for (let step = 0; step < steps; step++) {
+    keyringVelocity -= (225 * keyringAngle + 13 * keyringVelocity) * dt;
+    keyringAngle += keyringVelocity * dt;
+  }
+  if (Math.abs(keyringAngle) < .035 && Math.abs(keyringVelocity) < .4) {
+    stopKeyringSwing();
+    return;
+  }
+  const tilt = 6 * Math.tanh(keyringAngle / 6);
+  radioCursor.style.setProperty('--keyring-angle', `${tilt.toFixed(2)}deg`);
+  keyringFrame = requestAnimationFrame(animateKeyring);
+}
+function nudgeKeyring(dx, dy) {
+  const push = dx + .18 * dy;
+  if (reduced.matches || !push) return;
+  keyringVelocity = Math.max(-150, Math.min(150, keyringVelocity + 1.6 * push));
+  if (!keyringFrame) {
+    keyringLastTick = performance.now();
+    keyringFrame = requestAnimationFrame(animateKeyring);
+  }
+}
+function showRadioCursor(index) {
+  cursorImages[cursorIndex].hidden = true;
+  cursorImages[index].hidden = false;
+  cursorIndex = index;
+}
+function syncRadioCursor(line) {
+  const index = Math.max(0, line) % cursorImages.length;
+  if (index === cursorIndex) return;
+  cursorDistance = 0;
+  showRadioCursor(index);
+}
 function advanceRadioCursor(distance) {
   cursorDistance += distance;
   if (cursorDistance < cursorStep) return;
   cursorDistance %= cursorStep;
-  cursorIndex = (cursorIndex + 1) % cursorImages.length;
-  radioCursor.src = cursorImages[cursorIndex];
+  showRadioCursor((cursorIndex + 1) % cursorImages.length);
 }
 function placeRadioCursor(x, y) {
   const rect = storyNext.getBoundingClientRect();
@@ -1027,13 +1068,17 @@ function placeRadioCursor(x, y) {
 }
 function hideRadioCursor() {
   storyNext.removeAttribute('data-tracking');
+  stopKeyringSwing();
   lastCursorPoint = null;
   cursorDistance = 0;
 }
 function trackRadioPointer(event) {
   if (event.pointerType === 'touch') return;
   if (lastCursorPoint) {
-    advanceRadioCursor(Math.hypot(event.clientX - lastCursorPoint.x, event.clientY - lastCursorPoint.y));
+    const dx = event.clientX - lastCursorPoint.x;
+    const dy = event.clientY - lastCursorPoint.y;
+    advanceRadioCursor(Math.hypot(dx, dy));
+    nudgeKeyring(dx, dy);
   }
   lastCursorPoint = { x: event.clientX, y: event.clientY };
   placeRadioCursor(event.clientX, event.clientY);
@@ -1066,8 +1111,14 @@ function setAutoplay(enabled) {
   intro.querySelector('.story-copy').setAttribute('aria-live', enabled ? 'off' : 'polite');
   doorStory.wake();
 }
-reduced.addEventListener('change', () => setAutoplay(!reduced.matches));
-document.addEventListener('visibilitychange', doorStory.wake);
+reduced.addEventListener('change', () => {
+  if (reduced.matches) stopKeyringSwing();
+  setAutoplay(!reduced.matches);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hideRadioCursor();
+  doorStory.wake();
+});
 
 // Keep an intact reading copy for assistive technology; stagger only the visible glyphs.
 const trailingPunctuation = /^(?![\p{Ps}\p{Pi}])\p{P}$/u;
