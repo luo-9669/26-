@@ -110,6 +110,7 @@
   height: 63%;
   display: grid;
   place-items: center;
+  container-type: size;
   --depth: 1;
   --distance: max(var(--depth), calc(-1 * var(--depth)));
   opacity: 0;
@@ -117,34 +118,73 @@
   transform: perspective(100cqw) translate3d(calc(var(--depth) * -6cqw), calc(var(--distance) * -8cqw), calc(var(--distance) * -65cqw))
              rotateY(calc(var(--depth) * 17deg)) rotateX(calc(var(--depth) * -6deg));
 }
-.directory-scene > img {
+.directory-model img, .directory-scene > img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  min-width: 0;
-  min-height: 0;
 }
-[data-category="chanjing"] .directory-scene {
+.directory-scene[data-device="art"] > img {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: min(1vw, 14px);
+}
+.directory-scene[data-device="phone"] {
   top: 26.5021%;
   width: 25.7065%;
   height: 65.2554%;
 }
-[data-category="chanjing"] .directory-scene > img { width: 98.5455%; height: 99.4687%; rotate: .51deg; }
-[data-category="jogg"] .directory-scene {
+.directory-scene[data-device="laptop"] {
   top: 21.8348%;
   width: 45.0694%;
   height: 67.1674%;
-  container-type: size;
+}
+.directory-model {
+  position: relative;
+  container-type: inline-size;
+}
+.directory-phone {
+  width: min(98.5455cqw, calc(99.4687cqh * 874 / 1450));
+  aspect-ratio: 874 / 1450;
+  rotate: .51deg;
 }
 .directory-laptop {
-  position: relative;
   width: min(100cqw, calc(100cqh * 649 / 626));
   aspect-ratio: 649 / 626;
 }
-.directory-laptop > img { display: block; width: 100%; height: 100%; }
+.directory-laptop > img { clip-path: polygon(0 41.30%, 100% 68.58%, 100% 100%, 0 100%); }
+.directory-laptop-lid {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 68.67%, 0 41.39%);
+}
+.directory-device-screen {
+  position: absolute;
+  overflow: hidden;
+  background: #101014;
+  transform-origin: top left;
+}
+.directory-device-screen img { object-fit: cover; object-position: left top; }
+/* Project the UI onto the four inner bezel corners. Perspective scales with the photograph. */
+.directory-laptop .directory-device-screen {
+  /* 649 × 626 photo: (185,42), (607,132), (611,408), (209,305). */
+  left: 28.5362%;
+  top: 6.6613%;
+  width: 68%;
+  aspect-ratio: 16 / 10;
+  transform: perspective(100cqw) matrix3d(.891504,.190901,.098555,0, .091763,1.000634,-.118183,0, 0,0,1,0, 0,0,0,1);
+}
+.directory-phone .directory-device-screen {
+  /* 874 × 1450 photo: (320,13), (838,25), (511,1439), (0,1299). */
+  left: 36.6133%;
+  top: .8966%;
+  width: 66%;
+  aspect-ratio: 375 / 812;
+  border-radius: 13% / 6%;
+  transform: perspective(100cqw) matrix3d(.820405,.019006,.130917,0, -.245538,.986757,.029105,0, 0,0,1,0, 0,0,0,1);
+}
 
-@property --jogg-lid-angle {
+@property --directory-lid-angle {
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
@@ -153,39 +193,26 @@
   .directory-laptop {
     /* Angle measured back from the fully open photograph. */
     --lid-entry-angle: 50deg;
-    --jogg-lid-angle: var(--lid-entry-angle);
+    --directory-lid-angle: var(--lid-entry-angle);
     /* Project the photographed lid around its diagonal hinge. At 0deg the projection is the original image. */
-    --lid-sin: sin(var(--jogg-lid-angle));
-    --lid-cos: cos(var(--jogg-lid-angle));
+    --lid-sin: sin(var(--directory-lid-angle));
+    --lid-cos: cos(var(--directory-lid-angle));
     --lid-height: calc(var(--lid-cos) - .48 * var(--lid-sin));
     --lid-shear: calc(.32 * (var(--lid-cos) - 1) + .56 * var(--lid-sin));
-    transition: --jogg-lid-angle 280ms ease-in-out;
+    transition: --directory-lid-angle 280ms ease-in-out;
   }
   #project-directory:not([inert]) [data-laptop-visible] .directory-laptop {
-    --jogg-lid-angle: 0deg;
-    transition: --jogg-lid-angle 600ms cubic-bezier(.24,.32,.26,1);
+    --directory-lid-angle: 0deg;
+    transition: --directory-lid-angle 600ms cubic-bezier(.24,.32,.26,1);
   }
   @starting-style {
-    #project-directory:not([inert]) [data-laptop-visible] .directory-laptop { --jogg-lid-angle: var(--lid-entry-angle); }
+    #project-directory:not([inert]) [data-laptop-visible] .directory-laptop { --directory-lid-angle: var(--lid-entry-angle); }
   }
-  .directory-laptop > img { clip-path: polygon(0 41.30%, 100% 68.58%, 100% 100%, 0 100%); }
-  .directory-laptop::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    clip-path: polygon(0 0, 100% 0, 100% 68.67%, 0 41.39%);
+  .directory-laptop-lid {
     transform-origin: 63.33% 58.63%;
     transform: rotate(14.744deg) matrix(1, 0, var(--lid-shear), var(--lid-height), 0, 0) rotate(-14.744deg);
-    background: var(--laptop-art) center / 100% 100% no-repeat;
     filter: brightness(clamp(.32, calc(.32 + .82 * var(--lid-height)), 1));
   }
-}
-[data-category="aigc-h5"] .directory-scene > img,
-[data-category="ip-design"] .directory-scene > img {
-  width: auto;
-  max-width: 100%;
-  border-radius: clamp(8px, 1cqw, 14px);
 }
 .directory-rail {
   z-index: 1;
@@ -313,8 +340,8 @@
   #directory-projects { inset: 11% 0 calc(var(--directory-category-inset) + 164px); }
   .directory-rail { mask-image: none; }
   .directory-panel .directory-scene { inset-inline-end: 18%; top: 8%; width: 48%; height: 78%; }
-  [data-category="chanjing"] .directory-scene { height: 81%; }
-  [data-category="jogg"] .directory-scene { top: 5%; height: 83%; }
+  .directory-scene[data-device="phone"] { height: 81%; }
+  .directory-scene[data-device="laptop"] { top: 5%; height: 83%; }
   .directory-card { width: min(28cqw, 32cqh); }
   .directory-light { inset: 0 auto auto -50%; width: 190%; aspect-ratio: 1440 / 932; }
 }

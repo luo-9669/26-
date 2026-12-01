@@ -13,16 +13,16 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   const art = 'assets/project-directory/art/';
   const forThemes = (...themes) => works.filter(work => themes.includes(work.theme));
   const entries = [
-    { name: '蝉镜AI', slug: 'chanjing', scene: art + 'chanjing-phone.webp', items: forThemes('app', 'studio') },
-    { name: 'JOGGAI', slug: 'jogg', scene: art + 'jogg-laptop.webp', items: forThemes('jogg') },
+    { name: '蝉镜AI', slug: 'chanjing', items: forThemes('app', 'studio') },
+    { name: 'JOGGAI', slug: 'jogg', items: forThemes('jogg') },
     { name: '蝉圈圈', slug: 'chanquanquan', items: forThemes('circle') },
-    { name: 'Podcastor', slug: 'podcastor', items: [
+    { name: 'Podcastor', slug: 'podcastor', device: 'laptop', items: [
       { title: 'Podcastor 封面工作台', cover: art + 'podcastor.webp' },
     ] },
-    { name: 'AIGC H5', slug: 'aigc-h5', displayOnly: true, items: [
+    { name: 'AIGC H5', slug: 'aigc-h5', device: 'phone', displayOnly: true, items: [
       { title: '春节抽福卡 H5', cover: art + 'festival-h5.webp' },
     ] },
-    { name: 'IP 设计', slug: 'ip-design', displayOnly: true, items: [
+    { name: 'IP 设计', slug: 'ip-design', device: 'art', displayOnly: true, items: [
       { title: '春节小羊', cover: art + 'lamb.webp' },
       { title: '鸽子角色探索', cover: art + 'pigeon.webp' },
     ] },
@@ -204,6 +204,26 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     onChoose(item, card, categoryHash);
   }
 
+  function screenSurface(scene, device) {
+    if (device === 'art') return scene;
+    const model = document.createElement('div');
+    model.className = 'directory-model directory-' + device;
+    const frame = picture(art + (device === 'phone' ? 'chanjing-phone.webp' : 'jogg-laptop.webp'));
+    model.append(frame);
+    let face = model;
+    if (device === 'laptop') {
+      face = document.createElement('div');
+      face.className = 'directory-laptop-lid';
+      face.append(frame.cloneNode());
+      model.append(face);
+    }
+    const surface = document.createElement('div');
+    surface.className = 'directory-device-screen';
+    face.append(surface);
+    scene.append(model);
+    return surface;
+  }
+
   for (const [category, entry] of entries.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -218,29 +238,31 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     panel.dataset.category = entry.slug;
     panel.setAttribute('aria-label', entry.name + '项目');
     panel.inert = true;
-    const scene = document.createElement('div');
-    scene.className = 'directory-scene';
-    if (!entry.displayOnly) scene.setAttribute('aria-hidden', 'true');
-    const artwork = picture(entry.scene ?? entry.items[0].readerImage ?? entry.items[0].cover);
-    if (entry.slug === 'jogg') {
-      const laptop = document.createElement('div');
-      laptop.className = 'directory-laptop';
-      laptop.style.setProperty('--laptop-art', `url("${artwork.src}")`);
-      laptop.append(artwork);
-      scene.append(laptop);
-    } else {
-      scene.append(artwork);
-    }
-    panel.append(scene);
     projects.insertBefore(panel, rail);
-    scenes.push(scene);
 
     remembered.push(steps.length);
+    let scene, surface;
     for (const item of entry.items) {
+      const viewport = item.demo ?? item.visuals?.[0];
+      const device = item.device ?? entry.device ?? (viewport?.width < viewport?.height ? 'phone' : 'laptop');
+      // Adjacent projects on the same hardware share the frame and switch only its screen.
+      if (scene?.dataset.device !== device) {
+        scene = document.createElement('div');
+        scene.className = 'directory-scene';
+        scene.dataset.device = device;
+        if (!entry.displayOnly) scene.setAttribute('aria-hidden', 'true');
+        surface = screenSurface(scene, device);
+        panel.append(scene);
+        scenes.push(scene);
+      }
+      const image = picture(item.visuals?.[0]?.file ?? item.cover);
+      image.hidden = surface.childElementCount > 0;
+      if (entry.displayOnly) image.alt = projectName(item);
+      surface.append(image);
       const index = steps.length;
       const card = projectCard(item, index, entry.displayOnly);
       rail.append(card);
-      steps.push({ category, item, card, displayOnly: entry.displayOnly });
+      steps.push({ category, item, card, image, sceneIndex: scenes.length - 1, displayOnly: entry.displayOnly });
       stops.append(document.createElement('div'));
     }
   }
@@ -258,28 +280,21 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   function selectStep(index) {
     if (index === current) return;
     const previous = steps[current];
-    const { category, item, card, displayOnly } = steps[index];
+    const { category, item, card, sceneIndex, displayOnly } = steps[index];
     const focusCard = rail.contains(document.activeElement);
     if (previous && !previous.displayOnly) previous.card.tabIndex = -1;
     current = index;
     remembered[category] = index;
     const name = projectName(item);
-    if (displayOnly) {
-      const image = scenes[category].firstElementChild;
-      image.src = assetUrl(item.cover);
-      image.alt = name;
-    } else {
-      card.tabIndex = 0;
-    }
+    if (!displayOnly) card.tabIndex = 0;
+    for (const step of steps.slice(Math.max(0, index - 1), index + 2)) step.image.loading = 'eager';
     if (previous?.category !== category) {
       if (previous) {
         categories.children[previous.category].removeAttribute('aria-current');
-        scenes[previous.category].parentElement.inert = true;
+        scenes[previous.sceneIndex].parentElement.inert = true;
       }
       categories.children[category].setAttribute('aria-current', 'true');
-      scenes[category].parentElement.inert = false;
-      // Decode the neighboring artwork before it comes into the light.
-      for (const scene of scenes.slice(Math.max(0, category - 1), category + 2)) scene.querySelector('img').loading = 'eager';
+      scenes[sceneIndex].parentElement.inert = false;
       onCategoryChange(hashFor(category));
     }
     selection.textContent = entries[category].name + '，' + name;
@@ -323,16 +338,29 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     }
   }
 
+  function showScreen({ image }) {
+    if (!image.hidden) return;
+    image.parentElement.querySelector('img:not([hidden])').hidden = true;
+    image.hidden = false;
+  }
+
   function paint(at, force = false) {
     at = clamp(at, 0, steps.length - 1);
     if (!force && Math.abs(at - position) < .0001) return;
     position = at;
-    drawRail(reducedMotion.matches ? Math.round(at) : at);
-    const lower = Math.floor(at);
-    const fraction = at - lower;
-    const categoryAt = mix(steps[lower].category, steps[Math.min(lower + 1, steps.length - 1)].category, fraction);
-    for (const [category, scene] of scenes.entries()) {
-      const depth = clamp(category - categoryAt, -1, 1);
+    const featured = Math.round(at);
+    const rendered = reducedMotion.matches ? featured : at;
+    drawRail(rendered);
+    const first = steps[Math.floor(rendered)], next = steps[Math.ceil(rendered)];
+    if (first.sceneIndex === next.sceneIndex) {
+      showScreen(steps[featured]);
+    } else {
+      showScreen(first);
+      showScreen(next);
+    }
+    const sceneAt = mix(first.sceneIndex, next.sceneIndex, rendered % 1);
+    for (const [index, scene] of scenes.entries()) {
+      const depth = clamp(index - sceneAt, -1, 1);
       if (!force && Number(scene.dataset.depth) === depth) continue;
       scene.getAnimations().forEach(animation => animation.cancel());
       scene.dataset.depth = depth;
@@ -340,10 +368,9 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
       const distance = Math.abs(depth);
       const fade = Math.max(0, 1 - distance / (depth < 0 ? .70 : .90));
       scene.style.opacity = reducedMotion.matches ? 1 - distance : fade * fade * (3 - 2 * fade);
-      // Start the hinge on the first visible frame, including during a drag between categories.
-      if (entries[category].slug === 'jogg') scene.toggleAttribute('data-laptop-visible', fade > 0);
+      if (scene.dataset.device === 'laptop') scene.toggleAttribute('data-laptop-visible', fade > 0);
     }
-    selectStep(Math.round(at));
+    selectStep(featured);
   }
 
   function stopSpacing() {
@@ -360,8 +387,8 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
 
   // Menu shortcuts cut directly to their category. Only the two chosen scenes participate.
   function jumpTo(index) {
-    const before = steps[current]?.category;
-    const after = steps[index].category;
+    const before = steps[current]?.sceneIndex;
+    const after = steps[index].sceneIndex;
     const changed = before != null && before !== after;
     const figures = changed ? [scenes[before], scenes[after]] : [];
     const frame = scene => {
