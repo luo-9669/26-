@@ -63,11 +63,14 @@ export async function renderCaseCovers(works) {
     await page.goto(pathToFileURL(resolve('index.html')).href);
     await page.addStyleTag({ content: '#site-header, #projectSwitch { display: none !important; }' });
     for (const work of works) {
-      await page.evaluate(work => {
-        reader.replaceChildren(caseArticle(work));
+      const deviceScreen = await page.evaluate(work => {
+        const article = caseArticle(work);
+        reader.replaceChildren(article);
         theater.hidden = false;
         theater.scrollTop = 0;
+        return article.querySelector('img[data-directory-screen]')?.getAttribute('src');
       }, work);
+      if (deviceScreen) work.deviceScreen = deviceScreen;
       const firstCover = page.locator('#recapReader [data-case-cover]').first();
       await firstCover.evaluate(async element => {
         const images = element.matches('img') ? [element] : [...element.querySelectorAll('img')];

@@ -255,7 +255,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
         panel.append(scene);
         scenes.push(scene);
       }
-      const image = picture(item.visuals?.[0]?.file ?? item.cover);
+      const image = picture(item.deviceScreen ?? item.visuals?.[0]?.file ?? item.cover);
       image.hidden = surface.childElementCount > 0;
       if (entry.displayOnly) image.alt = projectName(item);
       surface.append(image);
