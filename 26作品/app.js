@@ -1343,10 +1343,14 @@ function bindContactCard(button) {
   const dialog = byId(button.getAttribute('aria-controls'));
   const anchor = button.parentElement;
   const content = byId('interview-contact-content').content.cloneNode(true);
+  const phone = content.querySelector('.finale-contact-phone');
+  const copyButton = content.querySelector('.finale-contact-copy');
+  const copyLabel = copyButton.textContent;
   content.querySelector('h3').id = dialog.getAttribute('aria-labelledby');
   const surface = dialog.querySelector('.interview-contact-card') || dialog;
   surface.append(content);
   let pinned = false, leaveTimer;
+  let copyAttempt = 0;
 
   function open() {
     clearTimeout(leaveTimer);
@@ -1355,6 +1359,8 @@ function bindContactCard(button) {
       window.PlayroomBadge?.close();
       hideModeTip();
       pinned = false;
+      copyAttempt++;
+      copyButton.textContent = copyLabel;
       activeContact = dialog;
       // A hover preview must leave keyboard focus on the current control.
       dialog.open = true;
@@ -1390,7 +1396,29 @@ function bindContactCard(button) {
   anchor.addEventListener('focusout', event => {
     if (event.relatedTarget && !anchor.contains(event.relatedTarget)) dismiss();
   });
-  dialog.querySelector('.finale-contact-dismiss').addEventListener('click', () => dismiss(true));
+  copyButton.addEventListener('click', async () => {
+    const attempt = ++copyAttempt;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(phone.textContent.trim());
+      copied = true;
+    } catch {
+      // Some browsers only allow copying the current selection.
+    }
+    if (!dialog.open || attempt !== copyAttempt) return;
+    if (!copied) {
+      const selection = window.getSelection();
+      selection.selectAllChildren(phone);
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        // Keep the number selected for manual copying.
+      }
+      if (copied) selection.removeAllRanges();
+    }
+    copyButton.textContent = copied ? '已复制' : '请手动复制';
+    announce(copied ? '联系电话已复制' : '已选中联系电话，请手动复制');
+  });
   document.addEventListener('pointerdown', event => {
     if (dialog.open && !anchor.contains(event.target)) dismiss();
   }, true);
