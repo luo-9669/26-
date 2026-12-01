@@ -488,7 +488,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 }
 #finale-contact-card:not([open]) { display: none; }
 .interview-contact-card {
-  --contact-accent: #ff7752;
+  --contact-accent: var(--pink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -496,7 +496,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   width: min(343px, calc(100vw - 24px));
   padding: 24px;
   border-radius: 24px;
-  background: linear-gradient(167.7deg, rgb(255 183 167 / 70%) 3.4%, rgb(255 255 255 / 70%) 22.58%), #f7f8fa;
+  background: linear-gradient(167.7deg, color-mix(in srgb, var(--contact-accent) 48%, white) 3.4%, rgb(255 255 255 / 70%) 22.58%), #f7f8fa;
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / 60%), 0 6px 24px rgb(29 33 41 / 10%);
   color: #000;
   color-scheme: light;
@@ -504,6 +504,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   letter-spacing: normal;
   font: 400 14px/22px 'PingFang SC', Arial, sans-serif;
 }
+:root[data-site-mode="overtime"] .interview-contact-card { --contact-accent: var(--radio-amber); }
 /* Include the gap in the open card's hover area so the QR stays visible on approach. */
 #finale-contact-card::before {
   content: '';
@@ -516,7 +517,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   font: 600 18px/22px 'PingFang SC', Arial, sans-serif;
   text-wrap: balance;
 }
-.finale-contact-detail { color: var(--contact-accent); white-space: nowrap; }
+.finale-contact-detail { color: color-mix(in srgb, var(--contact-accent) 46%, var(--radio-room)); white-space: nowrap; }
 .finale-contact-role { position: relative; display: inline-block; }
 .finale-contact-role::after {
   content: '';
@@ -525,13 +526,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   height: 12px;
   top: 16px;
   right: 0;
-  background: url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMzIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSAyMDgyODk0ODQxIiBjbGlwLXBhdGg9InVybCgjY2xpcDBfMF81OSkiPgo8cGF0aCBpZD0iVmVjdG9yIDQ0OTEiIGQ9Ik0zLjc4MjQ1IDIuNDM3MzhDMy4xODA3MiAyLjIyOTg0IDIuNTIxMTggMi4yNjk4NSAxLjk0ODk0IDIuNTQ4NTlDMS4zNzY3IDIuODI3MzMgMC45Mzg2MjcgMy4zMjE5OCAwLjczMTA5MiAzLjkyMzcxQzAuNTIzNTU2IDQuNTI1NDUgMC41NjM1NTkgNS4xODQ5OCAwLjg0MjMwMiA1Ljc1NzIyQzEuMTIxMDQgNi4zMjk0NyAxLjYxNTY5IDYuNzY3NTQgMi4yMTc0MyA2Ljk3NTA3QzIuMjE3NDMgNi45NzUwNyAyLjIxNzQzIDYuOTc1MDcgMi4yMTc0MyA2Ljk3NTA3QzIuNzczOCA3LjE1OTAyIDMuMTcwMTQgNy4yNjQzOSAzLjYzOTAyIDcuMzg2OTVDNy42NzE4NyA4LjQwMDQyIDExLjcxMjIgOC43NzE2OSAxNS43NjU3IDguNzI1MDRDMTkuODU5OCA4LjY2ODcgMjMuOTM5MiA4LjEzMjQxIDI3LjkwMzQgNy4xNDcxQzI4LjMzNzQgNy4wMzkyOCAyOC43NzQ3IDYuOTI0OTUgMjkuMjE1IDYuODAzODRDMjkuODI4NyA2LjYzNTAyIDMwLjM1MDIgNi4yMjkzMSAzMC42NjQ4IDUuNjc1OTdDMzAuOTc5NCA1LjEyMjYzIDMxLjA2MTMgNC40NjY5OCAzMC44OTI1IDMuODUzMjVDMzAuNzIzNyAzLjIzOTUzIDMwLjMxOCAyLjcxODAxIDI5Ljc2NDYgMi40MDM0MUMyOS4yMTEzIDIuMDg4ODEgMjguNTU1NiAyLjAwNjkyIDI3Ljk0MTkgMi4xNzU3NEMyNy45NDE5IDIuMTc1NzQgMjcuOTQxOSAyLjE3NTc0IDI3Ljk0MTkgMi4xNzU3NEMyNy41NDAzIDIuMjg2MiAyNy4xNDE3IDIuMzkwNDQgMjYuNzQ2MSAyLjQ4ODczQzIzLjEzMjcgMy4zODY4NSAxOS40MTkgMy44NzQzMyAxNS42OTk2IDMuOTI1NUMxMi4wMzE5IDMuOTcyMjggOC4zMDg2NSAzLjYxNDc1IDQuODM2NjYgMi43Mzg3NkM0LjQ2NDA2IDIuNjQzMjUgNC4wMzgwOSAyLjUyMjA2IDMuNzgyNDUgMi40MzczOFoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzU5KSIvPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF81OSIgeDE9IjAuOTk5NzU2IiB5MT0iNi45OTk5OSIgeDI9IjMwLjk5OTgiIHkyPSI3LjQ5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjc3NTIiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjc3NTIiLz4KPC9saW5lYXJHcmFkaWVudD4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzU5Ij4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjEyIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=) center / contain no-repeat;
+  background-color: var(--contact-accent);
+  mask: url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMzIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSAyMDgyODk0ODQxIiBjbGlwLXBhdGg9InVybCgjY2xpcDBfMF81OSkiPgo8cGF0aCBpZD0iVmVjdG9yIDQ0OTEiIGQ9Ik0zLjc4MjQ1IDIuNDM3MzhDMy4xODA3MiAyLjIyOTg0IDIuNTIxMTggMi4yNjk4NSAxLjk0ODk0IDIuNTQ4NTlDMS4zNzY3IDIuODI3MzMgMC45Mzg2MjcgMy4zMjE5OCAwLjczMTA5MiAzLjkyMzcxQzAuNTIzNTU2IDQuNTI1NDUgMC41NjM1NTkgNS4xODQ5OCAwLjg0MjMwMiA1Ljc1NzIyQzEuMTIxMDQgNi4zMjk0NyAxLjYxNTY5IDYuNzY3NTQgMi4yMTc0MyA2Ljk3NTA3QzIuMjE3NDMgNi45NzUwNyAyLjIxNzQzIDYuOTc1MDcgMi4yMTc0MyA2Ljk3NTA3QzIuNzczOCA3LjE1OTAyIDMuMTcwMTQgNy4yNjQzOSAzLjYzOTAyIDcuMzg2OTVDNy42NzE4NyA4LjQwMDQyIDExLjcxMjIgOC43NzE2OSAxNS43NjU3IDguNzI1MDRDMTkuODU5OCA4LjY2ODcgMjMuOTM5MiA4LjEzMjQxIDI3LjkwMzQgNy4xNDcxQzI4LjMzNzQgNy4wMzkyOCAyOC43NzQ3IDYuOTI0OTUgMjkuMjE1IDYuODAzODRDMjkuODI4NyA2LjYzNTAyIDMwLjM1MDIgNi4yMjkzMSAzMC42NjQ4IDUuNjc1OTdDMzAuOTc5NCA1LjEyMjYzIDMxLjA2MTMgNC40NjY5OCAzMC44OTI1IDMuODUzMjVDMzAuNzIzNyAzLjIzOTUzIDMwLjMxOCAyLjcxODAxIDI5Ljc2NDYgMi40MDM0MUMyOS4yMTEzIDIuMDg4ODEgMjguNTU1NiAyLjAwNjkyIDI3Ljk0MTkgMi4xNzU3NEMyNy45NDE5IDIuMTc1NzQgMjcuOTQxOSAyLjE3NTc0IDI3Ljk0MTkgMi4xNzU3NEMyNy41NDAzIDIuMjg2MiAyNy4xNDE3IDIuMzkwNDQgMjYuNzQ2MSAyLjQ4ODczQzIzLjEzMjcgMy4zODY4NSAxOS40MTkgMy44NzQzMyAxNS42OTk2IDMuOTI1NUMxMi4wMzE5IDMuOTcyMjggOC4zMDg2NSAzLjYxNDc1IDQuODM2NjYgMi43Mzg3NkM0LjQ2NDA2IDIuNjQzMjUgNC4wMzgwOSAyLjUyMjA2IDMuNzgyNDUgMi40MzczOFoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzU5KSIvPgo8L2c+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF81OSIgeDE9IjAuOTk5NzU2IiB5MT0iNi45OTk5OSIgeDI9IjMwLjk5OTgiIHkyPSI3LjQ5OTk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRjc3NTIiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjc3NTIiLz4KPC9saW5lYXJHcmFkaWVudD4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzU5Ij4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjEyIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=) center / contain no-repeat;
   pointer-events: none;
 }
 .finale-contact-qr {
-  --qr-accent: var(--contact-accent);
-  position: relative;
-  isolation: isolate;
   forced-color-adjust: none;
   display: block;
   width: 140px;
@@ -540,23 +539,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   padding: 13px;
   border-radius: 10px;
   background: #fff;
-  outline: 1px solid color-mix(in srgb, var(--qr-accent) 22%, #edeff3);
+  outline: 1px solid #e6e6e6;
   outline-offset: -1px;
   box-shadow: 0 4px 7px rgb(0 0 0 / 6%);
 }
-:root[data-site-mode="overtime"] .finale-contact-qr {
-  --qr-accent: color-mix(in srgb, var(--contact-accent), var(--night-accent));
-}
 .finale-contact-qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.finale-contact-qr::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--qr-accent) 34%, #1d2129);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
 .finale-contact-phone { color: #4e5969; user-select: all; }
 .finale-contact-copy {
   width: 125px;
