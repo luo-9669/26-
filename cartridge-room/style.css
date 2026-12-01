@@ -477,7 +477,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 }
 #finale-contact-card:not([open]) { display: none; }
 .interview-contact-card {
-  --contact-accent: #ff7752;
+  --contact-accent: var(--pink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -485,7 +485,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   width: min(343px, calc(100vw - 24px));
   padding: 24px;
   border-radius: 24px;
-  background: linear-gradient(167.7deg, rgb(255 183 167 / 70%) 3.4%, rgb(255 255 255 / 70%) 22.58%), #f7f8fa;
+  background: linear-gradient(167.7deg, color-mix(in srgb, var(--contact-accent) 48%, white) 3.4%, rgb(255 255 255 / 70%) 22.58%), #f7f8fa;
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / 60%), 0 6px 24px rgb(29 33 41 / 10%);
   color: #000;
   color-scheme: light;
@@ -493,6 +493,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   letter-spacing: normal;
   font: 400 14px/22px 'PingFang SC', Arial, sans-serif;
 }
+:root[data-site-mode="overtime"] .interview-contact-card { --contact-accent: var(--radio-amber); }
 /* Include the gap in the open card's hover area so the QR stays visible on approach. */
 #finale-contact-card::before {
   content: '';
@@ -505,7 +506,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   font: 600 18px/22px 'PingFang SC', Arial, sans-serif;
   text-wrap: balance;
 }
-.finale-contact-detail { color: var(--contact-accent); white-space: nowrap; }
+.finale-contact-detail { color: color-mix(in srgb, var(--contact-accent) 46%, var(--radio-room)); white-space: nowrap; }
 .finale-contact-role { position: relative; display: inline-block; }
 .finale-contact-role::after {
   content: '';
@@ -514,13 +515,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   height: 12px;
   top: 16px;
   right: 0;
-  background: url(assets/story/finale-contact-underline.svg) center / contain no-repeat;
+  background-color: var(--contact-accent);
+  mask: url(assets/story/finale-contact-underline.svg) center / contain no-repeat;
   pointer-events: none;
 }
 .finale-contact-qr {
-  --qr-accent: var(--contact-accent);
-  position: relative;
-  isolation: isolate;
   forced-color-adjust: none;
   display: block;
   width: 140px;
@@ -529,23 +528,11 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   padding: 13px;
   border-radius: 10px;
   background: #fff;
-  outline: 1px solid color-mix(in srgb, var(--qr-accent) 22%, #edeff3);
+  outline: 1px solid #e6e6e6;
   outline-offset: -1px;
   box-shadow: 0 4px 7px rgb(0 0 0 / 6%);
 }
-:root[data-site-mode="overtime"] .finale-contact-qr {
-  --qr-accent: color-mix(in srgb, var(--contact-accent), var(--night-accent));
-}
 .finale-contact-qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.finale-contact-qr::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--qr-accent) 34%, #1d2129);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
 .finale-contact-phone { color: #4e5969; user-select: all; }
 .finale-contact-copy {
   width: 125px;
