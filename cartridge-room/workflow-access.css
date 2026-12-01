@@ -1,0 +1,40 @@
+.wf-access-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link, #175da3);
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.wf-bubble .wf-access-link { color: inherit; }
+.wf-access-link:hover { text-decoration: underline; text-underline-offset: .15em; }
+.wf-files button[data-access-required] { cursor: pointer; }
+#wf-access-dialog {
+  box-sizing: border-box;
+  width: 290px;
+  max-width: calc(100% - 32px);
+  margin: auto;
+  padding: 22px;
+  border: 1px solid #dededf;
+  border-radius: 14px;
+  background: white;
+  color: #191c1f;
+  box-shadow: 0 12px 36px #17171926;
+  color-scheme: light;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+#wf-access-dialog::backdrop { background: #17171966; }
+#wf-access-dialog p { margin: 0 0 20px; }
+#wf-access-dialog form { margin: 0; text-align: right; }
+#wf-access-dialog button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #efeff0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#wf-access-dialog button:focus-visible { outline: 2px solid #0969b9; outline-offset: 2px; }

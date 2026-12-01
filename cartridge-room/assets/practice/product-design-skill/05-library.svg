@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DWS OpenNodes semantic preview" viewBox="26 -4 1358 1653" width="1358" height="1653">
+  <title>DWS OpenNodes semantic preview</title>
+  <desc>Approximate local preview. Final DingTalk whiteboard rendering may differ.</desc>
+  <defs>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="context-stroke"/></marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6" fill="none" stroke="context-stroke"/></marker>
+  </defs>
+  <rect x="26" y="-4" width="1358" height="1653" fill="#ffffff"/>
+  <text x="685" y="45" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">⑤ Avatar 人物库：管理与视频复用</tspan>
+  </text>
+  <text x="685" y="100" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">FR8 / FR8.5｜P1；基础状态与可用资产的视频出口 P0 可用</tspan>
+  </text>
+  <rect x="500" y="140" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="195" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">Avatar 顶部两个 Tab</tspan>
+    <tspan x="680" dy="17.5">我的数字人 / 公共数字人</tspan>
+    <tspan x="680" dy="17.5">常驻 + Create avatar</tspan>
+  </text>
+  <rect x="60" y="410" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="240" y="465" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">我的数字人</tspan>
+    <tspan x="240" dy="17.5">最近使用 / AI design / custom / Product</tspan>
+    <tspan x="240" dy="17.5">最近使用是 Tab，标明资产类型</tspan>
+  </text>
+  <rect x="940" y="410" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="1120" y="465" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">公共数字人</tspan>
+    <tspan x="1120" dy="17.5">分类一行 + Filter 下拉</tspan>
+    <tspan x="1120" dy="17.5">沿用收藏、比例等已有筛选</tspan>
+  </text>
+  <rect x="60" y="680" width="360" height="128" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="240" y="735.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">空状态</tspan>
+    <tspan x="240" dy="17.5">直接展示两张创建卡 → 图①</tspan>
+  </text>
+  <rect x="500" y="680" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="735" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">有资产：第一层人物卡</tspan>
+    <tspan x="680" dy="17.5">点击进入人物详情</tspan>
+    <tspan x="680" dy="17.5">可用卡 hover：avatar video</tspan>
+  </text>
+  <polygon points="1120,680 1300,765 1120,850 940,765" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="1120" y="756.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">筛选有可用结果？</tspan>
+    <tspan x="1120" dy="17.5">精确匹配沿用原条件</tspan>
+  </text>
+  <rect x="500" y="970" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="1025" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">第二层：外观 / 音色</tspan>
+    <tspan x="680" dy="17.5">外观全图预览与二次创作 → 图⑥</tspan>
+    <tspan x="680" dy="17.5">音色沿用已有功能</tspan>
+  </text>
+  <rect x="940" y="970" width="360" height="145" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="1120" y="1025" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">无结果兜底</tspan>
+    <tspan x="1120" dy="17.5">清除筛选 / 相近推荐 / Builder</tspan>
+    <tspan x="1120" dy="17.5">放宽条件说明；定制不自动提交</tspan>
+  </text>
+  <rect x="60" y="1260" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="240" y="1315" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">avatar video / 生成视频</tspan>
+    <tspan x="240" dy="17.5">选定可用人物与 Look</tspan>
+    <tspan x="240" dy="17.5">新项目进入视频并预选资产</tspan>
+  </text>
+  <rect x="500" y="1260" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="1315" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">原项目采用（按接入范围）</tspan>
+    <tspan x="680" dy="17.5">用户采用后回填指定人物槽</tspan>
+    <tspan x="680" dy="17.5">保留脚本 / 音频 / 其他人物 / 时间线</tspan>
+  </text>
+  <polyline points="680,285 680,340 240,340 240,410" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="300" y="325" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="300" dy="0">我的</tspan>
+  </text>
+  <polyline points="680,285 680,340 1120,340 1120,410" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1150" y="325" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1150" dy="0">公共</tspan>
+  </text>
+  <polyline points="240,555 240,680" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="305" y="625" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="305" dy="0">无资产</tspan>
+  </text>
+  <polyline points="420,482.5 680,482 680,680" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="570" y="585" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="570" dy="0">有资产</tspan>
+  </text>
+  <polyline points="1120,555 1120,680" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,825 680,970" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="500,752.5 460,752 460,1190 240,1190 240,1260" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="174" y="1175" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="174" dy="0">可用资产直接使用</tspan>
+  </text>
+  <polyline points="1300,765 1335,765 1335,1440 240,1440 240,1405" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1310" y="1245" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1310" dy="0">有</tspan>
+  </text>
+  <polyline points="1120,850 1120,970" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1185" y="920" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1185" dy="0">无</tspan>
+  </text>
+  <polyline points="680,1115 680,1260" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="836" y="1195" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="836" dy="0">可用 Look：生成视频</tspan>
+  </text>
+  <polyline points="1300,1042.5 1350,1042 1350,212 860,212.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1202" y="325" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1202" dy="0">清除筛选</tspan>
+  </text>
+  <rect x="50" y="1515" width="1260" height="110" rx="16" fill="#F0F2F7" stroke="#A7B2C5" stroke-width="1.6"/>
+  <text x="680" y="1561.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">仅照片的资产展示“已生成图片” + “生成数字人”，回原功能页续做 → 图⑦。</tspan>
+    <tspan x="680" dy="17.5">兜底定制 → 图③；原项目目标失效时保留结果并提供其他出口。其余功能照旧。</tspan>
+  </text>
+</svg>

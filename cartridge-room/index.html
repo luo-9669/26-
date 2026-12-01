@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=community-recap"><link rel="stylesheet" href="workflow.css?v=codex-input-cursor"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=community-width"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=computer-shelf-height"><link rel="stylesheet" href="project-directory.css?v=jogg-half-open-entry"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=community-recap"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=community-width"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=codex-chat"><link rel="stylesheet" href="project-directory.css?v=jogg-half-open-entry"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><img class="brand-avatar" src="assets/nav-avatar.png" width="32" height="32" alt=""><span>求职中...</span></strong>
   <nav aria-label="主导航">
@@ -225,66 +225,965 @@
             <span>借助Codex提升效率</span>
             <strong class="wf-efficiency-value">+23<span>.6</span>%</strong>
           </div>
-          <p>分析产品数据 · 竞品链路 - 模拟用户画像 · 用户旅程 - 输出交互方案 · 产出VUE</p>
         </div>
       </div>
       <div class="wf-window-slot">
         <div class="wf-desktop">
-          <svg class="wf-symbols" aria-hidden="true"><defs><symbol id="wf-i-folder" viewBox="0 0 24 24"><path d="M3 7V5.5A1.5 1.5 0 0 1 4.5 4H9l2.5 3H20a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 2h18"/></symbol><symbol id="wf-i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="wf-i-panel" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm5 0v16"/></symbol><symbol id="wf-i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z"/></symbol><symbol id="wf-i-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l-3 2"/></symbol><symbol id="wf-i-layers" viewBox="0 0 24 24"><path d="m2 12 6-7 6 7-6 7Zm8 0 6-7 6 7-6 7Z"/></symbol><symbol id="wf-i-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol><symbol id="wf-i-forward" viewBox="0 0 24 24"><path d="m14 5 7 7-7 7M21 12H3"/></symbol><symbol id="wf-i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6Zm0 5v5m0 3v.1"/></symbol><symbol id="wf-i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="wf-i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol><symbol id="wf-i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7Z"/></symbol><symbol id="wf-i-gear" viewBox="0 0 24 24"><path d="m10 3 4 0 1 3 2 1 3-.4 2 3-2 2v2l1.5 2-2 3-3-.5-2 1-1 2h-4l-1-2-2-1-2.5.5-2-3 1.5-2v-2l-1.5-2 2-3 3 .4 2-1Zm5 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol></defs></svg>
+          <svg class="wf-symbols" aria-hidden="true"><defs>
+            <symbol id="wf-i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l2.4 3H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 1h18"/></symbol>
+            <symbol id="wf-i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+            <symbol id="wf-i-panel" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9 4.5v15"/></symbol>
+            <symbol id="wf-i-right-panel" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M15 7.5v9"/></symbol>
+            <symbol id="wf-i-home" viewBox="0 0 24 24"><path fill="currentColor" d="m3 10 7.3-6.2a2.5 2.5 0 0 1 3.4 0L21 10v8a2 2 0 0 1-2 2h-4.5v-5a2.5 2.5 0 0 0-5 0v5H5a2 2 0 0 1-2-2Z"/></symbol>
+            <symbol id="wf-i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4m-9 6 3 3 5.5-6"/></symbol>
+            <symbol id="wf-i-activity" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 0 14.5 20M7 9.5l4-3 3 3-4 3-2 3 5 1.5 3-3"/></symbol>
+            <symbol id="wf-i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+            <symbol id="wf-i-forward" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+            <symbol id="wf-i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></g></symbol>
+            <symbol id="wf-i-compose" viewBox="0 0 24 24"><path d="M12 5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-5M15.5 4.5l4 4M10 14l-1 3 3-1 9-9a1.7 1.7 0 0 0-4-4Z"/></symbol>
+            <symbol id="wf-i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v4a1 1 0 0 0 1 1h4"/></symbol>
+            <symbol id="wf-i-skill" viewBox="0 0 24 24"><path d="m12 2 7.5 4.5v10L12 22l-7.5-4.5v-11L12 2Zm-7.5 4.5L12 11l7.5-4.5M12 11v11M4.5 12 12 16.5l7.5-4.5"/></symbol>
+            <symbol id="wf-i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+            <symbol id="wf-i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+            <symbol id="wf-i-gear" viewBox="0 0 24 24"><path d="m10 3 4 0 1 3 2 1 3-.4 2 3-2 2v2l1.5 2-2 3-3-.5-2 1-1 2h-4l-1-2-2-1-2.5.5-2-3 1.5-2v-2l-1.5-2 2-3 3 .4 2-1Zm5 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+          </defs></svg>
           <div class="wf-titlebar">
-            <span class="wf-lights" aria-hidden="true"><i></i><i></i><i></i><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-back"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-forward"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></span>
-            <span class="wf-window-title"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg><strong id="wf-thread-title">评审两个页面方案</strong><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></span><span class="wf-window-end"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></span>
+            <div class="wf-window-controls">
+              <span class="wf-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <button type="button" id="wf-sidebar-toggle" aria-controls="wf-navigation" aria-expanded="true" aria-label="收起侧边栏"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></button>
+              <span class="wf-navigation-arrows" aria-hidden="true"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-back"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-forward"></use></svg></span>
+            </div>
+            <div class="wf-window-title"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg><strong id="wf-thread-title">评审两个页面方案</strong></div>
+            <span class="wf-window-end" aria-hidden="true"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-more"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-right-panel"></use></svg></span>
           </div>
           <div class="wf-spread">
-            <div class="wf-rail" aria-hidden="true"><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-home"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-clock"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-layers"></use></svg></span><span>···</span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-gear"></use></svg></span></div>
-            <nav class="wf-nav" aria-label="切换 Codex 任务">
-              <strong>Codex <svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></strong><small>历史对话</small><div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>jogg-web-ui</div><button type="button" data-thread="avatar-review">评审两个页面方案</button><small>工作流演示</small><div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>新建项目流程</div>
-              <div class="wf-threads"><button type="button" data-thread="competitors">竞品分析</button><button type="button" data-thread="funnel">数据分析</button><button type="button" data-thread="ui-design">UI 设计方案</button><button type="button" data-thread="development">VOE 开发</button></div>
+            <div class="wf-rail" aria-hidden="true">
+              <span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-home"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-tasks"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-activity"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-more"></use></svg></span><span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-gear"></use></svg></span>
+            </div>
+            <nav class="wf-nav" id="wf-navigation" aria-label="对话列表">
+              <div class="wf-nav-header"><strong>Codex</strong><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg><button type="button" id="wf-write" aria-label="撰写消息" title="撰写消息"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-compose"></use></svg></button></div>
+              <div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>jogg-web-ui</div>
+              <button type="button" data-thread="avatar-review" aria-controls="wf-avatar-review">评审两个页面方案</button>
+              <button type="button" data-thread="jogg-development" aria-controls="wf-jogg-development" data-title="整理造人流程与创建人 PRD">jogg开发</button>
+              <button type="button" data-thread="product-design-skill" aria-controls="wf-product-design-skill" title="数据分析+竞品分析+交互输出+PRD撰写 skill">数据分析+竞品分析+交互输出+PRD撰写 skill</button>
+              <div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>蝉镜-web-ui</div>
+              <button type="button" data-thread="chanjing-first-video" aria-controls="wf-chanjing-first-video">产品经理 · 首次成片</button>
+              <button type="button" data-thread="chanjing-remix" aria-controls="wf-chanjing-remix">交互设计师 · 做同款</button>
+              <div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>新建项目流程</div>
+              <button type="button" data-thread="competitors" aria-controls="wf-competitors">竞品分析</button>
+              <button type="button" data-thread="funnel" aria-controls="wf-funnel">数据分析</button>
+              <button type="button" data-thread="ui-design" aria-controls="wf-ui-design">UI 设计方案</button>
+              <button type="button" data-thread="development" aria-controls="wf-development">VOE 开发</button>
             </nav>
             <section class="wf-browser" aria-label="选中对话的历史记录">
               <div class="wf-paper" tabindex="0" aria-label="滚动阅读对话">
-                <div class="wf-messages" aria-live="polite"><p id="wf-title"></p><div id="wf-thinking" role="status" hidden>正在思考<span aria-hidden="true"><i></i><i></i><i></i></span></div><div id="wf-reply"><strong>Codex</strong><p id="wf-caption"></p></div></div>
-                <div class="wf-panel wf-history" hidden>
-
-
-                  <p data-part="1">卡片菜单里的「Edit look」没有独立点击埋点，只做页面跳转。现有数据无法给出这个入口的点击量。</p>
-                  <table data-part="2"><caption>Avatar 页行为 · 2026/10/19–11/17</caption><thead><tr><th>行为</th><th>次数</th><th>去重用户数</th></tr></thead><tbody><tr data-part="3"><th>页面访问</th><td>14,217</td><td>2,243</td></tr><tr data-part="4"><th>新增造型</th><td>430</td><td>149</td></tr><tr data-part="5"><th>选择已有 Look 做视频</th><td>3,557</td><td>355</td></tr><tr data-part="6"><th>管理音色</th><td>152</td><td>68</td></tr></tbody></table>
-                  <p data-part="7">149 位访客新增过造型，占页面访客的 6.6%。要判断是否把「编辑已有 Look」放到卡片上，需要补采入口曝光、点击和生成成功事件。</p>
-                  <details data-part="7"><summary>展开上一轮方案评审</summary><p class="wf-bubble">看下这两个页面方案</p><p>Avatar 页负责找人和复用，创建页负责造人并引导出片。两份方案需要先统一一条主线，从上传照片或选定图片开始，到生成数字人，再到做视频。</p></details>
-                </div>
-                <div class="wf-panel">
-                  <small data-part="1">研究笔记 / 模拟竞品</small><h3 data-part="1">进入工作区之前，<br>需要做几个决定？</h3>
-                  <table data-part="2"><thead><tr><th>创建路径</th><th>创建前必填</th><th>其余设置</th></tr></thead><tbody>
-                    <tr data-part="3"><th>A · 完整配置</th><td>名称、模板、权限</td><td>创建前</td></tr>
-                    <tr data-part="4"><th>B · 模板优先</th><td>模板、名称</td><td>进入后</td></tr>
-                    <tr data-part="5"><th>C · 快速开始</th><td>仅名称</td><td>进入后</td></tr>
-                  </tbody></table><p data-part="6" class="wf-note">待验证的假设：先进入工作区，再选择模板和权限，可能让更多人完成创建。</p>
-                </div>
-                <div class="wf-panel" hidden><small data-part="1">转化漏斗 / 模拟数据</small><h3 data-part="1">640 人开始配置，<br>只有 320 人提交。</h3>
-                  <div class="wf-chart"><div data-part="2" style="--w:100%">点击新建 <strong>800</strong></div><div data-part="3" style="--w:80%">开始配置 <strong>640</strong></div><div data-part="4" style="--w:40%">提交配置 <strong>320</strong></div><div data-part="5" style="--w:38%">创建成功 <strong>304</strong></div></div>
-                  <p data-part="6" class="wf-note">按用户去重。开始配置到提交流失 50%，优先验证简化配置能否改善这一环节。</p>
-                </div>
-                <div class="wf-panel" hidden><small data-part="1">UI 设计稿 / 创建页</small><h3 data-part="1">先命名，再配置。</h3>
-                  <div data-part="2" class="wf-mock"><strong>新建项目</strong><label>项目名称</label><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
-                  <p data-part="6" class="wf-note">采用竞品 C 的单字段入口，针对漏斗中流失最高的配置环节，将模板与权限移至项目设置。</p>
-                </div>
-                <div class="wf-panel" hidden><small data-part="1">VOE / 本地运行预览</small><h3 data-part="1">试着创建一个项目。</h3>
-                  <form data-part="2" class="wf-mock" id="wf-create"><strong>新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
-                  <form data-part="2" class="wf-mock" id="wf-settings" hidden><strong id="wf-project"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
-                  <p role="status" id="wf-status"></p><details data-part="3"><summary>查看创建逻辑</summary><pre id="wf-source"></pre></details>
-                </div>
+                <article class="wf-panel wf-history" id="wf-avatar-review" aria-label="评审两个页面方案（模拟对话）" hidden>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>我在串 Avatar 页和创建页的原型。第一次上传照片的人，和已经有角色、要做下一条视频的人，分别从哪里开始？这两个页面应该在哪里接上？</p></div>
+                  <div class="wf-answer">
+                    <p>Avatar 页负责找人和复用，创建页负责造人并引导出片。第一次来的创作者可以从照片或人物描述开始，等角色就绪再做视频。已经有可用造型的人，从 Avatar 页选中它就能开始。</p>
+                    <p>这次评审，你们想先解决首次创建，还是已有角色的复用？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理" data-reading-start><p>先看复用。Edit look 值得放到卡面上吗？请分开列出编辑、新增造型、用已有 Look 做视频的次数和去重人数。</p></div>
+                  <div class="wf-answer">
+                    <p>卡片菜单里的「Edit look」没有独立点击埋点，只做页面跳转。现有数据无法给出这个入口的点击量。</p>
+                    <table><caption>Avatar 页行为 · 2026/10/19–11/17</caption><thead><tr><th>行为</th><th>次数</th><th>去重用户数</th></tr></thead><tbody><tr><th>页面访问</th><td>14,217</td><td>2,243</td></tr><tr><th>新增造型</th><td>430</td><td>149</td></tr><tr><th>选择已有 Look 做视频</th><td>3,557</td><td>355</td></tr><tr><th>管理音色</th><td>152</td><td>68</td></tr></tbody></table>
+                    <p>149 人点过新增造型，占页面访客的 6.6%。同一时期有 355 人选过已有 Look 做视频。要知道其中多少人做成了视频，还要关联视频生成记录。</p>
+                    <p>如果卡片只突出一个动作，你希望创作者点下去就能做什么？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理"><p>我希望做系列课程的人能直接沿用上一节的讲师。假设他上次穿蓝西装，这次可能照旧，也可能想换米色外套。两条路各做到哪一步，这轮需求才算交付？</p></div>
+                  <div class="wf-answer">
+                    <p>卡片的主操作留给「用这套造型做视频」。换装单独验收。创作者要能在新草稿里看到穿米色外套的同一位讲师，回到角色页也还能找到蓝西装。</p>
+                    <ul>
+                      <li><strong>沿用上一节。</strong>从可用的蓝西装卡片进入视频草稿，预览已经选好这位讲师和这套衣服。创作者接下来可以写本节讲稿。</li>
+                      <li><strong>给下一节换装。</strong>以蓝西装为参考，AI 生成米色外套的候选。创作者核对脸和衣服，选定一版并保存，再用它创建视频。原造型仍可用于下一节课。</li>
+                      <li><strong>本期边界。</strong>评审稿里，角色详情的 Create outfit 会进入 Look Studio，为角色新增外观。现有 Edit look 跳转只传角色 ID。原型要明确带上哪套 Look，开发要确认能按它生成并另存一个版本。</li>
+                    </ul>
+                    <p>走查时，我们可以让两种任务用同一张讲师卡。你会怎样出题，让创作者自己决定第一下点哪里？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>我会给他上一节的讲师图，只说「用上次的讲师录一节新课，这次穿米色外套」，题目里不提 Edit look。HeyGen 和 Synthesia 在哪一步让人确认改的是谁？我该观察哪次点击？</p></div>
+                  <div class="wf-answer">
+                    <p>我会记两次选择。第一次看他从哪里开始换装，第二次看他把哪套造型放进视频。这样能分清他是找不到入口，还是进去了却选错了版本。</p>
+                    <p>HeyGen 的官方教程先让人选角色，再选一套已有 Look，点 Edit Look 后描述新衣服并比较候选。这个做法值得借到 Jogg 的工作台入口，让创作者一进来就能核对作为参考的原图。 <a href="https://www.heygen.com/academy/avatars/how-to-generate-looks" target="_blank" rel="noopener noreferrer">HeyGen 官方教程</a></p>
+                    <p>Synthesia 允许创作者在视频编辑器里选中支持定制的角色，描述新服装，从候选中选一套，再点 Use in video。Jogg 可以借鉴最后一步，让创作者在草稿里核对实际出镜的是哪套衣服。 <a href="https://help.synthesia.io/en/articles/15862482-how-do-i-customize-an-avatar" target="_blank" rel="noopener noreferrer">Synthesia 官方文档</a></p>
+                    <p>拟邀请近期做过系列视频的创作者，用同样的讲师图完成「沿用」和「换装」两题，交错安排先后。记录首击、求助位置和草稿里最后选中的版本。结束时再请他找回蓝西装，听他解释保存后发生了什么。</p>
+                    <p>如果走查里有人进了工作台却没有保存，哪种解释会改变你的排期？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理"><p>如果他已经找到编辑，只是担心保存会覆盖蓝西装，我会先改保存方式。怎么分开验证这两个原因？看到什么结果，我们就可以放弃把按钮搬到卡面上？</p></div>
+                  <div class="wf-answer">
+                    <p>先做两轮小测试，每轮只改一件事。如果换装的人已经能找到入口，却说不准蓝西装会不会被覆盖，我会优先把「保存为新造型」做清楚。</p>
+                    <ol>
+                      <li><strong>先测位置。</strong>用相同的文案、讲师图和候选，分别让人从现有菜单和卡面开始。记录首次找对入口所需时间，以及原本想直接做视频的人有多少误入编辑。</li>
+                      <li><strong>再测保存。</strong>固定入口和另存行为，只把按钮从「保存」改为「保存为新造型」。点击前请参与者说出自己预期哪套会保留，保存后请他找出新旧两套。前后的回答能区分文案误解与保存后找不到。</li>
+                      <li><strong>据此改排期。</strong>如果入口前移只增加误点，就保留菜单。如果人能找到编辑、也理解另存，却仍然用回蓝西装，就让他指出弃用候选的原因，再查人脸一致性或衣服是否符合要求。</li>
+                    </ol>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>我还想试一个折中位置。点讲师名字进详情，选中某套 Look 才露出编辑。和现有菜单、卡面常驻按钮相比，哪一版值得先画？另一条直接做视频的路也要走得通。</p></div>
+                  <div class="wf-answer">
+                    <p>我会先画角色详情版，拿现有菜单做对照。详情能同时交代「正在改哪套」和「新造型归谁」，列表上的造型卡仍然可以直接做视频。要验证的代价是多走一次详情。</p>
+                    <ul>
+                      <li><strong>保留菜单。</strong>沿用蓝西装时直接点卡。换装时打开卡片菜单，再点 Edit look。列表最简洁，第一次来的创作者需要自己发现菜单里有换装。</li>
+                      <li><strong>卡面常驻。</strong>把 Edit look 放到可编辑卡片的次按钮，卡片主体继续做视频。换装少开一次菜单，但手机上两个相邻热区可能让直接做视频的人误进编辑。</li>
+                      <li><strong>角色详情。</strong>点讲师名字进详情，在造型列表选蓝西装，旁边出现 Edit look。要从头加一套时用 Create outfit。蓝西装可以一直显示在预览里，代价是用户得先发现讲师名字能打开详情。</li>
+                    </ul>
+                    <p>三版共用同一组候选、保存和视频预览。若详情版让换装的人反复回列表找入口，而卡面版又能让沿用任务顺利完成，就优先试卡面版。</p>
+                    <p>到了 Look Studio，哪种误操作最需要让用户能退回来？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>他可能只是点开第二张候选看看，结果还没选定。请陪我走一遍低保真，尤其是预览后取消、等生成时离开，以及明明出图了却保存失败。分别回到哪里？</p></div>
+                  <div class="wf-answer">
+                    <p>低保真里要把「看候选」「存到角色名下」「带入视频」画成三个动作。切换候选只更新预览。保存失败时，创作者应当能对着刚选好的那张图重试保存。</p>
+                    <ol>
+                      <li>在详情选蓝西装，点 Edit look。工作台带入讲师、基准 Look 和原图。输入「米色外套」并提交，等候区显示这一次生成的状态。</li>
+                      <li>等候时离开，如果服务能找回原任务，返回该角色即可继续看进度。恢复能力要和开发确认。如果暂时无法找回，就在离开前说明会丢哪部分，让人选择继续等待或退出。</li>
+                      <li>点击第二张候选只切换大预览。此时取消，回详情仍选中蓝西装。点「保存为新造型」并收到成功回执后，详情才选中新外套。若写入失败，留在当前候选，提供「重试保存」。</li>
+                      <li>若生成本身失败，保留原图和换装描述，允许重新生成，重试费用按服务规则提示。已保存时点「用此造型做视频」，到草稿预览核对讲师和米色外套是否都带对。</li>
+                    </ol>
+                    <p>等候选出来，你想让创作者第一眼确认什么？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>先认脸，再看衣服。预览要能看出是同一个人，也要看得见外套。桌面和手机怎么排原图、候选和按钮，才能让人分清「刚生成」和「已经存好」？</p></div>
+                  <div class="wf-answer">
+                    <p>我会让原图和候选用相同的半身裁切，脸和衣领都能对上。候选刚生成时，主按钮写「保存为新造型」。保存成功后，同一位置才换成「用此造型做视频」。</p>
+                    <p><strong>桌面。</strong>左侧放蓝西装原图，右侧放当前候选，下方用缩略图换版本。原图标「原造型」，候选选中后有勾选和文字，换候选时两张图的裁切位置保持一致。</p>
+                    <p><strong>窄屏。</strong>让当前候选占满预览宽度，用「查看原造型」在同一位置切换对照。候选列表放在预览下方，主按钮放在它后面，避免操作区挡住人物。</p>
+                    <p><strong>状态文案。</strong>等候时显示「正在生成米色外套」。出图后显示「待保存」，保存回执到达后显示「已保存到该讲师」。失败就把「重试保存」放回原按钮位置，用户可以就地继续。</p>
+                    <p>如果改版后编辑点击变多，你还需要看到什么，才愿意扩大上线范围？</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理"><p>我要看到更多人用新造型做成了视频，也要知道直接用蓝西装做视频的人有没有受影响。上线前怎么验，试点看谁、跟多久？什么结果值得放量，什么结果要撤回？</p></div>
+                  <div class="wf-answer">
+                    <p>下一步先给现有菜单补齐埋点，跑通一次「从指定 Look 换装，保存新版本，用它做成视频」，再小范围比较菜单版和详情版。放量看新造型的实际成片，同时看沿用旧造型的用户还能否顺利成片。</p>
+                    <ol>
+                      <li><strong>联调验收。</strong>开发和测试用同一位讲师走通两条路径，串起角色、原 Look、新版本和成功视频。分开记录可编辑卡片曝光、编辑入口曝光与点击、生成受理与结果、保存成功、草稿带入和成片成功。核实刷新能否找回原任务，再验对应的离开提示。重复回调只记一次，重试保存只写入一份。</li>
+                      <li><strong>统一分母。</strong>试点按创作者固定分组，以首次看到可编辑 Look 卡片的用户为分母，建议观察满 7 天。分子是期间从该路径保存新造型、并用新造型成功生成视频的去重人数。同一人做成多条只计一人。同期用已有造型直接成片的人数占比单列，两项可以重叠。</li>
+                      <li><strong>决定去留。</strong>有了基线，产品和数据先约定值得推广的最小提升、直接成片可接受的降幅和所需样本量。样本达标，两项指标的置信区间均满足约定，再扩大试点。样本不足就继续观察。一旦把错误的人或 Look 带进视频，就先撤回并修复映射。</li>
+                    </ol>
+                  </div>
+                </article>
+                <article class="wf-panel wf-history wf-transcript" id="wf-jogg-development" data-model="6.2 Sol" aria-label="整理造人流程与创建人 PRD" hidden>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 造人流程与 Avatars 3.0</button><br>
+                    这个是造人流程的UI，<br>
+                    这个<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 创建数字人</button>是创建人的UI</p>
+                    <p>根据这两个整理一下prd</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已根据两份 Figma 设计稿整理成 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>JoggAI Avatars 3.0 PRD 评审稿</button>。</p>
+                    <p>文档覆盖 Avatars 入口与资产管理、AI 数字人创建向导，以及在 Look Studio 为已有数字人追加外观。主流程图串起了从创建入口到生成、查看资产和创建视频的路径。</p>
+                    <p>创建向导暂按画板顺序整理为<strong>人物形象 → 场景 → 动作 → 音色 → 生成</strong>。稿中存在多版动作与音色方案，照片上传后的去向、退出后的进度保留、生成结果如何入库，以及模型和计费规则，均已列为评审待确认项。</p>
+                    <p>本次仅新增 Markdown 文档，未运行项目检查。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p>prd文档怎么少了交互，每个页面步骤</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已在原 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button> 补上逐页交互。</p>
+                    <ul>
+                      <li><strong>入口、列表与详情</strong>：打开创建弹窗、选择创建方式、切换分类和视图、筛选公共数字人、进入详情及发起视频创建。</li>
+                      <li><strong>创建向导</strong>：逐页写明人物形象、场景、动作、音色的操作步骤，以及 Next、Back、跳过、退出弹窗和提交后的状态。</li>
+                      <li><strong>Look Studio</strong>：从配置外观、选择模板和设置动作，到查看生成结果、切换版本、保存外观和打开历史。</li>
+                    </ul>
+                    <p>设计稿尚未明确的按钮去向、字段校验、返回后保留哪些输入，以及部分生成成功时能否先使用，已在对应步骤标为建议或待确认。未运行项目检查。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>高级编辑器方案</button><br>
+                    参考这个</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" class="wf-flow-attachment" aria-haspopup="dialog" data-access-required><img src="assets/practice/avatars-3-creation-flow.png" width="132" height="132" loading="lazy" alt="数字人创建主流程原图"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>这个要留着</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已按钉钉参考稿的结构更新 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button>，并把你指定的<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>创建流程原图</button>原样放在「需求描述」开头。</p>
+                    <p>图下按页面编号展开入口、形象、场景、动作、音色和 Look Studio 的操作步骤，并附对应 Figma 画板。生成后的进度与资产承接另附流程图，尚未定稿的行为已标为建议或待确认。未运行项目检查。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>封面生成 PRD</button>需求明细参考这个文档去写</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已按钉钉参考文档改写 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD 的「需求明细」</button>。</p>
+                    <p>每个页面采用「功能模块｜逻辑与交互规则定义｜原型示意」三列表格。逐项写明用户操作、界面反馈、下一步去向及适用限制，并链接到对应的 Figma 画板。设计稿尚未明确的规则已标为建议或待确认。</p>
+                    <p>你指定的创建流程原图仍放在需求明细开头。未运行项目检查。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button><br>
+                    根据figma链接改下文档内容</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已按两份 Figma 画板更新钉钉原文档。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button></p>
+                    <p>需求明细按页面写清了创建入口、人物形象、场景、动作、音色、生成状态，以及个人库、公共库和 Look Studio 的操作。每个模块附对应 Figma 画板。你指定的流程原图已放入「业务链路图」章节，正文和图片均已回读确认。</p>
+                    <p>照片上传后的去向、退出弹窗各按钮的行为、动作与音色变体仍标为待确认。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <p>原型示意使用截图</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>已将《Jogg Avatar 改版》中 34 处「原型示意」替换为对应的 Figma 截图。同一模块的多个状态按原顺序排列，已回读确认。你指定的创建流程原图可在「业务链路图」中查看。</p>
+                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>打开钉钉文档</button></p>
+                  </div>
+                </article>
+                <article class="wf-panel wf-history wf-transcript" id="wf-product-design-skill" data-model="6.1 Sol" aria-label="数据分析+竞品分析+交互输出+PRD撰写 skill" hidden>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>Jogg_Avatar改版_最终版PRD.md</p>
+                  <p>Jogg_Avatar改版方案_最终版.md</p>
+                  <p>看下这两个文档的写法，分析一下写法然后提取成skill加入「产品设计七步推导」。我记得还有一个双钻模型的skill一起融合</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 业务链路图写法参考"><img src="assets/practice/product-design-skill/business-flow-reference.png" width="1660" height="1278" loading="lazy" alt="业务链路图写法参考"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>还有写进钉钉的方法，其中有一个要写入业务链路图的，一起合并成skill</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>你记得“双钻模型”skill 的名称或路径吗？目前在已安装的 skill 和插件中未找到同名内容；若没有线索，我会把双钻的 Discover / Define / Develop / Deliver 四阶段融进现有七步。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p><a href="https://pmframe.works/" target="_blank" rel="noopener noreferrer">https://pmframe.works/</a>可以到这里下载有用的，并且做成一个分析什么时候该用什么skill</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复" data-reading-start>
+                  <p>已合并到 <a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-1" aria-haspopup="dialog" data-skill-file="skill-11-12-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>产品设计七步推导</a>，版本 <code>2026.11.12.1</code>。</p>
+                  <p>包含：</p>
+                  <ul>
+                  <li><strong>写法提炼</strong>：结论先行 → 数据与原因假设 → 决策取舍 → 模块交互 → 指标与上线。详见 <a class="wf-document-link" href="workflow-skill-files.html#writing-study" aria-haspopup="dialog" data-skill-file="writing-study"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>原稿分析</a>。</li>
+                  <li><strong>方法选择器</strong>：从你给的网站下载了 16 份方法参考，按问题、证据和交付类型选择。详见 <a class="wf-document-link" href="workflow-skill-files.html#method-routing" aria-haspopup="dialog" data-skill-file="method-routing"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>什么时候用什么方法／skill</a>。</li>
+                  <li><strong>钉钉交付</strong>：融合原生多级编号、可编辑业务链路图、正文与白板写入及内容保全。</li>
+                  </ul>
+                  <p>旧 <code>prd-interaction-spec</code> 保留兼容入口，旧版已备份。本轮未运行测试或校验脚本。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>做完之后再看看<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>《Jogg Avatar 改版》</button>这个文档要怎么写，整理出最后的版本</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已将<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>《00 Jogg Avatar 改版》最终版</button>写回钉钉，回读确认成功，原文已保存恢复版本。</p>
+                  <p>这次重整了结论、依据、功能取舍、业务链路、分期和衡量，补上配套文档与流程图链接，并明确数据口径、排期映射和上线依赖。</p>
+                  <p>融合后的<a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-1" aria-haspopup="dialog" data-skill-file="skill-11-12-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</a>也已安装，包含参考稿写法、双钻、方法选择和钉钉交付规则。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>刚给你的skill汇总链接可能会消失，能不能提取出有用的自己保存，或者把这个链接的skill自己下载下来，然后自己存储</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已下载保存，并接入「产品设计七步推导」。</p>
+                  <ul>
+                  <li><a class="wf-document-link" href="workflow-skill-files.html#method-catalog" aria-haspopup="dialog" data-skill-file="method-catalog"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>完整本地目录</a>：100 份方法卡，保留原文、来源和快照。</li>
+                  <li><a class="wf-document-link" href="workflow-skill-files.html#offline-routing" aria-haspopup="dialog" data-skill-file="offline-routing"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>方法与 skill 选择器</a>：16 个常用方法已适配，其余按需选择。</li>
+                  <li><a href="assets/practice/product-design-skill/product-design-seven-step-offline-20261112.zip" download="product-design-seven-step-offline-20261112.zip">完整 ZIP 备份</a>：包含整个 skill，可迁移、恢复。</li>
+                  </ul>
+                  <p>以后优先读取本地资料，原站消失也不影响这些方法的使用。旧版已备份。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 需要保留的钉钉文档"><img src="assets/practice/product-design-skill/documents-to-keep.png" width="614" height="832" loading="lazy" alt="需要保留的钉钉文档"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>现在的钉钉文档有点多，而且复杂，这三个保留，其他的并一起，而且把一下这两个文档加入进来一个是prd（放00jogg改版）看的，一个是分析出来的改版方案（放竞品研究下方）
+                      Jogg_Avatar改版_最终版PRD.md</p>
+                      <p>Jogg_Avatar改版方案_最终版.md</p>
+                    </div>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>需要列出一个改版框架图给我，然后每个页面的改版方案写清布局，然后列出更改点，不改的一句话概括写其余功能照旧，方案文档也是要这么写</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已更新钉钉「00 Jogg Avatar 改版」PRD 和「03 改版方案」。两份都按 <strong>框架图 → 逐页布局 → 更改点</strong> 编写，未改部分统一写「其余功能照旧」。</p>
+                  <pre><code class="language-mermaid">flowchart TB
+                      A[创建弹窗] --&gt; B[Create with AI]
+                      A --&gt; C[Create from video]
+                      B --&gt; P[Photo：原图直制]
+                      B --&gt; T[Text：生图、选图后制作]
+                      B --&gt; U[Builder：可视化参数直接制作]
+                      I[AI Generate 成功图片] --&gt; P
+                      C --&gt; V[现有上传／录制流程]
+                      P --&gt; M[Avatar：任务恢复、人物与 Looks]
+                      T --&gt; M
+                      U --&gt; M
+                      V --&gt; M
+                      M --&gt; N[制作视频 → 首用与持续复用]
+                      M --&gt; R[回填原视频／商品任务]
+                  </code></pre>
+                  <p>P0 开放 Photo／Text，P1 接入 Builder 和 AI Generate。</p>
+                  <p>主目录现为：<strong>01 数据洞察、02 竞品研究、03 改版方案、09 参数表</strong>。旧功能页与原生流程图已归档保留。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>找一下我之前的p0、p1、p2的规划顺序，我记得是创建弹窗、photo、text、avatar页面、custom avatar、product avatar的顺序，我要找的这个表格</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>找到了，是 <strong>2026 年 10 月 26 日原稿中的「1.3 本期范围与优化排序」</strong>：<a class="wf-document-link" href="workflow-skill-files.html#scope-table" aria-haspopup="dialog" data-skill-file="scope-table"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看原表</a>。</p>
+                  <table>
+                  <thead>
+                  <tr>
+                  <th>顺序</th>
+                  <th>优先级</th>
+                  <th>功能／页面</th>
+                  </tr>
+                  </thead>
+                  <tbody><tr>
+                  <td>1</td>
+                  <td><strong>P0</strong></td>
+                  <td>创建弹窗</td>
+                  </tr>
+                  <tr>
+                  <td>2</td>
+                  <td><strong>P0</strong></td>
+                  <td>Photo 功能页</td>
+                  </tr>
+                  <tr>
+                  <td>3</td>
+                  <td><strong>P0</strong></td>
+                  <td>Text 功能页</td>
+                  </tr>
+                  <tr>
+                  <td>4</td>
+                  <td><strong>P1</strong></td>
+                  <td>Looks 流程</td>
+                  </tr>
+                  <tr>
+                  <td>5</td>
+                  <td><strong>P1，与 Looks 同批</strong></td>
+                  <td>Avatar 人物页</td>
+                  </tr>
+                  <tr>
+                  <td>6</td>
+                  <td><strong>P2</strong></td>
+                  <td>Custom Avatar 完整流程</td>
+                  </tr>
+                  <tr>
+                  <td>7</td>
+                  <td><strong>P3</strong></td>
+                  <td>Product Avatar 完整流程</td>
+                  </tr>
+                  </tbody></table>
+                  <p>你记得的顺序基本一致：<strong>原表还包含 Looks，Product 标的是 P3。</strong> 原文件里也保留了每项的「具体改什么、为什么先／后改、主要衡量目标」。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>Jogg_Avatar改版_最终版PRD.md</p>
+                  <p>Jogg_Avatar改版方案_最终版.md
+                  为什么没按照这个格式去整理</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>两份原稿已更新为「Photo / Avatar Builder 两个 Tab，Text 并入 Builder」，钉钉现稿仍是三个 Tab。这次正文以哪套内容为准？</p>
+                  <ul>
+                  <li>以两份原稿为准，格式和内容一起统一</li>
+                  <li>只改写作格式，保留钉钉现有内容</li>
+                  </ul>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>以两份原稿为准，格式和内容一起统一</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已按两份原稿的<strong>格式和内容</strong>统一，并回读核对：</p>
+                  <ul>
+                  <li><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>00 Jogg Avatar 改版 · PRD</button></li>
+                  <li><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>03 改版方案</button></li>
+                  </ul>
+                  <p>保留完整章节与 FR 规格，补齐逐页布局、更改点和“其余功能照旧”。内容统一为 <strong>Photo／Avatar Builder 两个 Tab，Text 并入 Builder</strong>；框架图和业务链路图已同步为钉钉文本图卡。</p>
+                  <p>写法规则也已更新到<a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-3" aria-haspopup="dialog" data-skill-file="skill-11-12-3"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」</a>。两份本地原稿未覆盖。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>钉钉文档里的【prd文档】需要把这个
+                  【JoggAI Avatar弹窗改版需求文档-精简评审版.md】
+                  文档里的【1.3本期范围与优化排序】加入</p>
+                  <p>然后【改版方案文档】需要把【JoggAI Avatar弹窗改版需求文档-精简评审版.md】
+                  文档里的【1.1功能取舍】加入</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已补入钉钉并核对完成：</p>
+                  <ul>
+                  <li><strong>PRD</strong>：新增「1.3 本期范围与优化排序」，包含完整 7 项排序、交付边界和配置范围说明。</li>
+                  <li><strong>改版方案</strong>：新增「1.1 功能取舍」，包含两张表及数据口径更正。</li>
+                  </ul>
+                  <p>两节均放在第一章末尾，Text 相关名称已与当前 Avatar Builder 结构统一。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 数据诊断原表"><img src="assets/practice/product-design-skill/data-diagnosis.png" width="1664" height="1481" loading="lazy" alt="数据诊断原表"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>这些怎么没了</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>刚核对钉钉现稿，红框里的两块正文还在：</p>
+                  <ul>
+                  <li><strong>PRD → 1.2 数据诊断</strong>：①入口漏斗的完整五行表格；②复用数据，Photo <strong>44.35%</strong>、Text <strong>50%</strong>。</li>
+                  <li><strong>改版方案 → 2.2 漏斗数据</strong>：也保留了对应表格和复用结论。</li>
+                  </ul>
+                  <p>①②目前是加粗正文，目录里不会单列。上次新增章节没有覆盖这部分。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 原稿的编号和缩进"><img src="assets/practice/product-design-skill/numbering.png" width="466" height="408" loading="lazy" alt="原稿的编号和缩进"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>这些符号要保留</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>会保留 <strong>①②③④ 圆圈序号、• 圆点列表，以及对应的加粗和缩进层级</strong>。已核对 PRD，这些格式目前都在；后续整理两份文档时也会保留。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 脑图样式参考"><img src="assets/practice/product-design-skill/mindmap-reference.png" width="448" height="750" loading="lazy" alt="脑图样式参考"></button>
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 调整前的信息架构图"><img src="assets/practice/product-design-skill/mindmap-before.png" width="1614" height="1476" loading="lazy" alt="调整前的信息架构图"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>文档里的图2改成图1的形式，且还需要展开收起，参考xmind</p>
+                    </div>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>继续</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>请在右侧浏览器扫码登录钉钉，完成后回复“已登录”。原生脑图已生成；原图尚未替换，登录后我会继续嵌入并检查展开、收起。</p>
+                  <ul>
+                  <li>已登录，继续</li>
+                  </ul>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>已登录，继续</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>继续</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>继续</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>信息架构需要根据钉钉文档里（03 改版方案的第一、结论先行）修改一下</p>
+                  <h2></h2>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                    <div class="wf-files">
+                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 信息架构脑图的位置"><img src="assets/practice/product-design-skill/single-mindmap.png" width="1464" height="1516" loading="lazy" alt="信息架构脑图的位置"></button>
+                    </div>
+                    <div class="wf-user-text">
+                      <p>一个就行</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已只保留一张脑图，位于「03 改版方案 → 4.1 信息架构」，内容已按「一、结论先行」更新。</p>
+                  <p>①～⑦符号保留；点击节点右侧数字展开、箭头收起，已实际检查。</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 最终信息架构脑图"><img src="assets/practice/product-design-skill/final-dingtalk-mindmap.jpg" width="1280" height="720" loading="lazy" alt="最终信息架构脑图"></button></p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>信息架构出完后，需要根据钉钉文档里（03 改版方案的第一、结论先行）出完整的业务链路流程图</p>
+                  <p>并且根据这块内容更新一下其他文档内容，比如此文档里的「五、功能规格」，</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已按「03 改版方案 → 一、结论先行」同步完成正文：</p>
+                  <ul>
+                  <li><strong>03「五、功能规格」</strong>：逐页写清布局、更改点、交互及异常，其余统一“其余功能照旧”。</li>
+                  <li><strong>00 PRD、02 竞品研究采用原则</strong>：同步更新命名、规则、分期和指标。</li>
+                  <li>保留唯一可折叠信息架构脑图，以上更新均已回读确认。</li>
+                  </ul>
+                  <p>钉钉实际效果：</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 功能规格实际截图"><img src="assets/practice/product-design-skill/dingtalk-updated-spec-proof.jpg" width="601" height="847" loading="lazy" alt="功能规格实际截图"></button></p>
+                  <p>完整业务链路图已覆盖创建、生成、提醒、资产管理、视频复用及失败恢复，尚待替换线上旧图：</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 完整业务链路预览"><img src="assets/practice/product-design-skill/avatar-business-flow-preview-v2.png" width="5184" height="5704" loading="lazy" alt="完整业务链路预览"></button></p>
+                  <p>本次新增184个图元，无阻断项；写入成功后移除旧流程图。预览为 <strong>approximate</strong>：113处字体／换行、53处圆角可能有差异；内嵌白板在预览至写入间可能变化。<a class="wf-document-link" href="workflow-skill-files.html#flow-preview" aria-haspopup="dialog" data-skill-file="flow-preview"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看矢量图及全部提示</a>。</p>
+                  <p><strong>确认按这版写入03的6.1并替换旧图吗？</strong></p>
+                  <p>此确认来自<a class="wf-document-link" href="workflow-skill-files.html#whiteboard-quote" aria-haspopup="dialog" data-skill-file="whiteboard-quote"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</a>的明确要求：“展示差异和风险后停止，等待用户明确确认当前差异。”</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>这个表格太多，显得乱，可以按功能拆多张吗</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已拆成 <strong>7 张独立功能图预览</strong>：</p>
+                  <ol>
+                  <li>创建入口与分流</li>
+                  <li>Photo</li>
+                  <li>Avatar Builder</li>
+                  <li>Custom avatar</li>
+                  <li>Avatar 人物库与视频复用</li>
+                  <li>外观与商品二次创作</li>
+                  <li>生成、通知与失败恢复</li>
+                  </ol>
+                  <p>每张只展开本功能，跨功能用图号衔接。<a class="wf-document-link" href="workflow-skill-files.html#split-flows" aria-haspopup="dialog" data-skill-file="split-flows"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看全部分图及差异</a>。</p>
+                  <p>Photo 分图示例：</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · Photo 分图预览"><img src="assets/practice/product-design-skill/02-photo-v2.png" width="1318" height="1403" loading="lazy" alt="Photo 分图预览"></button></p>
+                  <p>钉钉章节和独立白板位置已准备，图元尚未写入：</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 钉钉分图位置"><img src="assets/practice/product-design-skill/dingtalk-split-targets-proof.png" width="1183" height="958" loading="lazy" alt="钉钉分图位置"></button></p>
+                  <p>本版新增183个图元，无阻断项。预览存在字体、换行和圆角近似，完整提示已附在预览文件中。</p>
+                  <p><strong>确认按这7张写入，并清理旧图及重复索引表吗？</strong></p>
+                  <p><a class="wf-document-link" href="workflow-skill-files.html#whiteboard-quote" aria-haspopup="dialog" data-skill-file="whiteboard-quote"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</a>明确要求：“展示差异和风险后停止，等待用户明确确认当前差异”，因此新版替换仍需这次确认。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>写入</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已写入钉钉「03 改版方案」：</p>
+                  <ul>
+                  <li>业务链路拆为 <strong>7 张可编辑流程图</strong>，已回读确认。</li>
+                  <li>旧图和重复索引表已清理，PRD 引用已同步。</li>
+                  <li>原信息架构脑图已保留。</li>
+                  </ul>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 钉钉写入结果"><img src="assets/practice/product-design-skill/dingtalk-final-split-flow.png" width="1183" height="958" loading="lazy" alt="钉钉写入结果"></button></p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>比如创建弹窗的可以放进</p>
+                  <h2>五、功能规格</h2>
+                  <h3>FR1 创建弹窗（P0）</h3>
+                  <p>这下面吗，根据fr1放具体位置</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已调整，FR1 下现在的顺序是：</p>
+                  <p><strong>页面布局 → 更改点与交互规格 → 创建流程图 → 其余功能照旧。</strong></p>
+                  <p>其他流程图也已归入对应 FR，第六章改为位置索引，PRD 引用已同步。</p>
+                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · FR1 中的流程图位置"><img src="assets/practice/product-design-skill/dingtalk-fr1-inline-flow.png" width="1183" height="958" loading="lazy" alt="FR1 中的流程图位置"></button></p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="用户消息">
+                  <p>总结一下然后更新skill</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                  <p>已更新 <a class="wf-document-link" href="workflow-skill-files.html#skill-11-13-1" aria-haspopup="dialog" data-skill-file="skill-11-13-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</a>，版本 <code>2026.11.13.1</code>。</p>
+                  <p>本轮总结并固化了：</p>
+                  <ul>
+                  <li><strong>内容统一</strong>：以你选定的原稿和「结论先行」同步正文、图、功能取舍及 P0／P1／P2。</li>
+                  <li><strong>每个 FR 的顺序</strong>：页面布局 → 更改点与交互规格 → 对应流程图 → 必要补充 → <strong>其余功能照旧。</strong></li>
+                  <li><strong>图表组织</strong>：按功能拆短表、拆流程图；信息架构保留一份可折叠脑图，共享流程单处维护，其他位置引用。</li>
+                  <li><strong>钉钉保全</strong>：保留符号、编号和原生格式；移动图卡保留原图及编辑能力，同步位置索引。</li>
+                  </ul>
+                  <p>双钻、方法选择器和离线方法库继续保留。已备份旧版，未运行校验脚本。</p>
+                  </div>
+                </article>
+                <article class="wf-panel wf-transcript" id="wf-chanjing-first-video" aria-label="产品经理 · 首次成片" data-model="6.2 Astra" hidden>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理">
+                    <div class="wf-files">
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 项目背景与业务数据"><img src="assets/practice/chanjing-web-ai/brief.webp" width="1030" height="442" loading="lazy" alt="项目背景与业务数据"></button>
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 改版前的跟创路径"><img src="assets/practice/chanjing-web-ai/old-flow.webp" width="1460" height="192" loading="lazy" alt="改版前的跟创路径"></button>
+                    </div>
+                    <div class="wf-user-text">
+                    <p>我在定蝉镜 Web「AI 创作」这期的目标。想先看一种商家：手里只有一张商品图，不会写脚本，想做出第一条数字人带货视频。业务简报里，Web 占双端社区消耗的 97%，而 Web 跟创里视频占 94%。这两个数值得我们把谁、哪种任务放在首期？</p>
+                    <p>我还看到「进入 UV 26%」「创作用户 13%」「浏览到创作 28%」。有人据此提议把「做同款」挪到首页。你会怎么判断？先帮我说清哪些结论现在能下，哪一个缺失的分母或行为事件最可能改变这个决定。先在对话里讨论。</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>首期我会先验证这件事：只有一张商品图、不会写脚本的中小商家，能在 Web 上借用样片的镜头和口播结构，做出第一条介绍自家商品的数字人带货视频。</strong></p>
+                    <p>97% 的分母是双端社区消耗，支持优先做 Web。94% 的分母是 Web 跟创，支持在跟创里优先做视频。选择这类商家，依据是简报里提到的写脚本、设计镜头的困难。他们占多少用户、是否愿意从样片开始，仍待验证。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/brief.webp">项目背景与业务数据</a></p>
+                    <p><strong>「做同款」上首页，我会先保留为假设。</strong> 26% 的「进入 UV」和 13% 的「创作用户」各占哪批人，简报没有交代。28% 也没说明「浏览」从刷到卡片还是进入详情算起，「创作」到点击、提交还是成片为止。旧路径里，商家先要找到合适的样片、进详情，点击后带入的又是原始提示词。挑不到样片和点完不会改口播，都可能表现为浏览后没有成片，改法却不同。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/old-flow.webp">改版前的跟创路径</a></p>
+                    <p>如果只补一个事件，我选<strong>样片详情里的「做同款」按钮实际进入视野</strong>。以同一时期到达首页、有首作任务的目标商家为分母，看其中多少人沿旧路径见过按钮，每人只计一次。</p>
+                    <ul>
+                    <li><strong>很少人见到，见到后却常能完成首片</strong>，值得把具体样片连同入口前移到首页做对照试验。两组都看每百名目标商家有多少人做出首片。</li>
+                    <li><strong>多数人已经见到</strong>，就看他们接下来怎么做。见到却少点，先查样片是否适合自己的商品。点了却少有成片，先查商家能否把样片里的商品和口播换成自己的。</li>
+                    </ul>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理">
+                    <p>那我先把「详情里看见做同款」补进漏斗。假设商家已经看见入口，下一步最难的是把样片变成自己的货。以一张保温杯商品图为例，帮我看一遍 Higgsfield、美图设计室（DesignKit）和开拍各自能把人带到哪一步。</p>
+                    <p>我想知道三件具体的事：选模板前能看到什么，选完要换哪些素材或口播，什么时候可以判断生成结果值不值得用。每款给一个蝉镜可以借的做法和一个照搬的代价，顺手附上对应的官方功能页。公开资料看不到的步骤请留成待验证。比完以后，你会让我先找商家验证哪个假设？</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>我会先验证，商家选好样片后，如果在生成前就能看见数字人拿着自家的杯子，并核对第一句口播，会不会更容易做出一条愿意用于上架的首片。</strong> 三家的公开 Web 流程里，商家能提前判断的东西各有不同。</p>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>产品</th>
+                    <th>选模板前能看到什么</th>
+                    <th>选完要换什么</th>
+                    <th>什么时候能判断值不值得用</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td><strong>Higgsfield · Marketing Studio</strong></td>
+                    <td>可以先看对镜测评、手部开箱等示例，判断想让人出镜讲，还是让镜头跟着商品走。</td>
+                    <td>上传杯图替换原商品。人物、开场和场景可以沿用，系统能生成脚本和配音。</td>
+                    <td>按官方流程，生成后能核对拿杯动作、口播和节奏。视频结果要修改，需要重新生成。<a href="https://higgsfield.ai/marketing-studio-intro" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://higgsfield.ai/marketing-studio-intro" target="_blank" rel="noopener noreferrer">higgsfield.ai</a>)</td>
+                    </tr>
+                    <tr>
+                    <td><strong>美图设计室 · 爆款复刻</strong></td>
+                    <td>可以先播放 15 秒的「产品口播种草」案例，再决定是否引用它的讲述顺序。</td>
+                    <td>上传杯图，达人可选。商品卖点可以让 AI 看图帮写，商家能改完再确认。页面建议提供多角度白底图。</td>
+                    <td><strong>生成前就能审卖点</strong>。约 15 秒的成片出来后，再核对杯盖、标识、实际说词和字幕。<a href="https://www.designkit.cn/viral-video/viral-replicate" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://www.designkit.cn/viral-video/viral-replicate" target="_blank" rel="noopener noreferrer">designkit.cn</a>)</td>
+                    </tr>
+                    <tr>
+                    <td><strong>开拍 · 爆款复刻</strong></td>
+                    <td>首页有「带货口播－烧水壶」等具体样片。点开可以打开声音，先听它怎么介绍商品。</td>
+                    <td>样片已带入参考视频，在旁边把示例商品图换成杯图即可，商品描述选填。高级设置里可以写希望修改的内容。</td>
+                    <td>选片时能判断原片的讲法；换杯后的实际台词和动作要看生成结果。这条复刻路径能否在生成前逐句改稿、试听，仍待验证。<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://www.kaipai.com/" target="_blank" rel="noopener noreferrer">kaipai.com</a>)</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p><strong>蝉镜可以各借一个做法，也各有一个照搬的代价。</strong></p>
+                    <ul>
+                    <li><strong>借 Higgsfield 的必填与可选之分。</strong> 把「替换商品」放在样片旁，人物和场景给默认值，一张图就能开工。代价是如果连口播也全部交给整片生成，说错一句卖点就可能要重做整条。(<a href="https://higgsfield.ai/creator-hub/help-center/tools/how-do-i-use-marketing-studio-to-create-video-ads" target="_blank" rel="noopener noreferrer">higgsfield.ai</a>)</li>
+                    <li><strong>借美图设计室的卖点确认。</strong> 让商家改一句拟好的话，比请他从空白处写脚本更贴近这个任务。代价是识图拟稿仍要商家核实，尤其像「保温 12 小时」这样的参数，单凭杯子照片无法确认。(<a href="https://www.designkit.cn/help/165" target="_blank" rel="noopener noreferrer">designkit.cn</a>)</li>
+                    <li><strong>借开拍的有声样片旁直接换货。</strong> 商家听完就能动手。代价是如果只留一个「描述想修改的内容」文本框，他还得自己指出烧水壶的哪些话不能沿用，比如把「把水烧开」换成自家杯子确有的卖点。(<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">kaipai.com</a>)</li>
+                    </ul>
+                    <p>验证时，让首次做带货视频的商家从<strong>同一条已选样片</strong>开始。两版都能换图、改稿，只给其中一版加上「拿杯画面＋第一句口播」的生成前预览。看商家能否无提示发现并改正不符之处，最后是否把成片放进商品页的发布草稿。如果更多人点了生成，愿意采用首片的人却没增加，就追问他们在哪一秒决定放弃。若集中在举杯时杯盖变形，优先要解决的就是动态画面里的商品还原。这次走查止于提交生成前，三家对同一张杯图的实际还原度仍待实测。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理">
+                    <p>你提到要看商家会在哪一秒放弃成片。我还想往前追，判断他们到底是挑不到样片、换不好自己的货，还是怕做错了要再花一次钱。运营原话还没整理好，我先用八条模拟记录试一下归类。</p>
+                    <ul>
+                    <li>A 店，工单 17「我要拍杯盖特写，刷封面看不出哪条有。」</li>
+                    <li>A 店，同一工单的群回访「就是上次说的，从封面看不出有没有拍杯盖。」</li>
+                    <li>B 店「我只有一张正面照，挑完样片才知道还得补一段视频。」</li>
+                    <li>C 店「换成我的杯子后，原片里说的保温 24 小时还会留下来吗？」</li>
+                    <li>D 店「点同款出来一长段话，我不知道替换哪一句才是自己的卖点。」</li>
+                    <li>E 店「片子还在排队，关了以后找不到，再点会扣两遍吗？」</li>
+                    <li>F 店「就念错一个字，想改，可我不知道要花多少豆再做一次。」</li>
+                    <li>G 店「挺好的。」</li>
+                    </ul>
+                    <p>请按商家想完成的动作归成三类，给我看原句怎么归、哪条合并、哪条信息不足。再帮我写一句核心业务矛盾，排出高优先级和次要问题。如果样本太少，哪条观察最可能让你调整这个排序？</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>核心业务矛盾是，蝉镜想靠复用样片，让只有一张商品图的商家更快做出首条带货视频，可商家在投入时间和豆之前，很难判断手头素材够不够、原片的卖点会留下哪些、做错一次要花多少。</strong></p>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>商家想完成的动作</th>
+                    <th>模拟原话</th>
+                    <th>怎么归</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td><strong>挑到手头素材做得了的样片</strong></td>
+                    <td>A 店工单 17「我要拍杯盖特写，刷封面看不出哪条有。」群回访「就是上次说的，从封面看不出有没有拍杯盖。」</td>
+                    <td>同一工单、同一镜头需求，两句合并计一次。A 想在选片前确认有没有杯盖特写。</td>
+                    </tr>
+                    <tr>
+                    <td>同上</td>
+                    <td>B 店「我只有一张正面照，挑完样片才知道还得补一段视频。」</td>
+                    <td>B 想在选片前确认一张图够不够。和 A 同类，但要查的是素材要求。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>把样片改成能准确介绍自家商品的口播</strong></td>
+                    <td>C 店「换成我的杯子后，原片里说的保温 24 小时还会留下来吗？」</td>
+                    <td>C 想核对换图后会沿用哪句商品承诺。</td>
+                    </tr>
+                    <tr>
+                    <td>同上</td>
+                    <td>D 店「点同款出来一长段话，我不知道替换哪一句才是自己的卖点。」</td>
+                    <td>D 想找到该动手改的那一句。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>接着做完同一条片，并弄清会花多少豆</strong></td>
+                    <td>E 店「片子还在排队，关了以后找不到，再点会扣两遍吗？」</td>
+                    <td>E 想找回排队中的原任务。重复扣豆是担心，记录只确认了找回困难。</td>
+                    </tr>
+                    <tr>
+                    <td>同上</td>
+                    <td>F 店「就念错一个字，想改，可我不知道要花多少豆再做一次。」</td>
+                    <td>F 已经拿到片，想先知道修正一个字的费用，再决定要不要重做。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p>G 店的「挺好的。」单独保留为<strong>信息不足</strong>。还缺它评价的是哪一步、最后有没有用上成片。八条模拟记录去重后，能归类的有六家，每类恰好两家。首期排序依据是对<strong>第一条可用成片</strong>的影响，真实发生率仍待核实。</p>
+                    <ul>
+                    <li><strong>高优先，先解决选得对、换得准。</strong> 选片时优先讲清 B 的素材门槛，再给 A 能辨认镜头的预览。选完后，让 C、D 能看到并改掉原片的具体卖点。「一张图够不够」决定能否开工，「保温 24 小时」是否属实决定做完敢不敢用。</li>
+                    <li><strong>次要，暂排找回任务和修改费用。</strong> E、F 已经走到提交或出片。决定它们是否要提前的，是这些顾虑最终让多少商家放弃了本来可以用的首片。</li>
+                    </ul>
+                    <p><strong>最可能让我改排序的观察</strong>是，同一批真实首作商家里，反复有人已经选对样片、换对商品，却在修正一句口播时停手。若价格保持不变，只在确认前说清「这次修改要花几豆」，他们就继续改完并把片放进商品页草稿，我会把<strong>修改前明示费用</strong>提到高优先级。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理">
+                    <p>我同意先验证「选得对、换得准」。不过基础扣费和任务找回要能兜住，再讨论要不要做更细的改词工具。简报里自创用户、作品、蝉豆分别占 94%、97%、93%；视频分类消耗占 58%，里面算不算数字人还待核。我得给增长空间和老用户的自由创作各留一个衡量口径。</p>
+                    <p>首期怎么切才做得动？历史上有 5000 多个数字人模板和 70 个早期视频模板，老 Seedance 1.0 的提示词结构不一，旧接口不支持上传真人图，也用不了新版公共数字人。请从技术、运营人手、存量素材和成本四面收一下：哪批先做，哪批维持「参考描述」，什么能力和数据要先验过才能开放？</p>
+                    <p>我再给一组模拟评审数。两组各 100 名首次进入的目标商家，观察 7 天。原路径有 9 人成功做出首片、6 人下载，发生 24 次计费模型调用；试点组分别是 14 人、8 人和 42 次。你会怎么算效果和代价？这些结果够不够放量？请给我一个首期决定、一个会让你暂停的信号，以及下一轮需要运营和研发各补什么证据。</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>首期只给少量验过的杯具样片开放「做同款」，保留对照组和直接自由创作入口。</strong> 这组模拟数里，每 100 人多了 5 位做出首片、多了 2 位下载，却多用了 18 次计费模型调用。值得做真实小流量试点，放量依据还不够。</p>
+                    <h3>首期切到哪里</h3>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>约束</th>
+                    <th>首期决定与开放条件</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td>存量素材</td>
+                    <td>先新制少量「单图拿杯介绍」「杯身特写」样片，也可从 70 个早期视频模板里挑镜头清楚、值得人工重做的。其余旧视频和 5000 多个数字人模板中，有可读文案的维持「参考描述」，只把可编辑文字带入自由创作。</td>
+                    </tr>
+                    <tr>
+                    <td>技术</td>
+                    <td>每条候选样片都用新链路跑完「一张杯图＋一句已确认卖点＋一个已验证形象」。验收看片里的杯盖和标识是否还原、口播是否混入原商品的「保温 24 小时」。旧 Seedance 1.0 提示词逐条映射。真人图上传、新版公共数字人分别在新接口上完成真实成片验证后，再开放对应选项。</td>
+                    </tr>
+                    <tr>
+                    <td>运营人手</td>
+                    <td>每条样片只需回答商家三个问题：能拍到什么、要几份素材、哪句口播可以换。运营用陌生商品图试做并记录配置、复核工时，首批数量按一周能复核并维护的量定。</td>
+                    </tr>
+                    <tr>
+                    <td>成本与找回</td>
+                    <td>提交和主动重做前显示本次豆数。重复点击、刷新回到同一任务，关页后能从历史找回排队状态或成片，失败能查到实扣或退豆。首期允许生成前核对和改口播，成片后逐字修音留到下一轮评估。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <h3>7 天模拟结果</h3>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>指标</th>
+                    <th align="right">原路径</th>
+                    <th align="right">试点</th>
+                    <th align="right">变化</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td>首片成功人数／100 名入组商家</td>
+                    <td align="right">9%</td>
+                    <td align="right">14%</td>
+                    <td align="right">+5 个百分点</td>
+                    </tr>
+                    <tr>
+                    <td>下载人数／100 名入组商家</td>
+                    <td align="right">6%</td>
+                    <td align="right">8%</td>
+                    <td align="right">+2 个百分点</td>
+                    </tr>
+                    <tr>
+                    <td>全组计费模型调用</td>
+                    <td align="right">24 次</td>
+                    <td align="right">42 次</td>
+                    <td align="right">+75%</td>
+                    </tr>
+                    <tr>
+                    <td>全组调用／每位首片成功商家</td>
+                    <td align="right">2.67 次</td>
+                    <td align="right">3.00 次</td>
+                    <td align="right">+12.5%</td>
+                    </tr>
+                    <tr>
+                    <td>全组调用／每位下载商家</td>
+                    <td align="right">4.00 次</td>
+                    <td align="right">5.25 次</td>
+                    <td align="right">+31.25%</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p>按组间差额算，<strong>每多一位首片成功商家对应 3.6 次额外调用，每多一位下载商家对应 9 次</strong>。如果下载都关联到当期首片，成片后的下载比例从 6/9（66.7%）变为 8/14（57.1%）。下一轮值得看的是，多做出的片有没有被商家采用，以及为此实际付了多少模型费用。模型账单和商家实扣蝉豆要分别核算。</p>
+                    <h3>增长、护栏与暂停条件</h3>
+                    <ul>
+                    <li><strong>增长</strong>看目标新商家 <strong>7 日全路径首片成功率</strong>，分母是全部入组商家，自创和跟创成功都计入，每人一次。用真实试点与对照的差值乘以同期符合条件的商家数，才有首片净增人数的估算。视频分类消耗的 58% 需先用同一分母核出含、剔除数字人两版。</li>
+                    <li><strong>老用户护栏</strong>看实验前活跃、用过自由创作的老商家中，7 日内再次通过自由创作成功成片的人数占比。自创用户、作品、蝉豆分别占 94%、97%、93%，足以让这条路径单独设护栏。本次两组都是首次进入者，老用户表现要另设同期对照。</li>
+                    <li><strong>一个立即暂停的信号</strong>是账本确认同一生成请求因刷新或找回任务被实扣两次。此时暂停试点入口的新计费提交，保留在途任务查询，核账退豆。</li>
+                    </ul>
+                    <p>下一轮，<strong>运营</strong>补真实单图商家规模、每条样片维护工时，并回访下载和成片后放弃的商家，确认哪些片进了商品页、哪些卡在商品或口播失真。<strong>研发</strong>补真实换货样片和异常恢复验收，用任务 ID 串起提交、成片、下载、模型实付和扣退豆，区分系统重试与主动重做。真实对照能复现首片净增、每新增一位采用商家的模型成本落在事先约定的预算内、老用户自由创作护栏达标，再扩下一批样片。</p>
+                  </div>
+                </article>
+                <article class="wf-panel wf-transcript" id="wf-chanjing-remix" aria-label="交互设计师 · 做同款" data-model="6.2 Astra" hidden>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
+                    <div class="wf-files">
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · AI 创作首页"><img src="assets/practice/chanjing-web-ai/home.webp" width="1098" height="672" loading="lazy" alt="AI 创作首页"></button>
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 数字人筛选态"><img src="assets/practice/chanjing-web-ai/home-avatar.webp" width="1100" height="664" loading="lazy" alt="数字人筛选态"></button>
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 瀑布流作品详情"><img src="assets/practice/chanjing-web-ai/detail.webp" width="1208" height="784" loading="lazy" alt="瀑布流作品详情"></button>
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 输入框展开态"><img src="assets/practice/chanjing-web-ai/composer.webp" width="1168" height="758" loading="lazy" alt="输入框展开态"></button>
+                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="生成记录"></button>
+                    </div>
+                    <div class="wf-user-text">
+                    <p>我在画蝉镜 Web「AI 创作」的第一版交互。手里只有一张商品图的商家，可能一进首页就想开工，也可能先翻作品，看到喜欢的镜头才想「做同款」。能不能沿这两条路各走一遍，告诉我他第一次需要做决定是在哪儿，最容易卡在哪儿？</p>
+                    <p>请对照下面四个页面。首页给了推荐态和数字人筛选态。先讲稿里看得到的，再给一个你会优先改变的动作，以及你需要我确认的一个产品规则。直接在对话里讨论，先不用出高保真稿。</p>
+                    </div>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>直接开工。</strong> 推荐态的页标题是「社区」，左侧有「创建视频」，底部输入框有个「＋」。商家的<strong>第一个决定就在首页</strong>：手上这张商品图，该从哪个入口放进去？最容易卡在输入框展开时。稿里选中的是「创建数字人」，提示他描述人物和口播姿势，旁边还有「视频生成」和「图片生成」。他手里是图，想做的是视频，却得先猜哪个模式能接这张图。</p>
+                    <p><strong>先逛作品，再做同款。</strong> 他可以直接刷推荐，也可以切到「数字人」，用「广告营销」缩小范围。看到喜欢的镜头后，<strong>第一次要为创作做选择，是在详情底部的「创作视频」和「做同款」之间</strong>。最容易犹豫的是点「做同款」前的那一刻。左边的预览长 1 分 36 秒，右边有一张选中的缩略图，参考图和提示词下方又标着 5 秒。他喜欢的是眼前这个镜头，光看按钮还判断不出会带走哪段，也看不出自己的商品图该换在哪里。</p>
+                    <p>两条路提交后，都有「我的生成」可回看。记录稿里能看到排队位置，已有结果旁有「重新编辑」和「再次生成」。如果到看结果时才发现用错了图，就得再生成一次。</p>
+                    <p><strong>我会优先改输入框里放图的动作</strong>，把「＋」标成「上传商品图」。直接开工的人可以先放入手头的素材。从「做同款」进来时，在同一个上传位旁显示一张标为「同款参考」的缩略图，让商家在生成前就能核对哪张是自己的商品、哪张提供参考。</p>
+                    <p><strong>想请你确认一条规则</strong>：详情页的「做同款」默认复用右侧当前选中的那一项，还是播放器里的整条作品？这决定了输入框里该展示哪份参考。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
+                    <p>我先按一个假设画原型：详情里点「做同款」，沿用右侧选中样片里已配置的镜头和口播结构。商家要换成自己的保温杯，确认卖点和台词。老样片如果只有一段 Seedance 1.0 提示词，就只承诺可以参考描述，两类入口的文案要让人一眼看懂。</p>
+                    <p>我手上有三种画法：在卡片上直接开工、进详情看清能复用什么再开工、在首页上传商品图后再挑样片。对只有一张图的人，各自省了哪一步，又把哪次判断推给了他？你会拿哪条当主路径、哪条作另一个入口？请顺着推荐的方案，把首页、详情、展开输入框、生成记录的主动作和按钮文案串给我，我好画低保真。</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>我会把<strong>进详情看清样片再开工</strong>作为主路径，把<strong>首页上传商品图后再挑样片</strong>作为另一个入口。理由是，同一个保温杯商家可能喜欢某条样片的开盖特写，也可能喜欢它介绍卖点的顺序。详情多一次点击，能让他在写台词前看清，这条样片能帮他做到哪一步。</p>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>画法</th>
+                    <th>省下哪一步</th>
+                    <th>把哪次判断交给商家</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td>卡片上直接开工</td>
+                    <td>跳过详情，从封面直接进创作框</td>
+                    <td>看封面时就要判断拍法是否适合杯子。一张卡里有多条样片时，他还得猜会带入哪条、能复用什么。</td>
+                    </tr>
+                    <tr>
+                    <td>进详情再开工</td>
+                    <td>能先看具体片段，少一次进创作框才发现选错、又退回重挑的折返</td>
+                    <td>在详情里判断「这套镜头和口播能讲清我的卖点吗？」这时有预览和复用说明可看。</td>
+                    </tr>
+                    <tr>
+                    <td>首页先传图再挑</td>
+                    <td>手上有图就能开始，挑完样片后省掉找上传入口的步骤</td>
+                    <td>还没看到合适的拍法，就要决定先上传。传完以后，仍要自己挑哪条样片适合这只杯子。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p><strong>四页低保真可以这样串。</strong></p>
+                    <ol>
+                    <li><p><strong>首页。</strong> 推荐态和数字人筛选态里，点作品卡都是<strong>「看样片」</strong>。想直接开工的人用底部的<strong>「上传商品图」</strong>。上传成功后，底部显示保温杯缩略图和<strong>「挑选样片」</strong>，选中的样片和杯图一起带入后面的创作框。</p>
+                    </li>
+                    <li><p><strong>详情。</strong> 右侧选中哪条样片，预览、复用说明和主按钮就一起切到那条。有配置的样片显示「沿用这条样片的镜头和口播结构」，按钮用<strong>「用这条做同款」</strong>。只有 Seedance 1.0 提示词的老样片显示「仅带入这段文字描述」，按钮用<strong>「用这段描述创作」</strong>。两个按钮都先打开输入框。</p>
+                    </li>
+                    <li><p><strong>展开输入框。</strong> 直接落在「视频生成」。做同款时，把样片带来的镜头顺序和口播结构列出来，例如「杯身全景 → 杯盖特写」和「场景开场 → 卖点演示」。旁边放「我的商品图」，空时显示<strong>「上传商品图」</strong>，已有杯图时显示<strong>「更换商品图」</strong>。商家接下来只需核对「商品卖点」和「口播台词」。走老样片入口时，同一位置放可改写的「参考描述」，让他把自己的卖点和台词写进去。两条路最后都点<strong>「确认并生成视频」</strong>。</p>
+                    </li>
+                    <li><p><strong>生成记录。</strong> 提交后在「我的生成」定位到这次任务，杯图旁标明来源样片和采用方式。排队时显示「排队中」，完成后的主动作是<strong>「查看成片」</strong>，预览里可<strong>「下载视频」</strong>。如果只想改一句台词，点<strong>「重新编辑」</strong>就带着这次的杯图、样片和文案回到输入框。想用相同内容再出一版，再点<strong>「再次生成」</strong>。</p>
+                    </li>
+                    </ol>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
+                    <p>我按你说的保留两个入口。现在走一次很容易返工的情形：我已经传好杯图、改了两句台词，想再回详情换一个镜头。如果新样片需要不同的口播结构，哪些内容能直接带过去，哪里应该让我先决定？关掉输入框以后再回来，能恢复到哪一步？</p>
+                    <p>再往后走一步。我在提交前得看见要用多少蝉豆；点了两次、网络超时、生成失败，和成功后只想改一句话，这四种情况在「我的生成」分别该给什么按钮？老接口不支持真人图上传，也接不了新公共数字人。请用商家会看到的文案讲清楚，每个动作说清去向。费用、草稿持久化和接口还没定下来的地方，按原型假设写。</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>先预览，点「换用」时才改草稿。</strong> 商家在输入框点「回详情挑镜头」，就能带着保温杯草稿回到详情。点右侧缩略图只切换预览。首版按整条选中样片套用，按钮写<strong>「换用这条样片」</strong>。只有接口确认支持独立替换时，才显示「只换第 2 镜」，点后回到原稿的第 2 镜。</p>
+                    <h3>换样片时，两句台词怎么带</h3>
+                    <p>杯图、已确认的商品卖点和商家改过的两句原文都能带过去。新旧口播段落能一一对应时，原句直接放进对应段落。结构有冲突时，在详情点「换用」的当下给出具体差异：</p>
+                    <blockquote>
+                    <p>换用后，镜头会随整条样片更换。原口播是「开场 → 卖点」，新样片是「提问 → 演示 → 收尾」。你改过的两句都可以带过去，由你决定放在哪一段。</p>
+                    </blockquote>
+                    <ul>
+                    <li><strong>「用新结构，安排台词」</strong> → 回到展开输入框。杯图和卖点已经填好，两句原文列在「待安排的台词」里。商家把原句放入对应段落，缺台词的必填段标「待补」。</li>
+                    <li><strong>「继续用原样片」</strong> → 回到原稿刚才编辑的那句。适合本来只想换一个画面、不想连口播一起换的人。</li>
+                    </ul>
+                    <p>只有一段 Seedance 1.0 提示词的老样片，入口沿用<strong>「用这段描述创作」</strong>。进入后，样片文字放在「参考描述」，商家的两句放在「我的台词」。原型暂按老接口可接收纯商品图来画。如果草稿里还有真人照片或新版公共数字人，<strong>在采用样片前</strong>提示「这条样片可以用你的商品图，但用不了你选的人物」。点<strong>「用杯图和文案继续」</strong>，进入描述编辑框，本次移除不兼容的人物。点<strong>「保留人物，另选样片」</strong>，带原稿回详情挑选。</p>
+                    <h3>收起输入框后，恢复到哪里</h3>
+                    <p>原型假设草稿自动保存在<strong>同一账号、同一浏览器的本机</strong>，覆盖收起、刷新和关页重开，跨设备续写待定。保存成功才显示「草稿已存到此浏览器」。点「×」回到来源页，从首页底栏或详情点<strong>「继续编辑保温杯视频」</strong>，两个入口打开同一份草稿。</p>
+                    <p>只预览过新样片就关闭，回来是原样片和改过的两句。已经采用新结构、只安排好一句就关闭，回来直接定位到<strong>「还有 1 句待安排」</strong>。已经点过生成，回来从「我的生成」打开那次提交，看它走到了哪一步。</p>
+                    <h3>提交费用与「我的生成」</h3>
+                    <p><strong>费用按原型假设。</strong> 以 12 蝉豆为示例，浏览、改稿和查进度免费。提交前在按钮旁显示「本次 12 蝉豆 · 可用 50 蝉豆」，按钮写<strong>「确认生成 · 12 蝉豆」</strong>。更换样片或时长后重新报价，金额确定后才能提交。点下后进入「我的生成」的本次记录。计费暂按受理时预留、成片可查看时扣除、生成失败后释放预留来画。</p>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>情况</th>
+                    <th>商家看到的状态</th>
+                    <th>按钮与去向</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td><strong>连续点了两次</strong></td>
+                    <td>第一次点击后按钮变「提交中…」。受理后只出现一条「已排队」，预留一次蝉豆。</td>
+                    <td><strong>「查看进度」</strong> → 打开同一条任务记录。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>网络超时</strong></td>
+                    <td>「还没确认是否提交成功」</td>
+                    <td><strong>「查询提交结果」</strong> → 查询刚才那次提交。查到已受理就打开原任务，晚到的成片也归到这里。只有确认未受理，才显示<strong>「回到草稿重新提交」</strong> → 回填原内容，重新核价。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>确认生成失败</strong></td>
+                    <td>显示具体原因。蝉豆释放后写「生成失败 · 12 蝉豆已退回可用余额」，结算回执还没到时写「蝉豆状态核对中」。</td>
+                    <td>服务中断时点<strong>「按原内容重试」</strong> → 打开本次内容的费用确认，确认后创建一次新尝试。若原因是素材不兼容，给<strong>「更换素材」</strong> → 直接定位到输入框里需要替换的那一项。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>成功后只想改一句</strong></td>
+                    <td>「已完成 · 已使用 12 蝉豆」</td>
+                    <td><strong>「修改台词」</strong> → 用这次的杯图、样片、卖点和台词打开新版本草稿，直接定位到口播。改字免费。首版假设出片需重新生成整条视频，按钮旁写「将重新生成整条视频」，点<strong>「生成新版本 · 本次报价」</strong>后，原版和新版可分别查看。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p>重复点击合并为一笔、超时后找回原任务，都依赖服务端能识别并查询同一次提交。接口还给不出确定结果时，记录停在<strong>「正在核对提交结果」</strong>，保留查询入口。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
+                    <p>「预览」和「换用」拆开后，评审时我想让大家看得出两者的区别。请帮我定最后一版视觉层级：详情里同时有整片、选中镜头和做同款按钮，输入区又有参考图、我的杯图、台词和费用。桌面和窄屏各怎么排？首屏主按钮具体写什么，哪些参数可以收到「更多设置」？</p>
+                    <p>我打算拿原型让商家跑三个任务：从一张杯图开始做视频、看中一个镜头后改两句台词、提交超时后找回那条任务。每个任务给我一个不提示答案的主持人问法、一个能观察到的通过标准，以及没通过时先改哪个控件。我想用这组结果决定能不能交给开发。</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p>评审稿里，直接画出<strong>正在看 B，草稿用的是 A</strong> 的一帧。播放器上写「正在预览《开盖演示》· 镜头 02」，草稿摘要写「已采用《桌面展示》」。点缩略图只切换播放器和「预览中」标记。点<strong>「换用这条样片」</strong>，确认口播结构差异后，草稿摘要才变成《开盖演示》。按钮上方写明「将沿用这条样片的镜头和口播结构」，把采用范围交代清楚。</p>
+                    <h3>桌面与窄屏怎么排</h3>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>页面</th>
+                    <th>桌面</th>
+                    <th>窄屏</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td><strong>详情</strong></td>
+                    <td>左侧约六成放一个播放器。看整片时标「整片 · 1 分 36 秒」，点镜头后显示镜头名、时长和「看整片」。右侧摆镜头缩略图，用描边和「预览中」标出当前项。复用说明、草稿已采用的样片名、唯一的实心主按钮放在右栏底部，同屏可见。</td>
+                    <td>从上到下是播放器、可横滑的镜头条、复用说明。播放器初始限高约四成屏，留出缩略图和按钮的位置。底部固定操作栏，上行显示「草稿已采用《桌面展示》」，下行放主按钮。作者、点赞和提示词全文排在后面。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>展开输入框</strong></td>
+                    <td>顶部一行放「已采用《开盖演示》」和小尺寸的<strong>样片参考图</strong>。下方左列放较大的<strong>我的商品图</strong>和「更换商品图」，右列放卖点和按口播段落排列的台词。底栏右侧把本次费用和生成按钮放在一起。</td>
+                    <td>用单列编辑面板。顶部把样片名和参考图压成一行，接着显示杯图、卖点和两句可编辑台词。费用和生成按钮固定在底部。键盘弹起时让出空间给当前台词，点「完成编辑」后重新露出费用与按钮。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p><strong>两端用同一套首屏文案。</strong> 首页卡片点<strong>「看样片」</strong>，底部直接开工用<strong>「上传商品图」</strong>，传完就地变成杯图和<strong>「挑选样片」</strong>。详情首次采用写<strong>「用这条做同款」</strong>，替换已有稿写<strong>「换用这条样片」</strong>，只有一段描述的老样片写<strong>「用这段描述创作」</strong>。输入框的付费动作统一写<strong>「确认生成 · 12 蝉豆」</strong>，12 是原型示例价。</p>
+                    <p><strong>「更多设置」收模型、画幅、分辨率，以及当前样片允许调整的时长和生成条数。</strong> 收起后，费用旁仍显示「1 条 · 10 秒 · 竖屏」这样的成片摘要。改动影响费用的参数时，按钮先显示「正在计算费用」，新报价返回后再开放确认。素材不兼容提示贴在对应图片旁。若保留「分享到社区」，开关放在提交栏，商家点生成前能看见。</p>
+                    <h3>三个商家任务</h3>
+                    <p>三题都用模拟蝉豆。第二题预置一份已采用《桌面展示》的草稿。第三题预置“平台已受理、页面收到超时”，让商家从首页重新进入。主持人只读任务，不指控件。</p>
+                    <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
+                    <thead>
+                    <tr>
+                    <th>任务</th>
+                    <th>主持人问法</th>
+                    <th>可观察的通过标准</th>
+                    <th>没通过先改哪个控件</th>
+                    </tr>
+                    </thead>
+                    <tbody><tr>
+                    <td><strong>从一张杯图开工</strong></td>
+                    <td>「这张保温杯照片是你手上唯一的素材。你想给店铺做一条介绍它的视频，你会怎么做？请做到你觉得平台已经开始制作。」</td>
+                    <td>无提示完成一次模拟提交，「我的生成」里出现一条使用这张杯图的任务。先传图或先挑样片都算完成。</td>
+                    <td><strong>首页「上传商品图」按钮</strong>。优先调整它在首屏的位置，让推荐态和数字人筛选态都能直接看到完整文字。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>看中镜头，改两句台词</strong></td>
+                    <td>「你喜欢这条作品里开杯盖的拍法，也想把卡片上这两句话说给顾客听。你会怎么把手头的杯子视频改到愿意提交的程度？」</td>
+                    <td>商家独立完成采用，最后的草稿同时显示目标样片《开盖演示》和指定的两句台词。只看过目标镜头、草稿仍用旧样片，就能定位到采用这一步。</td>
+                    <td><strong>详情底部的「换用这条样片」按钮</strong>。优先把目标名写进按钮，例如「换用《开盖演示》」，让商家点前就能核对对象。</td>
+                    </tr>
+                    <tr>
+                    <td><strong>超时后找回任务</strong></td>
+                    <td>「刚才你让平台做这条视频时，网络断了一下。现在又回到了首页，你想知道刚才那条怎么样了，会怎么做？」</td>
+                    <td>商家独立找回原来那笔提交并看到它的进度。观察记录里只有一个任务、一次模拟蝉豆预留。</td>
+                    <td><strong>首页「我的生成」入口</strong>。有未确认提交时显示「我的生成 · 1 条待确认」，点开直接定位原记录，记录里的「查询提交结果」查询这一笔。</td>
+                    </tr>
+                    </tbody></table></div>
+                    <p><strong>交开发的建议门槛</strong>是桌面、窄屏分别测 5 位目标商家，分别判定。前两题每端各至少 4 人独立完成，超时找回每端 5 人都完成。只要出现一次预览覆盖草稿、手改台词丢失或重复预留蝉豆，就修对应控件，用同一任务复测。</p>
+                    <p>这是本轮建议的验收线，实际通过情况待商家测试。过线后可交付交互稿，真实报价、同一提交去重、原任务查询和本机草稿恢复随稿列为工程联调项。</p>
+                  </div>
+                </article>
+                <article class="wf-panel" id="wf-competitors" hidden>
+                  <p class="wf-bubble">创建项目，哪一步可以省？</p>
+                  <div class="wf-answer">
+                    <table><caption>三种模拟创建路径</caption><thead><tr><th>创建路径</th><th>创建前必填</th><th>其余设置</th></tr></thead><tbody>
+                      <tr><th>A · 完整配置</th><td>名称、模板、权限</td><td>创建前</td></tr>
+                      <tr><th>B · 模板优先</th><td>模板、名称</td><td>进入后</td></tr>
+                      <tr><th>C · 快速开始</th><td>仅名称</td><td>进入后</td></tr>
+                    </tbody></table>
+                    <p>待验证的假设：先进入工作区，再选择模板和权限，可能让更多人完成创建。</p>
+                  </div>
+                </article>
+                <article class="wf-panel" id="wf-funnel" hidden>
+                  <p class="wf-bubble">用户在哪一步离开？</p>
+                  <div class="wf-answer">
+                    <p>这组模拟数据里，640 人开始配置，只有 320 人提交。</p>
+                    <div class="wf-chart"><div style="--w:100%">点击新建 <strong>800</strong></div><div style="--w:80%">开始配置 <strong>640</strong></div><div style="--w:40%">提交配置 <strong>320</strong></div><div style="--w:38%">创建成功 <strong>304</strong></div></div>
+                    <p>按用户去重。开始配置到提交流失 50%，优先验证简化配置能否改善这一环节。</p>
+                  </div>
+                </article>
+                <article class="wf-panel" id="wf-ui-design" hidden>
+                  <p class="wf-bubble">新建项目，只填一个名称。</p>
+                  <div class="wf-answer">
+                    <p>先命名，再配置。</p>
+                    <div class="wf-mock"><strong>新建项目</strong><span>项目名称</span><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
+                    <p>采用竞品 C 的单字段入口，针对漏斗中流失最高的配置环节，将模板与权限移至项目设置。</p>
+                  </div>
+                </article>
+                <article class="wf-panel" id="wf-development" hidden>
+                  <p class="wf-bubble">把这张设计稿写成代码。</p>
+                  <div class="wf-answer">
+                    <form class="wf-mock" id="wf-create"><strong>新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
+                    <form class="wf-mock" id="wf-settings" hidden><strong id="wf-project"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
+                    <p role="status" id="wf-status"></p><details class="wf-code-file"><summary>createProject.js</summary><pre id="wf-source"></pre></details>
+                  </div>
+                </article>
                 <div id="wf-local-messages" aria-live="polite"></div>
               </div>
+              <dialog id="wf-prd" aria-labelledby="wf-prd-title">
+                <form method="dialog"><strong id="wf-prd-title">对话附件</strong><button autofocus aria-label="关闭文档">关闭</button></form>
+                <iframe title="对话附件" data-skill-src="workflow-skill-files.html"></iframe>
+              </dialog>
               <div class="wf-dock">
                 <form id="wf-composer">
-                  <textarea id="wf-draft" rows="2" maxlength="2000" aria-label="和 Codex 一起工作，本地演示输入框" placeholder="和 Codex 一起工作"></textarea>
+                  <textarea id="wf-draft" rows="2" maxlength="2000" aria-label="撰写本地消息" placeholder="和 Codex 一起工作"></textarea>
                   <div class="wf-toolbar">
-                    <button type="button" id="wf-add" title="选择演示对话" aria-label="选择演示对话" aria-expanded="false" aria-controls="wf-picker"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-plus"></use></svg></button>
-                    <span class="wf-permission" title="演示权限标签"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-shield"></use></svg>完全访问</span>
-                    <span class="wf-model" title="演示模型标签">6.2 Astra <span>高</span><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-down"></use></svg></span>
-                    <button type="submit" id="wf-submit" aria-label="发送演示消息"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-up"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-stop"></use></svg></button>
+                    <button type="button" id="wf-add" aria-label="选择对话" title="选择对话" aria-expanded="false" aria-controls="wf-picker"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-plus"></use></svg></button>
+                    <span class="wf-permission">完全访问</span>
+                    <span class="wf-model"><span id="wf-model-name">6.2 Astra</span> <span id="wf-effort">高</span></span>
+                    <button type="submit" id="wf-submit" aria-label="发送消息" disabled><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-up"></use></svg></button>
                   </div>
-                  <div id="wf-picker" hidden aria-label="选择演示对话"></div>
+                  <div id="wf-picker" hidden aria-label="选择对话"></div>
                 </form>
               </div>
             </section>
@@ -349,4 +1248,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow.js"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=ai-create-name-slide-shimmer"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="project-directory.js?v=projects-nav-computer"></script><script src="app.js?v=web-create-first"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=ai-create-name-slide-shimmer"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="project-directory.js?v=projects-nav-computer"></script><script src="app.js?v=codex-role-chats"></script></body></html>

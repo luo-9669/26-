@@ -960,7 +960,9 @@ let storyFade = null;
 const resumeDialog = byId('resume-dialog');
 const aiPreview = byId('ai-preview');
 const directoryPreview = byId('directory-preview');
-const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open;
+const workflowPrd = byId('wf-prd');
+const workflowAccess = byId('wf-access-dialog');
+const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowPrd.open || workflowAccess?.open;
 let resumeTrigger;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,

@@ -51,48 +51,10 @@
   color: var(--night-ink);
   color-scheme: dark;
 }
-:root[data-site-mode="overtime"] .wf-desktop {
-  background: var(--night-surface);
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] :is(.wf-titlebar, .wf-rail, .wf-nav, #wf-composer, #wf-picker, .wf-mock) {
-  background: var(--night-background);
-  color: var(--night-ink);
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] :is(
-  .wf-browser, .wf-address, #wf-address, .wf-attachment, .wf-history details, .wf-panel th, .wf-panel td
-) {
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] :is(
-  .wf-tab, .wf-rail span:first-child, .wf-nav button:is(:hover, [aria-pressed="true"]),
-  #wf-title, .wf-bubble, .wf-panel :is(pre, thead), #wf-add:hover, #wf-picker button:hover
-) {
-  background: var(--night-control);
-  color: var(--night-ink);
-}
-:root[data-site-mode="overtime"] :is(
-  .wf-nav > small, .wf-history details, .wf-panel > small, .wf-model, .wf-model span,
-  .wf-note, .wf-address, #wf-address, .wf-attachment small
-) {
-  color: var(--night-muted);
-}
-:root[data-site-mode="overtime"] #wf-draft { color: var(--night-ink); }
-:root[data-site-mode="overtime"] #wf-draft::placeholder { color: var(--night-muted); }
-:root[data-site-mode="overtime"] :is(.wf-permission, #wf-add) { color: var(--night-accent); }
-:root[data-site-mode="overtime"] :is(.wf-fileicon, .wf-field, .wf-mock input, .wf-mock select, #wf-submit:disabled) {
-  background: var(--night-surface);
-  color: var(--night-muted);
-  border-color: var(--night-line);
-}
-:root[data-site-mode="overtime"] :is(.wf-action, #wf-submit:enabled, #copy-invite) {
+:root[data-site-mode="overtime"] #copy-invite {
   background: var(--night-accent);
   color: var(--night-background);
 }
-:root[data-site-mode="overtime"] .workflow :focus-visible { outline-color: var(--night-accent); }
-:root[data-site-mode="overtime"] .wf-chart > div::before { background: var(--night-hover); }
-:root[data-site-mode="overtime"] .wf-chart > div:nth-child(3)::before { background: #604924; }
 
 :root[data-site-mode="overtime"] #resume-dialog {
   background: var(--night-surface);

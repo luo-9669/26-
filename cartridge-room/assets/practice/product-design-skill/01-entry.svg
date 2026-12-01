@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DWS OpenNodes semantic preview" viewBox="26 -4 1318 1173" width="1318" height="1173">
+  <title>DWS OpenNodes semantic preview</title>
+  <desc>Approximate local preview. Final DingTalk whiteboard rendering may differ.</desc>
+  <defs>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="context-stroke"/></marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6" fill="none" stroke="context-stroke"/></marker>
+  </defs>
+  <rect x="26" y="-4" width="1318" height="1173" fill="#ffffff"/>
+  <text x="685" y="45" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">① 创建入口与功能分流</tspan>
+  </text>
+  <text x="685" y="100" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">FR1｜P0；图②～⑦分别展开对应功能</tspan>
+  </text>
+  <rect x="500" y="140" width="360" height="128" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="680" y="195.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">进入 Avatar / 创建入口</tspan>
+    <tspan x="680" dy="17.5">我的数字人空状态直接展示两卡</tspan>
+  </text>
+  <rect x="60" y="350" width="360" height="128" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="240" y="405.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">已有可用数字人</tspan>
+    <tspan x="240" dy="17.5">进入人物库直接使用</tspan>
+  </text>
+  <rect x="500" y="350" width="360" height="128" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="680" y="405.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">Design AI avatar</tspan>
+    <tspan x="680" dy="17.5">同一工作台，两个 Tab</tspan>
+  </text>
+  <rect x="940" y="350" width="360" height="128" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="1120" y="405.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">Custom avatar</tspan>
+    <tspan x="1120" dy="17.5">录制或上传真人视频</tspan>
+  </text>
+  <rect x="280" y="590" width="360" height="128" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="460" y="645.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="460" dy="0">Photo（默认）</tspan>
+    <tspan x="460" dy="17.5">上传 / 选已有形象</tspan>
+  </text>
+  <rect x="720" y="590" width="360" height="128" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="900" y="645.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="900" dy="0">Avatar Builder</tspan>
+    <tspan x="900" dy="17.5">提示词 + 我的脸</tspan>
+  </text>
+  <rect x="280" y="820" width="360" height="128" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="460" y="875.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="460" dy="0">→ 图② Photo</tspan>
+    <tspan x="460" dy="17.5">继续材料与制作流程</tspan>
+  </text>
+  <rect x="720" y="820" width="360" height="128" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="900" y="875.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="900" dy="0">→ 图③ Avatar Builder</tspan>
+    <tspan x="900" dy="17.5">描述、参数与参考材料</tspan>
+  </text>
+  <polyline points="680,268 680,350" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="500,204 240,204 240,350" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="143" y="275" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="143" dy="0">复用已有资产</tspan>
+  </text>
+  <polyline points="860,204 1120,204 1120,350" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1062" y="275" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1062" dy="0">真人视频</tspan>
+  </text>
+  <polyline points="680,478 680,530 460,530 460,590" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="520" y="515" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="520" dy="0">默认</tspan>
+  </text>
+  <polyline points="680,478 680,530 900,530 900,590" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="963" y="515" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="963" dy="0">切换 Tab</tspan>
+  </text>
+  <polyline points="460,718 460,820" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="900,718 900,820" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <rect x="50" y="1035" width="1260" height="110" rx="16" fill="#F0F2F7" stroke="#A7B2C5" stroke-width="1.6"/>
+  <text x="680" y="1081.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">衔接：已有数字人 → 图⑤；Custom avatar → 图④；制作任务统一进入图⑦</tspan>
+    <tspan x="680" dy="17.5">只保留两张创建卡；切换 Tab 保留各自草稿。其余功能照旧。</tspan>
+  </text>
+</svg>
