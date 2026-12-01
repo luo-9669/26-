@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DWS OpenNodes semantic preview" viewBox="26 -4 1333 1953" width="1333" height="1953">
+  <title>DWS OpenNodes semantic preview</title>
+  <desc>Approximate local preview. Final DingTalk whiteboard rendering may differ.</desc>
+  <defs>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="context-stroke"/></marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6" fill="none" stroke="context-stroke"/></marker>
+  </defs>
+  <rect x="26" y="-4" width="1333" height="1953" fill="#ffffff"/>
+  <text x="685" y="45" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">⑦ 共用流程：生成、通知与失败恢复</tspan>
+  </text>
+  <text x="685" y="100" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">FR4 / FR7｜P0 基础；适用于 Photo、Builder、Custom 及 Look 制作</tspan>
+  </text>
+  <rect x="60" y="140" width="360" height="145" rx="16" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="240" y="195" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">提交前校验</tspan>
+    <tspan x="240" dy="17.5">材料 / 权限 / 模型 / 权益</tspan>
+    <tspan x="240" dy="17.5">就近说明真实阶段与费用</tspan>
+  </text>
+  <polygon points="240,400 420,485 240,570 60,485" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="240" y="476.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">具备本次提交条件？</tspan>
+    <tspan x="240" dy="17.5">材料有效，权益与价格确认</tspan>
+  </text>
+  <rect x="500" y="415" width="360" height="145" rx="16" fill="#FFEAE5" stroke="#CD9A8E" stroke-width="1.6"/>
+  <text x="680" y="470" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">修正材料 / 购买后返回</tspan>
+    <tspan x="680" dy="17.5">回同一草稿与选中产物</tspan>
+    <tspan x="680" dy="17.5">用户再次触发，不自动重提</tspan>
+  </text>
+  <rect x="60" y="710" width="360" height="145" rx="16" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="240" y="765" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">任务受理 → 制作中</tspan>
+    <tspan x="240" dy="17.5">记录原任务，提交防重</tspan>
+    <tspan x="240" dy="17.5">关闭工作台不取消任务</tspan>
+  </text>
+  <polygon points="240,970 420,1055 240,1140 60,1055" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="240" y="1046.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">需要先生成照片？</tspan>
+    <tspan x="240" dy="17.5">Builder 直制 / 仅照片</tspan>
+  </text>
+  <rect x="500" y="980" width="360" height="145" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="680" y="1035" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">图片阶段 → 图片实际可用</tspan>
+    <tspan x="680" dy="17.5">保留图片、配置和来源</tspan>
+    <tspan x="680" dy="17.5">“图片已生成”仅对应图片成功</tspan>
+  </text>
+  <polygon points="1120,970 1300,1055 1120,1140 940,1055" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="1120" y="1046.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">还要制作数字人？</tspan>
+    <tspan x="1120" dy="17.5">按本次直接制人开关</tspan>
+  </text>
+  <rect x="60" y="1270" width="360" height="145" rx="16" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="240" y="1325" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">数字人 / Look 制作中</tspan>
+    <tspan x="240" dy="17.5">沿用对应服务真实阶段</tspan>
+    <tspan x="240" dy="17.5">已有照片不重复生图</tspan>
+  </text>
+  <rect x="60" y="1530" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="240" y="1585" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">数字人 / Look 实际可用</tspan>
+    <tspan x="240" dy="17.5">此时开放视频动作 → 图⑤</tspan>
+    <tspan x="240" dy="17.5">显示“数字人已生成”</tspan>
+  </text>
+  <rect x="940" y="1260" width="360" height="180" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="1120" y="1323.75" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">仅照片模式在图片成功后结束</tspan>
+    <tspan x="1120" dy="17.5">保存 / 下载图片沿用已有能力</tspan>
+    <tspan x="1120" dy="17.5">生成数字人：带图回原功能续做</tspan>
+    <tspan x="1120" dy="17.5">以此新建：有效参数带回图③</tspan>
+  </text>
+  <rect x="500" y="1530" width="360" height="155" rx="16" fill="#FFEAE5" stroke="#CD9A8E" stroke-width="1.6"/>
+  <text x="680" y="1590" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">失败 / 超时 / 状态未知</tspan>
+    <tspan x="680" dy="17.5">先查询原任务；运行中继续跟踪</tspan>
+    <tspan x="680" dy="17.5">已成功打开结果，失败恢复该阶段</tspan>
+  </text>
+  <rect x="940" y="1530" width="360" height="155" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="1120" y="1590" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">★ 所有页面右下角成功提示</tspan>
+    <tspan x="1120" dy="17.5">消息展示图片与对应成功标题</tspan>
+    <tspan x="1120" dy="17.5">点击原任务 / 对应资产，禁止重复提交</tspan>
+  </text>
+  <polyline points="240,285 240,400" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="420,485 500,487.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="500" y="470" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="500" dy="0">否</tspan>
+  </text>
+  <polyline points="680,415 680,212 420,212.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="564.5" y="315" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="564.5" dy="0">修正后用户再次触发</tspan>
+  </text>
+  <polyline points="240,570 240,710" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="305" y="635" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="305" dy="0">是</tspan>
+  </text>
+  <polyline points="240,855 240,970" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="420,1055 500,1052.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="500" y="1040" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="500" dy="0">是</tspan>
+  </text>
+  <polyline points="860,1052.5 940,1055" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="240,1140 240,1270" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="333.5" y="1205" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="333.5" dy="0">否：材料已就绪</tspan>
+  </text>
+  <polyline points="1120,1140 1120,1200 460,1200 460,1342 420,1342.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="593" y="1185" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="593" dy="0">是：继续制人</tspan>
+  </text>
+  <polyline points="1300,1055 1335,1055 1335,1337 1300,1350" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1182.5" y="1200" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1182.5" dy="0">否：仅照片</tspan>
+  </text>
+  <polyline points="240,1415 240,1530" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="420,1342.5 680,1342 680,1530" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="583.5" y="1445" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="583.5" dy="0">失败 / 未知</tspan>
+  </text>
+  <polyline points="680,980 680,920 900,920 900,1607 860,1607.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="783.5" y="905" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="783.5" dy="0">失败 / 未知</tspan>
+  </text>
+  <polyline points="1120,1440 1120,1530" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1187" y="1475" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1187" dy="0">图片成功</tspan>
+  </text>
+  <polyline points="240,1675 240,1750 1120,1750 1120,1685" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="662.5" y="1735" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="662.5" dy="0">数字人成功</tspan>
+  </text>
+  <rect x="50" y="1815" width="1260" height="110" rx="16" fill="#F0F2F7" stroke="#A7B2C5" stroke-width="1.6"/>
+  <text x="680" y="1861.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">恢复：保留输入、已成功图片及旧 Look；仅恢复失败阶段，实际费用说明后由用户触发。</tspan>
+    <tspan x="680" dy="17.5">多候选绑定、直制计费及文本映射按真实服务合同联调；不新增统一收费页或自动重提。</tspan>
+  </text>
+</svg>

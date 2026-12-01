@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DWS OpenNodes semantic preview" viewBox="26 -4 1318 1643" width="1318" height="1643">
+  <title>DWS OpenNodes semantic preview</title>
+  <desc>Approximate local preview. Final DingTalk whiteboard rendering may differ.</desc>
+  <defs>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="context-stroke"/></marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6" fill="none" stroke="context-stroke"/></marker>
+  </defs>
+  <rect x="26" y="-4" width="1318" height="1643" fill="#ffffff"/>
+  <text x="685" y="45" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">③ Avatar Builder：提示词 + 我的脸</tspan>
+  </text>
+  <text x="685" y="100" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">FR3｜P0 基础 / P1 参数；Text 已并入此 Tab</tspan>
+  </text>
+  <rect x="500" y="140" width="360" height="150" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="680" y="197.5" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">6 预设包 → 10 组参数</tspan>
+    <tspan x="680" dy="17.5">常用 6 / 高级 4；🎲 Surprise me</tspan>
+    <tspan x="680" dy="17.5">“自定义”仅表示当前状态</tspan>
+  </text>
+  <rect x="60" y="410" width="360" height="145" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="240" y="465" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">参考脸（选填）</tspan>
+    <tspan x="240" dy="17.5">上传后禁用关联身份参数</tspan>
+    <tspan x="240" dy="17.5">移除后恢复有效选择</tspan>
+  </text>
+  <rect x="500" y="410" width="360" height="145" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="680" y="465" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">背景（选填）</tspan>
+    <tspan x="680" dy="17.5">模板 / 提示词 / 上传图</tspan>
+    <tspan x="680" dy="17.5">上传后禁用其他背景参数</tspan>
+  </text>
+  <rect x="940" y="410" width="360" height="145" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="1120" y="465" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">商品（选填）</tspan>
+    <tspan x="1120" dy="17.5">默认“不添加”；有效商品才归 Product</tspan>
+    <tspan x="1120" dy="17.5">上传后禁用其他商品参数</tspan>
+  </text>
+  <rect x="440" y="690" width="480" height="145" rx="16" fill="#F0E8FF" stroke="#A38ACB" stroke-width="1.6"/>
+  <text x="680" y="745" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">底部描述框（选填）</tspan>
+    <tspan x="680" dy="17.5">参数片段带入，保留手写补充</tspan>
+    <tspan x="680" dy="17.5">compiled prompt 只读</tspan>
+  </text>
+  <polygon points="680,960 860,1045 680,1130 500,1045" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="680" y="1036.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">直接生成数字人？</tspan>
+    <tspan x="680" dy="17.5">★ 默认开启</tspan>
+  </text>
+  <rect x="60" y="1230" width="360" height="145" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="240" y="1285" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="240" dy="0">开 → 图⑦ 数字人直制</tspan>
+    <tspan x="240" dy="17.5">生图成功后继续制作数字人</tspan>
+    <tspan x="240" dy="17.5">人物 / 背景 / 商品一同生图</tspan>
+  </text>
+  <rect x="940" y="1230" width="360" height="145" rx="16" fill="#EEF5FF" stroke="#6D97C9" stroke-width="1.6"/>
+  <text x="1120" y="1285" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">关 → 图⑦ 仅生成照片</tspan>
+    <tspan x="1120" dy="17.5">图片成功即完成本次任务</tspan>
+    <tspan x="1120" dy="17.5">不自动制作数字人</tspan>
+  </text>
+  <polyline points="680,290 680,350 240,350 240,410" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="138" y="335" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="138" dy="0">任意组合选填</tspan>
+  </text>
+  <polyline points="680,290 680,410" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,290 680,350 1120,350 1120,410" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1038" y="335" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1038" dy="0">任意组合选填</tspan>
+  </text>
+  <polyline points="240,555 240,615 680,615 680,690" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,555 680,690" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="1120,555 1120,615 680,615 680,690" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,835 680,960" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,1130 680,1180 240,1180 240,1230" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="320" y="1160" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="320" dy="0">开</tspan>
+  </text>
+  <polyline points="680,1130 680,1180 1120,1180 1120,1230" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1160" y="1160" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1160" dy="0">关</tspan>
+  </text>
+  <rect x="50" y="1505" width="1260" height="110" rx="16" fill="#F0F2F7" stroke="#A7B2C5" stroke-width="1.6"/>
+  <text x="680" y="1551.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">右侧资产：照片可“生成数字人”或“以此新建”；以此新建将有效参数带回左侧，保留原产物。</tspan>
+    <tspan x="680" dy="17.5">可用数字人 hover：avatar video → 图⑤；有效商品结果加 Product 标签。其余功能照旧。</tspan>
+  </text>
+</svg>

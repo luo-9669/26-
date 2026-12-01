@@ -13,11 +13,17 @@ await build({
 });
 
 const read = file => readFile(file,'utf8');
-const assetTypes = { mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2' };
+const assetTypes = { mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip' };
 const asset = async file => {
   const extension = file.split('.').at(-1);
   return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
 };
+
+async function embedPageAssets(markup) {
+  const paths = markup.matchAll(/\s(?:src|href|data-src|data-cursor-src)="(assets\/[^" ]+)"/g);
+  for (const [, path] of paths) markup = markup.replaceAll(path, await asset(path));
+  return markup;
+}
 
 const detailPages = {
   'chanjing-app-home': 'chanjing-home.html',
@@ -89,16 +95,25 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
 const caseScript = 'dist/portfolio-cases.js';
 await writeFile(caseScript, `window.playroomCaseGroups = ${JSON.stringify(groups)};\n`);
 
+const [accessCss, accessJs] = await Promise.all([read('workflow-access.css'), read('workflow-access.js')]);
+function embedAccessDialog(markup) {
+  return markup
+    .replace('<link rel="stylesheet" href="workflow-access.css">', () => `<style>${accessCss}</style>`)
+    .replace('<script src="workflow-access.js"></script>', () => `<script>${accessJs}</script>`);
+}
+
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
+html = embedAccessDialog(html);
 for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','ai-showcase.css','site-mode.css','project-directory.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
-for (const [,path] of html.matchAll(/\s(?:src|href|data-src|data-cursor-src)="(assets\/[^" ]+)"/g)) {
-  html = html.replaceAll(path, await asset(path));
-}
+html = await embedPageAssets(html);
+const skillFile = 'workflow-skill-files.html';
+const skillPage = embedAccessDialog(await embedPageAssets(await read(skillFile)));
+html = html.replace(`data-skill-src="${skillFile}"`, `data-skill-src="data:text/html;charset=utf-8;base64,${Buffer.from(skillPage).toString('base64')}"`);
 const assets = {};
 for (const { works } of groups) {
   for (const work of works) {

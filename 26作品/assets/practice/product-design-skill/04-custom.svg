@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DWS OpenNodes semantic preview" viewBox="26 -4 1318 1253" width="1318" height="1253">
+  <title>DWS OpenNodes semantic preview</title>
+  <desc>Approximate local preview. Final DingTalk whiteboard rendering may differ.</desc>
+  <defs>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="context-stroke"/></marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,3 L0,6" fill="none" stroke="context-stroke"/></marker>
+  </defs>
+  <rect x="26" y="-4" width="1318" height="1253" fill="#ffffff"/>
+  <text x="685" y="45" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">④ Custom avatar：真人视频制作</tspan>
+  </text>
+  <text x="685" y="100" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="685" dy="0">FR5｜P0 沿用入口与现有流程；P2 完整深改</tspan>
+  </text>
+  <rect x="500" y="140" width="360" height="128" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="195.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">录制 / 上传真人视频</tspan>
+    <tspan x="680" dy="17.5">按现行时长与素材要求</tspan>
+  </text>
+  <rect x="500" y="350" width="360" height="128" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="405.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">同意授权声明</tspan>
+    <tspan x="680" dy="17.5">本人或已获授权他人</tspan>
+  </text>
+  <polygon points="680,570 860,655 680,740 500,655" fill="#FFF1CF" stroke="#C6A663" stroke-width="1.6"/>
+  <text x="680" y="646.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">视频质检通过？</tspan>
+    <tspan x="680" dy="17.5">清晰度 / 正脸 / 时长</tspan>
+  </text>
+  <rect x="940" y="585" width="360" height="145" rx="16" fill="#FFEAE5" stroke="#CD9A8E" stroke-width="1.6"/>
+  <text x="1120" y="640" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1120" dy="0">未通过 → 重录 / 重传</tspan>
+    <tspan x="1120" dy="17.5">解释原因与材料示例</tspan>
+    <tspan x="1120" dy="17.5">保留兼容设置</tspan>
+  </text>
+  <rect x="500" y="880" width="360" height="128" rx="16" fill="#E5F4EE" stroke="#71A99A" stroke-width="1.6"/>
+  <text x="680" y="935.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">提交训练 → 图⑦</tspan>
+    <tspan x="680" dy="17.5">以原任务跟踪进度</tspan>
+  </text>
+  <polyline points="680,268 680,350" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="680,478 680,570" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <polyline points="860,655 940,657.5" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="945" y="645" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="945" dy="0">否</tspan>
+  </text>
+  <polyline points="1120,585 1120,204 860,204" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="1054.5" y="295" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="1054.5" dy="0">重新录制 / 上传</tspan>
+  </text>
+  <polyline points="680,740 680,880" fill="none" stroke="#7B8AA2" stroke-width="2.5" marker-end="url(#arrow-filled)"/>
+  <text x="745" y="810" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="745" dy="0">是</tspan>
+  </text>
+  <rect x="50" y="1115" width="1260" height="110" rx="16" fill="#F0F2F7" stroke="#A7B2C5" stroke-width="1.6"/>
+  <text x="680" y="1161.25" text-anchor="middle" dominant-baseline="middle" fill="#0f172a" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14">
+    <tspan x="680" dy="0">实际可用后归入 custom；任务恢复、消息与视频出口见图⑦、图⑤。</tspan>
+    <tspan x="680" dy="17.5">本轮不将真人视频训练改为生图；其余功能照旧。</tspan>
+  </text>
+</svg>

@@ -1,38 +1,63 @@
 (() => {
   const root = document.querySelector('.workflow');
-  const stages = [
-    ['avatar 页面里，编辑look的点击数据怎么样', ''],
-    ['创建项目，哪一步可以省？', '把三种创建路径排在一起，看清哪些决定必须现在做，哪些可以留到进入工作区之后。'],
-    ['用户在哪一步离开？', '沿着同一批用户的创建路径，看每一步剩下多少人，用数据确定先改哪里。'],
-    ['新建项目，只填一个名称。', '把竞品提供的思路和漏斗暴露的问题放在一起，画出一个更短的创建流程。'],
-    ['把这张设计稿写成代码。', '用 Codex 实现创建和配置两个状态。在右侧输入名称，进入项目后再选择模板与权限。']
-  ];
   const buttons = [...root.querySelectorAll('[data-thread]')];
-  const panels = [...root.querySelectorAll('.wf-panel')];
+  const panels = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')));
   const get = id => document.getElementById(`wf-${id}`);
   const paper = root.querySelector('.wf-paper');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const prd = get('prd');
+  const prdFrame = prd.querySelector('iframe');
+  const embeddedSkillDocument = prdFrame.dataset.skillSrc.startsWith('data:');
+  const desktop = root.querySelector('.wf-desktop');
+  const browserPane = root.querySelector('.wf-browser');
+  const narrow = matchMedia('(max-width: 680px)');
+  const sidebarToggle = get('sidebar-toggle');
+  let embeddedSkillMarkup;
   let current;
-  let timer;
+  let readingStart;
+
+  function positionReadingStart() {
+    if (!readingStart || !paper.clientHeight) return;
+    const padding = parseFloat(getComputedStyle(paper).paddingTop);
+    let top = readingStart.getBoundingClientRect().top;
+    const prompt = readingStart.previousElementSibling;
+    if (prompt?.classList.contains('wf-bubble')) {
+      const promptTop = prompt.getBoundingClientRect().top;
+      if (top - promptTop <= paper.clientHeight * .28) top = promptTop;
+    }
+    paper.scrollTop += top - paper.getBoundingClientRect().top - padding;
+    readingStart = null;
+  }
+  // A direct link can select a chat before the portfolio reader becomes visible.
+  new ResizeObserver(positionReadingStart).observe(paper);
 
   const draft = get('draft');
   const submit = get('submit');
   const picker = get('picker');
   const chats = buttons.map(() => ({ draft: '', messages: [] }));
-  let playing = false;
 
   function updateComposer() {
-    submit.dataset.playing = String(playing);
-    submit.disabled = !playing && !draft.value.trim();
-    submit.setAttribute('aria-label', playing ? '停止回放' : '发送演示消息');
-    submit.title = submit.getAttribute('aria-label');
+    submit.disabled = !draft.value.trim();
   }
-  function endPlayback() {
-    clearTimeout(timer);
-    playing = false;
-    get('thinking').hidden = true;
-    updateComposer();
+  function setSidebar(open) {
+    desktop.dataset.sidebar = open ? 'open' : 'closed';
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+    sidebarToggle.setAttribute('aria-label', open ? '收起侧边栏' : '展开侧边栏');
+    browserPane.inert = narrow.matches && open;
   }
+  setSidebar(!narrow.matches);
+  narrow.addEventListener('change', () => setSidebar(!narrow.matches));
+  sidebarToggle.addEventListener('click', () => setSidebar(desktop.dataset.sidebar === 'closed'));
+  get('write').addEventListener('click', () => {
+    if (narrow.matches) setSidebar(false);
+    draft.focus({ preventScroll: true });
+  });
+  desktop.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && narrow.matches && desktop.dataset.sidebar === 'open') {
+      event.stopPropagation();
+      setSidebar(false);
+      sidebarToggle.focus({ preventScroll: true });
+    }
+  });
   function setPicker(open) {
     picker.hidden = !open;
     get('add').setAttribute('aria-expanded', String(open));
@@ -45,52 +70,32 @@
       return bubble;
     }));
   }
-  function playReply(panel) {
-    clearTimeout(timer);
-    const reply = get('reply');
-    const thinking = get('thinking');
-    const parts = [...panel.querySelectorAll('[data-part]')];
-    const steps = [...new Set(parts.map(part => Number(part.dataset.part)))].sort((a, b) => a - b);
-    const animate = !reducedMotion.matches;
-    thinking.hidden = !animate;
-    reply.hidden = animate;
-    parts.forEach(part => part.classList.toggle('wf-pending', animate));
-    playing = animate;
-    updateComposer();
-    if (!animate) return;
-
-    function reveal() {
-      const wasAtBottom = paper.scrollHeight - paper.clientHeight - paper.scrollTop <= 4;
-      thinking.hidden = true;
-      reply.hidden = false;
-      const step = steps.shift();
-      parts.filter(part => Number(part.dataset.part) === step).forEach(part => {
-        part.classList.remove('wf-pending');
-        part.animate([{opacity: 0}, {opacity: 1}], {duration: 200});
-      });
-      if (wasAtBottom) paper.scrollTop = paper.scrollHeight;
-      if (steps.length) timer = setTimeout(reveal, 430);
-      else endPlayback();
-    }
-    timer = setTimeout(reveal, 900);
-  }
-
   function show(index) {
     current = index;
     draft.value = chats[index].draft;
     setPicker(false);
+    if (prd.open) prd.close();
     renderMessages();
     buttons.forEach((button, i) => {
       button.setAttribute('aria-pressed', String(index === i));
       panels[i].hidden = index !== i;
     });
-    get('thread-title').textContent = buttons[index].textContent;
-    get('title').textContent = stages[index][0];
-    get('caption').textContent = stages[index][1];
-    get('caption').hidden = index === 0;
-    paper.querySelectorAll('details[open]').forEach(detail => detail.open = false);
+    const button = buttons[index];
+    const panel = panels[index];
+    if (embeddedSkillDocument) {
+      for (const link of panel.querySelectorAll('a[data-skill-file]')) {
+        link.href = skillDocumentSource() + link.hash;
+      }
+    }
+    get('thread-title').textContent = button.dataset.title || button.textContent;
+    get('model-name').textContent = panel.dataset.model || '6.2 Astra';
+    get('effort').textContent = panel.dataset.model ? 'Max' : '高';
+    updateComposer();
+    if (narrow.matches) setSidebar(false);
+    panel.querySelectorAll('details[open]').forEach(detail => detail.open = false);
     paper.scrollTop = 0;
-    playReply(panels[index]);
+    readingStart = panel.querySelector('[data-reading-start]');
+    positionReadingStart();
   }
   function select(index) {
     const url = new URL(location.href);
@@ -105,7 +110,10 @@
     const id = new URLSearchParams(location.search).get('chat');
     show(Math.max(0, buttons.findIndex(button => button.dataset.thread === id)));
   }
-  buttons.forEach((button, index) => button.addEventListener('click', () => select(index)));
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    select(index);
+    if (narrow.matches) paper.focus({ preventScroll: true });
+  }));
   buttons.forEach((thread, index) => {
     const item = document.createElement('button');
     item.type = 'button';
@@ -117,8 +125,60 @@
     picker.append(item);
   });
   get('add').addEventListener('click', () => setPicker(picker.hidden));
+
+  function skillDocumentSource() {
+    const source = prdFrame.dataset.skillSrc;
+    if (!source.startsWith('data:')) return source;
+    // Large documents embedded in the offline portfolio exceed iframe URL limits.
+    const encoded = source.slice(source.indexOf(',') + 1);
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    embeddedSkillMarkup = new TextDecoder().decode(bytes)
+      .replace('<head>', '<head><base href="about:srcdoc">');
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'text/html;charset=utf-8' }));
+    prdFrame.dataset.skillSrc = url;
+    return url;
+  }
+
+  paper.addEventListener('click', event => {
+    const link = event.target.closest('[data-skill-file], [data-image-preview]');
+    if (!link) return;
+    if (link.matches('a')) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+    }
+    let title, src;
+    if (link.hasAttribute('data-image-preview')) {
+      const image = link.querySelector('img');
+      title = image?.alt || link.textContent.trim();
+      src = image?.currentSrc || image?.src || link.href;
+    } else {
+      title = link.textContent.trim();
+      src = link.href;
+    }
+    get('prd-title').textContent = title;
+    prdFrame.title = title;
+    prdFrame.onload = null;
+    if (embeddedSkillMarkup && link.hasAttribute('data-skill-file')) {
+      // An inline reader can receive the first click as soon as its contents appear.
+      const section = 'about:srcdoc' + link.hash;
+      if (prdFrame.contentDocument?.URL.startsWith('about:srcdoc')) {
+        prdFrame.contentWindow.location.replace(section);
+      } else {
+        prdFrame.onload = () => {
+          prdFrame.onload = null;
+          prdFrame.contentWindow.location.replace(section);
+        };
+        prdFrame.srcdoc = embeddedSkillMarkup;
+      }
+    } else {
+      prdFrame.contentWindow.location.replace(src);
+    }
+    prd.showModal();
+  });
   document.addEventListener('click', event => {
     if (!get('composer').contains(event.target)) setPicker(false);
+    if (narrow.matches && desktop.dataset.sidebar === 'open'
+        && !event.target.closest('#wf-navigation, #wf-sidebar-toggle')) setSidebar(false);
   });
   get('composer').addEventListener('keydown', event => {
     if (event.key === 'Escape' && !picker.hidden) {
@@ -135,12 +195,11 @@
     event.stopPropagation();
     if (event.key === 'Enter' && !event.isComposing && !event.shiftKey) {
       event.preventDefault();
-      if (!playing && !submit.disabled) get('composer').requestSubmit();
+      if (!submit.disabled) get('composer').requestSubmit();
     }
   });
   get('composer').addEventListener('submit', event => {
     event.preventDefault();
-    if (playing) return endPlayback();
     const text = draft.value.trim();
     if (!text) return;
     chats[current].messages.push(text);
