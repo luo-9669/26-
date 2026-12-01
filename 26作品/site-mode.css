@@ -51,21 +51,3 @@
   color: var(--night-ink);
   color-scheme: dark;
 }
-:root[data-site-mode="overtime"] #copy-invite {
-  background: var(--night-accent);
-  color: var(--night-background);
-}
-
-:root[data-site-mode="overtime"] #resume-dialog {
-  background: var(--night-surface);
-  color: var(--night-ink);
-  border-color: var(--night-line);
-  box-shadow: 0 14px 44px #0008;
-}
-:root[data-site-mode="overtime"] #resume-dialog::backdrop { background: #000a; }
-:root[data-site-mode="overtime"] #resume-title { background: none; color: var(--night-ink); }
-:root[data-site-mode="overtime"] #invite-text {
-  background: var(--night-background);
-  color: var(--night-ink);
-  border-color: var(--night-line);
-}

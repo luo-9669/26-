@@ -963,7 +963,6 @@ const directoryPreview = byId('directory-preview');
 const workflowPrd = byId('wf-prd');
 const workflowAccess = byId('wf-access-dialog');
 const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowPrd.open || workflowAccess?.open;
-let resumeTrigger;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
@@ -1046,11 +1045,6 @@ function setAutoplay(enabled) {
 }
 reduced.addEventListener('change', () => setAutoplay(!reduced.matches));
 document.addEventListener('visibilitychange', doorStory.wake);
-resumeDialog.addEventListener('close', () => {
-  resumeTrigger?.focus({ preventScroll: true });
-  resumeTrigger = null;
-  doorStory.wake();
-});
 
 // Keep an intact reading copy for assistive technology; stagger only the visible glyphs.
 const trailingPunctuation = /^(?![\p{Ps}\p{Pi}])\p{P}$/u;
@@ -1147,11 +1141,12 @@ function alignShelfCard(card) {
 }
 const siteModeSwitch = byId('nav-ai-mode');
 const siteModeTip = byId('nav-mode-tip');
+const siteModeHelp = siteModeSwitch.getAttribute('aria-describedby');
 let modeTipTimer;
 function hideModeTip() {
   clearTimeout(modeTipTimer);
   siteModeTip.hidden = true;
-  siteModeSwitch.removeAttribute('aria-describedby');
+  siteModeSwitch.setAttribute('aria-describedby', siteModeHelp);
 }
 function applySiteMode(mode) {
   document.documentElement.dataset.siteMode = mode;
@@ -1159,19 +1154,26 @@ function applySiteMode(mode) {
   syncThemeColor();
 }
 applySiteMode(document.documentElement.dataset.siteMode);
-siteModeSwitch.onclick = () => {
+function toggleSiteMode(event) {
   const next = document.documentElement.dataset.siteMode === 'overtime' ? 'work' : 'overtime';
   hideAiSpotlight();
   applySiteMode(next);
-  clearTimeout(modeTipTimer);
-  siteModeTip.textContent = next === 'overtime' ? '加班中' : '上班';
-  siteModeTip.hidden = false;
-  siteModeSwitch.setAttribute('aria-describedby', siteModeTip.id);
-  modeTipTimer = setTimeout(hideModeTip, 2000);
+  hideModeTip();
+  const status = next === 'work' ? '上班中 · 白天模式' : '下班了 · 夜间模式';
+  if (event.currentTarget === siteModeSwitch) {
+    siteModeTip.textContent = status;
+    siteModeTip.hidden = false;
+    siteModeSwitch.setAttribute('aria-describedby', siteModeHelp + ' ' + siteModeTip.id);
+    modeTipTimer = setTimeout(hideModeTip, 2000);
+  } else {
+    announce(status);
+  }
   aiCardIntroPlayed = false;
   playAiCardIntro();
   try { localStorage.setItem(siteModeKey, next); } catch {}
-};
+}
+siteModeSwitch.addEventListener('click', toggleSiteMode);
+byId('lanyard').addEventListener('playroom:mode-pull', toggleSiteMode);
 siteModeSwitch.addEventListener('blur', hideModeTip);
 siteModeSwitch.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !siteModeTip.hidden) {
@@ -1313,6 +1315,70 @@ aiCardGallery.addEventListener('scroll', hideAiSpotlight, { passive: true });
 window.addEventListener('blur', hideAiSpotlight);
 
 const inviteFinale = byId('contact');
+let activeContact = null;
+function bindContactCard(button) {
+  const dialog = byId(button.getAttribute('aria-controls'));
+  const anchor = button.parentElement;
+  const content = byId('interview-contact-content').content.cloneNode(true);
+  content.querySelector('h3').id = dialog.getAttribute('aria-labelledby');
+  const surface = dialog.querySelector('.interview-contact-card') || dialog;
+  surface.append(content);
+  let pinned = false, leaveTimer;
+
+  function open() {
+    clearTimeout(leaveTimer);
+    if (!dialog.open) {
+      activeContact?.close();
+      window.PlayroomBadge?.close();
+      hideModeTip();
+      pinned = false;
+      activeContact = dialog;
+      // A hover preview must leave keyboard focus on the current control.
+      dialog.open = true;
+      button.setAttribute('aria-expanded', 'true');
+      if (dialog === resumeDialog) doorStory.wake();
+    }
+    if (dialog !== resumeDialog) dialog.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  function dismiss(restoreFocus = false) {
+    clearTimeout(leaveTimer);
+    if (!dialog.open) return;
+    if (restoreFocus && dialog.contains(document.activeElement)) button.focus({ preventScroll: true });
+    dialog.close();
+  }
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (activeContact === dialog) activeContact = null;
+    button.setAttribute('aria-expanded', 'false');
+    if (dialog === resumeDialog) doorStory.wake();
+  });
+  button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') open(); });
+  button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
+  button.addEventListener('click', () => {
+    if (dialog.open && pinned) { dismiss(); return; }
+    open();
+    pinned = true;
+  });
+  anchor.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
+  anchor.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch' || pinned || anchor.querySelector(':focus-visible')) return;
+    leaveTimer = setTimeout(dismiss, 180);
+  });
+  anchor.addEventListener('focusout', event => {
+    if (event.relatedTarget && !anchor.contains(event.relatedTarget)) dismiss();
+  });
+  dialog.querySelector('.finale-contact-dismiss').addEventListener('click', () => dismiss(true));
+  document.addEventListener('pointerdown', event => {
+    if (dialog.open && !anchor.contains(event.target)) dismiss();
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!dialog.open || event.key !== 'Escape') return;
+    event.preventDefault();
+    dismiss(true);
+  });
+}
+bindContactCard(byId('nav-resume'));
+bindContactCard(byId('finale-resume'));
 const aiAnchors = new Set([
   '#ai', '#contact',
   ...aiShowcaseCards.filter(card => card.dataset.practice).map(card => `#${card.dataset.practice}`),
@@ -1490,6 +1556,7 @@ function dismissNavDirectory(restoreFocus = false) {
 }
 
 function syncSection({ directoryFromComputer = false } = {}) {
+  activeContact?.close();
   clearTimeout(directoryTimer);
   hideAiSpotlight();
   if (aiPreview.open) aiPreview.close();
@@ -1653,26 +1720,6 @@ byId('nav-about').onclick = () => goToSection('#about');
 navProjects.onclick = () => goToSection('#projects');
 byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
-function openResume(event) {
-  resumeTrigger = event.currentTarget;
-  byId('copy-result').textContent = '';
-  window.PlayroomBadge?.close();
-  resumeDialog.showModal();
-  doorStory.wake();
-}
-byId('nav-resume').onclick = openResume;
-byId('finale-resume').onclick = openResume;
-byId('copy-invite').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(byId('invite-text').value);
-    byId('copy-result').textContent = '已复制';
-  } catch {
-    const inviteText = byId('invite-text');
-    inviteText.focus({ preventScroll: true });
-    inviteText.select();
-    byId('copy-result').textContent = '请手动复制选中的文字';
-  }
-};
 function atFirstCover() {
   return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];
 }
@@ -1770,7 +1817,7 @@ function zoomFromScroll(delta, pixelsPerZoom) {
 }
 let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
-  if (projectDirectory.isOpen) return;
+  if (projectDirectory.isOpen || event.target.closest('.header-actions')) return;
   const touch = event.touches[0];
   lastTouchY = touch.clientY;
   shelfTouch = phase === 'shelf' && shelfIsOpen() && stage.scrollTop <= 1 && event.touches.length === 1
@@ -1778,7 +1825,7 @@ window.addEventListener('touchstart', event => {
   coverTouch = event.touches.length === 1 && atFirstCover() ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });
 window.addEventListener('touchmove', event => {
-  if (projectDirectory.isOpen || event.touches.length !== 1 || readerModalIsOpen()) return;
+  if (projectDirectory.isOpen || event.target.closest('.header-actions') || event.touches.length !== 1 || readerModalIsOpen()) return;
   const touch = event.touches[0];
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
