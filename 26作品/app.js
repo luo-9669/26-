@@ -1,5 +1,4 @@
 const assetUrl = path => window.playroomAssets?.[path] ?? path;
-const groups = window.playroomCaseGroups;
 const byId = id => document.getElementById(id);
 const shelf = byId('shelf'), stage = byId('stage');
 const projectSwitch = byId('projectSwitch');
@@ -13,7 +12,10 @@ const projectTab = navProjects.parentElement;
 const directoryPanel = byId('project-directory');
 const roomShade = stage.querySelector('.radio-room-shade');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const works = groups.flatMap(group => group.works);
+const catalog = window.playroomCaseGroups.flatMap(group => group.works);
+const featuredIds = ['chanjing-web-create', 'chanjing-web-ppt', 'chanjing-app-home'];
+const featuredWorks = featuredIds.map(id => catalog.find(work => work.id === id)).filter(Boolean);
+const works = [...featuredWorks, ...catalog.filter(work => !featuredIds.includes(work.id))];
 const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 const cartridgeButtons = [];
 const readerButtons = [];
@@ -120,39 +122,37 @@ function cartridgeImage(path) {
 function workName(work) {
   return work.group ? `${work.group} · ${work.title}` : work.title;
 }
-for (const group of groups) {
-  for (const [groupIndex, work] of group.works.entries()) {
-    const index = cartridgeButtons.length;
-    const button = caseElement('button', 'cart');
-    button.type = 'button';
-    button.dataset.caseTheme = work.theme;
-    button.setAttribute('aria-label', `插入${workName(work)}卡带`);
-    const art = cartridgeImage(work.front);
-    art.className = 'cart-art';
-    button.append(art);
-    button.onclick = () => insert(work, button);
-    cartridgeButtons.push(button);
+for (const [index, work] of works.entries()) {
+  const button = caseElement('button', 'cart');
+  button.type = 'button';
+  button.dataset.caseTheme = work.theme;
+  button.setAttribute('aria-label', `插入${workName(work)}卡带`);
+  const art = cartridgeImage(work.front);
+  art.className = 'cart-art';
+  button.append(art);
+  button.onclick = () => insert(work, button);
+  cartridgeButtons.push(button);
 
-    const mini = caseElement('button', groupIndex === 0 && index > 0 ? 'project-group-start' : '');
-    mini.type = 'button';
-    mini.setAttribute('aria-label', `查看${workName(work)}`);
-    mini.setAttribute('aria-controls', work.id);
-    mini.setAttribute('aria-pressed', 'false');
-    mini.append(cartridgeImage(work.front));
-    mini.onpointerenter = event => {
-      if (event.pointerType === 'touch') return;
-      if (mini.getAttribute('aria-pressed') === 'true') hidePreview();
-      else showPreview(work, mini);
-    };
-    mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
-    mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
-    mini.onclick = () => {
-      hidePreview();
-      if (phase === 'viewing') jumpToRecap(index);
-    };
-    projectSwitch.append(mini);
-    readerButtons.push(mini);
-  }
+  const startsGroup = index > 0 && works[index - 1].group !== work.group;
+  const mini = caseElement('button', startsGroup ? 'project-group-start' : '');
+  mini.type = 'button';
+  mini.setAttribute('aria-label', `查看${workName(work)}`);
+  mini.setAttribute('aria-controls', work.id);
+  mini.setAttribute('aria-pressed', 'false');
+  mini.append(cartridgeImage(work.front));
+  mini.onpointerenter = event => {
+    if (event.pointerType === 'touch') return;
+    if (mini.getAttribute('aria-pressed') === 'true') hidePreview();
+    else showPreview(work, mini);
+  };
+  mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
+  mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
+  mini.onclick = () => {
+    hidePreview();
+    if (phase === 'viewing') jumpToRecap(index);
+  };
+  projectSwitch.append(mini);
+  readerButtons.push(mini);
 }
 for (const { name, themes } of rackThemes) {
   const rack = caseElement('div', 'cartridge-rack');
@@ -501,7 +501,7 @@ function caseArticle(work) {
       }
     }
     const content = template.content.firstElementChild;
-    article.classList.add('case-study--chanjing-home');
+    article.classList.add('case-study--' + content.classList[0]);
     article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
     article.append(content);
     return article;
@@ -567,6 +567,7 @@ function prepareReader() {
   reader.append(...works.map(caseArticle));
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
+  mountChanjingCommunity(reader);
 }
 function jumpToRecap(index) {
   theater.scrollTop = reader.children[index].offsetTop;
@@ -748,7 +749,7 @@ function measureRecapEntry() {
   const index = cartridgeButtons.indexOf(selected);
   jumpToRecap(index);
   const article = reader.children[index];
-  const cover = article.querySelector('.chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
+  const cover = article.querySelector('[data-case-cover], .chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
   const image = cover?.matches('img') ? cover : cover?.querySelector('img[loading="lazy"]');
   if (image) image.loading = 'eager';
   const surface = currentCoverSurface();

@@ -19,9 +19,16 @@ const asset = async file => {
   return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
 };
 
-const chanjingHome = await read('chanjing-home.html');
-const chanjingHomeMarkup = chanjingHome.match(/<article class="chanjing-home"[^>]*>[\s\S]*?<\/article>/)?.[0];
-if (!chanjingHomeMarkup) throw Error('Missing Chanjing home case in chanjing-home.html');
+const detailPages = {
+  'chanjing-app-home': 'chanjing-home.html',
+  'chanjing-web-create': 'chanjing-community.html',
+};
+
+async function readDetailPage(file) {
+  const article = (await read(file)).match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0];
+  if (!article) throw Error(`Missing case article in ${file}`);
+  return article;
+}
 
 const caseGroups = [
   { name: '蝉镜 APP', theme: 'app', cases: [
@@ -50,7 +57,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
   name,
   theme,
   works: await Promise.all(cases.map(async ([id, title]) => {
-    const { headline, intro, role, sections, takeaway, reader, preview, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
+    const { headline, intro, role, sections, takeaway, reader, preview, coverImage, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
     const cartridge = preview ?? id;
     const cover = preview ? `${preview}-cover.webp` : (detailImages[0]?.file ?? `${id}-cover-white.webp`);
     const demo = demos[id];
@@ -66,9 +73,9 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
       id, title, group: name, theme, headline, intro, role, sections, takeaway, reader,
       comparison: comparisons[id],
       front: `${portrait}${cartridge}-front.png`,
-      cover: portrait + cover,
+      cover: coverImage ?? portrait + cover,
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
-      ...(id === 'chanjing-app-home' && { detailMarkup: chanjingHomeMarkup }),
+      ...(detailPages[id] && { detailMarkup: await readDetailPage(detailPages[id]) }),
       visuals: screens,
       primaryPath,
       demo: demo && {
@@ -84,7 +91,7 @@ await writeFile(caseScript, `window.playroomCaseGroups = ${JSON.stringify(groups
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','ai-showcase.css','site-mode.css','project-directory.css']) {
+for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','ai-showcase.css','site-mode.css','project-directory.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
@@ -115,7 +122,7 @@ for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
   const file = directoryArt + '/' + entry.name;
   assets[file] = await asset(file);
 }
-for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','project-directory.js','app.js']) {
+for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','project-directory.js','app.js']) {
   const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + await read(file);
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }

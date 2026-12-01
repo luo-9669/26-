@@ -22,7 +22,9 @@
 }
 
 .case-study.case-study--chanjing-home,
-.chanjing-home {
+.case-study.case-study--chanjing-community,
+.chanjing-home,
+.chanjing-community {
   width: min(100%, 1280px);
 }
 

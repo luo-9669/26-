@@ -66,7 +66,7 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
 }
 #projectPreview figcaption { padding: 9px 5px 4px; font: 700 15px/1.4 Arial, 'PingFang SC', sans-serif; }
 #recapReader { position: relative; isolation: isolate; }
-#recapReader img:where(:not(.chanjing-home img)) { display: block; width: min(100%, 1200px); height: auto; margin-inline: auto; }
+#recapReader img:where(:not(.case-study > article img)) { display: block; width: min(100%, 1200px); height: auto; margin-inline: auto; }
 @media (max-width: 500px) {
   #projectSwitch { margin-top: 60px; }
 }
@@ -627,11 +627,11 @@ body #theater[data-recap-entry="cover"][inert] {
   overflow-anchor: none;
   background: color-mix(in srgb, var(--header-page-bg) var(--recap-surroundings), transparent);
 }
-#theater[data-recap-entry="cover"] :is(#recapChapter, #recapReader, .case-study:has(.recap-entry-cover), .chanjing-home:has(.recap-entry-cover)) {
+#theater[data-recap-entry="cover"] :is(#recapChapter, #recapReader, .case-study:has(.recap-entry-cover), .case-study > article:has(.recap-entry-cover)) {
   background: transparent;
 }
-#theater[data-recap-entry="cover"] .chanjing-home:has(.recap-entry-cover) { overflow: visible; }
-#theater[data-recap-entry="cover"] :is(#projectSwitch, .case-study, .case-study > *, .chanjing-home > *):not(.recap-entry-cover, :has(.recap-entry-cover)) {
+#theater[data-recap-entry="cover"] .case-study > article:has(.recap-entry-cover) { overflow: visible; }
+#theater[data-recap-entry="cover"] :is(#projectSwitch, .case-study, .case-study > *, .case-study > article > *):not(.recap-entry-cover, :has(.recap-entry-cover)) {
   opacity: var(--recap-surroundings);
 }
 .recap-entry-cover {
