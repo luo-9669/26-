@@ -533,6 +533,10 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   background: #1d2129;
   color: #fff;
   font-weight: 500;
+  transition: background-color .18s ease-out;
+}
+@media (hover: hover) {
+  .finale-contact-copy:hover { background-color: #4e5969; }
 }
 .finale-contact-copy:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
 /* In short windows the reader can scroll the full card into view below the trigger. */
