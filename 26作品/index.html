@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=interview-card-theme"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=rack-title-transition"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=reader-focus"><link rel="stylesheet" href="chanjing-home.css?v=ppt-recap"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="chanjing-ppt.css?v=upload-file-hover"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=full-device-screens"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=interview-card-theme"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=keyring-swing"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=reader-focus"><link rel="stylesheet" href="chanjing-home.css?v=ppt-recap"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="chanjing-ppt.css?v=upload-file-hover"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=full-device-screens"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></strong>
   <nav aria-label="主导航">
@@ -74,7 +74,16 @@
       </div>
     </div>
     <div class="story-scene">
-      <button id="story-next" type="button" aria-label="切换到下一句介绍"><img id="radio-cursor" src="assets/story/glitch-tv-lilac.webp" alt="" draggable="false"></button>
+      <button id="story-next" type="button" aria-label="切换到下一句介绍">
+        <span id="radio-cursor" aria-hidden="true">
+          <img class="group-keyring" src="assets/story/props/ip-keyring.webp" alt="" draggable="false">
+          <img src="assets/story/cursors/beibeilong-keychain.webp" alt="" draggable="false" hidden>
+          <img src="assets/story/cursors/cicada-keychain.webp" alt="" draggable="false" hidden>
+          <img src="assets/story/cursors/chanquanquan-keychain.webp" alt="" draggable="false" hidden>
+          <img src="assets/story/cursors/jiujiu-keychain.webp" alt="" draggable="false" hidden>
+          <img src="assets/story/cursors/maimailu-keychain.webp" alt="" draggable="false" hidden>
+        </span>
+      </button>
       <svg class="radio-wordmark" viewBox="0 0 1000 160" aria-hidden="true" focusable="false">
         <defs>
           <mask id="radio-wordmark-mask" maskContentUnits="userSpaceOnUse">
@@ -89,13 +98,13 @@
         <text x="0" y="154" textLength="1000" lengthAdjust="spacingAndGlyphs" mask="url(#radio-wordmark-mask)">DESIGN</text>
       </svg>
       <div class="story-copy" aria-live="polite" aria-atomic="true">
-        <h1 class="story-line" data-cursor-src="assets/story/props/keyring.webp">你好，我是<em>黄清文</em>，做了 8 年 UX/UI 设计。现在，我用 AI 发散想法、推敲方案。</h1>
-        <p class="story-line" data-cursor-src="assets/story/props/display.webp" hidden>在蝉妈妈工作的一年多里，我一边学用 AI，一边把它用到<em>蝉镜和 Jogg</em> 的设计中。</p>
-        <p class="story-line" data-cursor-src="assets/story/props/pedal.webp" hidden>我先从蝉镜的动效做起。用 Gemini 把动效点子写成 <em>AE 脚本</em>，再做成插件，让设计团队更快产出动效。</p>
-        <p class="story-line" data-cursor-src="assets/story/props/computer.webp" hidden>后来做 Jogg 首页和造人流程改版时，我让 Codex 分析使用数据、对照竞品，针对用户卡住的环节提出<em>几种交互方案</em>。</p>
-        <p class="story-line" data-cursor-src="assets/story/props/slot-machine.webp" hidden>选定方向后，我用 Codex 把方案做成 <em>Vue 原型</em>，自己走一遍关键流程。哪里用起来不顺，进行调整方案。</p>
-        <p class="story-line" data-cursor-src="assets/story/props/turntable.webp" hidden>有了原型，我能把为什么这么设计、用户会怎么操作讲得更清楚。团队在开发前就能<em>对齐产品意图</em>，减少因理解偏差带来的返工。</p>
-        <p class="story-line story-line-final" data-cursor-src="assets/story/props/typewriter.webp" hidden>作为 <em>AI 产品经理</em>，我先判断哪些用户问题值得解决，再用 AI 推演几种做法，用原型验证选定的方案。我把这套方法整理成了可复用的 AI skills。接下来，来看我的项目案例。</p>
+        <h1 class="story-line">你好，我是<em>黄清文</em>，做了 8 年 UX/UI 设计。现在，我用 AI 发散想法、推敲方案。</h1>
+        <p class="story-line" hidden>在蝉妈妈工作的一年多里，我一边学用 AI，一边把它用到<em>蝉镜和 Jogg</em> 的设计中。</p>
+        <p class="story-line" hidden>我先从蝉镜的动效做起。用 Gemini 把动效点子写成 <em>AE 脚本</em>，再做成插件，让设计团队更快产出动效。</p>
+        <p class="story-line" hidden>后来做 Jogg 首页和造人流程改版时，我让 Codex 分析使用数据、对照竞品，针对用户卡住的环节提出<em>几种交互方案</em>。</p>
+        <p class="story-line" hidden>选定方向后，我用 Codex 把方案做成 <em>Vue 原型</em>，自己走一遍关键流程。哪里用起来不顺，进行调整方案。</p>
+        <p class="story-line" hidden>有了原型，我能把为什么这么设计、用户会怎么操作讲得更清楚。团队在开发前就能<em>对齐产品意图</em>，减少因理解偏差带来的返工。</p>
+        <p class="story-line story-line-final" hidden>作为 <em>AI 产品经理</em>，我先判断哪些用户问题值得解决，再用 AI 推演几种做法，用原型验证选定的方案。我把这套方法整理成了可复用的 AI skills。接下来，来看我的项目案例。</p>
         <div class="radio-title" aria-hidden="true">DESIGN</div>
         <div class="radio-scroll-cue"><i aria-hidden="true"></i>向下滚动继续观看</div>
       </div>
@@ -1252,4 +1261,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=full-cartridge-label"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="app.js?v=interview-copy"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=full-cartridge-label"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="app.js?v=keyring-swing"></script></body></html>

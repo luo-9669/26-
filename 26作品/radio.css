@@ -99,14 +99,25 @@
   text-shadow: 0 1px 3px #310d48b3;
 }
 #radio-cursor {
+  --ring-x: 50%; --ring-y: 12.5%;
   display: block; position: absolute; pointer-events: none; user-select: none;
-  left: 78%; top: 48%; width: clamp(86px, 8vw, 120px); aspect-ratio: 1;
-  object-fit: contain; transform: translate(-50%, -50%);
+  left: 78%; top: 48%; width: clamp(84px, 8.2vw, 112px); aspect-ratio: 9 / 11;
+  translate: calc(0% - var(--ring-x)) calc(0% - var(--ring-y));
+  transform-origin: var(--ring-x) var(--ring-y);
   filter: drop-shadow(0 2px 2px #170636bb);
+}
+#radio-cursor:has(.group-keyring:not([hidden])) {
+  /* The center of the split ring is at (307, 78) in the 604 × 513 group image. */
+  --ring-x: 50.83%; --ring-y: 15.20%;
+  width: clamp(132px, 12.5vw, 180px); aspect-ratio: 604 / 513;
+}
+#radio-cursor img { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #radio-cursor { rotate: var(--keyring-angle, 0deg); }
 }
 #story-next[data-tracking] { cursor: none; }
 #story-next[data-tracking] #radio-cursor { left: var(--cursor-x); top: var(--cursor-y); }
-#story-next:active #radio-cursor { transform: translate(-50%, -50%) scale(.85); }
+#story-next:active #radio-cursor { scale: .85; }
 #story-next:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
 @media (max-width: 600px) and (orientation: portrait) {
   #radio-cursor { display: none; }
