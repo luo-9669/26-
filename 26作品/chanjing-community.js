@@ -500,6 +500,66 @@ function mountCommunityCurrentDemo(preview, typeStrip) {
   });
 }
 
+function roundedModePath(points) {
+  let path = 'M' + points[0].join(' ');
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const [beforeX, beforeY] = points[i - 1];
+    const [afterX, afterY] = points[i + 1];
+    const radius = Math.min(6, Math.hypot(beforeX - x, beforeY - y) / 2, Math.hypot(afterX - x, afterY - y) / 2);
+    path += ' L' + [x + Math.sign(beforeX - x) * radius, y + Math.sign(beforeY - y) * radius].join(' ');
+    path += ' Q' + x + ' ' + y + ' ' + [x + Math.sign(afterX - x) * radius, y + Math.sign(afterY - y) * radius].join(' ');
+  }
+  return path + ' L' + points.at(-1).join(' ');
+}
+
+function layoutModeConnectors(mode) {
+  const svg = mode.querySelector('.cc-mode-links');
+  const bounds = svg.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const screen = mode.querySelector('.cc-mode-screen');
+  const image = screen.querySelector('img');
+  const frame = screen.getBoundingClientRect();
+  const shot = image.getBoundingClientRect();
+  const note = mode.querySelector('.cc-mode-note').getBoundingClientRect();
+  svg.setAttribute('viewBox', [0, 0, bounds.width, bounds.height].join(' '));
+
+  for (const line of svg.querySelectorAll('[data-branch]')) {
+    const branch = line.dataset.branch;
+    const port = mode.querySelector('button[data-branch="' + branch + '"] .cc-mode-port').getBoundingClientRect();
+    // Source points are pixels in each uncropped Figma image. Ports follow the rotated cards.
+    const [pixelX, pixelY] = line.dataset.source.split(' ').map(Number);
+    const x = shot.left + shot.width * pixelX / Number(image.getAttribute('width'));
+    const y = shot.top + shot.height * pixelY / Number(image.getAttribute('height'));
+    let endX = port.x, endY = port.y;
+    let bends;
+    if (branch === 'top' && note.right < frame.left) {
+      // In short landscape layouts the note sits to the left of the screenshot.
+      endX = note.right;
+      endY = note.top + note.height / 2;
+      const gutter = (endX + frame.left) / 2;
+      bends = [[x, frame.top - 8], [gutter, frame.top - 8], [gutter, endY]];
+    } else if (branch === 'top') {
+      const above = (frame.top + endY) / 2;
+      bends = [[x, above], [endX, above]];
+    } else if (branch === 'left' && endX < frame.left - 6) {
+      bends = [[endX, y]];
+    } else {
+      const below = Math.min(endY - 4, (frame.bottom + endY) / 2);
+      const gutter = frame.left - 6;
+      bends = branch === 'left'
+        ? [[gutter, y], [gutter, below], [endX, below]]
+        : [[x, below], [endX, below]];
+    }
+    const points = [[x, y], ...bends, [endX, endY]].map(([px, py]) => [px - bounds.left, py - bounds.top]);
+    const path = roundedModePath(points);
+    for (const stroke of line.querySelectorAll('path')) stroke.setAttribute('d', path);
+    const dot = line.querySelector('circle');
+    dot.setAttribute('cx', endX - bounds.left);
+    dot.setAttribute('cy', endY - bounds.top);
+  }
+}
+
 function mountCommunityModes(story) {
   const stage = story.querySelector('.cc-mode-stage');
   const canvas = story.querySelector('.cc-mode-canvas');
@@ -508,36 +568,44 @@ function mountCommunityModes(story) {
   const switcher = theater?.querySelector('#projectSwitch');
   const scroller = theater ?? window;
   let activeMode = -1;
-  let activeCard = null;
   let frame;
 
   function cardFor(target) {
-    const part = target.closest('[data-branch]');
+    const part = target?.closest?.('[data-branch]');
+    if (part?.closest('.cc-mode') !== modes[activeMode]) return null;
     if (!part || part.matches('button')) return part;
     return part.closest('.cc-mode').querySelector('button[data-branch="' + part.dataset.branch + '"]');
   }
 
   function highlight(card) {
-    if (activeCard === card) return;
-    activeCard?.setAttribute('aria-pressed', 'false');
-    activeCard = card;
-    activeCard?.setAttribute('aria-pressed', 'true');
+    const mode = modes[activeMode];
+    if (!mode) return;
+    const next = card ?? mode.querySelector('.cc-mode-note');
+    const previous = mode.querySelector('button[aria-pressed="true"]');
+    if (previous === next) return;
+    previous?.setAttribute('aria-pressed', 'false');
+    next.setAttribute('aria-pressed', 'true');
   }
 
+  function keyboardCard() {
+    return document.activeElement?.matches(':focus-visible') ? cardFor(document.activeElement) : null;
+  }
   canvas.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'touch') highlight(cardFor(event.target));
+    if (event.pointerType !== 'touch') highlight(cardFor(event.target) ?? keyboardCard());
   });
   canvas.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'touch') highlight(null);
+    if (event.pointerType !== 'touch') highlight(keyboardCard());
   });
   canvas.addEventListener('focusin', event => {
     if (event.target.matches(':focus-visible')) highlight(cardFor(event.target));
   });
-  canvas.addEventListener('focusout', () => highlight(null));
+  canvas.addEventListener('focusout', event => {
+    if (!cardFor(event.relatedTarget)) highlight(null);
+  });
   stage.addEventListener('click', event => {
     const card = cardFor(event.target);
-    const toggle = event.pointerType === 'touch' || event.detail === 0;
-    highlight(toggle && card === activeCard ? null : card);
+    const deselect = event.pointerType === 'touch' && card?.getAttribute('aria-pressed') === 'true';
+    highlight(deselect ? null : card);
   });
 
   function updateMode() {
@@ -549,8 +617,9 @@ function mountCommunityModes(story) {
     const next = Math.min(modes.length - 1, Math.max(0, Math.floor((screen.top - track.top) / step)));
     if (next === activeMode) return;
     highlight(null);
-    modes.forEach((mode, index) => { mode.inert = index !== next; });
     activeMode = next;
+    modes.forEach((mode, index) => { mode.inert = index !== next; });
+    highlight(null);
   }
 
   function queueUpdate() {
@@ -561,6 +630,7 @@ function mountCommunityModes(story) {
     story.style.setProperty('--mode-top', (switcher?.offsetHeight ?? 0) + 'px');
     if (canvas.offsetHeight) {
       canvas.style.setProperty('--mode-fit', Math.min(1, stage.clientHeight / canvas.offsetHeight));
+      modes.forEach(layoutModeConnectors);
     }
     queueUpdate();
   }
@@ -572,6 +642,7 @@ function mountCommunityModes(story) {
   const observer = new ResizeObserver(fitStage);
   observer.observe(stage);
   observer.observe(canvas);
+  for (const part of canvas.querySelectorAll('.cc-mode-note, .cc-mode-diagram, .cc-mode-screen, .cc-mode-detail')) observer.observe(part);
   if (switcher) observer.observe(switcher);
   scroller.addEventListener('scroll', queueUpdate, { passive: true });
 
@@ -591,7 +662,7 @@ function mountCommunityModes(story) {
 }
 
 function mountCommunityTypeExamples(demo) {
-  const chips = demo.querySelectorAll('.cc-chip');
+  const chips = [...demo.querySelectorAll('.cc-chip')];
   const defaultChip = demo.querySelector('.cc-chip[data-default]') ?? chips[0];
   const slot = demo.querySelector('.cc-example-slot');
   const example = slot.querySelector('.cc-example');
@@ -601,7 +672,8 @@ function mountCommunityTypeExamples(demo) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let activeChip;
   let activeClip;
-  let closeTimer;
+  let hoveredPreview;
+  let posterTimer;
   let inView = false;
 
   function positionExample() {
@@ -615,9 +687,10 @@ function mountCommunityTypeExamples(demo) {
   }
 
   function closeExample() {
-    clearTimeout(closeTimer);
+    clearTimeout(posterTimer);
     if (!activeChip) return;
     activeClip.pause();
+    activeClip.hidden = true;
     activeChip.setAttribute('aria-expanded', 'false');
     activeChip = null;
     activeClip = null;
@@ -625,14 +698,36 @@ function mountCommunityTypeExamples(demo) {
     example.setAttribute('aria-hidden', 'true');
   }
 
-  function playActive() {
-    if (inView && !document.hidden && !reduced.matches && activeClip?.paused) {
-      activeClip.play().catch(() => {}); // The recorded poster remains available if playback is blocked.
+  function canPlay(clip) {
+    return clip && clip === activeClip && inView && !document.hidden && !reduced.matches;
+  }
+
+  function finishExample(clip) {
+    if (!canPlay(clip)) return;
+    if (hoveredPreview === activeChip || hoveredPreview === example || activeChip.matches(':focus-visible')) {
+      if (clip.ended) playActive();
+      else holdPoster(clip);
+      return;
     }
+    const next = (chips.indexOf(activeChip) + 1) % chips.length;
+    showExample(chips[next]);
+  }
+
+  function holdPoster(clip) {
+    if (!canPlay(clip)) return;
+    clearTimeout(posterTimer);
+    posterTimer = setTimeout(() => finishExample(clip), 4000);
+  }
+
+  function playActive() {
+    const clip = activeClip;
+    if (!canPlay(clip) || !clip.paused) return;
+    clip.play().catch(error => {
+      if (error.name !== 'AbortError') holdPoster(clip);
+    });
   }
 
   function showExample(chip) {
-    clearTimeout(closeTimer);
     if (activeChip === chip) {
       playActive();
       return;
@@ -640,7 +735,7 @@ function mountCommunityTypeExamples(demo) {
     closeExample();
     activeChip = chip;
     activeClip = clips.find(clip => clip.id === chip.getAttribute('aria-controls'));
-    clips.forEach(clip => { clip.hidden = clip !== activeClip; });
+    activeClip.hidden = false;
     positionExample();
     chip.setAttribute('aria-expanded', 'true');
     example.setAttribute('aria-hidden', 'false');
@@ -650,13 +745,26 @@ function mountCommunityTypeExamples(demo) {
   }
 
   function showDefault() {
-    if (inView && !document.hidden && list.hidden) showExample(defaultChip);
+    if (!activeChip && inView && !document.hidden && list.hidden) showExample(defaultChip);
   }
 
-  function leaveExample(event) {
-    if (event.pointerType === 'touch' || !activeChip) return;
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(showDefault, 110);
+  for (const clip of clips) {
+    clip.addEventListener('ended', () => finishExample(clip));
+    clip.addEventListener('error', () => holdPoster(clip));
+    clip.addEventListener('playing', () => {
+      if (clip === activeClip) clearTimeout(posterTimer);
+    });
+  }
+
+  for (const target of [...chips, example]) {
+    target.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch' || !list.hidden) return;
+      hoveredPreview = target;
+      if (target !== example) showExample(target);
+    });
+    target.addEventListener('pointerleave', () => {
+      if (hoveredPreview === target) hoveredPreview = null;
+    });
   }
 
   function setListOpen(open) {
@@ -666,10 +774,6 @@ function mountCommunityTypeExamples(demo) {
   }
 
   for (const chip of chips) {
-    chip.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch' && list.hidden) showExample(chip);
-    });
-    chip.addEventListener('pointerleave', leaveExample);
     chip.addEventListener('focus', () => {
       if (chip.matches(':focus-visible') && list.hidden) showExample(chip);
     });
@@ -689,8 +793,6 @@ function mountCommunityTypeExamples(demo) {
     });
     list.append(option);
   }
-  example.addEventListener('pointerenter', () => clearTimeout(closeTimer));
-  example.addEventListener('pointerleave', leaveExample);
   more.addEventListener('pointerenter', showDefault);
   more.addEventListener('focus', showDefault);
   more.addEventListener('click', () => {
@@ -723,12 +825,14 @@ function mountCommunityTypeExamples(demo) {
       if (activeChip) playActive();
       else showDefault();
     } else {
+      hoveredPreview = null;
       setListOpen(false);
       closeExample();
     }
   }
   document.addEventListener('visibilitychange', syncVisibility);
   reduced.addEventListener('change', () => {
+    clearTimeout(posterTimer);
     if (!activeClip) return;
     if (reduced.matches) { activeClip.pause(); activeClip.currentTime = 0; }
     else playActive();

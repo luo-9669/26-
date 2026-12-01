@@ -1,16 +1,16 @@
 {
   "coverImage": "assets/chanjing-community/hero-landscape.webp",
   "headline": "从找到样片，到做出自己的版本",
-  "intro": "以一条带货视频为例，创作者在社区找到样片，替换自己的素材快速生成，也可以带进画布继续编辑。",
-  "role": "我负责社区搜索优化的设计。本篇结合需求文档和 2026 年 11 月 24 日的线上走查，复盘社区改版、同款跟创与画布承接。",
+  "intro": "以一条带货视频为例，创作者在「AI创作」里找到样片，替换自己的素材快速生成，也可以带进画布继续编辑。",
+  "role": "我负责「AI创作」的搜索优化设计。本篇结合需求文档和 2026 年 11 月 24 日的线上走查，复盘AI创作页改版、同款跟创与画布承接。",
   "sections": [
     {
       "label": "改版背景",
       "title": "从找数字人扩展到找三类作品",
-      "body": "原形象社区主要供用户浏览数字人。新增视频和图片生成后，用户可以从页面上方直接描述内容或上传参考素材，也可以从下方的社区作品找拍法。原有面向数字人的分类和搜索需要覆盖视频和图片。"
+      "body": "早期的AI创作页主要供用户浏览数字人形象。新增视频和图片生成后，用户可以从页面上方直接描述内容或上传参考素材，也可以从下方的作品流里找拍法。原有面向数字人的分类和搜索需要覆盖视频和图片。"
     },
     {
-      "label": "社区搜索",
+      "label": "AI创作搜索",
       "title": "按作品名找，沿当前类别筛选",
       "body": "搜索需求支持按作品名模糊匹配，并按作品类型配置常规标签。推荐页的热门词可返回数字人、视频和图片。切到某个作品类型后，再点同一个热门词，结果仍在当前类型里。"
     },
@@ -39,23 +39,23 @@
   "takeaway": "按来源模板关联两条路径，拟跟踪同款成片率、画布草稿预填成功率，以及预填成功后提交运行的比例。",
   "evidence": [
     {
-      "label": "蝉镜线上「AI创作」，查看三种生成入口、社区分类及「创作记录」",
+      "label": "蝉镜线上「AI创作」，查看三种生成入口、作品分类及「创作记录」",
       "href": "https://www.chanjing.cc/community/"
     },
     {
-      "label": "社区样片「工厂爽剧引流」，查看样片、素材表单、生成设置及费用反馈",
+      "label": "AI创作样片「工厂爽剧引流」，查看样片、素材表单、生成设置及费用反馈",
       "href": "https://www.chanjing.cc/community/ce27e6e0-8a95-4477-8ee6-7799b493480a.html"
     },
     {
-      "label": "社区改版说明",
+      "label": "AI创作改版说明",
       "href": "https://alidocs.dingtalk.com/i/nodes/Gl6Pm2Db8D3k5y3DHj739ZjrJxLq0Ee4?utm_scene=team_space"
     },
     {
-      "label": "社区搜索功能优化",
+      "label": "AI创作搜索功能优化",
       "href": "https://alidocs.dingtalk.com/i/nodes/lyQod3RxJK3xYz3pHQ9wlpQQJkb4Mw9r?utm_scene=team_space"
     },
     {
-      "label": "社区模板进画布 PRD",
+      "label": "AI创作模板进画布 PRD",
       "href": "https://alidocs.dingtalk.com/i/nodes/6LeBq413JAzMayzrIzeEkOGn8DOnGvpb?utm_scene=team_space"
     }
   ],

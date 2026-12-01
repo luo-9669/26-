@@ -36,7 +36,7 @@ const caseGroups = [
     ['chanjing-app-talk', '口播改版'],
   ] },
   { name: '蝉镜 Web', theme: 'studio', cases: [
-    ['chanjing-web-create', 'AI 创作板块'],
+    ['chanjing-web-create', 'AI创作'],
     ['chanjing-web-ppt', 'PPT 转视频'],
   ] },
   { name: 'Jogg Web', theme: 'jogg', cases: [
