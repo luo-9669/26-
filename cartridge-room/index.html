@@ -9,9 +9,9 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=community-recap"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=community-width"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=codex-chat"><link rel="stylesheet" href="project-directory.css?v=jogg-half-open-entry"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=cassette-contact-card"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=community-width"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=cassette-contact-card"><link rel="stylesheet" href="project-directory.css?v=jogg-half-open-entry"></head><body data-phase="shelf">
 <header id="site-header">
-  <strong class="brand"><img class="brand-avatar" src="assets/nav-avatar.png" width="32" height="32" alt=""><span>求职中...</span></strong>
+  <strong class="brand"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></strong>
   <nav aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
     <span class="nav-projects-tab">
@@ -22,26 +22,24 @@
   </nav>
   <div class="header-actions">
     <div class="mode-anchor">
-      <button id="nav-ai-mode" type="button" role="switch" aria-label="加班模式" aria-checked="true">
+      <button id="nav-ai-mode" type="button" role="switch" aria-label="夜间模式" aria-checked="true" aria-keyshortcuts="ArrowDown" aria-describedby="nav-pull-help">
         <span class="mode-cassette" aria-hidden="true">
           <span class="cassette-face cassette-a"></span><span class="cassette-face cassette-b"></span>
         </span>
       </button>
       <span id="nav-mode-tip" role="tooltip" hidden></span>
+      <span class="sr" id="nav-pull-help">向下拉娃娃或按向下方向键切换日夜。</span>
+      <div id="lanyard" aria-hidden="true" hidden></div>
     </div>
     <div class="resume-anchor">
-      <button id="nav-resume" type="button" aria-haspopup="dialog">邀我面试</button>
-      <div id="lanyard" aria-hidden="true" hidden></div>
+      <button id="nav-resume" type="button" aria-haspopup="dialog" aria-controls="resume-dialog" aria-expanded="false">邀我面试</button>
+      <dialog id="resume-dialog" aria-labelledby="resume-title">
+        <span class="contact-strap" aria-hidden="true"></span>
+        <div class="interview-contact-card"></div>
+      </dialog>
     </div>
   </div>
 </header>
-<dialog id="resume-dialog" aria-labelledby="resume-title">
-  <form method="dialog"><button aria-label="关闭">×</button></form>
-  <h2 id="resume-title">邀我面试</h2>
-  <p>复制这段邀请，发到我们认识的聊天窗口。</p>
-  <textarea id="invite-text" aria-label="邀请文案">你好，我看了你的作品集，想进一步聊聊 AI 产品经理的机会。方便发一份简历吗？</textarea>
-  <button id="copy-invite">复制邀请</button><span id="copy-result" role="status"></span>
-</dialog>
 <dialog id="ai-preview" aria-labelledby="ai-preview-title">
   <div class="ai-preview-layout">
     <form class="ai-preview-dismiss" method="dialog">
@@ -1197,7 +1195,14 @@
       <h2 id="contact-title"><span>一起把好点子</span><span>做成产品</span></h2>
       <p>聊聊 AI 产品经理的机会</p>
       <div class="invite-finale-actions">
-        <button id="finale-resume" type="button" aria-haspopup="dialog">邀我面试</button>
+        <button id="finale-resume" type="button" aria-haspopup="dialog" aria-controls="finale-contact-card" aria-expanded="false">邀我面试</button>
+        <dialog id="finale-contact-card" class="interview-contact-card" aria-labelledby="finale-contact-title"></dialog>
+        <template id="interview-contact-content">
+          <h3 class="finale-contact-title">扫码邀我面试 <span class="finale-contact-detail">8年 - <span class="finale-contact-role">UX/UI</span> - 黄清文</span></h3>
+          <img class="finale-contact-qr" src="assets/story/finale-contact-qr.png" width="140" height="140" alt="黄清文的面试联系二维码">
+          <span class="finale-contact-phone">+86 18320837332</span>
+          <button class="finale-contact-dismiss" type="button">我知道了</button>
+        </template>
       </div>
     </div>
     <div class="invite-finale-art" role="group" aria-label="IP 角色合影">
@@ -1248,4 +1253,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=themed-strap"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=ai-create-name-slide-shimmer"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="project-directory.js?v=projects-nav-computer"></script><script src="app.js?v=codex-role-chats"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=ai-create-name-slide-shimmer"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="project-directory.js?v=projects-nav-computer"></script><script src="app.js?v=cassette-contact-card"></script></body></html>

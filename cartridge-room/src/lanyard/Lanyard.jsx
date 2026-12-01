@@ -792,9 +792,12 @@ const Lanyard = ({
     container.appendChild(canvas);
 
     const hitArea = anchorElement ? document.createElement('div') : canvas;
+    const bandHitArea = anchorElement ? document.createElement('div') : null;
+    const interactionArea = anchorElement ? container : canvas;
     if (anchorElement) {
       hitArea.className = 'lanyard-hit';
-      container.appendChild(hitArea);
+      bandHitArea.className = 'lanyard-band-hit';
+      container.append(bandHitArea, hitArea);
     }
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -956,7 +959,7 @@ const Lanyard = ({
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
       if (mount) {
-        // Leave a notch for the button, including when its background is transparent.
+        // Keep the ribbon behind its attachment, including transparent artwork.
         canvas.style.clipPath = `polygon(0 0, ${mount.left}px 0, ${mount.left}px ${mount.bottom}px,
           ${mount.right}px ${mount.bottom}px, ${mount.right}px 0, 100% 0, 100% 100%, 0 100%)`;
         // Extend the badge camera to the viewport, keeping its original pixel scale.
@@ -1144,6 +1147,7 @@ const Lanyard = ({
     };
 
     const corners = Array.from({ length: 4 }, () => new THREE.Vector3());
+    const bandScreenPoint = new THREE.Vector3();
     const render = () => {
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
@@ -1158,6 +1162,16 @@ const Lanyard = ({
           return `${(point.x + 1) * 50}% ${(1 - point.y) * 50}%`;
         });
         hitArea.style.clipPath = `polygon(${polygon.join(',')})`;
+        // A narrow hit strip follows the moving ribbon without covering the page around it.
+        const left = [], right = [];
+        for (let j = 0; j <= 6; j++) {
+          bandScreenPoint.copy(points[Math.round(j * (SAMPLES - 1) / 6)]).project(camera);
+          const x = (bandScreenPoint.x + 1) * view.width / 2;
+          const y = (1 - bandScreenPoint.y) * view.height / 2;
+          left.push(`${x - 10}px ${y}px`);
+          right.unshift(`${x + 10}px ${y}px`);
+        }
+        bandHitArea.style.clipPath = `polygon(${left.concat(right).join(',')})`;
       }
     };
 
@@ -1248,30 +1262,38 @@ const Lanyard = ({
     };
 
     const onPointerDown = event => {
-      if (!settingsRef.current.interactive || event.button > 0) return;
+      if (!settingsRef.current.interactive || event.button !== 0 || !event.isPrimary || sim.grab) return;
       toPointer(event);
-      const hit = pickCard();
-      if (!hit) return;
+      const bandGrip = event.target === bandHitArea;
+      const point = bandGrip ? sim.nodes[JOINTS] : pickCard()?.point;
+      if (!point) return;
+      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -point.z);
+      const startPoint = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
+      if (!startPoint) return;
+      const surface = bandGrip ? bandHitArea : hitArea;
       sim.grab = {
-        local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
+        pointerId: event.pointerId,
+        surface,
+        local: point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
-        plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), -hit.point.z),
-        from: hit.point.clone(),
-        target: hit.point.clone()
+        plane,
+        offset: point.clone().sub(startPoint),
+        from: point.clone(),
+        target: point.clone()
       };
-      press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
-      hitArea.setPointerCapture?.(event.pointerId);
+      press = bandGrip ? null : { x: event.clientX, y: event.clientY, time: performance.now(), point: point.clone() };
+      surface.setPointerCapture(event.pointerId);
       setCursor('grabbing');
       event.preventDefault();
       start();
     };
 
     const onPointerMove = event => {
-      if (!settingsRef.current.interactive) return;
+      if (!settingsRef.current.interactive || (sim.grab && sim.grab.pointerId !== event.pointerId)) return;
       toPointer(event);
       if (sim.grab) {
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
-        raycaster.ray.intersectPlane(sim.grab.plane, sim.grab.target);
+        if (raycaster.ray.intersectPlane(sim.grab.plane, sim.grab.target)) sim.grab.target.add(sim.grab.offset);
         start();
         return;
       }
@@ -1281,11 +1303,12 @@ const Lanyard = ({
     };
 
     const onPointerUp = event => {
-      if (!sim.grab) return;
+      if (!sim.grab || sim.grab.pointerId !== event.pointerId) return;
+      const { surface } = sim.grab;
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
-      hitArea.releasePointerCapture?.(event.pointerId);
+      if (surface.hasPointerCapture(event.pointerId)) surface.releasePointerCapture(event.pointerId);
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');
       start();
     };
@@ -1293,15 +1316,15 @@ const Lanyard = ({
     const onTouchStart = event => {
       if (!settingsRef.current.interactive || event.touches.length !== 1) return;
       toPointer(event.touches[0]);
-      if (pickCard()) event.preventDefault();
+      if (event.target === bandHitArea || pickCard()) event.preventDefault();
     };
 
-    hitArea.addEventListener('pointerdown', onPointerDown);
-    hitArea.addEventListener('pointermove', onPointerMove);
-    hitArea.addEventListener('pointerup', onPointerUp);
-    hitArea.addEventListener('pointercancel', onPointerUp);
-    hitArea.addEventListener('lostpointercapture', onPointerUp);
-    hitArea.addEventListener('touchstart', onTouchStart, { passive: false });
+    interactionArea.addEventListener('pointerdown', onPointerDown);
+    interactionArea.addEventListener('pointermove', onPointerMove);
+    interactionArea.addEventListener('pointerup', onPointerUp);
+    interactionArea.addEventListener('pointercancel', onPointerUp);
+    interactionArea.addEventListener('lostpointercapture', onPointerUp);
+    interactionArea.addEventListener('touchstart', onTouchStart, { passive: false });
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
@@ -1334,12 +1357,12 @@ const Lanyard = ({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      hitArea.removeEventListener('pointerdown', onPointerDown);
-      hitArea.removeEventListener('pointermove', onPointerMove);
-      hitArea.removeEventListener('pointerup', onPointerUp);
-      hitArea.removeEventListener('pointercancel', onPointerUp);
-      hitArea.removeEventListener('lostpointercapture', onPointerUp);
-      hitArea.removeEventListener('touchstart', onTouchStart);
+      interactionArea.removeEventListener('pointerdown', onPointerDown);
+      interactionArea.removeEventListener('pointermove', onPointerMove);
+      interactionArea.removeEventListener('pointerup', onPointerUp);
+      interactionArea.removeEventListener('pointercancel', onPointerUp);
+      interactionArea.removeEventListener('lostpointercapture', onPointerUp);
+      interactionArea.removeEventListener('touchstart', onTouchStart);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture?.dispose());
@@ -1347,6 +1370,7 @@ const Lanyard = ({
       renderer.dispose();
       renderer.forceContextLoss();
       if (hitArea !== canvas) hitArea.remove();
+      bandHitArea?.remove();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, [anchorElement, cutoutAspect]);
