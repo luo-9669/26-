@@ -41,7 +41,7 @@
   color: var(--night-ink);
   color-scheme: dark;
 }
-:root[data-site-mode="overtime"] :is(#projectSwitch, #projectPreview) {
+:root[data-site-mode="overtime"] #projectSwitch {
   --recap-background: var(--night-background);
   --recap-ink: var(--night-ink);
   --recap-line: var(--night-line);

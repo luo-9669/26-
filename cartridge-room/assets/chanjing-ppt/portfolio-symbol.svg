@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="13" height="17" viewBox="0 0 13 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component 41">
+<mask id="stroke0_0_133" fill="white">
+<path d="M7 6C7 8.20914 5.65685 10 4 10C2.34315 10 1 8.20914 1 6C1 3.79086 2.34315 2 4 2C5.65685 2 7 3.79086 7 6Z"/>
+</mask>
+<ellipse id="Ellipse 8658" cx="4" cy="6" rx="3" ry="4" stroke-width="2" stroke="black" mask="url(#stroke0_0_133)"/>
+<mask id="stroke1_0_133" fill="white">
+<path d="M12 6C12 8.20914 10.6569 10 9 10C7.34315 10 6 8.20914 6 6C6 3.79086 7.34315 2 9 2C10.6569 2 12 3.79086 12 6Z"/>
+</mask>
+<ellipse id="Ellipse 8660" cx="9" cy="6" rx="3" ry="4" stroke-width="2" stroke="black" mask="url(#stroke1_0_133)"/>
+<ellipse id="Ellipse 8659" cx="5" cy="6" rx="1" ry="2" fill="black"/>
+<ellipse id="Ellipse 8661" cx="10" cy="6" rx="1" ry="2" fill="black"/>
+<path id="Vector 1316" d="M11.5 10C10.3333 11.8333 6.6 15.1 3 11.5" stroke="black"/>
+</g>
+</svg>

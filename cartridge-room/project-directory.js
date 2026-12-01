@@ -189,15 +189,8 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
       });
     }
 
-    if (item.id === 'chanjing-app-home') {
-      const frame = document.createElement('span');
-      frame.className = 'directory-card-inset';
-      frame.append(picture(art + 'chanjing-cover.png'));
-      card.append(picture(art + 'cartridge.png'), frame);
-    } else {
-      if (!item.front) card.classList.add('directory-card-print');
-      card.append(picture(item.front ?? item.cover));
-    }
+    if (!item.front) card.classList.add('directory-card-print');
+    card.append(picture(item.front ?? item.cover));
     return card;
   }
 
@@ -228,7 +221,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     const scene = document.createElement('div');
     scene.className = 'directory-scene';
     if (!entry.displayOnly) scene.setAttribute('aria-hidden', 'true');
-    const artwork = picture(entry.scene ?? entry.items[0].cover);
+    const artwork = picture(entry.scene ?? entry.items[0].readerImage ?? entry.items[0].cover);
     if (entry.slug === 'jogg') {
       const laptop = document.createElement('div');
       laptop.className = 'directory-laptop';

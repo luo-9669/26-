@@ -226,13 +226,6 @@
   .directory-card:is(a, button):hover { filter: brightness(1.12); }
 }
 .directory-card img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.directory-card-inset {
-  position: absolute;
-  inset: 6.5% 6.5% auto;
-  aspect-ratio: 276.655 / 140.458;
-  overflow: hidden;
-}
-.directory-card-inset img { height: 138.35%; object-fit: fill; }
 .directory-card-print {
   padding: 4px;
   background: #4e4059;
@@ -243,7 +236,6 @@
 #flight[data-directory-takeoff] > img:first-child { visibility: hidden; }
 #flightDirectoryCard { position: absolute; inset: 0; }
 #flightDirectoryCard img { display: block; width: 100%; height: 100%; object-fit: contain; }
-#flightDirectoryCard .directory-card-inset img { height: 138.35%; object-fit: fill; }
 #flightDirectoryCard.directory-card-print > img,
 #flightFront[data-preview], #mountedCart[data-preview] { object-fit: cover; object-position: top; }
 #mountedCart[data-preview] { aspect-ratio: 261 / 168; }
