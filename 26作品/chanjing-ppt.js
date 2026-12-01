@@ -97,7 +97,12 @@ function mountChanjingPpt(root = document) {
   function mountFlow(parseEl, uploadEl) {
     const zone = uploadEl ? entry : parseEl;
     const hint = parseEl.querySelector('p');
-    const parsingHint = hint.textContent;
+    const parsingHints = [
+      { from: 0, text: hint.textContent },
+      { from: 40, text: '正在提取每页要点' },
+      { from: 75, text: '正在生成逐页口播稿' },
+      { from: 100, text: '每页课件的讲解文案已就绪' },
+    ];
     const slides = Array.from({ length: 15 }, () => document.createElement('span'));
     parseEl.querySelector('.ppt-slide-strip').append(...slides);
 
@@ -121,7 +126,12 @@ function mountChanjingPpt(root = document) {
 
     function progress(demo, percent) {
       const value = percent + '%';
-      if (demo.value.textContent !== value) demo.value.textContent = value;
+      if (demo.value.textContent === value) return;
+      demo.value.textContent = value;
+      if (demo === parse) {
+        const message = parsingHints.findLast(step => step.from <= percent).text;
+        if (hint.textContent !== message) hint.textContent = message;
+      }
     }
 
     function begin(demo) {
@@ -135,7 +145,6 @@ function mountChanjingPpt(root = document) {
       demo.label.textContent = demo === upload && error ? '正在检查文件…' : demo.runningLabel;
       demo.value.hidden = Boolean(demo === upload && error);
       progress(demo, 0);
-      if (demo === parse) hint.textContent = parsingHint;
       for (const animation of demo.card.getAnimations({ subtree: true })) {
         if ('animationName' in animation) animation.currentTime = 0;
       }
@@ -151,7 +160,6 @@ function mountChanjingPpt(root = document) {
       demo.value.hidden = false;
       demo.card.dataset.state = 'done';
       demo.label.textContent = demo === upload ? '上传完成' : 'AI解析完成';
-      if (demo === parse) hint.textContent = '每页课件的讲解文案已就绪';
     }
 
     function tick(now) {
