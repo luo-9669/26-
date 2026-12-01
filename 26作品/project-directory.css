@@ -126,8 +126,10 @@
 .directory-scene[data-device="art"] > img {
   width: auto;
   max-width: 100%;
+  min-width: 0;
+  min-height: 0;
   object-fit: contain;
-  border-radius: min(1vw, 14px);
+  border-radius: clamp(8px, 1vw, 14px);
 }
 .directory-scene[data-device="phone"] {
   top: 26.5021%;
@@ -167,12 +169,13 @@
 .directory-device-screen img { object-fit: cover; object-position: left top; }
 /* Project the UI onto the four inner bezel corners. Perspective scales with the photograph. */
 .directory-laptop .directory-device-screen {
-  /* 649 × 626 photo: (185,42), (607,132), (611,408), (209,305). */
-  left: 28.5362%;
-  top: 6.6613%;
+  /* 649 × 626 lid, clockwise from the upper left: (178,31), (616,124), (620,417), (204,309). */
+  left: 27.396%;
+  top: 4.9201%;
   width: 68%;
   aspect-ratio: 16 / 10;
-  transform: perspective(100cqw) matrix3d(.891504,.190901,.098555,0, .091763,1.000634,-.118183,0, 0,0,1,0, 0,0,0,1);
+  border-radius: 1% / 1.6%;
+  transform: perspective(100cqw) matrix3d(.926377,.197317,.099508,0, .100499,1.064597,-.127043,0, 0,0,1,0, 0,0,0,1);
 }
 .directory-phone .directory-device-screen {
   /* 874 × 1450 photo: (320,13), (838,25), (511,1439), (0,1299). */
@@ -183,6 +186,7 @@
   border-radius: 13% / 6%;
   transform: perspective(100cqw) matrix3d(.820405,.019006,.130917,0, -.245538,.986757,.029105,0, 0,0,1,0, 0,0,0,1);
 }
+.directory-phone .directory-device-screen img { object-position: center top; }
 
 @property --directory-lid-angle {
   syntax: '<angle>';

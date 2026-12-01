@@ -449,7 +449,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     resumeAfterIdle();
   }
   pages.addEventListener('scroll', () => { if (manual) resumeAfterIdle(); }, { passive: true });
-  const inIntro = () => armed && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
+  const inIntro = () => armed && !pages.inert && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
   function forward(fresh) {
     if (waiting && fresh) beginExit();
     else if (reduced.matches && fresh) next(lines.findIndex(line => !line.hidden));
