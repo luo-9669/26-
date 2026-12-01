@@ -15,8 +15,7 @@ async function saveImage(id, extension, bytes) {
   return path;
 }
 
-// Runs in Chromium. The original 261 × 168 cartridge supplies the shell and
-// printed labels. Replace every pixel in its illustration window with the cover.
+// Runs in Chromium. Keep the shell and its colour swatch, and print the current cover.
 async function printCartridge({ shell, cover }) {
   async function load(src) {
     const image = new Image();
@@ -32,22 +31,44 @@ async function printCartridge({ shell, cover }) {
   ctx.scale(2, 2);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(frame, 0, 0, 261, 168);
-  const x = 22, y = 23, width = 228, height = 73;
+  const x = 22, y = 23, width = 228, height = 102;
+  ctx.fillStyle = '#f7ead8';
+  ctx.fillRect(x, 8, 198, y - 8); // Blank the heading up to the colour swatch.
+  ctx.fillRect(x, y, width, 128 - y); // Reuse the old caption strip for artwork.
   ctx.beginPath();
   ctx.rect(x, y, width, height);
   ctx.clip();
-  ctx.fillStyle = '#f7ead8';
-  ctx.fillRect(x, y, width, height);
   const scale = Math.min(width / art.width, height / art.height);
   const w = art.width * scale, h = art.height * scale;
   const left = x + (width - w) / 2, top = y + (height - h) / 2;
-  // Extend the edge colours under the matte while keeping the lettering and
-  // composition of the first page at their original proportions.
-  ctx.filter = 'blur(12px)';
-  ctx.drawImage(art, 0, 0, 1, art.height, x - 12, y - 12, width / 2 + 24, height + 24);
-  ctx.drawImage(art, art.width - 1, 0, 1, art.height, x + width / 2 - 12, y - 12, width / 2 + 24, height + 24);
+  // Sample inside the page corners and extend the edges along the unfilled axis.
+  const sideMargins = width / art.width > height / art.height;
+  ctx.filter = 'blur(8px)';
+  if (sideMargins) {
+    const edge = Math.floor(art.width * .045);
+    ctx.drawImage(art, edge, 0, 1, art.height, x - 12, y - 12, width / 2 + 24, height + 24);
+    ctx.drawImage(art, art.width - 1 - edge, 0, 1, art.height, x + width / 2 - 12, y - 12, width / 2 + 24, height + 24);
+  } else {
+    const edge = Math.floor(art.height * .055);
+    ctx.drawImage(art, 0, edge, art.width, 1, x - 12, y - 12, width + 24, height / 2 + 24);
+    ctx.drawImage(art, 0, art.height - 1 - edge, art.width, 1, x - 12, y + height / 2 - 12, width + 24, height / 2 + 24);
+  }
   ctx.filter = 'none';
-  ctx.drawImage(art, left, top, w, h);
+  const print = new OffscreenCanvas(Math.max(1, Math.round(w * 2)), Math.max(1, Math.round(h * 2)));
+  const ink = print.getContext('2d');
+  ink.drawImage(art, 0, 0, print.width, print.height);
+  const fade = ink.createLinearGradient(0, 0, sideMargins ? print.width : 0, sideMargins ? 0 : print.height);
+  fade.addColorStop(0, 'transparent');
+  fade.addColorStop(.055, '#000');
+  fade.addColorStop(.945, '#000');
+  fade.addColorStop(1, 'transparent');
+  ink.globalCompositeOperation = 'destination-in';
+  ink.fillStyle = fade;
+  ink.fillRect(0, 0, print.width, print.height);
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, { x: w * .05, y: h * .08 });
+  ctx.clip();
+  ctx.drawImage(print, left, top, w, h);
   return canvas.toDataURL('image/webp', .94).split(',')[1];
 }
 

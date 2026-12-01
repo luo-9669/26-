@@ -252,21 +252,39 @@
 #screen:focus-visible { outline-offset: -5px; }
 #screen:enabled:is(:hover, :focus-visible) small { text-decoration: underline; }
 #screen-cover { display: none; }
+/* Switch the sharp image, its edge colours and its dimensions in the same frame. */
+#screen-cover, #screen-cover::before, #screen-cover::after { transition-property: none; }
 #glass[data-cover="ready"] #screen {
   align-items: center; justify-content: center; padding: 0;
-  background: #000;
-}
-#glass[data-cover="ready"] #screen::before {
-  content: ''; position: absolute; inset: -12%; z-index: -1;
-  background: var(--screen-art) center / cover no-repeat;
-  filter: blur(5cqmin); opacity: .62;
-  pointer-events: none;
+  background: #000 var(--screen-art) center / cover no-repeat;
 }
 #glass[data-cover="ready"] #screen-cover {
-  display: block; position: relative;
-  width: min(90cqw, calc(90cqh * var(--screen-art-ratio)));
+  display: block; position: relative; flex: none;
+  width: min(100cqw, calc(100cqh * var(--screen-art-ratio)));
   aspect-ratio: var(--screen-art-ratio);
+  /* Seat the artwork near the bottom while keeping it inside the glass. */
+  translate: 0 min(10%, calc(50cqh - 50%));
+  border-radius: 5% / 8%;
+  pointer-events: none;
+}
+/* Extend each cover's outermost pixels into the spare glass around the artwork. */
+#glass[data-cover="ready"] #screen-cover::before {
+  content: ''; position: absolute; inset: -5%;
+  border-image: var(--screen-art) 1 fill / 55cqh 55cqw / 55cqh 55cqw stretch;
+  filter: blur(2.5cqmin);
+}
+#glass[data-cover="ready"] #screen-cover::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: inherit;
   background: var(--screen-art) center / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 3.2%, #000 96.8%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+#glass[data-cover="ready"] #screen::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 47%, transparent 45%, #100f1e12 76%, #16142647);
+  pointer-events: none;
 }
 #glass[data-cover="unavailable"] #screen::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
@@ -413,7 +431,21 @@
 .cartridge-rack[data-case-theme="app"] { --rack-body: #795366; --rack-edge: #b78299; }
 .cartridge-rack[data-case-theme="jogg"] { --rack-body: #4d526b; --rack-edge: #848fae; }
 .cartridge-rack[data-case-theme="circle"] { --rack-body: #77604e; --rack-edge: #ad8f74; }
-.rack-count { color: #ffeafa; opacity: .8; font: 600 .8em var(--mono); }
+.rack-name {
+  flex: 1; min-width: 0; height: 100%; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 100%; align-items: center;
+}
+.rack-name > span { grid-area: 1 / 1; }
+.rack-work-name {
+  opacity: 0; translate: 0 .32em;
+  font-size: .94em; line-height: 1.08; white-space: normal; overflow-wrap: anywhere;
+}
+.rack-name:has(.is-current) .rack-category { opacity: 0; translate: 0 -.32em; }
+.rack-work-name.is-current { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rack-name > span { transition: opacity 150ms ease-out, translate 180ms ease-out; }
+}
+.rack-count { flex: none; color: #ffeafa; opacity: .8; font: 600 .8em var(--mono); }
 
 .rack-cards {
   position: absolute;
