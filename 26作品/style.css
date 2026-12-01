@@ -477,6 +477,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 }
 #finale-contact-card:not([open]) { display: none; }
 .interview-contact-card {
+  --contact-accent: #ff7752;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -504,7 +505,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   font: 600 18px/22px 'PingFang SC', Arial, sans-serif;
   text-wrap: balance;
 }
-.finale-contact-detail { color: #ff7752; white-space: nowrap; }
+.finale-contact-detail { color: var(--contact-accent); white-space: nowrap; }
 .finale-contact-role { position: relative; display: inline-block; }
 .finale-contact-role::after {
   content: '';
@@ -517,11 +518,33 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   pointer-events: none;
 }
 .finale-contact-qr {
+  --qr-accent: var(--contact-accent);
+  position: relative;
+  isolation: isolate;
+  forced-color-adjust: none;
   display: block;
+  width: 140px;
+  height: 140px;
+  /* Leave four clear modules around the supplied code at this display size. */
+  padding: 13px;
   border-radius: 10px;
-  outline: 1px solid #edeff3;
+  background: #fff;
+  outline: 1px solid color-mix(in srgb, var(--qr-accent) 22%, #edeff3);
   outline-offset: -1px;
   box-shadow: 0 4px 7px rgb(0 0 0 / 6%);
+}
+:root[data-site-mode="overtime"] .finale-contact-qr {
+  --qr-accent: color-mix(in srgb, var(--contact-accent), var(--night-accent));
+}
+.finale-contact-qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.finale-contact-qr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--qr-accent) 34%, #1d2129);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 .finale-contact-phone { color: #4e5969; user-select: all; }
 .finale-contact-copy {
