@@ -70,7 +70,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, ca
   name,
   theme,
   works: await Promise.all(cases.map(async ([id, title, projectDevice = device]) => {
-    const { headline, intro, role, sections, takeaway, reader, coverImage, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
+    const { headline, intro, role, sections, takeaway, reader, coverImage, deviceScreen, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
     const usesReaderImage = !detailPages[id] && !detailImages.length && reader?.cover !== false;
     const demo = demos[id];
     const screens = visuals[id].map(visual => ({ ...visual, file: portrait + visual.file }));
@@ -82,7 +82,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, ca
       return { key, action };
     });
     return {
-      id, title, group: name, theme, device: projectDevice, headline, intro, role, sections, takeaway, reader,
+      id, title, group: name, theme, device: projectDevice, deviceScreen, headline, intro, role, sections, takeaway, reader,
       comparison: comparisons[id],
       ...(usesReaderImage && { readerImage: coverImage ?? `${portrait}${id}-cover-white.webp` }),
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
@@ -130,6 +130,7 @@ for (const { works } of groups) {
       ...work.detailImages.map(image => image.file),
     ];
     if (work.readerImage) files.push(work.readerImage);
+    if (work.deviceScreen) files.push(work.deviceScreen);
     if (work.detailMarkup) {
       for (const [, path] of work.detailMarkup.matchAll(/(?:src|srcset|poster)="(assets\/[^" ]+)"/g)) files.push(path);
     }
