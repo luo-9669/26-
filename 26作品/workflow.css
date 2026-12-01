@@ -1,16 +1,3 @@
-@font-face {
-  font-family: "Alibaba PuHuiTi 3.0";
-  src: url(assets/fonts/alibaba-puhuiti-115-black.otf) format("opentype");
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Albert Sans Web";
-  src: url(assets/fonts/albert-sans.ttf) format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .workflow {
   --wf-window-width: 806px;
   --wf-window-height: 503px;
@@ -23,7 +10,7 @@
   color-scheme: light;
   color: #222528;
   background: #eeefef;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-family: var(--font-body);
 }
 .wf-layout {
   display: grid;
@@ -44,7 +31,7 @@
   flex-direction: column;
   max-width: 440px;
   min-height: 509px;
-  font-family: "Albert Sans Web", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-body);
   overflow-wrap: anywhere;
 }
 :root[data-site-mode="overtime"] .wf-copy {
@@ -60,7 +47,7 @@
   margin: 0;
   padding-left: 9px;
   color: var(--wf-copy-ink);
-  font-family: "Alibaba PuHuiTi 3.0", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-heading);
   font-size: 40px;
   font-weight: 900;
   line-height: 1.4;
@@ -230,7 +217,7 @@
   isolation: isolate;
   color-scheme: light;
   color: var(--ink);
-  font: 13px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font: 13px/1.55 var(--font-body);
   text-align: left;
 }
 .wf-desktop :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -375,7 +362,8 @@
   padding: .07em .32em;
   border-radius: 5px;
   background: #ececed;
-  font: .92em/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .92em;
+  line-height: 1.3;
 }
 .wf-answer a, .wf-document-link { color: var(--link); text-decoration: none; }
 .wf-bubble a:not(:hover) { text-decoration: none; }

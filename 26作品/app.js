@@ -997,128 +997,16 @@ const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyIn
 });
 
 const storyNext = byId('story-next');
+const syncStoryKeyring = createStoryKeyring(storyNext);
 storyNext.addEventListener('click', () => doorStory.next(currentLine));
 
-const radioCursor = byId('radio-cursor');
-const cursorImages = [...radioCursor.querySelectorAll('img')];
-const cursorStep = 90;
-let cursorIndex = 0;
-let cursorDistance = 0;
-let lastCursorPoint;
-let keyringFrame = 0;
-let keyringLastTick = 0;
-let keyringAngle = 0;
-let keyringVelocity = 0;
-function stopKeyringSwing() {
-  cancelAnimationFrame(keyringFrame);
-  keyringFrame = 0;
-  keyringAngle = 0;
-  keyringVelocity = 0;
-  radioCursor.style.removeProperty('--keyring-angle');
-}
-function animateKeyring(now) {
-  const elapsed = Math.max(0, Math.min((now - keyringLastTick) / 1000, .05));
-  keyringLastTick = now;
-  // Integrate in small steps so the rebound feels the same across refresh rates.
-  const steps = Math.max(1, Math.ceil(elapsed * 120));
-  const dt = elapsed / steps;
-  for (let step = 0; step < steps; step++) {
-    keyringVelocity -= (225 * keyringAngle + 13 * keyringVelocity) * dt;
-    keyringAngle += keyringVelocity * dt;
-  }
-  if (Math.abs(keyringAngle) < .035 && Math.abs(keyringVelocity) < .4) {
-    stopKeyringSwing();
-    return;
-  }
-  const tilt = 6 * Math.tanh(keyringAngle / 6);
-  radioCursor.style.setProperty('--keyring-angle', `${tilt.toFixed(2)}deg`);
-  keyringFrame = requestAnimationFrame(animateKeyring);
-}
-function nudgeKeyring(dx, dy) {
-  const push = dx + .18 * dy;
-  if (reduced.matches || !push) return;
-  keyringVelocity = Math.max(-150, Math.min(150, keyringVelocity + 1.6 * push));
-  if (!keyringFrame) {
-    keyringLastTick = performance.now();
-    keyringFrame = requestAnimationFrame(animateKeyring);
-  }
-}
-function showRadioCursor(index) {
-  cursorImages[cursorIndex].hidden = true;
-  cursorImages[index].hidden = false;
-  cursorIndex = index;
-}
-function syncRadioCursor(line) {
-  const index = Math.max(0, line) % cursorImages.length;
-  if (index === cursorIndex) return;
-  cursorDistance = 0;
-  showRadioCursor(index);
-}
-function advanceRadioCursor(distance) {
-  cursorDistance += distance;
-  if (cursorDistance < cursorStep) return;
-  cursorDistance %= cursorStep;
-  showRadioCursor((cursorIndex + 1) % cursorImages.length);
-}
-function placeRadioCursor(x, y) {
-  const rect = storyNext.getBoundingClientRect();
-  storyNext.style.setProperty('--cursor-x', `${x - rect.left}px`);
-  storyNext.style.setProperty('--cursor-y', `${y - rect.top}px`);
-  storyNext.toggleAttribute('data-tracking', true);
-}
-function hideRadioCursor() {
-  storyNext.removeAttribute('data-tracking');
-  stopKeyringSwing();
-  lastCursorPoint = null;
-  cursorDistance = 0;
-}
-function trackRadioPointer(event) {
-  if (event.pointerType === 'touch') return;
-  if (lastCursorPoint) {
-    const dx = event.clientX - lastCursorPoint.x;
-    const dy = event.clientY - lastCursorPoint.y;
-    advanceRadioCursor(Math.hypot(dx, dy));
-    nudgeKeyring(dx, dy);
-  }
-  lastCursorPoint = { x: event.clientX, y: event.clientY };
-  placeRadioCursor(event.clientX, event.clientY);
-}
-storyNext.addEventListener('pointerenter', trackRadioPointer);
-storyNext.addEventListener('pointermove', trackRadioPointer);
-storyNext.addEventListener('pointerleave', hideRadioCursor);
-storyNext.addEventListener('pointercancel', hideRadioCursor);
-window.addEventListener('blur', hideRadioCursor);
-storyNext.addEventListener('wheel', event => {
-  if (event.ctrlKey) return;
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pages.clientHeight : 1;
-  if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-    advanceRadioCursor(Math.hypot(event.deltaX, event.deltaY) * unit);
-  } else {
-    syncRadioCursor(currentLine);
-  }
-  placeRadioCursor(event.clientX, event.clientY);
-}, { passive: true });
-// Touch scrolling can cancel pointer events. Keep cycling the parked icon during a swipe.
-let touchY;
-storyNext.addEventListener('touchstart', event => { touchY = event.touches[0].clientY; }, { passive: true });
-storyNext.addEventListener('touchmove', event => {
-  const y = event.touches[0].clientY;
-  if (touchY != null) advanceRadioCursor(Math.abs(y - touchY));
-  touchY = y;
-}, { passive: true });
 function setAutoplay(enabled) {
   autoplay = enabled;
   intro.querySelector('.story-copy').setAttribute('aria-live', enabled ? 'off' : 'polite');
   doorStory.wake();
 }
-reduced.addEventListener('change', () => {
-  if (reduced.matches) stopKeyringSwing();
-  setAutoplay(!reduced.matches);
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hideRadioCursor();
-  doorStory.wake();
-});
+reduced.addEventListener('change', () => setAutoplay(!reduced.matches));
+document.addEventListener('visibilitychange', doorStory.wake);
 
 // Keep an intact reading copy for assistive technology; stagger only the visible glyphs.
 const trailingPunctuation = /^(?![\p{Ps}\p{Pi}])\p{P}$/u;
@@ -1194,7 +1082,7 @@ function renderStory() {
   const fadeCopy = !reduced.matches && !onShelf && !inAI
     && !document.body.dataset.radioReturn && !intro.hasAttribute('data-exiting');
   if (next !== currentLine || (storyFade && !fadeCopy)) showStoryLine(next, fadeCopy && currentLine >= 0);
-  if (next !== currentLine) syncRadioCursor(next);
+  syncStoryKeyring(next, phase === 'shelf' && !onShelf && !inAI);
   doorStory.render(next);
   doorStory.wake();
   currentLine = next;

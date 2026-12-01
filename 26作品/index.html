@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=interview-card-theme"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=keyring-swing"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=reader-focus"><link rel="stylesheet" href="chanjing-home.css?v=ppt-recap"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="chanjing-ppt.css?v=upload-file-hover"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=full-device-screens"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="typography.css"><link rel="stylesheet" href="style.css?v=portfolio-fonts"><link rel="stylesheet" href="workflow.css?v=portfolio-fonts"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=portfolio-fonts"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=portfolio-fonts"><link rel="stylesheet" href="chanjing-home.css?v=portfolio-fonts"><link rel="stylesheet" href="chanjing-community.css?v=portfolio-fonts"><link rel="stylesheet" href="chanjing-ppt.css?v=portfolio-fonts"><link rel="stylesheet" href="ai-showcase.css?v=portfolio-fonts"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=portfolio-fonts"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></strong>
   <nav aria-label="主导航">
@@ -260,7 +260,7 @@
               <button type="button" id="wf-sidebar-toggle" aria-controls="wf-navigation" aria-expanded="true" aria-label="收起侧边栏"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-panel"></use></svg></button>
               <span class="wf-navigation-arrows" aria-hidden="true"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-back"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-forward"></use></svg></span>
             </div>
-            <div class="wf-window-title"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg><strong id="wf-thread-title">评审两个页面方案</strong></div>
+            <div class="wf-window-title"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg><strong id="wf-thread-title" role="heading" aria-level="3">评审两个页面方案</strong></div>
             <span class="wf-window-end" aria-hidden="true"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-more"></use></svg><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-right-panel"></use></svg></span>
           </div>
           <div class="wf-spread">
@@ -1160,22 +1160,22 @@
                   <p class="wf-bubble">新建项目，只填一个名称。</p>
                   <div class="wf-answer">
                     <p>先命名，再配置。</p>
-                    <div class="wf-mock"><strong>新建项目</strong><span>项目名称</span><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
+                    <div class="wf-mock"><strong role="heading" aria-level="4">新建项目</strong><span>项目名称</span><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
                     <p>采用竞品 C 的单字段入口，针对漏斗中流失最高的配置环节，将模板与权限移至项目设置。</p>
                   </div>
                 </article>
                 <article class="wf-panel" id="wf-development" hidden>
                   <p class="wf-bubble">把这张设计稿写成代码。</p>
                   <div class="wf-answer">
-                    <form class="wf-mock" id="wf-create"><strong>新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
-                    <form class="wf-mock" id="wf-settings" hidden><strong id="wf-project"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
+                    <form class="wf-mock" id="wf-create"><strong role="heading" aria-level="4">新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
+                    <form class="wf-mock" id="wf-settings" hidden><strong id="wf-project" role="heading" aria-level="4"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
                     <p role="status" id="wf-status"></p><details class="wf-code-file"><summary>createProject.js</summary><pre id="wf-source"></pre></details>
                   </div>
                 </article>
                 <div id="wf-local-messages" aria-live="polite"></div>
               </div>
               <dialog id="wf-prd" aria-labelledby="wf-prd-title">
-                <form method="dialog"><strong id="wf-prd-title">对话附件</strong><button autofocus aria-label="关闭文档">关闭</button></form>
+                <form method="dialog"><strong id="wf-prd-title" role="heading" aria-level="3">对话附件</strong><button autofocus aria-label="关闭文档">关闭</button></form>
                 <iframe title="对话附件" data-skill-src="workflow-skill-files.html"></iframe>
               </dialog>
               <div class="wf-dock">
@@ -1261,4 +1261,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=full-cartridge-label"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="app.js?v=keyring-swing"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=site-keyring"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=portfolio-fonts"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="keyring-cursor.js?v=about-only"></script><script src="app.js?v=about-keyring"></script></body></html>
