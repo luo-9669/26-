@@ -1,0 +1,51 @@
+/* 标小智无界黑 — The Unbounded Sans Project Authors and The Dela Sans Project Authors.
+   License: url(assets/fonts/LogoSC-Unbounded-Sans-OFL.txt)
+   MiSans — Xiaomi Inc. License: url(assets/fonts/MiSans-License.pdf) */
+@font-face {
+  font-family: "LogoSC Unbounded Sans";
+  src: url(assets/fonts/logosc-unbounded-sans.woff2) format("woff2");
+  /* The specimen has a single native weight, also used for bold headings. */
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: url(assets/fonts/MiSans-Regular.woff2) format("woff2");
+  font-weight: 100 449;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MiSans";
+  src: url(assets/fonts/MiSans-Medium.woff2) format("woff2");
+  font-weight: 450 549;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MiSans";
+  src: url(assets/fonts/MiSans-Demibold.woff2) format("woff2");
+  font-weight: 550 649;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MiSans";
+  src: url(assets/fonts/MiSans-Bold.woff2) format("woff2");
+  font-weight: 650 900;
+  font-display: swap;
+}
+
+:root {
+  --font-body: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-heading: "LogoSC Unbounded Sans", var(--font-body);
+}
+
+body, button, input, select, optgroup, option, textarea {
+  font-family: var(--font-body);
+}
+pre, code, kbd, samp { font-family: inherit; }
+::file-selector-button { font-family: var(--font-body); }
+
+h1, h2, h3, h4, h5, h6, [role="heading"] {
+  font-family: var(--font-heading);
+  font-synthesis-weight: none;
+}

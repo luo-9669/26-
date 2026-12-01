@@ -1,58 +1,3 @@
-function mountCommunityPortraits(stage) {
-  const clips = stage.querySelectorAll('.cc-portrait video');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let current = null;
-
-  function stop(video = current) {
-    if (!video || current !== video) return;
-    current = null;
-    video.removeAttribute('data-playing');
-    video.pause();
-  }
-
-  function play(video) {
-    if (reducedMotion.matches || document.hidden || current === video) return;
-    stop();
-    current = video;
-    video.removeAttribute('data-settling');
-    video.currentTime = 0;
-    video.play().catch(() => { if (video.paused) stop(video); });
-  }
-
-  for (const video of clips) {
-    const card = video.parentElement;
-    card.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') play(video);
-    });
-    card.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'touch') stop(video);
-    });
-    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) play(video); });
-    card.addEventListener('blur', () => stop(video));
-    card.addEventListener('click', () => play(video));
-    video.addEventListener('playing', () => {
-      if (current === video) video.setAttribute('data-playing', '');
-    });
-    video.addEventListener('timeupdate', () => {
-      if (current === video && video.duration - video.currentTime < .60) {
-        video.setAttribute('data-settling', '');
-      }
-    });
-    video.addEventListener('ended', () => stop(video));
-    video.addEventListener('error', () => stop(video));
-  }
-
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop();
-    else if (!reducedMotion.matches) {
-      for (const video of clips) video.preload = 'auto';
-    }
-  });
-  observer.observe(stage);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stop(); });
-}
-
 const communityCursorTravelMs = 300;
 
 function mountCommunityDemoCursor(preview, reducedMotion, onTrackingChange) {
@@ -849,8 +794,6 @@ function mountChanjingCommunity(root = document) {
   if (!article || article.hasAttribute('data-examples-ready')) return;
   article.setAttribute('data-examples-ready', '');
 
-  const portraits = article.querySelector('.cc-launch-art');
-  if (portraits) mountCommunityPortraits(portraits);
   const legacyDemo = article.querySelector('.cc-legacy-demo');
   if (legacyDemo) mountCommunityLegacyDemo(legacyDemo);
   const currentDemo = article.querySelector('.cc-current-demo');

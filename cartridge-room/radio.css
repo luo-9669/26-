@@ -6,8 +6,6 @@
   --shell: #dcd2ff;
   --radio-room: #1d0d31;
   --radio-amber: #ffcb65;
-  --display: Impact, 'Arial Narrow', 'Arial Black', sans-serif;
-  --ui: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 #intro { position: relative; height: calc(100dvh + var(--beats, 9) * 41svh); }
@@ -53,11 +51,11 @@
 }
 .radio-wordmark {
   display: block; top: 66%; width: 83%; height: auto; overflow: visible;
-  font: 900 190px var(--display); fill: currentColor; opacity: .04;
+  font: 900 190px var(--font-heading); fill: currentColor; opacity: .04;
 }
 .radio-title {
   display: block; bottom: calc(100% + 20px); transform: translateX(-50%); z-index: 1;
-  font: 900 clamp(42px, min(5.7vw, 11svh), 148px)/1 var(--display); letter-spacing: -.025em;
+  font: 900 clamp(42px, min(5.7vw, 11svh), 148px)/1 var(--font-heading); letter-spacing: -.025em;
 }
 .story-copy {
   /* The first row fits the active sentence. The cue starts directly below it. */
@@ -80,7 +78,7 @@
 .radio-scroll-cue {
   display: grid; justify-items: center; gap: clamp(6px, .5vw, 8px); position: absolute; inset-inline: 0;
   grid-area: 2 / 1; top: 0; margin-top: 20px; color: var(--paper); opacity: .78;
-  font: 500 14px/1.3 var(--ui); pointer-events: none;
+  font: 500 14px/1.3 var(--font-body); pointer-events: none;
 }
 @media (max-height: 600px) {
   #intro .radio-scroll-cue { grid-auto-flow: column; justify-content: center; align-items: center; }
@@ -91,38 +89,14 @@
 }
 .radio-scroll-cue i::before { content: ''; margin-top: .2em; width: 2px; height: .4em; border-radius: 2px; background: currentColor; }
 .story-line {
-  font: 600 clamp(20px, min(8.5vw, 6svh), 36px)/1.45 var(--ui); letter-spacing: -.035em;
+  font-size: clamp(20px, min(8.5vw, 6svh), 36px); font-weight: 600; line-height: 1.45; letter-spacing: -.035em;
   color: white; max-width: 29em; margin: 0 auto; text-wrap: balance;
 }
 .story-line em {
   color: var(--radio-amber); font-style: normal;
   text-shadow: 0 1px 3px #310d48b3;
 }
-#radio-cursor {
-  --ring-x: 50%; --ring-y: 12.5%;
-  display: block; position: absolute; pointer-events: none; user-select: none;
-  left: 78%; top: 48%; width: clamp(84px, 8.2vw, 112px); aspect-ratio: 9 / 11;
-  translate: calc(0% - var(--ring-x)) calc(0% - var(--ring-y));
-  transform-origin: var(--ring-x) var(--ring-y);
-  filter: drop-shadow(0 2px 2px #170636bb);
-}
-#radio-cursor:has(.group-keyring:not([hidden])) {
-  /* The center of the split ring is at (307, 78) in the 604 × 513 group image. */
-  --ring-x: 50.83%; --ring-y: 15.20%;
-  width: clamp(132px, 12.5vw, 180px); aspect-ratio: 604 / 513;
-}
-#radio-cursor img { display: block; width: 100%; height: 100%; }
-@media (prefers-reduced-motion: no-preference) {
-  #radio-cursor { rotate: var(--keyring-angle, 0deg); }
-}
-#story-next[data-tracking] { cursor: none; }
-#story-next[data-tracking] #radio-cursor { left: var(--cursor-x); top: var(--cursor-y); }
-#story-next:active #radio-cursor { scale: .85; }
 #story-next:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
-@media (max-width: 600px) and (orientation: portrait) {
-  #radio-cursor { display: none; }
-  #story-next[data-tracking] { cursor: auto; }
-}
 @media (max-aspect-ratio: 1/1) {
   .radio-title { font-size: clamp(32px, 9vw, 64px); }
   .story-copy { --copy-top: calc(82svh - 60px - 104.4px); }
@@ -256,8 +230,8 @@
   color: white; font-size: max(.7vw, 1.25vh); text-align: left; text-shadow: 0 1px 5px #0008;
   opacity: 0; transition: opacity .32s;
 }
-#screen strong { font: 900 2.1em/1 var(--ui); }
-#screen span, #screen small { font: .7em var(--mono); letter-spacing: .12em; }
+#screen strong { font: 900 2.1em/1 var(--font-heading); }
+#screen span, #screen small { font: .7em var(--font-body); letter-spacing: .12em; }
 #screen.lit { opacity: 1; }
 #screen:disabled { pointer-events: none; }
 #screen:focus-visible { outline-offset: -5px; }
@@ -318,7 +292,7 @@
   color: #e1f4ed;
   text-align: center;
   text-shadow: 0 1px 6px #101a25;
-  font: 500 clamp(10px, 4.8cqw, 16px)/1.35 var(--ui);
+  font: 500 clamp(10px, 4.8cqw, 16px)/1.35 var(--font-body);
   pointer-events: none;
 }
 .radio-idle-copy strong {
@@ -341,7 +315,7 @@
   translate: 0 -50%;
   color: #cae8df;
   text-align: center;
-  font: 600 clamp(7px, 5cqw, 17px)/1.2 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font: 600 clamp(7px, 5cqw, 17px)/1.2 var(--font-body);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -358,7 +332,7 @@
 #glass[data-cover="unavailable"]:has(.lit) { background: #17141b; }
 #glass[data-cover="unavailable"]:has(.lit)::before {
   content: '封面加载失败'; position: absolute; inset: 8% 0 auto; text-align: center;
-  color: #f1dbe8; font: 500 clamp(9px, 1vw, 14px)/1 var(--ui);
+  color: #f1dbe8; font: 500 clamp(9px, 1vw, 14px)/1 var(--font-body);
 }
 
 #radio-wall-shelf {
@@ -436,13 +410,14 @@
   border-radius: 5px 5px 7px 7px;
   background: linear-gradient(180deg, #fff1 0%, transparent 38%), var(--rack-body);
   box-shadow: inset 0 2px #e9bbcf55, inset 0 -3px #1f112e42, 0 3px 4px #10091499;
-  font: 650 clamp(10px, 1vw, 14px)/1 var(--ui);
+  font: 650 clamp(10px, 1vw, 14px)/1 var(--font-body);
   white-space: nowrap;
 }
 .cartridge-rack[data-case-theme="app"] { --rack-body: #795366; --rack-edge: #b78299; }
 .cartridge-rack[data-case-theme="jogg"] { --rack-body: #4d526b; --rack-edge: #848fae; }
 .cartridge-rack[data-case-theme="circle"] { --rack-body: #77604e; --rack-edge: #ad8f74; }
 .rack-name {
+  font-family: var(--font-heading);
   flex: 1; min-width: 0; height: 100%; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 100%; align-items: center;
 }
@@ -456,7 +431,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .rack-name > span { transition: opacity 150ms ease-out, translate 180ms ease-out; }
 }
-.rack-count { flex: none; color: #ffeafa; opacity: .8; font: 600 .8em var(--mono); }
+.rack-count { flex: none; color: #ffeafa; opacity: .8; font: 600 .8em var(--font-body); }
 
 .rack-cards {
   position: absolute;
