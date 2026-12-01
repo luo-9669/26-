@@ -55,15 +55,15 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
 }
 #projectPreview {
   position: fixed; z-index: 2; pointer-events: none; width: min(256px, calc(100vw - 16px));
-  margin: 0; padding: 6px; border: 2px solid var(--recap-line); border-radius: 2px;
-  background: var(--recap-background); color: var(--recap-ink); box-shadow: 4px 4px 0 var(--pink);
+  margin: 0; padding: 8px; border-radius: 24px;
+  background: var(--recap-background); color: var(--recap-ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
 }
-#projectPreview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-#projectPreview[data-unavailable] img { visibility: hidden; }
-#projectPreview[data-unavailable] {
-  background-image: var(--crt-fallback); background-position: center 6px;
-  background-size: calc(100% - 12px) auto; background-repeat: no-repeat;
+#projectPreview img {
+  display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
+  border-radius: 16px 16px 0 0;
 }
+#projectPreview[data-unavailable] img { content: var(--crt-fallback); }
 #projectPreview figcaption { padding: 9px 5px 4px; font: 700 15px/1.4 Arial, 'PingFang SC', sans-serif; }
 #recapReader { position: relative; isolation: isolate; }
 #recapReader img:where(:not(.case-study > article img)) { display: block; width: min(100%, 1200px); height: auto; margin-inline: auto; }

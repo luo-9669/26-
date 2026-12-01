@@ -41,6 +41,10 @@
   color-scheme: light;
 }
 
+#recapReader:focus {
+  outline: none;
+}
+
 body:not([data-reading-ai]) #theater {
   color-scheme: light;
 }

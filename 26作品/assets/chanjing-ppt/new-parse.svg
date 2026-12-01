@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="178" height="78" viewBox="0 0 178 78" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Vector">
+<use xlink:href="#stroke0_0_55" fill="#F5F5F5"/>
+<use xlink:href="#stroke0_0_55" fill="white"/>
+</g>
+<defs>
+<path id="stroke0_0_55" d="M170 0H8C3.58172 0 0 3.58172 0 8V70C0 74.4183 3.58172 78 8 78H170C174.418 78 178 74.4183 178 70V8C178 3.58172 174.418 0 170 0Z"/>
+</defs>
+</svg>

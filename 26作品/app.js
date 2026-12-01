@@ -501,6 +501,7 @@ function caseArticle(work) {
       }
     }
     const content = template.content.firstElementChild;
+    content.firstElementChild.dataset.caseCover = '';
     article.classList.add('case-study--' + content.classList[0]);
     article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
     article.append(content);
@@ -523,6 +524,7 @@ function caseArticle(work) {
       return image;
     });
     const firstSection = caseElement('div');
+    coverImage.dataset.caseCover = '';
     firstSection.append(title, coverImage);
     article.append(firstSection);
     if (comparison) article.append(comparison);
@@ -536,12 +538,13 @@ function caseArticle(work) {
   }
   const { cover: showCover = true, evidence: showEvidence = true, closing: showClosing = true } = work.reader ?? {};
   const hero = caseElement('div', 'case-hero');
+  hero.dataset.caseCover = '';
   if (showCover) {
     const cover = new Image(1200, 740);
     cover.className = 'case-cover';
     cover.alt = '';
     cover.loading = 'lazy';
-    cover.src = coverUrl(work);
+    cover.src = assetUrl(work.readerImage ?? work.cover);
     cover.onerror = () => cover.classList.add('case-cover-unavailable');
     hero.append(cover);
   }
@@ -568,6 +571,7 @@ function prepareReader() {
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
   mountChanjingCommunity(reader);
+  mountChanjingPpt(reader);
 }
 function jumpToRecap(index) {
   theater.scrollTop = reader.children[index].offsetTop;
@@ -603,11 +607,12 @@ function updateScreen(work) {
   image.onload = () => {
     if (request !== coverRequest) return;
     crtScreen.style.setProperty('--screen-art', `url("${url}")`);
-    crtCover.style.borderImageWidth = image.naturalWidth >= image.naturalHeight ? '50% 0' : '0 50%';
+    crtCover.style.setProperty('--screen-art-ratio', image.naturalWidth / image.naturalHeight);
     setState('ready', '项目封面');
   };
   image.onerror = () => {
-    if (request === coverRequest) setState('unavailable', '封面加载失败');
+    if (request !== coverRequest) return;
+    setState('unavailable', '封面加载失败');
   };
   image.src = url;
 }
@@ -749,7 +754,7 @@ function measureRecapEntry() {
   const index = cartridgeButtons.indexOf(selected);
   jumpToRecap(index);
   const article = reader.children[index];
-  const cover = article.querySelector('[data-case-cover], .chanjing-hero, .case-hero:has(> .case-cover), .case-detail-image');
+  const cover = article.querySelector('[data-case-cover]');
   const image = cover?.matches('img') ? cover : cover?.querySelector('img[loading="lazy"]');
   if (image) image.loading = 'eager';
   const surface = currentCoverSurface();

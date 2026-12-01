@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=cassette-contact-card"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=computer-shelf-height-black-cover"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-strip"><link rel="stylesheet" href="chanjing-home.css?v=community-width"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=cassette-contact-card"><link rel="stylesheet" href="project-directory.css?v=jogg-half-open-entry"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=project-preview-rounded"><link rel="stylesheet" href="workflow.css?v=chanjing-role-chats"><link rel="stylesheet" href="workflow-access.css"><link rel="stylesheet" href="radio.css?v=content-page-covers"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=reader-focus"><link rel="stylesheet" href="chanjing-home.css?v=ppt-recap"><link rel="stylesheet" href="chanjing-community.css?v=mode-connectors"><link rel="stylesheet" href="chanjing-ppt.css?v=direct-parse"><link rel="stylesheet" href="ai-showcase.css?v=cassette-nav"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=content-page-covers"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></strong>
   <nav aria-label="主导航">
@@ -166,7 +166,7 @@
     <img alt="" draggable="false">
     <figcaption></figcaption>
   </figure>
-  <div id="recapReader" role="region" aria-label="复盘正文" tabindex="0"></div>
+  <div id="recapReader" role="region" aria-label="复盘正文" tabindex="-1"></div>
   </div>
 <section id="ai" aria-labelledby="ai-title" tabindex="-1" hidden>
   <div id="ai-showcase" class="ai-showcase">
@@ -357,67 +357,59 @@
                 </article>
                 <article class="wf-panel wf-history wf-transcript" id="wf-jogg-development" data-model="6.2 Sol" aria-label="整理造人流程与创建人 PRD" hidden>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 造人流程与 Avatars 3.0</button><br>
-                    这个是造人流程的UI，<br>
-                    这个<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 创建数字人</button>是创建人的UI</p>
-                    <p>根据这两个整理一下prd</p>
+                    <p>帮我把 Jogg 的数字人创建流程整理成一份 PRD。整体流程看这份《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 造人流程与 Avatars 3.0</button>》，创建向导的页面细节在《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Figma · 创建数字人</button>》里。</p>
+                    <p>评审时我想顺着用户的操作走一遍，从哪儿开始创建，生成后去哪儿找，最后怎么用它做视频。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已根据两份 Figma 设计稿整理成 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>JoggAI Avatars 3.0 PRD 评审稿</button>。</p>
-                    <p>文档覆盖 Avatars 入口与资产管理、AI 数字人创建向导，以及在 Look Studio 为已有数字人追加外观。主流程图串起了从创建入口到生成、查看资产和创建视频的路径。</p>
-                    <p>创建向导暂按画板顺序整理为<strong>人物形象 → 场景 → 动作 → 音色 → 生成</strong>。稿中存在多版动作与音色方案，照片上传后的去向、退出后的进度保留、生成结果如何入库，以及模型和计费规则，均已列为评审待确认项。</p>
-                    <p>本次仅新增 Markdown 文档，未运行项目检查。</p>
+                    <p>我把两份设计稿整理成了《<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>JoggAI Avatars 3.0 PRD 评审稿</button>》。主流程图从 Avatars 入口画起，一直画到用户在数字人库里找到生成的角色，用它创建视频。给已有数字人添加外观的操作单独放在 Look Studio 一节。</p>
+                    <p>创建向导暂按画板顺序整理为<strong>人物形象 → 场景 → 动作 → 音色 → 生成</strong>。动作和音色各有几版设计，需要评审时选定。上传照片后进入哪一页、中途退出能保留哪些进度、生成结果如何存进数字人库，以及用什么模型、怎么计费，也都列在待确认项里。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p>prd文档怎么少了交互，每个页面步骤</p>
+                    <p>主流程清楚了，能把每一页的交互也补上吗？比如选完场景点 Next 会到哪一页，点 Back 回来后，刚选的场景还在吗？我想拿着文档就能一步步走查。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已在原 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button> 补上逐页交互。</p>
+                    <p>我把逐页操作补进了《<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button>》。按当前画板，选完场景点 Next 会进入动作设置。点 Back 回来能否保留刚选的场景，设计稿还没写明，我把这个问题标在了场景页。</p>
                     <ul>
-                      <li><strong>入口、列表与详情</strong>：打开创建弹窗、选择创建方式、切换分类和视图、筛选公共数字人、进入详情及发起视频创建。</li>
-                      <li><strong>创建向导</strong>：逐页写明人物形象、场景、动作、音色的操作步骤，以及 Next、Back、跳过、退出弹窗和提交后的状态。</li>
-                      <li><strong>Look Studio</strong>：从配置外观、选择模板和设置动作，到查看生成结果、切换版本、保存外观和打开历史。</li>
+                      <li><strong>Avatars 入口</strong>写明了怎么打开弹窗、选择创建方式。到了数字人库，可以切换分类和视图、筛选公共数字人，再从详情页开始做视频。</li>
+                      <li><strong>创建向导</strong>逐页说明前进和返回的操作，也写了哪些步骤可以跳过、退出时会弹出什么提示，以及提交后会看到什么。</li>
+                      <li><strong>Look Studio</strong> 从配置外观、选模板和设置动作写起，再讲怎么查看结果、切换版本、保存外观和查看历史记录。</li>
                     </ul>
-                    <p>设计稿尚未明确的按钮去向、字段校验、返回后保留哪些输入，以及部分生成成功时能否先使用，已在对应步骤标为建议或待确认。未运行项目检查。</p>
+                    <p>个别按钮点了去哪儿、必填项怎么校验，以及只生成了一部分外观时能不能先用，都留在对应步骤里，方便评审时逐项确认。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>高级编辑器方案</button><br>
-                    参考这个</p>
+                    <p>文档结构可以参考《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>高级编辑器方案</button>》。给每个页面编个号，再附上对应的 Figma 画板链接，评审时就能边看规则边对稿。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
                       <button type="button" class="wf-flow-attachment" aria-haspopup="dialog" data-access-required><img src="assets/practice/avatars-3-creation-flow.png" width="132" height="132" loading="lazy" alt="数字人创建主流程原图"></button>
                     </div>
                     <div class="wf-user-text">
-                      <p>这个要留着</p>
+                      <p>这张数字人创建流程图就用原图吧，放在逐页说明前面。我想先带大家走一遍完整流程，再看每一页的细节。</p>
                     </div>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已按钉钉参考稿的结构更新 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button>，并把你指定的<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>创建流程原图</button>原样放在「需求描述」开头。</p>
-                    <p>图下按页面编号展开入口、形象、场景、动作、音色和 Look Studio 的操作步骤，并附对应 Figma 画板。生成后的进度与资产承接另附流程图，尚未定稿的行为已标为建议或待确认。未运行项目检查。</p>
+                    <p>《<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD</button>》按《高级编辑器方案》的结构重新排好了。「需求描述」开头放的是你发来的<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>创建流程原图</button>。</p>
+                    <p>图下面从创建入口开始，按编号依次讲人物形象、场景、动作和音色，Look Studio 的外观配置单独展开。每页都附了对应画板。至于提交后怎么看进度、生成后去哪里找数字人，后面有一张流程图专门讲这两步。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>封面生成 PRD</button>需求明细参考这个文档去写</p>
+                    <p>「需求明细」这部分按《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>封面生成 PRD</button>》的写法来吧。把功能、交互规则和对应的原型放在同一行，我看某个按钮时，就能顺着看到点完会发生什么。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已按钉钉参考文档改写 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD 的「需求明细」</button>。</p>
-                    <p>每个页面采用「功能模块｜逻辑与交互规则定义｜原型示意」三列表格。逐项写明用户操作、界面反馈、下一步去向及适用限制，并链接到对应的 Figma 画板。设计稿尚未明确的规则已标为建议或待确认。</p>
-                    <p>你指定的创建流程原图仍放在需求明细开头。未运行项目检查。</p>
+                    <p><button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>Avatars 3.0 PRD 的「需求明细」</button>已经按页面整理成表格，每张表分「功能模块」「逻辑与交互规则定义」和「原型示意」三列。</p>
+                    <p>拿创建向导里的 Back 举例，左边是按钮，中间写点了以后回到哪一页，右边能打开对应的 Figma 画板。返回后保留哪些输入还需要确认，也标在这一行。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button><br>
-                    根据figma链接改下文档内容</p>
+                    <p>把这版同步到钉钉的《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button>》里吧。更新时再对照前面两份 Figma 稿，核一下按钮名称和页面跳转。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已按两份 Figma 画板更新钉钉原文档。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button></p>
-                    <p>需求明细按页面写清了创建入口、人物形象、场景、动作、音色、生成状态，以及个人库、公共库和 Look Studio 的操作。每个模块附对应 Figma 画板。你指定的流程原图已放入「业务链路图」章节，正文和图片均已回读确认。</p>
-                    <p>照片上传后的去向、退出弹窗各按钮的行为、动作与音色变体仍标为待确认。</p>
+                    <p>钉钉里的《<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Jogg Avatar 改版</button>》已经更新。创建入口、向导和生成状态都按 Figma 画板逐页对应，个人库、公共库和 Look Studio 的操作也写进了各自的页面说明。</p>
+                    <p>创建流程原图放在钉钉文档的「业务链路图」一节。还有几处需要评审时定下来，包括照片上传后去哪一页、退出弹窗里每个按钮的作用，以及动作和音色最终采用哪一版。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                    <p>原型示意使用截图</p>
+                    <p>「原型示意」这一列能直接放 Figma 截图吗？同一个页面有好几个状态的，就按操作顺序排。这样大家在钉钉里就能看清楚点按钮前后有什么变化。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>已将《Jogg Avatar 改版》中 34 处「原型示意」替换为对应的 Figma 截图。同一模块的多个状态按原顺序排列，已回读确认。你指定的创建流程原图可在「业务链路图」中查看。</p>
+                    <p>《Jogg Avatar 改版》里的 34 处「原型示意」都换成了对应的 Figma 截图。同一模块有多个状态时，截图按操作顺序排在一起，在钉钉里就能对照着看每一步的变化。</p>
                     <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>打开钉钉文档</button></p>
                   </div>
                 </article>
@@ -640,13 +632,13 @@
                   </ul>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                  <p>已登录，继续</p>
+                  <p>我登录钉钉了，直接把正文里的图 2 换成刚生成的脑图吧。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                  <p>继续</p>
+                  <p>层级按图 1 来。评审时我想先带大家看一级模块，讲到哪个模块，再展开看它下面的功能。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                  <p>继续</p>
+                  <p>换好后帮我在正文里试一下。展开一个模块，下面的功能能看全吗？收起来能回到刚才的总览吗？</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>信息架构需要根据钉钉文档里（03 改版方案的第一、结论先行）修改一下</p>
@@ -753,26 +745,24 @@
                     <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 改版前的跟创路径"><img src="assets/practice/chanjing-web-ai/old-flow.webp" width="1460" height="192" loading="lazy" alt="改版前的跟创路径"></button>
                     </div>
                     <div class="wf-user-text">
-                    <p>我在定蝉镜 Web「AI 创作」这期的目标。想先看一种商家：手里只有一张商品图，不会写脚本，想做出第一条数字人带货视频。业务简报里，Web 占双端社区消耗的 97%，而 Web 跟创里视频占 94%。这两个数值得我们把谁、哪种任务放在首期？</p>
-                    <p>我还看到「进入 UV 26%」「创作用户 13%」「浏览到创作 28%」。有人据此提议把「做同款」挪到首页。你会怎么判断？先帮我说清哪些结论现在能下，哪一个缺失的分母或行为事件最可能改变这个决定。先在对话里讨论。</p>
+                    <p>用我的「产品设计七步推导」帮我定蝉镜 Web 这期的目标。一个商家只有一张保温杯照片，想做出第一条能放进商品页的带货视频。看这份简报和旧流程，哪一步最值得先改？</p>
+                    <p>团队有人建议把「做同款」放到首页。简报里的 28% 能支持这个决定吗？如果还要找数据同学补一个数，你想看什么？</p>
                     </div>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>首期我会先验证这件事：只有一张商品图、不会写脚本的中小商家，能在 Web 上借用样片的镜头和口播结构，做出第一条介绍自家商品的数字人带货视频。</strong></p>
-                    <p>97% 的分母是双端社区消耗，支持优先做 Web。94% 的分母是 Web 跟创，支持在跟创里优先做视频。选择这类商家，依据是简报里提到的写脚本、设计镜头的困难。他们占多少用户、是否愿意从样片开始，仍待验证。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/brief.webp">项目背景与业务数据</a></p>
-                    <p><strong>「做同款」上首页，我会先保留为假设。</strong> 26% 的「进入 UV」和 13% 的「创作用户」各占哪批人，简报没有交代。28% 也没说明「浏览」从刷到卡片还是进入详情算起，「创作」到点击、提交还是成片为止。旧路径里，商家先要找到合适的样片、进详情，点击后带入的又是原始提示词。挑不到样片和点完不会改口播，都可能表现为浏览后没有成片，改法却不同。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/old-flow.webp">改版前的跟创路径</a></p>
-                    <p>如果只补一个事件，我选<strong>样片详情里的「做同款」按钮实际进入视野</strong>。以同一时期到达首页、有首作任务的目标商家为分母，看其中多少人沿旧路径见过按钮，每人只计一次。</p>
+                    <p><strong>我会先验证商家能否把样片里的商品和口播换成自己的。</strong> 旧流程里，点「做同款」后带入的是整段提示词。假设样片拍的是烧水壶，商家想借用开盖特写，他还得找出哪句话在讲「烧水」，并把它换成杯子的真实卖点。这里值得先做一次任务测试。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/old-flow.webp">改版前的跟创路径</a></p>
+                    <p>97% 是 Web 在双端社区消耗中的占比，94% 是视频在 Web 跟创中的占比。这能定下首期的端和媒介。简报提到商家缺脚本和镜头设计经验，因此第一批可以找手里只有商品图的人。完成任务分两层看，平台是否生成了可播放的首片，以及商家核对商品和口播后，是否愿意把它放进商品页草稿。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/brief.webp">项目背景与业务数据</a></p>
+                    <p>要决定入口放哪，还缺<strong>有多少目标商家实际看见过详情里的「做同款」</strong>。26% 和 13% 各自的分母待核，28% 也缺起止动作。刷到作品卡、看到按钮、提交和成片是四件事。建议从首次进入社区且此前未成功成片的目标商家开始，观察 7 天，每个账号只计一次。</p>
                     <ul>
-                    <li><strong>很少人见到，见到后却常能完成首片</strong>，值得把具体样片连同入口前移到首页做对照试验。两组都看每百名目标商家有多少人做出首片。</li>
-                    <li><strong>多数人已经见到</strong>，就看他们接下来怎么做。见到却少点，先查样片是否适合自己的商品。点了却少有成片，先查商家能否把样片里的商品和口播换成自己的。</li>
+                    <li>如果很少人看到按钮，而看到后能顺利成片，值得试一次入口前移。两组都按全部入组商家计算首片率，自由创作和跟创都算。</li>
+                    <li>如果多数人已经见过按钮，就往后看。见到却没点，先问他有没有找到适合杯子的拍法。点了却没成片，让他当场换一次图、改一句卖点，记下停在哪一步。</li>
                     </ul>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 产品经理">
-                    <p>那我先把「详情里看见做同款」补进漏斗。假设商家已经看见入口，下一步最难的是把样片变成自己的货。以一张保温杯商品图为例，帮我看一遍 Higgsfield、美图设计室（DesignKit）和开拍各自能把人带到哪一步。</p>
-                    <p>我想知道三件具体的事：选模板前能看到什么，选完要换哪些素材或口播，什么时候可以判断生成结果值不值得用。每款给一个蝉镜可以借的做法和一个照搬的代价，顺手附上对应的官方功能页。公开资料看不到的步骤请留成待验证。比完以后，你会让我先找商家验证哪个假设？</p>
+                    <p>按钮曝光我去补。我们先看已经选中样片的人。把同一张杯图交给 Higgsfield、美图设计室（DesignKit）和开拍，商家各自要准备什么，花生成费用前能核对到哪一步？我想从这三家里选一个做法，拿给商家试。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>我会先验证，商家选好样片后，如果在生成前就能看见数字人拿着自家的杯子，并核对第一句口播，会不会更容易做出一条愿意用于上架的首片。</strong> 三家的公开 Web 流程里，商家能提前判断的东西各有不同。</p>
+                    <p><strong>先试「生成前核对一句卖点」。</strong> 三家都能借用参考作品，但一张杯图够不够开工，以及商家何时能纠正说错的话，各有差别。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -784,33 +774,32 @@
                     </thead>
                     <tbody><tr>
                     <td><strong>Higgsfield · Marketing Studio</strong></td>
-                    <td>可以先看对镜测评、手部开箱等示例，判断想让人出镜讲，还是让镜头跟着商品走。</td>
+                    <td>按任务找拍法，可以先看对镜测评、手部开箱等示例。</td>
                     <td>上传杯图替换原商品。人物、开场和场景可以沿用，系统能生成脚本和配音。</td>
-                    <td>按官方流程，生成后能核对拿杯动作、口播和节奏。视频结果要修改，需要重新生成。<a href="https://higgsfield.ai/marketing-studio-intro" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://higgsfield.ai/marketing-studio-intro" target="_blank" rel="noopener noreferrer">higgsfield.ai</a>)</td>
+                    <td>确认前能看到本次点数。拿杯动作和口播节奏要看成片，修改视频结果需重新生成。<a href="https://higgsfield.ai/creator-hub/help-center/tools/how-do-i-use-marketing-studio-to-create-video-ads" target="_blank" rel="noopener noreferrer">Higgsfield 模板说明</a></td>
                     </tr>
                     <tr>
                     <td><strong>美图设计室 · 爆款复刻</strong></td>
-                    <td>可以先播放 15 秒的「产品口播种草」案例，再决定是否引用它的讲述顺序。</td>
-                    <td>上传杯图，达人可选。商品卖点可以让 AI 看图帮写，商家能改完再确认。页面建议提供多角度白底图。</td>
-                    <td><strong>生成前就能审卖点</strong>。约 15 秒的成片出来后，再核对杯盖、标识、实际说词和字幕。<a href="https://www.designkit.cn/viral-video/viral-replicate" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://www.designkit.cn/viral-video/viral-replicate" target="_blank" rel="noopener noreferrer">designkit.cn</a>)</td>
+                    <td>先找一条有权使用的参考视频，决定借它的镜头和讲述顺序。</td>
+                    <td>需要商品图和参考视频。卖点可手填，也可让 AI 看图拟一版再修改，达人选填。</td>
+                    <td>提交前可以核实卖点。约 15 秒的成片出来后，再看杯盖、标识、台词和字幕。<a href="https://www.designkit.cn/help/165" target="_blank" rel="noopener noreferrer">美图设计室复刻指南</a></td>
                     </tr>
                     <tr>
                     <td><strong>开拍 · 爆款复刻</strong></td>
-                    <td>首页有「带货口播－烧水壶」等具体样片。点开可以打开声音，先听它怎么介绍商品。</td>
-                    <td>样片已带入参考视频，在旁边把示例商品图换成杯图即可，商品描述选填。高级设置里可以写希望修改的内容。</td>
-                    <td>选片时能判断原片的讲法；换杯后的实际台词和动作要看生成结果。这条复刻路径能否在生成前逐句改稿、试听，仍待验证。<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">官方功能页</a> (<a href="https://www.kaipai.com/" target="_blank" rel="noopener noreferrer">kaipai.com</a>)</td>
+                    <td>首页把「带货口播-烧水壶」这样的具体案例和「复刻」放在一起。<a href="https://www.kaipai.com/" target="_blank" rel="noopener noreferrer">开拍案例</a></td>
+                    <td>复刻页分别放参考视频和商品图，可以用示例参考，再上传杯图。「描述你想修改的内容」选填。</td>
+                    <td>换了哪张图、给了哪些修改要求，提交前可以核对。生成前能否逐句改稿、试听，公开页面尚待核实。<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">开拍复刻页</a></td>
                     </tr>
                     </tbody></table></div>
-                    <p><strong>蝉镜可以各借一个做法，也各有一个照搬的代价。</strong></p>
                     <ul>
-                    <li><strong>借 Higgsfield 的必填与可选之分。</strong> 把「替换商品」放在样片旁，人物和场景给默认值，一张图就能开工。代价是如果连口播也全部交给整片生成，说错一句卖点就可能要重做整条。(<a href="https://higgsfield.ai/creator-hub/help-center/tools/how-do-i-use-marketing-studio-to-create-video-ads" target="_blank" rel="noopener noreferrer">higgsfield.ai</a>)</li>
-                    <li><strong>借美图设计室的卖点确认。</strong> 让商家改一句拟好的话，比请他从空白处写脚本更贴近这个任务。代价是识图拟稿仍要商家核实，尤其像「保温 12 小时」这样的参数，单凭杯子照片无法确认。(<a href="https://www.designkit.cn/help/165" target="_blank" rel="noopener noreferrer">designkit.cn</a>)</li>
-                    <li><strong>借开拍的有声样片旁直接换货。</strong> 商家听完就能动手。代价是如果只留一个「描述想修改的内容」文本框，他还得自己指出烧水壶的哪些话不能沿用，比如把「把水烧开」换成自家杯子确有的卖点。(<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">kaipai.com</a>)</li>
+                    <li><strong>借 Higgsfield 的默认配置。</strong> 有人物的样片可以沿用出镜者，商家先换杯图。若一句说错就要重做整片，省下的填表时间可能花在返工上。</li>
+                    <li><strong>借美图设计室的卖点确认。</strong> 把可修改的卖点和杯图放在一起。照片能看出杯盖形状，「保温 12 小时」则要由商家提供依据。蝉镜可由运营提供参考样片，让只有一张图的人也能试。</li>
+                    <li><strong>借开拍把参考视频和商品图分开放的做法。</strong> 商家看得出自己换了哪件货。如果修改口播只留一个空白描述框，他还得自己发现原片里哪句话只适用于烧水壶。</li>
                     </ul>
-                    <p>验证时，让首次做带货视频的商家从<strong>同一条已选样片</strong>开始。两版都能换图、改稿，只给其中一版加上「拿杯画面＋第一句口播」的生成前预览。看商家能否无提示发现并改正不符之处，最后是否把成片放进商品页的发布草稿。如果更多人点了生成，愿意采用首片的人却没增加，就追问他们在哪一秒决定放弃。若集中在举杯时杯盖变形，优先要解决的就是动态画面里的商品还原。这次走查止于提交生成前，三家对同一张杯图的实际还原度仍待实测。</p>
+                    <p>下一轮可以给两组商家同一张杯图、同一条烧水壶样片和同一份真实商品说明。两版都能改词，一版沿用整段提示词，另一版单独露出将要念的第一句。记录有多少人能自己发现并改掉「烧水」，再回访成片是否进了商品页草稿。如果台词改对了，大家却都在杯盖变形那一秒放弃，就把优先级转给商品还原。三家对这只杯子的实际生成质量还需要用同图实测。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 产品经理">
-                    <p>你提到要看商家会在哪一秒放弃成片。我还想往前追，判断他们到底是挑不到样片、换不好自己的货，还是怕做错了要再花一次钱。运营原话还没整理好，我先用八条模拟记录试一下归类。</p>
+                    <p>那我会先看商家能不能认出并改掉错的卖点。运营的回访还在整理，先拿这八条模拟记录试分一下。几条说的是同一件事？哪些会让商家连第一条片都做不完？</p>
                     <ul>
                     <li>A 店，工单 17「我要拍杯盖特写，刷封面看不出哪条有。」</li>
                     <li>A 店，同一工单的群回访「就是上次说的，从封面看不出有没有拍杯盖。」</li>
@@ -821,10 +810,10 @@
                     <li>F 店「就念错一个字，想改，可我不知道要花多少豆再做一次。」</li>
                     <li>G 店「挺好的。」</li>
                     </ul>
-                    <p>请按商家想完成的动作归成三类，给我看原句怎么归、哪条合并、哪条信息不足。再帮我写一句核心业务矛盾，排出高优先级和次要问题。如果样本太少，哪条观察最可能让你调整这个排序？</p>
+                    <p>我需要从这三类痛点里排出先后。你会先解决哪类？什么样的真实反馈会让你改这个排序？</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>核心业务矛盾是，蝉镜想靠复用样片，让只有一张商品图的商家更快做出首条带货视频，可商家在投入时间和豆之前，很难判断手头素材够不够、原片的卖点会留下哪些、做错一次要花多少。</strong></p>
+                    <p><strong>商家借样片是为了省下设计镜头的时间，但要到选完、甚至花了豆以后，才发现手上的图不够或台词讲错了商品。</strong> 这八条模拟记录可以按商家当时要完成的动作归成三类。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -867,18 +856,17 @@
                     <p>G 店的「挺好的。」单独保留为<strong>信息不足</strong>。还缺它评价的是哪一步、最后有没有用上成片。八条模拟记录去重后，能归类的有六家，每类恰好两家。首期排序依据是对<strong>第一条可用成片</strong>的影响，真实发生率仍待核实。</p>
                     <ul>
                     <li><strong>高优先，先解决选得对、换得准。</strong> 选片时优先讲清 B 的素材门槛，再给 A 能辨认镜头的预览。选完后，让 C、D 能看到并改掉原片的具体卖点。「一张图够不够」决定能否开工，「保温 24 小时」是否属实决定做完敢不敢用。</li>
-                    <li><strong>次要，暂排找回任务和修改费用。</strong> E、F 已经走到提交或出片。决定它们是否要提前的，是这些顾虑最终让多少商家放弃了本来可以用的首片。</li>
+                    <li><strong>首期也要能找回任务、查到本次费用。</strong> E 的问题可以通过重新打开原任务解决。F 提到的单句修正工具暂列次要，先用整片重做报价，验证有多少人会在这一步放弃。</li>
                     </ul>
-                    <p><strong>最可能让我改排序的观察</strong>是，同一批真实首作商家里，反复有人已经选对样片、换对商品，却在修正一句口播时停手。若价格保持不变，只在确认前说清「这次修改要花几豆」，他们就继续改完并把片放进商品页草稿，我会把<strong>修改前明示费用</strong>提到高优先级。</p>
+                    <p>如果真实回访里，多位商家已经选对样片、换对商品，也看清了报价，却都因为「只念错一个字就要重做整条」放弃上架，我会把<strong>低成本修正一句口播</strong>提到下一轮先验证。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 产品经理">
-                    <p>我同意先验证「选得对、换得准」。不过基础扣费和任务找回要能兜住，再讨论要不要做更细的改词工具。简报里自创用户、作品、蝉豆分别占 94%、97%、93%；视频分类消耗占 58%，里面算不算数字人还待核。我得给增长空间和老用户的自由创作各留一个衡量口径。</p>
-                    <p>首期怎么切才做得动？历史上有 5000 多个数字人模板和 70 个早期视频模板，老 Seedance 1.0 的提示词结构不一，旧接口不支持上传真人图，也用不了新版公共数字人。请从技术、运营人手、存量素材和成本四面收一下：哪批先做，哪批维持「参考描述」，什么能力和数据要先验过才能开放？</p>
-                    <p>我再给一组模拟评审数。两组各 100 名首次进入的目标商家，观察 7 天。原路径有 9 人成功做出首片、6 人下载，发生 24 次计费模型调用；试点组分别是 14 人、8 人和 42 次。你会怎么算效果和代价？这些结果够不够放量？请给我一个首期决定、一个会让你暂停的信号，以及下一轮需要运营和研发各补什么证据。</p>
+                    <p>这周要定首期范围。我们有 5000 多个数字人模板、70 个早期视频模板，运营没法逐条重做。继续改老模板、按视频类型组织创作、只留输入框，这三种方向你会选哪个？</p>
+                    <p>把保温杯这个例子落到技术和运营能接手的粒度。第一批要配什么，历史资产怎么用，商家在哪一步看到费用？</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>首期只给少量验过的杯具样片开放「做同款」，保留对照组和直接自由创作入口。</strong> 这组模拟数里，每 100 人多了 5 位做出首片、多了 2 位下载，却多用了 18 次计费模型调用。值得做真实小流量试点，放量依据还不够。</p>
-                    <h3>首期切到哪里</h3>
+                    <p><strong>首期按视频类型组织创作。</strong> 先配一类「商品口播」，用杯具验证。商家在首页选类型，看一条样片，上传杯图、确认一句卖点就能开始。已经有脚本的人可以直接自由生成。逛作品时看到喜欢的拍法，也可以从详情做同款。</p>
+                    <p>逐条改老模板，镜头和卖点每次都要从不同写法的提示词里重新拆，运营的工作量会随作品数增长。首页只留输入框，上传少了一步，可不会写脚本的人连「能把杯子拍成什么样」也看不到。按类型做的代价相对集中，需要后台能配置素材要求、可替换内容和示例，并有人持续试做。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -892,7 +880,7 @@
                     </tr>
                     <tr>
                     <td>技术</td>
-                    <td>每条候选样片都用新链路跑完「一张杯图＋一句已确认卖点＋一个已验证形象」。验收看片里的杯盖和标识是否还原、口播是否混入原商品的「保温 24 小时」。旧 Seedance 1.0 提示词逐条映射。真人图上传、新版公共数字人分别在新接口上完成真实成片验证后，再开放对应选项。</td>
+                    <td>为试点样片配好可替换的商品、出镜形象和口播段落，用一张新杯图和一句已核实的卖点从头生成。检查杯盖与标识是否还原，口播是否混入原商品的「保温 24 小时」。老接口不支持上传真人图，也接不了新版公共数字人，这两项各自在新接口跑通后再开放。</td>
                     </tr>
                     <tr>
                     <td>运营人手</td>
@@ -903,7 +891,14 @@
                     <td>提交和主动重做前显示本次豆数。重复点击、刷新回到同一任务，关页后能从历史找回排队状态或成片，失败能查到实扣或退豆。首期允许生成前核对和改口播，成片后逐字修音留到下一轮评估。</td>
                     </tr>
                     </tbody></table></div>
-                    <h3>7 天模拟结果</h3>
+                    <p>交互稿可以据此区分两个入口。有完整配置且试做通过的样片用「用这条做同款」，只有文字的旧作品用「用这段描述创作」。现在可以用一张陌生商品图验这条规则，看看商家点下去，实际带入的内容和预期是否一致。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 产品经理">
+                    <p>我会先拿「商品口播」做小流量对照。假设两组各有 100 位此前没成功成片的目标商家，从首次进入社区起看 7 天。原路径 9 人成片、6 人下载，计费模型调用 24 次。试点组是 14 人、8 人和 42 次。这是模拟数。</p>
+                    <p>首片多了，调用也涨了。按这个结果你会扩大试点吗？我还要知道怎么核实商家真的用上了片，以及原来自由创作的人有没有受影响。</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>这组模拟结果足以设计真实试点，扩大范围还要看首片采用和成本。</strong> 每 100 人多了 5 位做出首片、多了 2 位下载，多用了 18 次计费模型调用。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -964,23 +959,22 @@
                     <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="生成记录"></button>
                     </div>
                     <div class="wf-user-text">
-                    <p>我在画蝉镜 Web「AI 创作」的第一版交互。手里只有一张商品图的商家，可能一进首页就想开工，也可能先翻作品，看到喜欢的镜头才想「做同款」。能不能沿这两条路各走一遍，告诉我他第一次需要做决定是在哪儿，最容易卡在哪儿？</p>
-                    <p>请对照下面四个页面。首页给了推荐态和数字人筛选态。先讲稿里看得到的，再给一个你会优先改变的动作，以及你需要我确认的一个产品规则。直接在对话里讨论，先不用出高保真稿。</p>
+                    <p>用我的「产品设计七步推导」走查这四个页面。假设商家只有一张保温杯照片，从首页直接做视频，或是先看到喜欢的开盖镜头再点「做同款」，两条路分别会在哪一步让他拿不准？</p>
+                    <p>我准备画第一版低保真。你会先改哪个控件？有哪条产品规则，我得在动笔前确认？</p>
                     </div>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>直接开工。</strong> 推荐态的页标题是「社区」，左侧有「创建视频」，底部输入框有个「＋」。商家的<strong>第一个决定就在首页</strong>：手上这张商品图，该从哪个入口放进去？最容易卡在输入框展开时。稿里选中的是「创建数字人」，提示他描述人物和口播姿势，旁边还有「视频生成」和「图片生成」。他手里是图，想做的是视频，却得先猜哪个模式能接这张图。</p>
-                    <p><strong>先逛作品，再做同款。</strong> 他可以直接刷推荐，也可以切到「数字人」，用「广告营销」缩小范围。看到喜欢的镜头后，<strong>第一次要为创作做选择，是在详情底部的「创作视频」和「做同款」之间</strong>。最容易犹豫的是点「做同款」前的那一刻。左边的预览长 1 分 36 秒，右边有一张选中的缩略图，参考图和提示词下方又标着 5 秒。他喜欢的是眼前这个镜头，光看按钮还判断不出会带走哪段，也看不出自己的商品图该换在哪里。</p>
-                    <p>两条路提交后，都有「我的生成」可回看。记录稿里能看到排队位置，已有结果旁有「重新编辑」和「再次生成」。如果到看结果时才发现用错了图，就得再生成一次。</p>
-                    <p><strong>我会优先改输入框里放图的动作</strong>，把「＋」标成「上传商品图」。直接开工的人可以先放入手头的素材。从「做同款」进来时，在同一个上传位旁显示一张标为「同款参考」的缩略图，让商家在生成前就能核对哪张是自己的商品、哪张提供参考。</p>
-                    <p><strong>想请你确认一条规则</strong>：详情页的「做同款」默认复用右侧当前选中的那一项，还是播放器里的整条作品？这决定了输入框里该展示哪份参考。</p>
+                    <p><strong>我会先改详情底部的「做同款」。</strong> 左边播放器是 1 分 36 秒，右边选中了一项，参考图和提示词下面写着 5 秒。如果商家喜欢的是其中一个镜头，按钮需要告诉他，点下去带走的是整片、选中项，还是那段文字。</p>
+                    <p><strong>直接开做的人可能先卡在放图。</strong> 首页左侧有「创建视频」，底部有「＋」。数字人筛选态的底栏请他描述人物和口播姿势，展开稿里选中的也是「创建数字人」。手里是图片、想做的是视频，他得先猜用哪个模式。可以让「上传商品图」直接打开视频草稿，第一眼就看到自己的杯图。</p>
+                    <p><strong>先逛作品的人要确认自己借到了什么。</strong> 「数字人」下的「广告营销」能帮他缩小范围，到了详情，主按钮应跟着当前选中项交代可带入的内容。记录页虽然画了排队、「重新编辑」和「再次生成」，示例结果是图片。视频能否从同一条记录找回，还需要用视频任务验一次。</p>
+                    <p>我需要你先定一条规则。右侧选中的样片里，哪些内容确实能带进草稿？如果能带镜头和口播结构，按钮可以写「用这条做同款」。如果只有文字，写「用这段描述创作」才和点进去看到的内容对得上。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
-                    <p>我先按一个假设画原型：详情里点「做同款」，沿用右侧选中样片里已配置的镜头和口播结构。商家要换成自己的保温杯，确认卖点和台词。老样片如果只有一段 Seedance 1.0 提示词，就只承诺可以参考描述，两类入口的文案要让人一眼看懂。</p>
-                    <p>我手上有三种画法：在卡片上直接开工、进详情看清能复用什么再开工、在首页上传商品图后再挑样片。对只有一张图的人，各自省了哪一步，又把哪次判断推给了他？你会拿哪条当主路径、哪条作另一个入口？请顺着推荐的方案，把首页、详情、展开输入框、生成记录的主动作和按钮文案串给我，我好画低保真。</p>
+                    <p>原型先按这个规则画。右侧选中哪条，就用那条已配置的镜头和口播结构。商家自己换杯图、确认卖点。只有旧提示词的作品只能带文字。</p>
+                    <p>我画了三种起点，卡片上直接做、进详情看清再做、首页先传图。针对「我就想借这个开盖镜头」，你会留哪条？已经有脚本的人又该怎么走？把首页、详情、输入框和生成记录串起来，我好逐页画。</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p>我会把<strong>进详情看清样片再开工</strong>作为主路径，把<strong>首页上传商品图后再挑样片</strong>作为另一个入口。理由是，同一个保温杯商家可能喜欢某条样片的开盖特写，也可能喜欢它介绍卖点的顺序。详情多一次点击，能让他在写台词前看清，这条样片能帮他做到哪一步。</p>
+                    <p><strong>给看中某个镜头的人保留详情确认，给手里已有杯图和脚本的人保留首页直做。</strong> 详情多一次点击，换来一次有依据的选择。让商家先看清会带走什么，再问他要不要用这张杯图开工。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -1000,26 +994,26 @@
                     <td>在详情里判断「这套镜头和口播能讲清我的卖点吗？」这时有预览和复用说明可看。</td>
                     </tr>
                     <tr>
-                    <td>首页先传图再挑</td>
-                    <td>手上有图就能开始，挑完样片后省掉找上传入口的步骤</td>
-                    <td>还没看到合适的拍法，就要决定先上传。传完以后，仍要自己挑哪条样片适合这只杯子。</td>
+                    <td>首页先传图</td>
+                    <td>已有脚本的人上传杯图就能继续写。想看样片时，刚传的图能留在草稿里。</td>
+                    <td>还没看到示例就要决定先拿什么素材开工，适合已有拍摄想法的人。</td>
                     </tr>
                     </tbody></table></div>
-                    <p><strong>四页低保真可以这样串。</strong></p>
                     <ol>
-                    <li><p><strong>首页。</strong> 推荐态和数字人筛选态里，点作品卡都是<strong>「看样片」</strong>。想直接开工的人用底部的<strong>「上传商品图」</strong>。上传成功后，底部显示保温杯缩略图和<strong>「挑选样片」</strong>，选中的样片和杯图一起带入后面的创作框。</p>
+                    <li><p><strong>首页</strong>把创作区放在作品流上方。点<strong>「上传商品图」</strong>就进入「视频生成」草稿，回显杯图。商家可以在「自由生成」里写已有的脚本，也可以选「商品口播」看类型样片。浏览推荐或数字人作品时，点卡片则进详情看样片。</p>
                     </li>
                     <li><p><strong>详情。</strong> 右侧选中哪条样片，预览、复用说明和主按钮就一起切到那条。有配置的样片显示「沿用这条样片的镜头和口播结构」，按钮用<strong>「用这条做同款」</strong>。只有 Seedance 1.0 提示词的老样片显示「仅带入这段文字描述」，按钮用<strong>「用这段描述创作」</strong>。两个按钮都先打开输入框。</p>
                     </li>
-                    <li><p><strong>展开输入框。</strong> 直接落在「视频生成」。做同款时，把样片带来的镜头顺序和口播结构列出来，例如「杯身全景 → 杯盖特写」和「场景开场 → 卖点演示」。旁边放「我的商品图」，空时显示<strong>「上传商品图」</strong>，已有杯图时显示<strong>「更换商品图」</strong>。商家接下来只需核对「商品卖点」和「口播台词」。走老样片入口时，同一位置放可改写的「参考描述」，让他把自己的卖点和台词写进去。两条路最后都点<strong>「确认并生成视频」</strong>。</p>
+                    <li><p><strong>展开输入框</strong>后，在「视频生成」里并排放「样片参考」和「我的商品图」。沿用的镜头可以写成「杯身全景 → 杯盖特写」，留给商家改的是卖点和台词。先传过图的直接回显，空时提供<strong>「上传商品图」</strong>。从旧样片进来，只回填可编辑的「参考描述」。提交按钮写<strong>「确认生成」</strong>并带上本次蝉豆报价。</p>
                     </li>
                     <li><p><strong>生成记录。</strong> 提交后在「我的生成」定位到这次任务，杯图旁标明来源样片和采用方式。排队时显示「排队中」，完成后的主动作是<strong>「查看成片」</strong>，预览里可<strong>「下载视频」</strong>。如果只想改一句台词，点<strong>「重新编辑」</strong>就带着这次的杯图、样片和文案回到输入框。想用相同内容再出一版，再点<strong>「再次生成」</strong>。</p>
                     </li>
                     </ol>
+                    <p>如果要验证卡片直达值不值得做，可以给两组商家同一段开盖镜头。看他们第一次采用的样片对不对、有没有退回重选。如果卡片组也能选对，还少一次折返，再考虑把采用按钮前移。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
-                    <p>我按你说的保留两个入口。现在走一次很容易返工的情形：我已经传好杯图、改了两句台词，想再回详情换一个镜头。如果新样片需要不同的口播结构，哪些内容能直接带过去，哪里应该让我先决定？关掉输入框以后再回来，能恢复到哪一步？</p>
-                    <p>再往后走一步。我在提交前得看见要用多少蝉豆；点了两次、网络超时、生成失败，和成功后只想改一句话，这四种情况在「我的生成」分别该给什么按钮？老接口不支持真人图上传，也接不了新公共数字人。请用商家会看到的文案讲清楚，每个动作说清去向。费用、草稿持久化和接口还没定下来的地方，按原型假设写。</p>
+                    <p>那我在详情保留「换用这条样片」。商家已经传了杯图、改了两句台词，回去只是想看看另一个镜头。什么时候能动他的草稿？如果真换了结构，关掉再回来，两句话还在哪里？</p>
+                    <p>费用和草稿保存方式先按原型假设。帮我把「我的生成」也走完。重复点、网络超时、确认失败，以及成片后只想改一句话，商家分别看到什么，下一次点击会不会再花豆？</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                     <p><strong>先预览，点「换用」时才改草稿。</strong> 商家在输入框点「回详情挑镜头」，就能带着保温杯草稿回到详情。点右侧缩略图只切换预览。首版按整条选中样片套用，按钮写<strong>「换用这条样片」</strong>。只有接口确认支持独立替换时，才显示「只换第 2 镜」，点后回到原稿的第 2 镜。</p>
@@ -1034,7 +1028,7 @@
                     </ul>
                     <p>只有一段 Seedance 1.0 提示词的老样片，入口沿用<strong>「用这段描述创作」</strong>。进入后，样片文字放在「参考描述」，商家的两句放在「我的台词」。原型暂按老接口可接收纯商品图来画。如果草稿里还有真人照片或新版公共数字人，<strong>在采用样片前</strong>提示「这条样片可以用你的商品图，但用不了你选的人物」。点<strong>「用杯图和文案继续」</strong>，进入描述编辑框，本次移除不兼容的人物。点<strong>「保留人物，另选样片」</strong>，带原稿回详情挑选。</p>
                     <h3>收起输入框后，恢复到哪里</h3>
-                    <p>原型假设草稿自动保存在<strong>同一账号、同一浏览器的本机</strong>，覆盖收起、刷新和关页重开，跨设备续写待定。保存成功才显示「草稿已存到此浏览器」。点「×」回到来源页，从首页底栏或详情点<strong>「继续编辑保温杯视频」</strong>，两个入口打开同一份草稿。</p>
+                    <p>原型假设草稿自动保存在<strong>同一账号、同一浏览器的本机</strong>，覆盖收起、刷新和关页重开，跨设备续写待定。保存成功才显示「草稿已存到此浏览器」。点「×」回到来源页，从首页创作区或详情点<strong>「继续编辑保温杯视频」</strong>，两个入口打开同一份草稿。</p>
                     <p>只预览过新样片就关闭，回来是原样片和改过的两句。已经采用新结构、只安排好一句就关闭，回来直接定位到<strong>「还有 1 句待安排」</strong>。已经点过生成，回来从「我的生成」打开那次提交，看它走到了哪一步。</p>
                     <h3>提交费用与「我的生成」</h3>
                     <p><strong>费用按原型假设。</strong> 以 12 蝉豆为示例，浏览、改稿和查进度免费。提交前在按钮旁显示「本次 12 蝉豆 · 可用 50 蝉豆」，按钮写<strong>「确认生成 · 12 蝉豆」</strong>。更换样片或时长后重新报价，金额确定后才能提交。点下后进入「我的生成」的本次记录。计费暂按受理时预留、成片可查看时扣除、生成失败后释放预留来画。</p>
@@ -1064,14 +1058,13 @@
                     <tr>
                     <td><strong>成功后只想改一句</strong></td>
                     <td>「已完成 · 已使用 12 蝉豆」</td>
-                    <td><strong>「修改台词」</strong> → 用这次的杯图、样片、卖点和台词打开新版本草稿，直接定位到口播。改字免费。首版假设出片需重新生成整条视频，按钮旁写「将重新生成整条视频」，点<strong>「生成新版本 · 本次报价」</strong>后，原版和新版可分别查看。</td>
+                    <td><strong>「重新编辑」</strong>打开新版本草稿，保留杯图、样片和卖点，台词可直接改。改字免费。首版假设出片需重新生成整条视频，按钮旁写「将重新生成整条视频」，点<strong>「生成新版本 · 本次报价」</strong>后，原版和新版可分别查看。</td>
                     </tr>
                     </tbody></table></div>
                     <p>重复点击合并为一笔、超时后找回原任务，都依赖服务端能识别并查询同一次提交。接口还给不出确定结果时，记录停在<strong>「正在核对提交结果」</strong>，保留查询入口。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
-                    <p>「预览」和「换用」拆开后，评审时我想让大家看得出两者的区别。请帮我定最后一版视觉层级：详情里同时有整片、选中镜头和做同款按钮，输入区又有参考图、我的杯图、台词和费用。桌面和窄屏各怎么排？首屏主按钮具体写什么，哪些参数可以收到「更多设置」？</p>
-                    <p>我打算拿原型让商家跑三个任务：从一张杯图开始做视频、看中一个镜头后改两句台词、提交超时后找回那条任务。每个任务给我一个不提示答案的主持人问法、一个能观察到的通过标准，以及没通过时先改哪个控件。我想用这组结果决定能不能交给开发。</p>
+                    <p>这个规则我想在评审稿上画清楚。商家正在看新的开盖镜头，草稿里用的还是原样片。桌面和窄屏分别怎么排，才能让人一眼认出自己正在预览哪条、实际采用了哪条？还有，键盘弹出来时，费用和提交按钮放哪里？</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                     <p>评审稿里，直接画出<strong>正在看 B，草稿用的是 A</strong> 的一帧。播放器上写「正在预览《开盖演示》· 镜头 02」，草稿摘要写「已采用《桌面展示》」。点缩略图只切换播放器和「预览中」标记。点<strong>「换用这条样片」</strong>，确认口播结构差异后，草稿摘要才变成《开盖演示》。按钮上方写明「将沿用这条样片的镜头和口播结构」，把采用范围交代清楚。</p>
@@ -1095,10 +1088,14 @@
                     <td>用单列编辑面板。顶部把样片名和参考图压成一行，接着显示杯图、卖点和两句可编辑台词。费用和生成按钮固定在底部。键盘弹起时让出空间给当前台词，点「完成编辑」后重新露出费用与按钮。</td>
                     </tr>
                     </tbody></table></div>
-                    <p><strong>两端用同一套首屏文案。</strong> 首页卡片点<strong>「看样片」</strong>，底部直接开工用<strong>「上传商品图」</strong>，传完就地变成杯图和<strong>「挑选样片」</strong>。详情首次采用写<strong>「用这条做同款」</strong>，替换已有稿写<strong>「换用这条样片」</strong>，只有一段描述的老样片写<strong>「用这段描述创作」</strong>。输入框的付费动作统一写<strong>「确认生成 · 12 蝉豆」</strong>，12 是原型示例价。</p>
+                    <p>两端首页的创作区都用<strong>「上传商品图」</strong>，传完就在视频草稿里显示杯图，可继续自由生成。详情首次采用写<strong>「用这条做同款」</strong>，已有草稿写<strong>「换用这条样片」</strong>，旧作品仅有文字时写<strong>「用这段描述创作」</strong>。到了提交才显示<strong>「确认生成 · 12 蝉豆」</strong>，12 是原型示例价。</p>
                     <p><strong>「更多设置」收模型、画幅、分辨率，以及当前样片允许调整的时长和生成条数。</strong> 收起后，费用旁仍显示「1 条 · 10 秒 · 竖屏」这样的成片摘要。改动影响费用的参数时，按钮先显示「正在计算费用」，新报价返回后再开放确认。素材不兼容提示贴在对应图片旁。若保留「分享到社区」，开关放在提交栏，商家点生成前能看见。</p>
-                    <h3>三个商家任务</h3>
-                    <p>三题都用模拟蝉豆。第二题预置一份已采用《桌面展示》的草稿。第三题预置“平台已受理、页面收到超时”，让商家从首页重新进入。主持人只读任务，不指控件。</p>
+                  </div>
+                  <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
+                    <p>我就用「正在预览 B、草稿仍用 A」那一帧做原型。交开发之前，我想请商家真的走一遍上传、换样片和超时找回。任务怎么问才不会把答案告诉他？哪些结果要写进 PRD 验收？</p>
+                  </div>
+                  <div class="wf-answer" role="group" aria-label="Codex 回复">
+                    <p><strong>这三题都从商家要办的事问起。</strong> 用模拟蝉豆。第二题准备一份已采用《桌面展示》的草稿，第三题设为后台已受理、前台收到超时。主持人记录第一次点击、最后留在草稿里的内容和实际产生的任务数。</p>
                     <div class="wf-table-scroll" tabindex="0" role="region" aria-label="对话表格"><table>
                     <thead>
                     <tr>
@@ -1128,7 +1125,7 @@
                     </tr>
                     </tbody></table></div>
                     <p><strong>交开发的建议门槛</strong>是桌面、窄屏分别测 5 位目标商家，分别判定。前两题每端各至少 4 人独立完成，超时找回每端 5 人都完成。只要出现一次预览覆盖草稿、手改台词丢失或重复预留蝉豆，就修对应控件，用同一任务复测。</p>
-                    <p>这是本轮建议的验收线，实际通过情况待商家测试。过线后可交付交互稿，真实报价、同一提交去重、原任务查询和本机草稿恢复随稿列为工程联调项。</p>
+                    <p>PRD 可以先写一条研发能复现的验收用例。给草稿 A 放入杯图和两句手改台词，预览 B 后直接关闭，再打开应仍是 A 和原来的两句。明确换用 B 后，才按新结构安排台词。再模拟提交超时，从「我的生成」找回原任务，核对任务数和预留流水各一条。真实报价、提交去重和草稿恢复需要联调，商家的通过情况等原型测试后再填。</p>
                   </div>
                 </article>
                 <article class="wf-panel" id="wf-competitors" hidden>
@@ -1253,4 +1250,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=ai-create-name-slide-shimmer"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="project-directory.js?v=projects-nav-computer"></script><script src="app.js?v=cassette-contact-card"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=chanjing-role-chats"></script><script src="radio-door.js?v=story-scroll-cue"></script><script src="dist/portfolio-cases.js?v=content-covers-direct-parse"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=mode-connectors"></script><script src="chanjing-ppt.js?v=direct-parse"></script><script src="project-directory.js?v=content-page-covers"></script><script src="app.js?v=content-page-covers"></script></body></html>

@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { renderCaseCovers } from './scripts/render-case-covers.mjs';
 
 await build({
   entryPoints: ['src/lanyard/header.jsx'],
@@ -13,7 +14,12 @@ await build({
 });
 
 const read = file => readFile(file,'utf8');
-const assetTypes = { mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip' };
+async function publish(file, content) {
+  const temporary = file + '.' + process.pid + '.tmp';
+  await writeFile(temporary, content);
+  await rename(temporary, file);
+}
+const assetTypes = { jpg: 'image/jpeg', mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip' };
 const asset = async file => {
   const extension = file.split('.').at(-1);
   return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
@@ -28,6 +34,7 @@ async function embedPageAssets(markup) {
 const detailPages = {
   'chanjing-app-home': 'chanjing-home.html',
   'chanjing-web-create': 'chanjing-community.html',
+  'chanjing-web-ppt': 'chanjing-ppt.html',
 };
 
 async function readDetailPage(file) {
@@ -63,9 +70,8 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
   name,
   theme,
   works: await Promise.all(cases.map(async ([id, title]) => {
-    const { headline, intro, role, sections, takeaway, reader, preview, coverImage, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
-    const cartridge = preview ?? id;
-    const cover = preview ? `${preview}-cover.webp` : (detailImages[0]?.file ?? `${id}-cover-white.webp`);
+    const { headline, intro, role, sections, takeaway, reader, coverImage, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
+    const usesReaderImage = !detailPages[id] && !detailImages.length && reader?.cover !== false;
     const demo = demos[id];
     const screens = visuals[id].map(visual => ({ ...visual, file: portrait + visual.file }));
     const primaryPath = paths[id].map((key, index, path) => {
@@ -78,8 +84,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
     return {
       id, title, group: name, theme, headline, intro, role, sections, takeaway, reader,
       comparison: comparisons[id],
-      front: `${portrait}${cartridge}-front.png`,
-      cover: coverImage ?? portrait + cover,
+      ...(usesReaderImage && { readerImage: coverImage ?? `${portrait}${id}-cover-white.webp` }),
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
       ...(detailPages[id] && { detailMarkup: await readDetailPage(detailPages[id]) }),
       visuals: screens,
@@ -93,7 +98,9 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, cases }) =
   })),
 })));
 const caseScript = 'dist/portfolio-cases.js';
-await writeFile(caseScript, `window.playroomCaseGroups = ${JSON.stringify(groups)};\n`);
+await renderCaseCovers(groups.flatMap(group => group.works));
+const caseData = `window.playroomCaseGroups = ${JSON.stringify(groups)};\n`;
+await publish(caseScript, caseData);
 
 const [accessCss, accessJs] = await Promise.all([read('workflow-access.css'), read('workflow-access.js')]);
 function embedAccessDialog(markup) {
@@ -105,7 +112,7 @@ function embedAccessDialog(markup) {
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
 html = embedAccessDialog(html);
-for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','ai-showcase.css','site-mode.css','project-directory.css']) {
+for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
@@ -122,6 +129,7 @@ for (const { works } of groups) {
       ...work.visuals.map(visual => visual.file),
       ...work.detailImages.map(image => image.file),
     ];
+    if (work.readerImage) files.push(work.readerImage);
     if (work.detailMarkup) {
       for (const [, path] of work.detailMarkup.matchAll(/(?:src|srcset|poster)="(assets\/[^" ]+)"/g)) files.push(path);
     }
@@ -137,8 +145,8 @@ for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
   const file = directoryArt + '/' + entry.name;
   assets[file] = await asset(file);
 }
-for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','project-directory.js','app.js']) {
-  const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + await read(file);
+for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','app.js']) {
+  const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + (file === caseScript ? caseData : await read(file));
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }
-await writeFile('portfolio-single.html',html);
+await publish('portfolio-single.html',html);

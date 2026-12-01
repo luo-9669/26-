@@ -23,7 +23,9 @@
 
 .case-study.case-study--chanjing-home,
 .case-study.case-study--chanjing-community,
+.case-study.case-study--chanjing-ppt,
 .chanjing-home,
+.chanjing-ppt,
 .chanjing-community {
   width: min(100%, 1280px);
 }
