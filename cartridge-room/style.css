@@ -150,7 +150,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 #site-header nav > * { transition-property: none; }
-#site-header button:where(:not(.finale-contact-dismiss)) {
+#site-header button:where(:not(.finale-contact-copy)) {
   position: relative; padding: 0; border: 0;
   background: transparent; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap;
 }
@@ -185,7 +185,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
     border-radius: 0 100px 100px 0;
   }
 }
-#site-header button:where(:not(.finale-contact-dismiss)):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#site-header button:where(:not(.finale-contact-copy)):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .header-actions {
   display: flex; align-items: center; justify-self: end;
   /* The 23px cassette is centered in a 44px target, 24px from the interview pill. */
@@ -524,7 +524,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   box-shadow: 0 4px 7px rgb(0 0 0 / 6%);
 }
 .finale-contact-phone { color: #4e5969; user-select: all; }
-.finale-contact-dismiss {
+.finale-contact-copy {
   width: 125px;
   min-height: 36px;
   padding: 0 14px;
@@ -534,7 +534,7 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   color: #fff;
   font-weight: 500;
 }
-.finale-contact-dismiss:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
+.finale-contact-copy:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
 /* In short windows the reader can scroll the full card into view below the trigger. */
 @media (max-height: 640px), (max-width: 650px) and (max-height: 700px) {
   .invite-finale { overflow-anchor: none; }
