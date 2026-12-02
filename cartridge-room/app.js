@@ -1161,11 +1161,13 @@ function bindContactCard(trigger, onActivate) {
   const surface = dialog.querySelector('.interview-contact-card') || dialog;
   surface.append(content);
   let pinned = false, leaveTimer;
+  let entryTimer;
   let copyAttempt = 0;
 
   function open() {
     clearTimeout(leaveTimer);
     if (!dialog.open) {
+      clearTimeout(entryTimer);
       activeContact?.close();
       window.PlayroomBadge?.close();
       hideModeTip();
@@ -1191,6 +1193,7 @@ function bindContactCard(trigger, onActivate) {
   }
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    clearTimeout(entryTimer);
     if (activeContact === dialog) activeContact = null;
     trigger.setAttribute('aria-expanded', 'false');
     if (dialog === resumeDialog) doorStory.wake();
@@ -1241,14 +1244,18 @@ function bindContactCard(trigger, onActivate) {
     event.preventDefault();
     dismiss(true);
   });
-  return pin;
+  return function previewOnEntry() {
+    if (dialog.open) return;
+    pin();
+    entryTimer = setTimeout(() => dismiss(true), 2000);
+  };
 }
 bindContactCard(byId('nav-resume'), event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   goToSection(event.currentTarget.hash, { showContactCard: false });
 });
-const pinFinaleContact = bindContactCard(byId('finale-resume'));
+const previewFinaleContact = bindContactCard(byId('finale-resume'));
 const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
   ['#ai-cover', '#ai-prototype'],
@@ -1342,7 +1349,7 @@ function mountCinema() {
     const focusedCredits = inviteFinale.contains(document.activeElement);
     inviteFinale.inert = !revealed;
     if (arriving || departing) syncFinaleMotion();
-    if (revealed && (openCard ?? arriving)) pinFinaleContact();
+    if (revealed && (openCard ?? arriving)) previewFinaleContact();
     if (!revealed && card.open) card.close();
     if (!revealed && focusedCredits && visible) cinema.focus({ preventScroll: true });
     if (visible && progress === 1 && aiAnchors.has(location.hash) && location.hash !== '#contact') {
