@@ -114,7 +114,20 @@ button[data-press], .spin:active, #claim:active, #go:active { scale: .97; }
 .billing-switch button { display: inline-flex; align-items: center; justify-content: center; gap: .38em; padding: .5rem 1.5rem; border-radius: inherit; }
 .billing-switch [aria-pressed="true"] { background: white; color: #19191c; }
 .yearly-badge { width: auto; height: 1.25rem; border-radius: 99px; }
-.boost-badge { display: inline-block; padding: .12em .5em; border-radius: 99px; color: white; background: linear-gradient(110deg,#7864ff,#df45ed); font-weight: 750; }
+.boost-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: .2em;
+  padding: .12em .5em;
+  border-radius: 99px;
+  background: linear-gradient(110deg,#7864ff,#df45ed);
+  color: white;
+  font-size: max(7px,.7rem);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.boost-badge img { flex: none; width: max(7px,.875rem); height: auto; }
 #plans { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: .5rem; width: min(92%,1672px); margin: 0 auto; padding: 6.5rem 0 1rem; }
 .plan { --inset: 1rem; --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-free.webp); position: relative; min-width: 0; padding: 0 var(--inset) 1rem; border-radius: 1.45rem; background: #fefefe; color: #17171a; }
 .plan[data-kind="starter"] { --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-starter.webp); }
@@ -133,9 +146,9 @@ button[data-press], .spin:active, #claim:active, #go:active { scale: .97; }
 .plan-note { min-height: 2.5rem; margin-top: .28rem; }
 .credit-box,.benefits { padding: .85rem .55rem; border-radius: .75rem; background: #eef0f3; }
 .credit-box > div:first-child { font-size: .85rem; }.credit-box > div:first-child strong { font-size: 1.22rem; }.plan[data-boost] .credit-box > div:first-child strong { color: #8755f5; }
-.plan[data-kind="creator"] .credit-box { background: linear-gradient(115deg,#d7f2ff,#b8c7fc); }.boost-badge { margin-left: .2em; font-size: .7rem; }
+.plan[data-kind="creator"] .credit-box { background: linear-gradient(115deg,#d7f2ff,#b8c7fc); }
 .usage { display: flex; gap: .4rem; margin: .5rem 0; }.usage span { flex: 1; min-width: 0; padding: .65rem .45rem; border-radius: .6rem; background: #fffd; font-size: .77rem; }.usage small { display: block; }
-.plan-action { width: 100%; min-height: 2.9rem; margin: 1rem 0; border-radius: .65rem; background: #17171a; color: white; font-weight: 650; }
+.plan-action { display: grid; place-items: center; width: 100%; min-height: 2.9rem; margin: 1rem 0; border-radius: .65rem; background: #17171a; color: white; font-weight: 650; cursor: default; }
 .plan[data-kind="free"] .plan-action { background: #eceef1; color: #24262b; }
 .benefits { color: #53575b; font-size: .82rem; }.benefits b { color: #3159d9; }.benefits p { margin-top: .4rem; }
 #credit-shade, #credit-ribbons { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

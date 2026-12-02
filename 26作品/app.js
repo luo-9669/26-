@@ -983,9 +983,8 @@ let storyFade = null;
 const resumeDialog = byId('resume-dialog');
 const aiPreview = byId('ai-preview');
 const directoryPreview = byId('directory-preview');
-const workflowPrd = byId('wf-prd');
 const workflowAccess = byId('wf-access-dialog');
-const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowPrd.open || workflowAccess?.open;
+const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowAccess?.open;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
@@ -1294,6 +1293,8 @@ function mountCinema() {
   const stage = cinema.querySelector('.cinema-stage');
   const film = stage.querySelector('video');
   const card = byId('finale-contact-card');
+  const wheelDurationMs = 600;
+  let wheelMotion = null;
   let progress = 0;
   let nearby = false;
   let pendingFrame = 0;
@@ -1358,12 +1359,56 @@ function mountCinema() {
       history.replaceState(history.state, '', '#cinema');
     }
   }
+  function cinemaTop() {
+    return theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+  }
+  function scrollByWheel(distance) {
+    if (reduced.matches || theater.inert) return false;
+    const position = theater.scrollTop;
+    const top = cinemaTop();
+    const end = top + cinema.offsetHeight - stage.offsetHeight;
+    if ((position <= top && position + distance <= top) || (position >= end - .5 && distance > 0)) {
+      wheelMotion = null;
+      return false;
+    }
+    // Add consecutive notches to their destination. A reversal starts at the visible frame.
+    const continuing = wheelMotion && wheelMotion.lastTop === position &&
+      Math.sign(wheelMotion.to - position) === Math.sign(distance);
+    const to = Math.max(0, Math.min(end, (continuing ? wheelMotion.to : position) + distance));
+    if (!continuing || to !== wheelMotion.to) {
+      const now = performance.now();
+      if (continuing) advanceWheel(now);
+      const from = theater.scrollTop;
+      wheelMotion = { from, to, started: now, lastTop: from };
+      schedule();
+    }
+    return true;
+  }
+  function advanceWheel(now) {
+    if (!wheelMotion) return;
+    const { from, to, started, lastTop } = wheelMotion;
+    // Keyboard scrolling, a dragged scrollbar or navigation takes over immediately.
+    if (reduced.matches || theater.inert || theater.hidden || theater.scrollTop !== lastTop) {
+      wheelMotion = null;
+      return;
+    }
+    const t = Math.min(1, Math.max(0, (now - started) / wheelDurationMs));
+    theater.scrollTop = interpolate(from, to, t * (2 - t));
+    wheelMotion.lastTop = theater.scrollTop;
+    if (t < 1) schedule();
+    else wheelMotion = null;
+  }
   function schedule() {
     if (pendingFrame) return;
-    pendingFrame = requestAnimationFrame(() => { pendingFrame = 0; render(); });
+    pendingFrame = requestAnimationFrame(now => {
+      pendingFrame = 0;
+      advanceWheel(now);
+      render();
+    });
   }
   function enter(credits, openCard = true) {
-    const top = theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+    wheelMotion = null;
+    const top = cinemaTop();
     const end = credits || reduced.matches;
     theater.scrollTo({ top: top + (end ? cinema.offsetHeight - stage.offsetHeight : 0), behavior: 'instant' });
     render(end && openCard);
@@ -1381,9 +1426,9 @@ function mountCinema() {
   film.addEventListener('loadeddata', schedule);
   film.addEventListener('seeked', seekFilm);
   film.addEventListener('error', schedule);
-  return enter;
+  return { enter, scrollByWheel };
 }
-const enterCinema = mountCinema();
+const cinemaControls = mountCinema();
 
 const finaleArt = inviteFinale.querySelector('.invite-finale-art');
 const finaleLineup = finaleArt.querySelector('.invite-finale-lineup');
@@ -1575,7 +1620,7 @@ function syncSection({ directoryFromComputer = false } = {}) {
         announce('已回到' + works.at(-1).title + '末尾');
       }
     } else if (hash === '#cinema' || hash === '#contact') {
-      enterCinema(hash === '#contact', history.state?.showContactCard);
+      cinemaControls.enter(hash === '#contact', history.state?.showContactCard);
     } else {
       const destination = byId(hash.slice(1));
       destination.scrollIntoView({ block: 'start' });
@@ -1700,9 +1745,9 @@ directoryToggle.onclick = event => {
   else openNavDirectory(event.detail === 0);
 };
 window.addEventListener('hashchange', syncSection);
-byId('nav-about').onclick = () => document.body.hasAttribute('data-reading-ai') ? aiGallery.visit('#about') : goToSection('#about');
-navProjects.onclick = () => document.body.hasAttribute('data-reading-ai') ? aiGallery.visit('#projects') : goToSection('#projects');
-byId('nav-ai').onclick = () => aiGallery.visit('#ai');
+byId('nav-about').onclick = () => goToSection('#about');
+navProjects.onclick = () => goToSection('#projects');
+byId('nav-ai').onclick = () => goToSection('#ai');
 syncSection();
 function atFirstCover() {
   return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];
@@ -1734,6 +1779,12 @@ window.addEventListener('wheel', event => {
   }
   if (!atFirstCover() || distance > 0) coverWheelDistance = null;
   if (phase === 'viewing') {
+    const overReader = theater.contains(event.target);
+    const overCinema = !overReader || event.target === theater || cinema.contains(event.target);
+    if (event.cancelable && overCinema && cinemaControls.scrollByWheel(distance)) {
+      event.preventDefault();
+      return;
+    }
     if (coverWheelDistance !== null && distance < 0) {
       event.preventDefault();
       coverWheelDistance -= distance;
@@ -1742,7 +1793,7 @@ window.addEventListener('wheel', event => {
         holdUpwardWheel = true;
         returnToComputer();
       }
-    } else if (!theater.contains(event.target)) {
+    } else if (!overReader) {
       event.preventDefault();
       theater.scrollTop += distance;
     }

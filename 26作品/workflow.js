@@ -4,10 +4,9 @@
   const panels = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')));
   const get = id => document.getElementById(`wf-${id}`);
   const paper = root.querySelector('.wf-paper');
-  const prd = get('prd');
-  const prdFrame = prd.querySelector('iframe');
-  const embeddedSkillDocument = prdFrame.dataset.skillSrc.startsWith('data:');
+  const accessDialog = get('access-dialog');
   const desktop = root.querySelector('.wf-desktop');
+  const keychains = root.querySelector('.wf-keychains');
   const browserPane = root.querySelector('.wf-browser');
   const narrow = matchMedia('(max-width: 680px)');
   const sidebarToggle = get('sidebar-toggle');
@@ -16,17 +15,21 @@
   const localToggle = get('local-toggle');
   const localClose = get('local-close');
   const localExpand = get('local-expand');
-  let embeddedSkillMarkup;
   let current;
   let readingStart;
   let campaignFrame;
   let campaignMarkup;
   let pageInView = false;
 
+  new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio >= .32) keychains.classList.add('is-arriving');
+    else if (!entry.isIntersecting) keychains.classList.remove('is-arriving');
+  }, { root: root.closest('#theater'), threshold: [0, .32] }).observe(root.querySelector('.wf-window-slot'));
+
   get('local-address').textContent = (location.host || '本地文件') + '/jogg-black-friday.html';
   function sendVisibility() {
     const visible = !localPage.hidden && !document.hidden && !localPage.inert
-      && (pageInView || document.fullscreenElement === localPage) && !prd.open;
+      && (pageInView || document.fullscreenElement === localPage) && !accessDialog.open;
     campaignFrame?.contentWindow?.postMessage({ type: 'jogg-page-visible', visible }, '*');
   }
   const previewObserver = new IntersectionObserver(([entry]) => {
@@ -103,7 +106,7 @@
     sendVisibility();
   });
   document.addEventListener('visibilitychange', sendVisibility);
-  prd.addEventListener('close', sendVisibility);
+  accessDialog.addEventListener('toggle', sendVisibility);
 
   function positionReadingStart() {
     if (!readingStart || !paper.clientHeight) return;
@@ -172,7 +175,6 @@
     current = index;
     draft.value = chats[index].draft;
     setPicker(false);
-    if (prd.open) prd.close();
     renderMessages();
     buttons.forEach((button, i) => {
       button.setAttribute('aria-pressed', String(index === i));
@@ -185,11 +187,6 @@
       root.classList.toggle('wf-has-preview', hasPreview);
       localToggle.hidden = !hasPreview;
       setLocalPage(hasPreview);
-    }
-    if (embeddedSkillDocument) {
-      for (const link of panel.querySelectorAll('a[data-skill-file]')) {
-        link.href = skillDocumentSource() + link.hash;
-      }
     }
     get('thread-title').textContent = button.dataset.title || button.textContent;
     get('model-name').textContent = panel.dataset.model || '6.2 Astra';
@@ -236,55 +233,7 @@
     const encoded = source.slice(source.indexOf(',') + 1);
     return Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
   }
-  function skillDocumentSource() {
-    const source = prdFrame.dataset.skillSrc;
-    if (!source.startsWith('data:')) return source;
-    // Large documents embedded in the offline portfolio exceed iframe URL limits.
-    const bytes = decodeEmbeddedPage(source);
-    embeddedSkillMarkup = new TextDecoder().decode(bytes)
-      .replace('<head>', '<head><base href="about:srcdoc">');
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'text/html;charset=utf-8' }));
-    prdFrame.dataset.skillSrc = url;
-    return url;
-  }
 
-  paper.addEventListener('click', event => {
-    const link = event.target.closest('[data-skill-file], [data-image-preview]');
-    if (!link) return;
-    if (link.matches('a')) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-    }
-    let title, src;
-    if (link.hasAttribute('data-image-preview')) {
-      const image = link.querySelector('img');
-      title = image?.alt || link.textContent.trim();
-      src = image?.currentSrc || image?.src || link.href;
-    } else {
-      title = link.textContent.trim();
-      src = link.href;
-    }
-    get('prd-title').textContent = title;
-    prdFrame.title = title;
-    prdFrame.onload = null;
-    if (embeddedSkillMarkup && link.hasAttribute('data-skill-file')) {
-      // An inline reader can receive the first click as soon as its contents appear.
-      const section = 'about:srcdoc' + link.hash;
-      if (prdFrame.contentDocument?.URL.startsWith('about:srcdoc')) {
-        prdFrame.contentWindow.location.replace(section);
-      } else {
-        prdFrame.onload = () => {
-          prdFrame.onload = null;
-          prdFrame.contentWindow.location.replace(section);
-        };
-        prdFrame.srcdoc = embeddedSkillMarkup;
-      }
-    } else {
-      prdFrame.contentWindow.location.replace(src);
-    }
-    prd.showModal();
-    sendVisibility();
-  });
   document.addEventListener('click', event => {
     if (!get('composer').contains(event.target)) setPicker(false);
     if (narrow.matches && desktop.dataset.sidebar === 'open'

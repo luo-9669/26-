@@ -30,7 +30,39 @@ async function expectContact(page) {
   assert.equal(await page.locator('#finale-resume').getAttribute('aria-expanded'), 'true');
 }
 
-test('a short wheel stroke scrubs the pinned AIGC curtain in either direction', async t => {
+test('a cinema wheel movement takes about 600 ms and can reverse mid-scroll', async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  t.after(() => page.close());
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto(new URL('#cinema', portfolio).href);
+  await page.clock.runFor(32);
+  await page.mouse.move(640, 480);
+  const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
+  const start = await scrollTop();
+
+  await page.mouse.wheel(0, 160);
+  await page.clock.runFor(300);
+  const middle = await scrollTop();
+  assert.ok(middle > start && middle < start + 160, 'the curtain is moving at 300 ms');
+  await page.clock.runFor(212);
+  const late = await scrollTop();
+  assert.ok(late > middle && late < start + 160, 'the movement continues past 500 ms');
+  await page.clock.runFor(112);
+  assert.equal(await scrollTop(), start + 160);
+
+  await page.mouse.wheel(0, 96);
+  await page.clock.runFor(160);
+  const turningPoint = await scrollTop();
+  assert.ok(turningPoint > start + 160 && turningPoint < start + 256);
+  await page.mouse.wheel(0, -32);
+  await page.clock.runFor(160);
+  assert.ok(await scrollTop() < turningPoint, 'reversing the wheel interrupts the forward movement');
+  await page.clock.runFor(464);
+  assert.equal(await scrollTop(), turningPoint - 32);
+});
+
+test('the pinned AIGC curtain advances gradually with the mouse wheel in either direction', async t => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   t.after(() => page.close());
   // Match ordinary static hosts, including the local preview which ignores Range requests.
@@ -45,22 +77,32 @@ test('a short wheel stroke scrubs the pinned AIGC curtain in either direction', 
   const start = await page.locator('#theater').evaluate(el => el.scrollTop);
   await page.mouse.move(640, 480);
   await page.mouse.wheel(0, 72);
-  await page.waitForFunction(() => {
+  await page.waitForFunction(start => {
     const v = document.querySelector('#cinema video');
-    return v.paused && !v.seeking && v.currentTime > .05 && v.currentTime < v.duration - .05;
-  }, null, { timeout: 4000 });
+    return document.getElementById('theater').scrollTop === start + 72 &&
+      v.paused && !v.seeking && v.currentTime > .05 && v.currentTime < v.duration - .05;
+  }, start, { timeout: 4000 });
   const middle = await film.evaluate(v => v.currentTime);
+  const duration = await film.evaluate(v => v.duration);
+  assert.ok(middle < duration / 3, 'a 72px scroll advances less than a third of the film');
   await page.waitForTimeout(300);
   assert.equal(await film.evaluate(v => v.currentTime), middle);
   assert.equal(await page.locator('#finale-contact-card').isVisible(), false);
   assert.ok(Math.abs((await film.boundingBox()).y - initial.y) < 2);
   await page.mouse.wheel(0, 155);
+  await page.waitForFunction(middle => {
+    const v = document.querySelector('#cinema video');
+    return !v.seeking && v.currentTime > middle;
+  }, middle);
+  assert.ok(await page.locator('#contact').evaluate(el => el.inert), 'the curtain is still closing after 227px');
+  await page.mouse.wheel(0, 110);
   await expectContact(page);
-  assert.ok(await page.locator('#theater').evaluate((el, start) => el.scrollTop - start <= 228, start));
+  const travel = await page.locator('#theater').evaluate((el, start) => el.scrollTop - start, start);
+  assert.ok(travel > 227 && travel <= 337);
   assert.ok(Math.abs((await film.boundingBox()).y - initial.y) < 2);
   await page.mouse.wheel(0, -125);
   await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
-  await page.mouse.wheel(0, -67);
+  await page.mouse.wheel(0, -145);
   await page.waitForFunction(middle => {
     const v = document.querySelector('#cinema video');
     return !v.seeking && v.currentTime < middle && v.paused;

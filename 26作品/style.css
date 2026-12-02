@@ -434,16 +434,17 @@ body[data-cinema-view] #site-header nav {
   .cinema-stage { grid-template-columns: minmax(0, 1fr); }
   .cinema-shot { width: 116%; }
 }
+@media (any-pointer: fine) {
+  .cinema-finale { --curtain-travel: 320px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cinema-finale { --curtain-travel: 0px; }
 }
 
-.ai-wall-invitation, .invite-finale {
+.invite-finale {
   --ticket-ink: var(--ink);
   --ticket-accent: var(--radio-amber);
   --ticket-accent-hover: #ffdc91;
-}
-.invite-finale {
   --floor-key: rgb(224 211 193 / .20);
   --floor-fill: rgb(184 191 202 / .14);
   --cast-opacity: .32;

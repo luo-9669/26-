@@ -120,15 +120,7 @@ import { createCreditReveal } from './src/jogg/credit-reveal.js';
       if (paid) paidAmounts.push({ label: credit, panel: find('.credit-box'), base, credits, metrics });
       find('.credit-box > small').textContent = paid ? (yearly ? 'Annual credits granted upfront' : 'Credits granted monthly') : base ? 'Free credits valid for 31 days' : 'Volume credit rollover';
       find('.benefits p').textContent = 'Maximum Video Duration: ' + plan.duration;
-      const action = find('.plan-action');
-      action.textContent = plan.action || 'Subscribe';
-      action.addEventListener('click', () => {
-        opener = action;
-        byId('plan-name').textContent = plan.name;
-        byId('plan-description').textContent = paid ? `${price}/mo · ${format(credits)} credits per ${unit}. ${note}` : `${price} · ${note}.`;
-        sheet = 'plan-summary';
-        render(byId('plan-summary').querySelector('button'));
-      });
+      find('.plan-action').textContent = plan.action || 'Subscribe';
       cards.push(card);
     }
     byId('plans').replaceChildren(...cards);
