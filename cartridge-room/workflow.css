@@ -16,8 +16,6 @@
   --wf-window-height: 503px;
   --wf-layout-width: 1480px;
   --wf-right-inset: 20px;
-  --wf-overhang: 40px;
-  container-type: inline-size;
   overflow-x: clip;
   scroll-margin-top: 64px;
   color-scheme: light;
@@ -155,10 +153,11 @@
   }
 }
 .wf-window-slot {
+  /* Keep the sliding window clear of the copy in the two-column layout. */
+  --wf-hover-shift: clamp(20px, calc(100vw - 1380px), 60px);
   grid-area: window;
   min-width: 0;
   margin-top: 2px;
-  --wf-gap-to-edge: calc(var(--wf-right-inset) + max(0px, (100cqw - var(--wf-layout-width)) / 2));
 }
 .wf-desktop {
   display: grid;
@@ -189,27 +188,19 @@
     height: 47px;
   }
   .wf-summary { margin-top: 14px; }
-  .wf-window-slot {
-    margin-top: 24px;
-    --wf-gap-to-edge: calc((100cqw - 100%) / 2);
-  }
+  .wf-window-slot { --wf-hover-shift: 3vw; margin-top: 24px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-window-slot:is(:hover, :has(:focus-visible)) .wf-desktop {
     box-shadow: 0 12px 32px #1b253222;
   }
 }
-@media (min-width: 681px) and (hover: hover) and (pointer: fine) {
-  /* The resting hit area stays under the pointer as the window slides inward. */
-  .wf-window-slot { translate: calc(var(--wf-gap-to-edge) + var(--wf-overhang)) 0; }
-  .wf-desktop { transform-origin: right center; }
-  .wf-window-slot:is(:hover, :has(:focus-visible)) .wf-desktop {
-    transform: translateX(calc(0px - var(--wf-overhang) - var(--wf-right-inset))) scale(1.02);
-  }
-}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .wf-desktop {
-    transition: transform 240ms cubic-bezier(.2, .72, .25, 1), box-shadow .18s ease-out;
+  .wf-desktop { transition: transform 240ms cubic-bezier(.2, .72, .25, 1), box-shadow .18s ease-out; }
+}
+@media (min-width: 681px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wf-window-slot:is(:hover, :has(:focus-visible)) .wf-desktop {
+    transform: translateX(calc(0px - var(--wf-hover-shift))) scale(1.02);
   }
 }
 
@@ -333,7 +324,7 @@
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #d5d5d5 transparent;
-  padding: 14px max(var(--gutter), calc((100% - var(--column)) / 2)) 16px;
+  padding: 14px clamp(12px, 1.25vw, 18px) 16px;
   overflow-wrap: anywhere;
   line-break: strict;
 }
@@ -370,7 +361,6 @@
 .wf-answer li { margin: .08em 0; }
 .wf-answer strong { font-weight: 600; }
 .wf-answer + .wf-answer { margin-top: 16px; }
-.wf-paper:has(> #wf-jogg-black-friday:not([hidden])) { padding-inline: clamp(12px, 1.25vw, 18px); }
 #wf-jogg-black-friday {
   --bubble: #f5f5f5;
   color: #1a1c1f;
@@ -524,11 +514,7 @@
 }
 
 /* The campaign shares the existing Codex window with its chat. */
-.wf-has-preview .wf-window-slot { translate: none; }
 .wf-has-preview .wf-panel-decoration, .wf-has-preview .wf-window-end > .wf-icon:first-child { display: none; }
-@media (min-width: 681px) and (hover: hover) and (pointer: fine) {
-  .wf-has-preview .wf-window-slot:is(:hover,:has(:focus-visible)) .wf-desktop { transform: scale(1.02); }
-}
 .wf-preview-open .wf-desktop {
   --rail: 28px;
   --sidebar: 105px;
