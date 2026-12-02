@@ -11,9 +11,95 @@
   const browserPane = root.querySelector('.wf-browser');
   const narrow = matchMedia('(max-width: 680px)');
   const sidebarToggle = get('sidebar-toggle');
+  const localPage = get('local-page');
+  const localContent = get('local-content');
+  const localToggle = get('local-toggle');
+  const localClose = get('local-close');
+  const localExpand = get('local-expand');
   let embeddedSkillMarkup;
   let current;
   let readingStart;
+  let campaignFrame;
+  let campaignMarkup;
+  let pageInView = false;
+
+  get('local-address').textContent = (location.host || '本地文件') + '/jogg-black-friday.html';
+  function sendVisibility() {
+    const visible = !localPage.hidden && !document.hidden && !localPage.inert
+      && (pageInView || document.fullscreenElement === localPage) && !prd.open;
+    campaignFrame?.contentWindow?.postMessage({ type: 'jogg-page-visible', visible }, '*');
+  }
+  const previewObserver = new IntersectionObserver(([entry]) => {
+    pageInView = entry.isIntersecting && entry.intersectionRatio >= .65;
+    sendVisibility();
+  }, { threshold: [0, .65] });
+  previewObserver.observe(localContent);
+  function mountCampaign(replay = false) {
+    const frame = document.createElement('iframe');
+    frame.title = 'Jogg 黑五活动互动网页';
+    if (replay) frame.dataset.replay = 'true';
+    const source = localContent.dataset.pageSrc;
+    if (source.startsWith('data:')) {
+      campaignMarkup ??= new TextDecoder().decode(decodeEmbeddedPage(source));
+      frame.srcdoc = campaignMarkup;
+    } else {
+      frame.src = source;
+    }
+    campaignFrame = frame;
+    localContent.replaceChildren(frame);
+  }
+  function setLocalPage(open) {
+    if (open) setSidebar(false);
+    localPage.hidden = !open;
+    root.classList.toggle('wf-preview-open', open);
+    localToggle.setAttribute('aria-expanded', String(open));
+    localToggle.setAttribute('aria-label', open ? '收起本地页面' : '打开本地页面');
+    localToggle.title = localToggle.getAttribute('aria-label');
+    if (open) mountCampaign();
+    else {
+      if (document.fullscreenElement === localPage) document.exitFullscreen().catch(() => {});
+      localContent.replaceChildren();
+      campaignFrame = undefined;
+    }
+  }
+  function toggleLocalPage() {
+    const open = localPage.hidden;
+    setLocalPage(open);
+    (open ? localClose : localToggle).focus({ preventScroll: true });
+    revealDesktop();
+  }
+  function revealDesktop() {
+    const windowBounds = desktop.getBoundingClientRect();
+    const readerBounds = root.closest('#theater').getBoundingClientRect();
+    if (windowBounds.top >= readerBounds.top && windowBounds.bottom <= readerBounds.bottom) return;
+    desktop.scrollIntoView({ block: windowBounds.height > readerBounds.height ? 'start' : 'center', behavior: 'instant' });
+  }
+  localToggle.addEventListener('click', toggleLocalPage);
+  localClose.addEventListener('click', toggleLocalPage);
+  window.addEventListener('message', event => {
+    if (!campaignFrame || event.source !== campaignFrame.contentWindow) return;
+    if (event.data?.type === 'jogg-page-ready') {
+      if (campaignFrame.dataset.replay) {
+        campaignFrame.contentWindow.postMessage({ type: 'jogg-user-replay' }, '*');
+        delete campaignFrame.dataset.replay;
+      }
+      sendVisibility();
+    }
+    if (event.data?.type === 'jogg-close-page' && !document.fullscreenElement) toggleLocalPage();
+  });
+  get('local-reload').addEventListener('click', () => mountCampaign(true));
+  localExpand.hidden = !document.fullscreenEnabled;
+  localExpand.addEventListener('click', () => {
+    const action = document.fullscreenElement === localPage ? document.exitFullscreen() : localPage.requestFullscreen();
+    action.catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', () => {
+    localExpand.title = document.fullscreenElement === localPage ? '退出全屏' : '全屏查看网页';
+    localExpand.setAttribute('aria-label', localExpand.title);
+    sendVisibility();
+  });
+  document.addEventListener('visibilitychange', sendVisibility);
+  prd.addEventListener('close', sendVisibility);
 
   function positionReadingStart() {
     if (!readingStart || !paper.clientHeight) return;
@@ -39,23 +125,30 @@
     submit.disabled = !draft.value.trim();
   }
   function setSidebar(open) {
+    if (open && !localPage.hidden) setLocalPage(false);
     desktop.dataset.sidebar = open ? 'open' : 'closed';
     sidebarToggle.setAttribute('aria-expanded', String(open));
     sidebarToggle.setAttribute('aria-label', open ? '收起侧边栏' : '展开侧边栏');
     browserPane.inert = narrow.matches && open;
+    localPage.inert = browserPane.inert;
+    sendVisibility();
   }
   setSidebar(!narrow.matches);
-  narrow.addEventListener('change', () => setSidebar(!narrow.matches));
+  narrow.addEventListener('change', () => setSidebar(!narrow.matches && localPage.hidden));
   sidebarToggle.addEventListener('click', () => setSidebar(desktop.dataset.sidebar === 'closed'));
   get('write').addEventListener('click', () => {
     if (narrow.matches) setSidebar(false);
     draft.focus({ preventScroll: true });
   });
   desktop.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && narrow.matches && desktop.dataset.sidebar === 'open') {
+    if (event.key !== 'Escape') return;
+    if (narrow.matches && desktop.dataset.sidebar === 'open') {
       event.stopPropagation();
       setSidebar(false);
       sidebarToggle.focus({ preventScroll: true });
+    } else if (!localPage.hidden && (localPage.contains(event.target) || event.target === localToggle)) {
+      event.stopPropagation();
+      if (!document.fullscreenElement) toggleLocalPage();
     }
   });
   function setPicker(open) {
@@ -71,6 +164,7 @@
     }));
   }
   function show(index) {
+    const changed = current !== index;
     current = index;
     draft.value = chats[index].draft;
     setPicker(false);
@@ -82,6 +176,12 @@
     });
     const button = buttons[index];
     const panel = panels[index];
+    if (changed) {
+      const hasPreview = button.dataset.thread === 'jogg-black-friday';
+      root.classList.toggle('wf-has-preview', hasPreview);
+      localToggle.hidden = !hasPreview;
+      setLocalPage(hasPreview);
+    }
     if (embeddedSkillDocument) {
       for (const link of panel.querySelectorAll('a[data-skill-file]')) {
         link.href = skillDocumentSource() + link.hash;
@@ -98,6 +198,7 @@
     positionReadingStart();
   }
   function select(index) {
+    const pageWasHidden = localPage.hidden;
     const url = new URL(location.href);
     if (url.searchParams.get('chat') !== buttons[index].dataset.thread) {
       url.searchParams.set('chat', buttons[index].dataset.thread);
@@ -105,6 +206,7 @@
       history.pushState(null, '', url);
     }
     show(index);
+    if (pageWasHidden !== localPage.hidden) revealDesktop();
   }
   function restore() {
     const id = new URLSearchParams(location.search).get('chat');
@@ -112,7 +214,7 @@
   }
   buttons.forEach((button, index) => button.addEventListener('click', () => {
     select(index);
-    if (narrow.matches) paper.focus({ preventScroll: true });
+    if (desktop.dataset.sidebar === 'closed') paper.focus({ preventScroll: true });
   }));
   buttons.forEach((thread, index) => {
     const item = document.createElement('button');
@@ -126,12 +228,15 @@
   });
   get('add').addEventListener('click', () => setPicker(picker.hidden));
 
+  function decodeEmbeddedPage(source) {
+    const encoded = source.slice(source.indexOf(',') + 1);
+    return Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+  }
   function skillDocumentSource() {
     const source = prdFrame.dataset.skillSrc;
     if (!source.startsWith('data:')) return source;
     // Large documents embedded in the offline portfolio exceed iframe URL limits.
-    const encoded = source.slice(source.indexOf(',') + 1);
-    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    const bytes = decodeEmbeddedPage(source);
     embeddedSkillMarkup = new TextDecoder().decode(bytes)
       .replace('<head>', '<head><base href="about:srcdoc">');
     const url = URL.createObjectURL(new Blob([bytes], { type: 'text/html;charset=utf-8' }));
@@ -174,6 +279,7 @@
       prdFrame.contentWindow.location.replace(src);
     }
     prd.showModal();
+    sendVisibility();
   });
   document.addEventListener('click', event => {
     if (!get('composer').contains(event.target)) setPicker(false);

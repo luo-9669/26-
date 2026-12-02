@@ -16,11 +16,18 @@ test('opening the site lands directly at the original door', async t => {
   assert.equal(await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#intro')), true);
 });
 
-test('returning home from the AIGC credits goes directly to the door', async t => {
+test('the header opens the invitation, its main button opens the QR, and the brand returns home', async t => {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce' });
   t.after(() => page.close());
-  await page.goto(new URL('#contact', portfolio).href);
-  await page.locator('#contact .ai-home-link').tap();
+  await page.goto(new URL('#home', portfolio).href);
+  await page.locator('#nav-resume').tap();
+  await page.waitForFunction(() => location.hash === '#contact' && !document.querySelector('#contact').inert, null, { timeout: 4000 });
+  assert.equal(await page.locator('#resume-dialog').isVisible(), false);
+  assert.equal(await page.locator('#finale-contact-card').isVisible(), false);
+  assert.equal(await page.locator('#contact').getByRole('link', { name: /回到首页/ }).count(), 0);
+  await page.locator('#finale-resume').tap();
+  assert.ok(await page.locator('#finale-contact-card').isVisible());
+  await page.locator('#site-header .brand').tap();
   await page.waitForFunction(() => !document.querySelector('#pages').inert && document.querySelector('#theater').hidden);
   assert.ok(await page.locator('#intro .story-line').first().isVisible());
 });

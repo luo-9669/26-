@@ -96,15 +96,12 @@ function createAiCurtain(reduced) {
   const curtain = document.getElementById('ai-curtain');
   const shutters = [...curtain.querySelectorAll('.ai-projector-shutter')];
   const light = curtain.querySelector('.ai-projector-light');
-  const leader = curtain.querySelector('.ai-film-leader');
-  const strip = leader.querySelector('.ai-film-strip');
-  const label = strip.querySelector('.ai-film-title');
   const open = { transform: 'var(--shutter-open)' };
   const closed = { transform: 'translateY(0%)' };
   let busy = false, sequence = 0;
   const motions = new Set();
-  function animate(node, frames, duration, delay = 0, easing = 'ease-in-out') {
-    const motion = node.animate(frames, { duration, delay, easing, fill: 'both' });
+  function animate(node, frames, duration, easing = 'ease-in-out') {
+    const motion = node.animate(frames, { duration, easing, fill: 'both' });
     motions.add(motion);
     if (reduced.matches) motion.finish();
     return motion.finished.catch(() => {});
@@ -128,37 +125,25 @@ function createAiCurtain(reduced) {
       (document.querySelector('#ai-preview[open]') || document.body).append(curtain);
     }
   }
-  async function run(title, swap) {
+  async function run(swap) {
     if (busy) return;
     if (reduced.matches || document.hidden) { swap(); return; }
     busy = true;
     const token = ++sequence;
-    label.textContent = title ?? '';
-    leader.hidden = !title;
     curtain.hidden = false;
     place();
     try {
       await Promise.all([
-        ...shutters.map(blade => animate(blade, [open, closed], 300, 0, 'cubic-bezier(.48,.04,.24,1)')),
+        ...shutters.map(blade => animate(blade, [open, closed], 300, 'cubic-bezier(.48,.04,.24,1)')),
         animate(light, [{ opacity: 0 }, { opacity: .58 }], 300),
       ]);
       if (token !== sequence) return;
       // Change the page only while both halves of the gate are opaque and meet.
       swap();
-      if (!curtain.showPopover) place();
-      if (title) {
-        await Promise.all([
-          animate(leader, [
-            { opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 1, offset: .82 }, { opacity: 0 },
-          ], 380, 0, 'linear'),
-          animate(strip, [
-            { transform: 'translateY(var(--film-pitch))' }, { transform: 'translateY(0)' },
-          ], 215, 0, 'cubic-bezier(.18,.74,.22,1)'),
-        ]);
-      }
       if (token !== sequence) return;
+      if (!curtain.showPopover) place();
       await Promise.all([
-        ...shutters.map(blade => animate(blade, [closed, open], 420, 0, 'cubic-bezier(.28,.08,.18,1)')),
+        ...shutters.map(blade => animate(blade, [closed, open], 420, 'cubic-bezier(.28,.08,.18,1)')),
         animate(light, [{ opacity: .58 }, { opacity: .20, offset: .52 }, { opacity: 0 }], 420),
       ]);
     } finally {
@@ -404,7 +389,7 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     });
   }
   function returnToGallery(undoEntry = true) {
-    curtain.run('AIGC DESIGN', () => {
+    curtain.run(() => {
       closePreview(true);
       if (undoEntry && Number.isInteger(history.state?.aiTicket)) {
         undoingPreview = true;
@@ -418,7 +403,7 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   preview.addEventListener('cancel', event => { event.preventDefault(); returnToGallery(); });
   reduced.addEventListener('change', () => { if (reduced.matches) finishEntry(); });
   function changeProject(index) {
-    curtain.run(title(index), () => {
+    curtain.run(() => {
       finishEntry();
       setProject(index);
       history.replaceState({ ...history.state, aiTicket: index }, '', location.href);
@@ -430,19 +415,15 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     copy.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
     copy.focus({ preventScroll: true });
   };
-  const labels = {
-    '#ai': 'AIGC DESIGN', '#ai-gallery': '作品图集', '#ai-motion': 'AE 动效插件', '#ai-prototype': 'Codex 工作流',
-    '#contact': '邀我面试', '#projects': '项目复盘',
-  };
   function visit(hash) {
-    curtain.run(labels[hash], () => navigate(hash));
+    curtain.run(() => navigate(hash));
   }
   function follow(event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     visit(event.currentTarget.hash);
   }
-  document.querySelectorAll('.ai-wall-link, .ai-wall-invitation a, .ai-preview-link, .ai-home-link').forEach(link => link.addEventListener('click', follow));
+  document.querySelectorAll('.ai-wall-link, .ai-wall-invitation a, .ai-preview-link').forEach(link => link.addEventListener('click', follow));
   function restoreHistory() {
     const index = history.state?.aiTicket;
     if (Number.isInteger(index) && cards[index] && !preview.open && document.body.hasAttribute('data-reading-ai')) {

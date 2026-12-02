@@ -1150,9 +1150,9 @@ let activeContact = null;
 aiPreview.addEventListener('beforetoggle', event => {
   if (event.newState === 'open') activeContact?.close();
 });
-function bindContactCard(button) {
-  const dialog = byId(button.getAttribute('aria-controls'));
-  const anchor = button.parentElement;
+function bindContactCard(trigger, onActivate) {
+  const dialog = byId(trigger.getAttribute('aria-controls'));
+  const anchor = trigger.parentElement;
   const content = byId('interview-contact-content').content.cloneNode(true);
   const phone = content.querySelector('.finale-contact-phone');
   const copyButton = content.querySelector('.finale-contact-copy');
@@ -1175,14 +1175,14 @@ function bindContactCard(button) {
       activeContact = dialog;
       // A hover preview must leave keyboard focus on the current control.
       dialog.open = true;
-      button.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('aria-expanded', 'true');
       if (dialog === resumeDialog) doorStory.wake();
     }
   }
   function dismiss(restoreFocus = false) {
     clearTimeout(leaveTimer);
     if (!dialog.open) return;
-    if (restoreFocus && dialog.contains(document.activeElement)) button.focus({ preventScroll: true });
+    if (restoreFocus && dialog.contains(document.activeElement)) trigger.focus({ preventScroll: true });
     dialog.close();
   }
   function pin() {
@@ -1192,15 +1192,16 @@ function bindContactCard(button) {
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     if (activeContact === dialog) activeContact = null;
-    button.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-expanded', 'false');
     if (dialog === resumeDialog) doorStory.wake();
   });
-  button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') open(); });
-  button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
-  button.addEventListener('click', () => {
+  function togglePinned() {
     if (dialog.open && pinned) { dismiss(); return; }
     pin();
-  });
+  }
+  trigger.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') open(); });
+  trigger.addEventListener('focus', () => { if (trigger.matches(':focus-visible')) open(); });
+  trigger.addEventListener('click', onActivate ?? togglePinned);
   anchor.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
   anchor.addEventListener('pointerleave', event => {
     if (event.pointerType === 'touch' || pinned || anchor.querySelector(':focus-visible')) return;
@@ -1242,7 +1243,11 @@ function bindContactCard(button) {
   });
   return pin;
 }
-bindContactCard(byId('nav-resume'));
+bindContactCard(byId('nav-resume'), event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goToSection(event.currentTarget.hash, { showContactCard: false });
+});
 const pinFinaleContact = bindContactCard(byId('finale-resume'));
 const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
@@ -1281,7 +1286,6 @@ else {
 function mountCinema() {
   const stage = cinema.querySelector('.cinema-stage');
   const film = stage.querySelector('video');
-  const cue = stage.querySelector('.cinema-cue');
   const card = byId('finale-contact-card');
   let progress = 0;
   let nearby = false;
@@ -1316,7 +1320,7 @@ function mountCinema() {
     if (Math.abs(film.currentTime - time) > .012) film.currentTime = time;
   }
 
-  function render(openCard = false) {
+  function render(openCard) {
     const room = theater.getBoundingClientRect();
     const scene = cinema.getBoundingClientRect();
     const reading = phase === 'viewing' && !theater.hidden && !theater.inert && !aiPage.hidden;
@@ -1328,7 +1332,6 @@ function mountCinema() {
     document.body.toggleAttribute('data-cinema-view', visible && distance > -room.height * .3);
     const credits = reduced.matches ? Number(progress >= 1) : recapEase(progress, .76, 1);
     stage.style.setProperty('--credits', credits);
-    stage.style.setProperty('--cue-opacity', 1 - recapEase(progress, .38, .74));
     // The still also covers direct links and browsers that cannot decode or seek the film.
     stage.style.setProperty('--closed', film.readyState < 2 || film.error ? progress : Number(progress >= .78));
     if (visible && !reduced.matches && progress < 1) loadFilm();
@@ -1336,14 +1339,11 @@ function mountCinema() {
     const revealed = visible && credits > .01;
     const arriving = revealed && inviteFinale.inert;
     const departing = !revealed && !inviteFinale.inert;
-    const focusedCue = document.activeElement === cue;
     const focusedCredits = inviteFinale.contains(document.activeElement);
-    cue.disabled = credits > 0 || reduced.matches;
     inviteFinale.inert = !revealed;
     if (arriving || departing) syncFinaleMotion();
-    if (arriving || (openCard && revealed)) pinFinaleContact();
+    if (revealed && (openCard ?? arriving)) pinFinaleContact();
     if (!revealed && card.open) card.close();
-    if (arriving && focusedCue) inviteFinale.focus({ preventScroll: true });
     if (!revealed && focusedCredits && visible) cinema.focus({ preventScroll: true });
     if (visible && progress === 1 && aiAnchors.has(location.hash) && location.hash !== '#contact') {
       history.replaceState(history.state, '', '#contact');
@@ -1355,11 +1355,11 @@ function mountCinema() {
     if (pendingFrame) return;
     pendingFrame = requestAnimationFrame(() => { pendingFrame = 0; render(); });
   }
-  function enter(credits) {
+  function enter(credits, openCard = true) {
     const top = theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top;
     const end = credits || reduced.matches;
     theater.scrollTo({ top: top + (end ? cinema.offsetHeight - stage.offsetHeight : 0), behavior: 'instant' });
-    render(end);
+    render(end && openCard);
     (end ? inviteFinale : cinema).focus({ preventScroll: true });
   }
 
@@ -1374,7 +1374,6 @@ function mountCinema() {
   film.addEventListener('loadeddata', schedule);
   film.addEventListener('seeked', seekFilm);
   film.addEventListener('error', schedule);
-  cue.addEventListener('click', () => enter(true));
   return enter;
 }
 const enterCinema = mountCinema();
@@ -1569,10 +1568,22 @@ function syncSection({ directoryFromComputer = false } = {}) {
         announce('已回到' + works.at(-1).title + '末尾');
       }
     } else if (hash === '#cinema' || hash === '#contact') {
-      enterCinema(hash === '#contact');
+      enterCinema(hash === '#contact', history.state?.showContactCard);
     } else {
       const destination = byId(hash.slice(1));
       destination.scrollIntoView({ block: 'start' });
+      if (destination.matches('.wf-preview-open')) {
+        const revealLinkedChat = () => {
+          const chatWindow = destination.querySelector('.wf-desktop');
+          if (location.hash === hash && destination.matches('.wf-preview-open')
+              && chatWindow.getBoundingClientRect().bottom > theater.getBoundingClientRect().bottom) {
+            chatWindow.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        };
+        // On initial navigation the browser restores the #ai-prototype fragment at load.
+        if (document.readyState === 'complete') revealLinkedChat();
+        else window.addEventListener('load', () => requestAnimationFrame(revealLinkedChat), { once: true });
+      }
       destination.focus({ preventScroll: true });
     }
     if (returningToNav && directoryNavOrigin.readerTop != null) theater.scrollTop = directoryNavOrigin.readerTop;
@@ -1590,6 +1601,7 @@ function syncSection({ directoryFromComputer = false } = {}) {
 }
 function goToSection(hash, state = null) {
   if (location.hash !== hash) history.pushState(state, '', hash);
+  else if (state) history.replaceState(state, '', hash);
   syncSection();
 }
 function openDirectoryProject(item, card, categoryHash) {

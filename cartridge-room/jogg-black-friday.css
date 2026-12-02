@@ -1,0 +1,191 @@
+@font-face {
+  font-family: "Albert Sans";
+  src: url(assets/fonts/albert-sans.ttf) format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; color-scheme: light; font-size: clamp(7px, .95vw, 16px); }
+body { margin: 0; height: 100%; overflow: hidden; background: white; color: #17171a; font: 1rem/1.4 "Albert Sans", Arial, sans-serif; }
+h1, h2, p, figure { margin: 0; }
+button { padding: 0; border: 0; font: inherit; color: inherit; background: none; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid #356aff; outline-offset: 2px; }
+img { display: block; }
+
+/* Keep the rail and pricing effects inside their pages, below the shared dialog backdrop. */
+#home, #pricing { isolation: isolate; }
+
+/* Stills from the recorded Jogg workspace. The campaign entry points sit on the pictured controls. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#home { display: flex; flex-direction: column; height: 100%; }
+.home-banner { display: grid; place-items: center; flex: none; width: 100%; background: #79114d url(assets/practice/jogg-black-friday/screens/home-banner-edge.webp) center / auto 100% repeat-x; }
+.home-promotion { position: relative; container-type: inline-size; display: block; width: min(97%,1041px); aspect-ratio: 2082/104; background: url(assets/practice/jogg-black-friday/screens/home-promotion.webp) center / 100% 100% no-repeat; }
+.workspace { display: flex; flex: 1; min-height: 0; }
+.home-rail { position: relative; z-index: 1; display: flex; flex: 0 0 min(clamp(32px,5.3vw,92px),11.4dvh); flex-direction: column; justify-content: space-between; align-items: flex-start; min-width: 0; border-right: 1px solid #f2f4f5; background: white; }
+.rail-top { width: 100%; height: auto; }
+.rail-bottom { position: relative; width: 143.48%; }
+.rail-bottom img, .account img, .home-creation img { width: 100%; height: auto; }
+.rail-offer { position: absolute; inset: 0 0 69% 0; border-radius: 1rem; }
+.home-main { position: relative; flex: 1; min-width: 0; padding: clamp(20px,1.7vw,33px) clamp(10px,2vw,40px) 2rem; overflow: auto; scrollbar-width: thin; }
+.account { position: absolute; top: 0; right: 1.3%; width: min(20%,274px); }
+.account button { position: absolute; inset: 0 15% 0 42%; border-radius: .6rem; }
+.home-creation { width: min(83%,1282.5px); margin: 0 auto; }
+.workspace-shot { aspect-ratio: 2565/673; background: url(assets/practice/jogg-black-friday/screens/home-workspace.webp) center / 100% 100% no-repeat; }
+.quick-tools { margin-top: clamp(12px,1.65vw,32px); }
+.home-gallery { margin-top: clamp(14px,2vw,40px); }
+.home-gallery h2 { margin-bottom: .85rem; font-size: 1.1rem; }
+.home-gallery > div { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .85rem; }
+.home-gallery figure::before { content: ""; display: block; aspect-ratio: 554/312; border-radius: .7rem; background: var(--strip) var(--position) center / 600% 100%; }
+[data-gallery="avatars"] { --strip: url(assets/practice/jogg-black-friday/screens/home-avatars.webp); }
+[data-gallery="examples"] { --strip: url(assets/practice/jogg-black-friday/campaign/examples.webp); }
+.home-gallery figcaption { margin-top: .55rem; font-size: .85rem; font-weight: 600; }
+
+#overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 51%); }
+.lottery-card, .reward-card { position: relative; container-type: inline-size; color: white; }
+.lottery-card { width: min(89vw, 178dvh, 1040px); aspect-ratio: 1040/488; border-radius: min(3.5vw,40px); background: linear-gradient(#20111e,#452a38); }
+.lottery-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url(assets/practice/jogg-black-friday/campaign/home-noise.webp) center / cover; mix-blend-mode: soft-light; opacity: .18; pointer-events: none; }
+.art-close { position: absolute; z-index: 2; width: max(20px, 3.5cqw); aspect-ratio: 1; background: url(assets/practice/jogg-black-friday/campaign/close.webp) center 28% / 178% no-repeat; }
+.lottery-card .art-close { left: 100.3%; top: -5%; }
+.intro { position: absolute; left: 5.38%; top: 11.48%; width: 46.16%; text-align: center; }
+.intro h2 { display: grid; place-items: center; height: 6.35cqw; }
+.intro h2 img { width: 95.16%; }
+.description { margin: 0 auto; color: #fffC; font-size: 1.35cqw; }
+.boost-title { width: 89.2%; margin: 1.92cqw auto .78cqw; }
+.countdown { display: flex; align-items: start; justify-content: center; gap: .55em; font-variant-numeric: tabular-nums; }
+.intro .countdown { font-size: 1.92cqw; }
+.clock-part { position: relative; display: grid; grid-template-columns: repeat(2,1fr); gap: .28em; }
+.clock-part + .clock-part { margin-left: .45em; }
+.clock-part + .clock-part::before { content: ":"; position: absolute; left: -.72em; top: .2em; color: #fff6; font-weight: 900; }
+.clock-part i { display: grid; place-items: center; min-width: 2em; height: 2em; border-radius: .6em; background: #ffffff3b; box-shadow: inset 0 0 1em #ff2ff62b; font-weight: 800; font-style: normal; }
+.clock-part small { grid-column: span 2; margin-top: .35em; color: #fff8; font-size: .62em; }
+.spin { display: grid; place-items: center; width: 95.83%; height: 6.92cqw; margin: 2.66cqw auto 0; border: 1px solid #fffe; border-radius: 99px; background: linear-gradient(#fff52e 70%, #f7bc3a 107%); box-shadow: inset .45cqw -.35cqw 2.2cqw white, inset -1.3cqw -1.8cqw 2.8cqw #fff7; color: #302700; font-weight: 750; font-size: max(9px,1.92cqw); }
+.spin:disabled { opacity: .65; }
+.spin:hover:enabled, #claim:hover, #go:hover:enabled { filter: brightness(1.06); }
+button[data-press], .spin:active, #claim:active, #go:active { scale: .97; }
+.wheel { position: absolute; left: 56.73%; top: -3.69%; width: 40.13%; aspect-ratio: 417.391/480; }
+.wheel-base { width: 100%; height: 100%; }
+#sectors { position: absolute; left: 7.9644%; top: 17.4224%; width: 84.6191%; height: 73.5819%; }
+#go { position: absolute; left: 41.2391%; top: 39.634%; width: 18.0018%; height: 22.6043%; }
+#go img, #claim img { width: 100%; height: 100%; }
+.terms { position: absolute; left: 5.38%; top: 89.3%; width: 46.16%; color: #fffa; font-size: 1.25cqw; text-align: center; }
+.terms button { color: white; }
+.terms button:hover { text-decoration: underline; }
+#spin-status { position: absolute; top: 100%; left: 0; right: 0; margin-top: .4em; text-align: center; font-size: max(8px,1.16cqw); }
+.reward-card { width: min(62vw, 77dvh, 560px); aspect-ratio: 560/640; border-radius: 11.4% / 10%; background: #4a123b url(assets/practice/jogg-black-friday/campaign/result-background.webp) center / 100% 100%; text-align: center; }
+.reward-card .art-close { top: 5%; right: 5.7%; width: max(20px,6.4cqw); }
+.reward-card h2 { position: absolute; top: 13.14%; width: 100%; }
+.reward-card h2 img { width: 66.94%; margin: auto; }
+.reward-copy { position: absolute; top: 23.1%; width: 100%; color: #fffc; font-size: 2.86cqw; }
+.ticket { position: absolute; top: 31.25%; left: 10.36%; width: 79.28%; aspect-ratio: 444/270; container-type: inline-size; color: #1d2315; }
+.ticket-front, .ticket-back { position: absolute; width: 92.04%; height: 69.64%; }
+.ticket-back { left: 2.62%; top: 10.21%; }
+.ticket-front { left: 3.97%; top: 7.62%; }
+.ticket-value { position: absolute; left: 10.7%; top: 21.84%; display: flex; height: 37.05%; gap: 2.25cqw; align-items: center; transform: rotate(2deg); }
+.ticket-value strong { font-size: 18.02cqw; line-height: 1; }.ticket-value small { font-size: 13.51cqw; }
+.ticket-value b { font-size: 4.21cqw; line-height: 1.25; text-align: left; }.ticket-label { position: absolute; left: 76.06%; top: 39.55%; font-size: 3.75cqw; transform: rotate(2deg); }
+.ticket-divider { position: absolute; left: 72.81%; top: 20.45%; width: 1.31%; height: 46.46%; }
+#claim { position: absolute; left: 8.57%; top: 73.12%; width: 82.86%; height: 11.25%; }
+.reward-card .terms { left: 7.14%; top: 88.75%; width: 85.72%; font-size: 2.32cqw; }
+.info-card { width: min(86%, 540px); max-height: 90%; overflow: auto; padding: clamp(16px,4vw,36px); border-radius: 18px; background: #371e35; color: white; font-size: clamp(11px,1.3vw,16px); }
+.info-card h2 { font-size: 1.4em; }.info-card p { margin: .9em 0; }
+.info-card button { padding: .5em 1.1em; border-radius: 20px; background: #fff02e; color: #302300; font-weight: 650; }
+
+#pricing { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2.5rem 0; color: white; background: #251225 url(assets/practice/jogg-black-friday/campaign/pricing-background.webp) center top / cover; }
+.pricing-close { position: absolute; top: 1.5rem; right: 1.3rem; width: 2.5rem; height: 2.5rem; font: 300 2.5rem/1 Arial, sans-serif; z-index: 1; }
+.pricing-banner { position: relative; container-type: inline-size; width: min(86%,1400px); aspect-ratio: 2800/266; margin: 0 auto; background: url(assets/practice/jogg-black-friday/screens/pricing-promotion.webp) center / 100% 100% no-repeat; }
+.banner-hit, .banner-rules, .banner-cta { position: absolute; }
+.banner-hit { inset: 0; border-radius: 1.3rem; }
+.banner-rules { left: 35.4%; top: 48%; width: 4.2%; height: 32%; }
+.banner-cta { left: 87.9%; top: 34%; width: 9.6%; height: 40%; border-radius: .6rem; }
+
+/* The original clock tiles are in the photos. Only their eight changing digits are drawn here. */
+.countdown.shot-clock { position: absolute; display: flex; align-items: stretch; gap: 5.36%; margin: 0; line-height: 1; color: white; pointer-events: none; }
+.shot-clock .clock-part { display: grid; flex: 1; min-width: 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6.8%; margin: 0; }
+.shot-clock .clock-part::before, .shot-clock small { display: none; }
+.shot-clock i { display: grid; place-items: center; min-width: 0; height: 100%; border-radius: 0; background: none; box-shadow: none; }
+.home-promotion .shot-clock { left: 63.78%; width: 23.58%; top: 25.96%; height: 46.15%; font-size: 1.24cqw; }
+.pricing-banner .shot-clock { left: 57.21%; width: 29.29%; top: 29.9%; height: 30.1%; font-size: 1.55cqw; }
+#pricing-title { margin: 3rem 0 2.1rem; font-size: 2.13rem; font-style: italic; line-height: 1.2; text-align: center; }
+#pricing-title span { position: relative; white-space: nowrap; }
+#pricing-title span::after { content: ""; position: absolute; left: 0; right: 0; top: 85%; height: 1.6rem; background: url(assets/practice/jogg-black-friday/campaign/pricing-underline.webp) center / contain no-repeat; }
+.billing-switch { display: flex; width: fit-content; margin: auto; padding: .25rem; border-radius: 99px; background: #fff3; font-weight: 650; }
+.billing-switch button { display: inline-flex; align-items: center; justify-content: center; gap: .38em; padding: .5rem 1.5rem; border-radius: inherit; }
+.billing-switch [aria-pressed="true"] { background: white; color: #19191c; }
+.yearly-badge { width: auto; height: 1.25rem; border-radius: 99px; }
+.boost-badge { display: inline-block; padding: .12em .5em; border-radius: 99px; color: white; background: linear-gradient(110deg,#7864ff,#df45ed); font-weight: 750; }
+#plans { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: .5rem; width: min(92%,1672px); margin: 0 auto; padding: 6.5rem 0 1rem; }
+.plan { --inset: 1rem; --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-free.webp); position: relative; min-width: 0; padding: 0 var(--inset) 1rem; border-radius: 1.45rem; background: #fefefe; color: #17171a; }
+.plan[data-kind="starter"] { --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-starter.webp); }
+.plan[data-kind="creator"] { --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-creator.webp); }
+.plan[data-kind="team"] { --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-team.webp); }
+.plan[data-kind="business"] { --plan-shot: url(assets/practice/jogg-black-friday/screens/plan-business.webp); }
+.plan-heading { aspect-ratio: 656/128; margin-inline: calc(0px - var(--inset)); border-radius: 1.45rem 1.45rem 0 0; background: var(--plan-shot) left top / 100% auto no-repeat; }
+.popular { position: absolute; bottom: calc(100% - 1.3rem); left: 0; width: 100%; aspect-ratio: 656/80; box-sizing: content-box; padding-bottom: 1.3rem; border-radius: 1rem 1rem 0 0; background: #511257 url(assets/practice/jogg-black-friday/screens/popular-plan.webp) center top / 100% auto no-repeat; }
+.plan-heading { position: relative; }
+.plan-terms { position: relative; }
+@media (min-width: 1120px) {
+  #pricing[data-period="yearly"] .plan-terms { margin-inline: calc(0px - var(--inset)); aspect-ratio: 656/200; background: var(--plan-shot) left bottom / 100% auto no-repeat; }
+  #pricing[data-period="yearly"] .plan-terms > * { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+}
+.plan-price { margin-top: .35rem; white-space: nowrap; }.plan-price strong { font-size: 2.16rem; line-height: 1.25; }.plan-price span,.plan-note,.credit-box small { color: #575b63; font-size: .76rem; }
+.plan-note { min-height: 2.5rem; margin-top: .28rem; }
+.credit-box,.benefits { padding: .85rem .55rem; border-radius: .75rem; background: #eef0f3; }
+.credit-box > div:first-child { font-size: .85rem; }.credit-box > div:first-child strong { font-size: 1.22rem; }.plan[data-boost] .credit-box > div:first-child strong { color: #8755f5; }
+.plan[data-kind="creator"] .credit-box { background: linear-gradient(115deg,#d7f2ff,#b8c7fc); }.boost-badge { margin-left: .2em; font-size: .7rem; }
+.usage { display: flex; gap: .4rem; margin: .5rem 0; }.usage span { flex: 1; min-width: 0; padding: .65rem .45rem; border-radius: .6rem; background: #fffd; font-size: .77rem; }.usage small { display: block; }
+.plan-action { width: 100%; min-height: 2.9rem; margin: 1rem 0; border-radius: .65rem; background: #17171a; color: white; font-weight: 650; }
+.plan[data-kind="free"] .plan-action { background: #eceef1; color: #24262b; }
+.benefits { color: #53575b; font-size: .82rem; }.benefits b { color: #3159d9; }.benefits p { margin-top: .4rem; }
+#credit-shade, #credit-ribbons { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#credit-shade { z-index: 2; background: rgb(0 0 0 / 50%); }
+#pricing[data-credit-phase] .plan[data-boost] .credit-box { position: relative; z-index: 3; }
+#credit-ribbons { z-index: 4; }
+.credit-final { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.credit-reels {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: calc(1em * var(--credit-size));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transform: scaleX(var(--credit-stretch));
+  transform-origin: left center;
+}
+.credit-digit { flex: 0 0 1ch; width: 1ch; height: 1em; overflow: hidden; }
+.credit-track { display: block; white-space: pre; line-height: 1; }
+.credit-track, .credit-comma {
+  background: linear-gradient(90deg, #8170ff, #db5dfd);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#pricing[data-credit-phase="enlarge"] .credit-reels [data-leading] { display: none; }
+
+#demo-cursor { position: fixed; z-index: 5; left: 0; top: 0; width: clamp(16px,1.25vw,23px); pointer-events: none; filter: drop-shadow(0 1px 2px #0007); }
+#demo-cursor svg { display: block; width: 100%; height: auto; }
+#demo-cursor.pressing::after { content: ""; position: absolute; left: 1px; top: 1px; width: 1.4em; height: 1.4em; translate: -50% -50%; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 2px #8758d7a8; }
+@media (max-width: 700px) {
+  .home-promotion { aspect-ratio: 1874/104; background-image: url(assets/practice/jogg-black-friday/screens/home-promotion-compact.webp); }
+  .home-promotion .shot-clock { left: 59.77%; width: 26.2%; font-size: 1.38cqw; }
+  .home-main { padding-top: 2.9rem; }
+  .home-creation { width: 100%; }
+  .workspace-shot { aspect-ratio: 2000/610; background-image: url(assets/practice/jogg-black-friday/screens/home-workspace-compact.webp); }
+  .home-gallery > div { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .account { width: min(30%,96px); right: .3rem; }
+  .pricing-banner { width: 86%; aspect-ratio: 1545/266; background-image: url(assets/practice/jogg-black-friday/screens/pricing-promotion-compact.webp); }
+  .pricing-banner .shot-clock { display: none; }
+  .banner-rules { left: 63.8%; width: 7.8%; }
+  .banner-cta { left: 78.2%; width: 17.5%; }
+  .pricing-close { right: .45rem; top: .45rem; }
+  #pricing-title { margin-top: 2.8rem; }
+  #plans { width: 100%; grid-auto-columns: max(104px,27.4%); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 2rem; scrollbar-width: thin; padding: 4.7rem 2rem 1rem; }
+  .plan { scroll-snap-align: start; }
+  .plan-heading { aspect-ratio: 440/114; background-position: left 9.35%; background-size: 149.09% auto; }
+  .plan-note,.credit-box small,.usage span,.benefits { font-size: max(8px,.82rem); }
+  .plan-note { min-height: 3.2rem; }
+  .billing-switch button,.plan-action { min-height: 24px; font-size: max(9px,1rem); }
+  .yearly-badge { height: max(10px,1.25rem); }
+  .lottery-card .art-close { left: auto; right: -3%; top: -9%; }
+}
