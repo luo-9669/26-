@@ -1277,7 +1277,11 @@ aiCardGallery.addEventListener('scroll', hideAiSpotlight, { passive: true });
 window.addEventListener('blur', hideAiSpotlight);
 
 const inviteFinale = byId('contact');
+const cinema = byId('cinema');
 let activeContact = null;
+aiPreview.addEventListener('beforetoggle', event => {
+  if (event.newState === 'open') activeContact?.close();
+});
 function bindContactCard(button) {
   const dialog = byId(button.getAttribute('aria-controls'));
   const anchor = button.parentElement;
@@ -1306,13 +1310,16 @@ function bindContactCard(button) {
       button.setAttribute('aria-expanded', 'true');
       if (dialog === resumeDialog) doorStory.wake();
     }
-    if (dialog !== resumeDialog) dialog.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
   function dismiss(restoreFocus = false) {
     clearTimeout(leaveTimer);
     if (!dialog.open) return;
     if (restoreFocus && dialog.contains(document.activeElement)) button.focus({ preventScroll: true });
     dialog.close();
+  }
+  function pin() {
+    open();
+    pinned = true;
   }
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
@@ -1324,8 +1331,7 @@ function bindContactCard(button) {
   button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
   button.addEventListener('click', () => {
     if (dialog.open && pinned) { dismiss(); return; }
-    open();
-    pinned = true;
+    pin();
   });
   anchor.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
   anchor.addEventListener('pointerleave', event => {
@@ -1366,11 +1372,12 @@ function bindContactCard(button) {
     event.preventDefault();
     dismiss(true);
   });
+  return pin;
 }
 bindContactCard(byId('nav-resume'));
-bindContactCard(byId('finale-resume'));
+const pinFinaleContact = bindContactCard(byId('finale-resume'));
 const aiAnchors = new Set([
-  '#ai', '#contact',
+  '#ai', '#cinema', '#contact',
   ...aiShowcaseCards.filter(card => card.dataset.practice).map(card => `#${card.dataset.practice}`),
 ]);
 const aiAnchorRedirects = new Map([
@@ -1378,7 +1385,7 @@ const aiAnchorRedirects = new Map([
   ['#ai-vue', '#ai'],
   ['#ai-skills', '#ai'],
 ]);
-const readerScreens = [aiShowcase, inviteFinale];
+const readerScreens = [aiShowcase, cinema];
 let lastReaderStop = theater.scrollTop;
 function alignReaderScreen() {
   const previousStop = lastReaderStop;
@@ -1389,6 +1396,7 @@ function alignReaderScreen() {
   const nearby = Math.min(96, theater.clientHeight * .14);
   for (const screen of readerScreens) {
     const top = screen.offsetTop;
+    if (screen === cinema && currentStop > top) continue;
     const distance = Math.abs(top - currentStop);
     // Align on approach so another small scroll can move away from the screen.
     if (distance <= 1 || distance > nearby || distance >= Math.abs(top - previousStop)) continue;
@@ -1404,13 +1412,115 @@ else {
     readerScrollTimer = setTimeout(alignReaderScreen, 160);
   }, { passive: true });
 }
+
+function mountCinema() {
+  const stage = cinema.querySelector('.cinema-stage');
+  const film = stage.querySelector('video');
+  const cue = stage.querySelector('.cinema-cue');
+  const card = byId('finale-contact-card');
+  let progress = 0;
+  let nearby = false;
+  let pendingFrame = 0;
+  let filmRequested = false;
+
+  async function loadFilm() {
+    if (filmRequested) return;
+    filmRequested = true;
+    const src = film.dataset.src;
+    film.preload = 'auto';
+    if (location.protocol === 'file:' || src.startsWith('data:')) {
+      film.src = src;
+      return;
+    }
+    // A complete local blob stays seekable on static hosts that ignore HTTP Range.
+    try {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error('Film unavailable');
+      film.src = URL.createObjectURL(await response.blob());
+    } catch {
+      // The poster and closed still can carry the scroll transition by themselves.
+      schedule();
+    }
+  }
+  function seekFilm() {
+    if (reduced.matches || film.error || film.seeking || !Number.isFinite(film.duration)
+        || !film.seekable.length || film.seekable.end(0) === 0) return;
+    // The last decoded frame is the closed curtain. The rest of the stroke reveals the credits.
+    const lastFrame = Math.round(film.duration * 30) - 1;
+    const time = Math.round(Math.min(progress / .78, 1) * lastFrame) / 30;
+    if (Math.abs(film.currentTime - time) > .012) film.currentTime = time;
+  }
+
+  function render(openCard = false) {
+    const room = theater.getBoundingClientRect();
+    const scene = cinema.getBoundingClientRect();
+    const reading = phase === 'viewing' && !theater.hidden && !theater.inert && !aiPage.hidden;
+    const visible = reading && scene.top < room.bottom && scene.bottom > room.top;
+    const travel = cinema.offsetHeight - stage.offsetHeight;
+    const distance = room.top - scene.top;
+    progress = travel > 0 ? Math.max(0, Math.min(1, (distance + .5) / travel)) : Number(distance >= -1);
+    if (distance < 1 && travel > 0) progress = 0;
+    document.body.toggleAttribute('data-cinema-view', visible && distance > -room.height * .3);
+    const credits = reduced.matches ? Number(progress >= 1) : recapEase(progress, .76, 1);
+    stage.style.setProperty('--credits', credits);
+    stage.style.setProperty('--cue-opacity', 1 - recapEase(progress, .38, .74));
+    // The still also covers direct links and browsers that cannot decode or seek the film.
+    stage.style.setProperty('--closed', film.readyState < 2 || film.error ? progress : Number(progress >= .78));
+    if (visible && !reduced.matches && progress < 1) loadFilm();
+    if (visible) seekFilm();
+    const revealed = visible && credits > .01;
+    const arriving = revealed && inviteFinale.inert;
+    const departing = !revealed && !inviteFinale.inert;
+    const focusedCue = document.activeElement === cue;
+    const focusedCredits = inviteFinale.contains(document.activeElement);
+    cue.disabled = credits > 0 || reduced.matches;
+    inviteFinale.inert = !revealed;
+    if (arriving || departing) syncFinaleMotion();
+    if (arriving || (openCard && revealed)) pinFinaleContact();
+    if (!revealed && card.open) card.close();
+    if (arriving && focusedCue) inviteFinale.focus({ preventScroll: true });
+    if (!revealed && focusedCredits && visible) cinema.focus({ preventScroll: true });
+    if (visible && progress === 1 && aiAnchors.has(location.hash) && location.hash !== '#contact') {
+      history.replaceState(history.state, '', '#contact');
+    } else if (visible && progress < .76 && location.hash === '#contact') {
+      history.replaceState(history.state, '', '#cinema');
+    }
+  }
+  function schedule() {
+    if (pendingFrame) return;
+    pendingFrame = requestAnimationFrame(() => { pendingFrame = 0; render(); });
+  }
+  function enter(credits) {
+    const top = theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+    const end = credits || reduced.matches;
+    theater.scrollTo({ top: top + (end ? cinema.offsetHeight - stage.offsetHeight : 0), behavior: 'instant' });
+    render(end);
+    (end ? inviteFinale : cinema).focus({ preventScroll: true });
+  }
+
+  new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    schedule();
+  }, { root: theater }).observe(cinema);
+  theater.addEventListener('scroll', () => { if (nearby) schedule(); }, { passive: true });
+  new ResizeObserver(schedule).observe(stage);
+  new MutationObserver(schedule).observe(theater, { attributes: true, attributeFilter: ['hidden', 'inert'] });
+  reduced.addEventListener('change', schedule);
+  film.addEventListener('loadeddata', schedule);
+  film.addEventListener('seeked', seekFilm);
+  film.addEventListener('error', schedule);
+  cue.addEventListener('click', () => enter(true));
+  return enter;
+}
+const enterCinema = mountCinema();
+
 const finaleArt = inviteFinale.querySelector('.invite-finale-art');
 const finaleLineup = finaleArt.querySelector('.invite-finale-lineup');
 const finaleFilm = new Image();
 let finaleFilmReady = false;
 
 function syncFinaleMotion() {
-  const play = finaleArt.classList.contains('has-arrived') && !reduced.matches && !document.hidden;
+  const play = !inviteFinale.inert && finaleArt.classList.contains('has-arrived') && !reduced.matches && !document.hidden;
   if (play && !finaleFilm.src) finaleFilm.src = finaleLineup.dataset.src;
   finaleLineup.classList.toggle('is-playing', play && finaleFilmReady);
 }
@@ -1594,6 +1704,8 @@ function syncSection({ directoryFromComputer = false } = {}) {
         reader.focus({ preventScroll: true });
         announce('已回到' + works.at(-1).title + '末尾');
       }
+    } else if (hash === '#cinema' || hash === '#contact') {
+      enterCinema(hash === '#contact');
     } else {
       const destination = byId(hash.slice(1));
       destination.scrollIntoView({ block: 'start' });
@@ -1607,8 +1719,9 @@ function syncSection({ directoryFromComputer = false } = {}) {
     }
   } else if (returningToNav) {
     pages.scrollTop = directoryNavOrigin.scrollTop;
-  } else if (hash === '#projects' || hash === '#about') {
+  } else if (hash === '#projects' || hash === '#about' || hash === '#home' || !hash) {
     pages.scrollTop = hash === '#projects' ? shelf.offsetTop : 0;
+    if (hash === '#home') intro.focus({ preventScroll: true });
   }
   doorStory.positionChanged();
   renderStory();

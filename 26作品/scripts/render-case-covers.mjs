@@ -81,7 +81,8 @@ export async function renderCaseCovers(works) {
       contentType: 'application/javascript', body: 'window.playroomCaseGroups = [];',
     }));
     await page.goto(pathToFileURL(resolve('index.html')).href);
-    await page.addStyleTag({ content: '#site-header, #projectSwitch { display: none !important; }' });
+    // An element screenshot includes any overlapping UI. Isolate the reader while printing its covers.
+    await page.addStyleTag({ content: 'body > :not(#theater), #projectSwitch { display: none !important; }' });
     for (const work of works) {
       const deviceScreen = await page.evaluate(work => {
         const article = caseArticle(work);

@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=original-type"><link rel="stylesheet" href="workflow.css?v=original-type"><link rel="stylesheet" href="workflow-access.css?v=original-type"><link rel="stylesheet" href="radio.css?v=original-type"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=original-type"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=original-type"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=aigc-curtain"><link rel="stylesheet" href="workflow.css?v=original-type"><link rel="stylesheet" href="workflow-access.css?v=original-type"><link rel="stylesheet" href="radio.css?v=original-type"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=artwork-cover"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=original-type"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"></head><body data-phase="shelf">
 <header id="site-header">
   <strong class="brand"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></strong>
   <nav aria-label="主导航">
@@ -1251,69 +1251,81 @@
       </div>
     </div>
   </section>
-  <section id="contact" class="invite-finale" aria-labelledby="contact-title" tabindex="-1">
-    <div class="invite-finale-copy">
-      <h2 id="contact-title"><span>一起把好点子</span><span>做成产品</span></h2>
-      <p>聊聊 AI 产品经理的机会</p>
-      <div class="invite-finale-actions">
-        <button id="finale-resume" type="button" aria-haspopup="dialog" aria-controls="finale-contact-card" aria-expanded="false">邀我面试</button>
-        <dialog id="finale-contact-card" class="interview-contact-card" aria-labelledby="finale-contact-title"></dialog>
-        <template id="interview-contact-content">
-          <h3 class="finale-contact-title">扫码邀我面试 <span class="finale-contact-detail">8年 - <span class="finale-contact-role">UX/UI</span> - 黄清文</span></h3>
-          <span class="finale-contact-qr">
-            <img src="assets/story/interview-wechat-qr.png" width="928" height="924" alt="黄清文的微信二维码">
-          </span>
-          <span class="finale-contact-phone">+86 18320837332</span>
-          <button class="finale-contact-copy" type="button">复制</button>
-        </template>
+  <section id="cinema" class="cinema-finale" aria-label="AIGC 片尾 · 2026 作品复盘" tabindex="-1">
+    <div class="cinema-stage">
+      <div class="cinema-shot">
+        <video width="1920" height="942" muted playsinline disablepictureinpicture preload="none"
+          poster="assets/story/cinema-curtain-poster.webp" data-src="assets/story/cinema-curtain.mp4"
+          aria-label="五个伙伴一起看黄清文的《2026 作品复盘》。向下滚动合幕，向上滚动开幕。"></video>
+        <img class="cinema-closed" src="assets/story/cinema-curtain-closed.webp" width="1600" height="785" alt="" loading="lazy">
       </div>
-    </div>
-    <div class="invite-finale-art" role="group" aria-label="IP 角色合影">
-      <svg class="finale-light-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="finale-key-light" primitiveUnits="objectBoundingBox" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
-            <!-- Blur the silhouette and material values into a soft relief. Sample it on either side of the light direction. -->
-            <feComponentTransfer in="SourceGraphic" result="opaqueColor">
-              <feFuncA type="linear" slope="0" intercept="1"/>
-            </feComponentTransfer>
-            <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .11 .20 .04 .65 0"/>
-            <feGaussianBlur stdDeviation=".063 .051" result="form"/>
-            <feOffset in="form" dx="-.10" dy="-.075" result="towardLight"/>
-            <feOffset in="form" dx=".10" dy=".075" result="awayFromLight"/>
-            <feComposite in="towardLight" in2="awayFromLight" operator="arithmetic" k2=".5" k3="-.5" k4=".5"/>
-            <feColorMatrix values="0 0 0 .32 .34  0 0 0 .29 .355  0 0 0 .25 .375  0 0 0 0 1" result="illumination"/>
-            <!-- Keep dark eyes rich under the key and allow white fabric to pick up shade. -->
-            <feBlend in="illumination" in2="opaqueColor" mode="hard-light" result="shaded"/>
-            <feBlend in="illumination" in2="opaqueColor" mode="overlay"/>
-            <feBlend in2="shaded" mode="darken"/>
-            <feComposite in2="SourceAlpha" operator="in"/>
-          </filter>
-        </defs>
-      </svg>
-      <div class="invite-finale-lineup" data-src="assets/story/finale-star-scene.webp">
-        <button class="finale-character finale-cicada" type="button" aria-expanded="false">
-          <span class="finale-cast" aria-hidden="true"></span>
-          <img src="assets/story/finale-cicada.webp" width="456" height="445" alt="" loading="lazy" decoding="async" draggable="false">
-          <span class="finale-pose" aria-hidden="true"></span>
-          <span class="finale-thought">蝉大师</span>
-        </button>
-        <div class="finale-duo">
-          <span class="finale-cast" aria-hidden="true"></span>
-          <img src="assets/story/finale-researcher-and-deer.webp" width="1125" height="1207" alt="" loading="lazy" decoding="async" draggable="false">
-          <span class="finale-pose" aria-hidden="true"></span>
-          <button class="finale-character finale-researcher" type="button" aria-expanded="false"><span class="finale-thought">克隆师</span></button>
-          <button class="finale-character finale-deer" type="button" aria-expanded="false"><span class="finale-thought">录音师</span></button>
+      <button class="cinema-cue" type="button" aria-controls="contact">向下滚动合幕 <span aria-hidden="true">↓</span></button>
+      <section id="contact" class="invite-finale" aria-labelledby="contact-title" tabindex="-1" inert>
+        <div class="invite-finale-copy">
+          <h2 id="contact-title"><span>一起把好点子</span><span>做成产品</span></h2>
+          <p>聊聊 AI 产品经理的机会</p>
+          <div class="invite-finale-actions">
+            <button id="finale-resume" type="button" aria-haspopup="dialog" aria-controls="finale-contact-card" aria-expanded="false">邀我面试</button>
+            <a class="ai-home-link" href="#home">回到首页 ↗</a>
+            <dialog id="finale-contact-card" class="interview-contact-card" aria-labelledby="finale-contact-title"></dialog>
+            <template id="interview-contact-content">
+              <h3 class="finale-contact-title">扫码邀我面试 <span class="finale-contact-detail">8年 - <span class="finale-contact-role">UX/UI</span> - 黄清文</span></h3>
+              <span class="finale-contact-qr">
+                <img src="assets/story/interview-wechat-qr.png" width="928" height="924" alt="黄清文的微信二维码">
+              </span>
+              <span class="finale-contact-phone">+86 18320837332</span>
+              <button class="finale-contact-copy" type="button">复制</button>
+            </template>
+          </div>
         </div>
-        <button class="finale-character finale-wand" type="button" aria-expanded="false">
-          <span class="finale-cast" aria-hidden="true"></span>
-          <img src="assets/story/finale-wand.webp" width="653" height="804" alt="" loading="lazy" decoding="async" draggable="false">
-          <span class="finale-pose" aria-hidden="true"></span>
-          <span class="finale-thought">选品师</span>
-        </button>
-        <span class="finale-spark" aria-hidden="true"></span>
-      </div>
+        <div class="invite-finale-art" role="group" aria-label="IP 角色合影">
+          <svg class="finale-light-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="finale-key-light" primitiveUnits="objectBoundingBox" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
+                <!-- Blur the silhouette and material values into a soft relief. Sample it on either side of the light direction. -->
+                <feComponentTransfer in="SourceGraphic" result="opaqueColor">
+                  <feFuncA type="linear" slope="0" intercept="1"/>
+                </feComponentTransfer>
+                <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .11 .20 .04 .65 0"/>
+                <feGaussianBlur stdDeviation=".063 .051" result="form"/>
+                <feOffset in="form" dx="-.10" dy="-.075" result="towardLight"/>
+                <feOffset in="form" dx=".10" dy=".075" result="awayFromLight"/>
+                <feComposite in="towardLight" in2="awayFromLight" operator="arithmetic" k2=".5" k3="-.5" k4=".5"/>
+                <feColorMatrix values="0 0 0 .32 .34  0 0 0 .29 .355  0 0 0 .25 .375  0 0 0 0 1" result="illumination"/>
+                <!-- Keep dark eyes rich under the key and allow white fabric to pick up shade. -->
+                <feBlend in="illumination" in2="opaqueColor" mode="hard-light" result="shaded"/>
+                <feBlend in="illumination" in2="opaqueColor" mode="overlay"/>
+                <feBlend in2="shaded" mode="darken"/>
+                <feComposite in2="SourceAlpha" operator="in"/>
+              </filter>
+            </defs>
+          </svg>
+          <div class="invite-finale-lineup" data-src="assets/story/finale-star-scene.webp">
+            <button class="finale-character finale-cicada" type="button" aria-expanded="false">
+              <span class="finale-cast" aria-hidden="true"></span>
+              <img src="assets/story/finale-cicada.webp" width="456" height="445" alt="" loading="lazy" decoding="async" draggable="false">
+              <span class="finale-pose" aria-hidden="true"></span>
+              <span class="finale-thought">蝉大师</span>
+            </button>
+            <div class="finale-duo">
+              <span class="finale-cast" aria-hidden="true"></span>
+              <img src="assets/story/finale-researcher-and-deer.webp" width="1125" height="1207" alt="" loading="lazy" decoding="async" draggable="false">
+              <span class="finale-pose" aria-hidden="true"></span>
+              <button class="finale-character finale-researcher" type="button" aria-expanded="false"><span class="finale-thought">克隆师</span></button>
+              <button class="finale-character finale-deer" type="button" aria-expanded="false"><span class="finale-thought">录音师</span></button>
+            </div>
+            <button class="finale-character finale-wand" type="button" aria-expanded="false">
+              <span class="finale-cast" aria-hidden="true"></span>
+              <img src="assets/story/finale-wand.webp" width="653" height="804" alt="" loading="lazy" decoding="async" draggable="false">
+              <span class="finale-pose" aria-hidden="true"></span>
+              <span class="finale-thought">选品师</span>
+            </button>
+            <span class="finale-spark" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=original-type"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=original-type"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="keyring-cursor.js?v=about-only"></script><script src="app.js?v=about-keyring"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=original-type"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="keyring-cursor.js?v=about-only"></script><script src="app.js?v=aigc-curtain"></script></body></html>
