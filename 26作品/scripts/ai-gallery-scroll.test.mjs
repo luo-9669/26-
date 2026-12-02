@@ -50,7 +50,60 @@ function sameBounds(a, b) {
   a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1, `bounds differ: ${a} and ${b}`));
 }
 
+test('workflow chats share the Black Friday window, slide left and enlarge on hover', async t => {
+  const viewport = { width: 1920, height: 820 };
+  const page = await open(t, { viewport, reducedMotion: 'no-preference' }, '?chat=jogg-black-friday#ai-prototype');
+  const desktop = page.locator('.wf-desktop');
+  const panel = page.locator('.wf-paper > .wf-panel:visible');
+  const edges = locator => locator.evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished));
+    const { left, right } = element.getBoundingClientRect();
+    return [left, right];
+  });
+  const frame = await edges(desktop);
+  const width = frame[1] - frame[0];
+  assert.equal(width, 806);
+  assert.ok(frame[0] >= 0 && frame[1] <= viewport.width);
+  await page.locator('.wf-window-slot').hover({ position: { x: width - 3, y: 18 } });
+  const hovered = await edges(desktop);
+  assert.ok(hovered[1] < frame[1] - 1, 'hover moves the right edge inward');
+  assert.ok(Math.abs(hovered[1] - hovered[0] - width * 1.02) < 1, 'hover enlarges the window by 2%');
+
+  await page.locator('#wf-sidebar-toggle').click();
+  const transcript = await edges(panel);
+  sameBounds(await edges(desktop), hovered);
+
+  for (const chat of await page.locator('.wf-nav [data-thread]:not([data-thread="jogg-black-friday"])').all()) {
+    await chat.click();
+    sameBounds(await edges(desktop), hovered);
+    sameBounds(await edges(panel), transcript);
+  }
+  await page.mouse.move(0, 0);
+  sameBounds(await edges(desktop), frame);
+});
+
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`closing the Jogg preview restores the conversation list at ${viewport.width}px`, async t => {
+    const page = await open(t, { viewport, reducedMotion: 'reduce' }, '?chat=jogg-black-friday#ai-prototype');
+    const preview = page.locator('#wf-local-page');
+    const previewToggle = page.locator('#wf-local-toggle');
+    const sidebarToggle = page.locator('#wf-sidebar-toggle');
+    const chats = page.getByRole('navigation', { name: '对话列表' });
+    const currentChat = chats.getByRole('button', { name: 'Jogg 黑五活动开发', pressed: true });
+
+    for (const close of [page.getByRole('button', { name: '关闭本地页面' }), previewToggle]) {
+      await close.click();
+      assert.equal(await preview.isVisible(), false);
+      assert.ok(await currentChat.isVisible(), 'closing the preview shows the selected chat in the list');
+      assert.equal(await sidebarToggle.getAttribute('aria-expanded'), 'true');
+
+      await previewToggle.click();
+      assert.ok(await preview.isVisible());
+      assert.equal(await chats.isVisible(), false);
+      assert.equal(await sidebarToggle.getAttribute('aria-expanded'), 'false');
+    }
+  });
+
   test(`the AIGC print fills the pinned gallery and scrolls back at ${viewport.width}px`, async t => {
     const page = await open(t, { viewport });
     const start = await snapshot(page);

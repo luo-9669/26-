@@ -63,9 +63,13 @@
     }
   }
   function toggleLocalPage() {
-    const open = localPage.hidden;
-    setLocalPage(open);
-    (open ? localClose : localToggle).focus({ preventScroll: true });
+    if (localPage.hidden) {
+      setLocalPage(true);
+      localClose.focus({ preventScroll: true });
+    } else {
+      setSidebar(true);
+      localToggle.focus({ preventScroll: true });
+    }
     revealDesktop();
   }
   function revealDesktop() {
@@ -284,7 +288,7 @@
   document.addEventListener('click', event => {
     if (!get('composer').contains(event.target)) setPicker(false);
     if (narrow.matches && desktop.dataset.sidebar === 'open'
-        && !event.target.closest('#wf-navigation, #wf-sidebar-toggle')) setSidebar(false);
+        && !event.target.closest('#wf-navigation, #wf-sidebar-toggle, #wf-local-close, #wf-local-toggle')) setSidebar(false);
   });
   get('composer').addEventListener('keydown', event => {
     if (event.key === 'Escape' && !picker.hidden) {
