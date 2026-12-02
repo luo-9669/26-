@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=cinema-scroll"><link rel="stylesheet" href="workflow.css?v=chat-window-hover"><link rel="stylesheet" href="workflow-access.css?v=original-type"><link rel="stylesheet" href="radio.css?v=original-type"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=plain-shutter"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=original-type"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=cinema-wheel"><link rel="stylesheet" href="workflow.css?v=doll-activities"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=original-type"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=aigc-day-night-banners"><link rel="stylesheet" href="site-mode.css?v=project-preview-rounded"><link rel="stylesheet" href="project-directory.css?v=original-type"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="#home" aria-label="黄清文，回到首页"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></a>
   <nav aria-label="主导航">
@@ -60,11 +60,6 @@
     </div>
   </div>
 </dialog>
-<div id="ai-curtain" popover="manual" aria-hidden="true" hidden>
-  <div class="ai-projector-light"></div>
-  <div class="ai-projector-shutter ai-shutter-top"></div>
-  <div class="ai-projector-shutter ai-shutter-bottom"></div>
-</div>
 <div class="radio-return-shot" aria-hidden="true">
   <img id="radio-return-desk" src="assets/story/radio-room-power-hold.webp" alt="" decoding="sync">
   <video id="radio-return" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-room-return-room-5.5s.mp4"></video>
@@ -197,52 +192,52 @@
           <div class="ai-showcase-spotlight" aria-hidden="true"></div>
           <div class="ai-showcase-layout">
             <div class="ai-showcase-heading">
-              <h1 class="ai-showcase-title" id="ai-title" lang="en"><span>AIGC</span> DESIGN</h1>
-              <p class="ai-showcase-subtitle">IP 角色与场景设计</p>
+              <p class="ai-showcase-hint">点击卡片看看～</p>
+              <span class="ai-showcase-year">2026</span>
+              <h1 class="ai-showcase-title" id="ai-title" lang="en">AIGC DESIGN</h1>
             </div>
             <ul class="ai-showcase-cards" aria-label="AIGC 作品">
               <li class="ai-gallery-origin">
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="招财鸭" data-focal="72%" data-summary="招财鸭一家的露营场景，以及五款喂养界面。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-双旦H5" data-focal="50%" data-summary="做双旦写真，赢蝉豆好礼。" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-photo-caption">招财鸭</span>
-                    <span class="ai-showcase-art"><img src="assets/aigc/rich-yaya-cover.webp" width="1728" height="1080" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">蝉镜APP-双旦H5</span>
                   </span>
-                  <template><img src="assets/aigc/rich-yaya-full.webp" width="3224" height="5602" alt="招财鸭作品全图，上半部是草地上的鸭子一家，下半部是不同装扮的喂养界面"></template>
+                  <template><img src="assets/aigc/chanjing-double-holiday-full.webp" width="1111" height="4096" alt="双旦写真活动全图，包含写真示例、参与入口和活动规则"></template>
                 </button>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="PAIPAI" data-focal="49%" data-summary="从踏浪到窝在沙发里看手机，六款 PAIPAI 公仔各自定格一个日常片段。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-新春活动" data-focal="50%" data-summary="AI拜年，马上如意。" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-photo-caption ai-caption-inner-left" lang="en">PAIPAI</span>
-                    <span class="ai-showcase-art"><img src="assets/aigc/paipai-cover.webp" width="1296" height="723" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/chanjing-new-year-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">蝉镜APP-新春活动</span>
                   </span>
-                  <template><img src="assets/aigc/paipai-full.webp" width="1296" height="4409" alt="PAIPAI 编号 03 至 08 的六张角色海报，从冲浪板上的少年到靠在沙发上的少年"></template>
+                  <template><img src="assets/aigc/chanjing-new-year-full.webp" width="1892" height="4096" alt="AI 拜年活动全图，展示手持福字的儿童拜年写真和做同款入口"></template>
                 </button>
               </li>
               <li>
-                <a class="ai-photo-card ai-wall-link" href="#ai-gallery">
+                <a class="ai-photo-card ai-wall-link" href="#ai-gallery" aria-label="麦麦路，查看作品图集">
                   <span class="ai-photo-face">
-                    <span class="ai-photo-caption">看图集 <span class="ai-photo-arrow" aria-hidden="true">↓</span></span>
-                    <span class="ai-showcase-art"><img src="assets/aigc/gallery-meadow.webp" width="772" height="720" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">麦麦路</span>
                   </span>
                 </a>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="晴晴熊的百变人生" data-focal="49%" data-summary="同一只晴晴熊，穿上球衣、白西装和教授的外套，走进三种职业场景。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦路" data-focal="50%" data-summary="麦麦路戴上耳机唱歌，也去草原探险、海边度假，在灯会看烟花。" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-photo-caption ai-caption-inner-right">晴晴熊的百变人生</span>
-                    <span class="ai-showcase-art"><img src="assets/aigc/sunny-bear-cover.webp" width="1417" height="756" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">麦麦路</span>
                   </span>
-                  <template><img src="assets/aigc/sunny-bear-full.webp" width="1417" height="4256" alt="晴晴熊角色服装延展，依次呈现橄榄球员、炸鸡店上校和教授的服装与道具细节"></template>
+                  <template><img src="assets/aigc/maimai-deer-full.webp" width="2880" height="4922" alt="麦麦路唱歌的主视觉，以及露营、草原、未来城市、海边、录音和灯会六幅场景"></template>
                 </button>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="麦麦鹿" data-focal="48%" data-summary="麦麦鹿戴上耳机唱歌，也去草原探险、海边度假，在灯会看烟花。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="麦麦路" data-copy-of="ai-maimai-card" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-photo-caption ai-caption-outer-right">麦麦鹿</span>
-                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-deer-cover.webp" width="1728" height="958" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">麦麦路</span>
                   </span>
-                  <template><img src="assets/aigc/maimai-deer-full.webp" width="2880" height="4922" alt="麦麦鹿唱歌的主视觉，以及露营、草原、未来城市、海边、录音和灯会六幅场景"></template>
                 </button>
               </li>
             </ul>
@@ -263,18 +258,7 @@
             <img src="assets/aigc/sunny-bear-cover.webp" alt="">
             <img src="assets/aigc/rich-yaya-game.webp" alt="">
           </div>
-          <div class="ai-wall-focus"><img src="assets/aigc/rich-yaya-cover.webp" alt=""></div>
-        </div>
-        <div class="ai-wall-invitation" inert>
-          <p>一起做点<span>好作品</span></p>
-          <div><a href="#contact">邀我面试 ↗</a><a href="#ai-prototype">查看工作流 ↓</a></div>
-        </div>
-        <div class="ai-wall-cast" aria-hidden="true">
-          <img src="assets/story/cursors/chanquanquan-keychain.webp" alt="">
-          <img src="assets/story/cursors/cicada-keychain.webp" alt="">
-          <img src="assets/story/cursors/maimailu-keychain.webp" alt="">
-          <img src="assets/story/cursors/beibeilong-keychain.webp" alt="">
-          <img src="assets/story/cursors/jiujiu-keychain.webp" alt="">
+          <div class="ai-wall-focus"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt=""></div>
         </div>
       </div>
     </section>
@@ -292,16 +276,36 @@
           <p><strong>AGC处理花码: </strong>相比人工分高联时更路，险通体身的独理效市机升</p>
         </div>
         <div class="wf-efficiency">
-          <div class="wf-efficiency-logo">
-            <img src="assets/practice/workflow-codex-logo-transparent.png" width="110" height="108" alt="">
-          </div>
-          <div class="wf-efficiency-line">
-            <span>借助Codex提升效率</span>
-            <strong class="wf-efficiency-value">+23<span>.6</span>%</strong>
-          </div>
+          <h3 class="wf-efficiency-line">
+            <span class="wf-efficiency-label">借助<span class="wf-efficiency-logo"><img src="assets/practice/workflow-codex-logo.png" width="110" height="108" alt=""></span>Codex提升效率</span>
+            <strong class="wf-efficiency-value">加快产出</strong>
+          </h3>
+          <p class="wf-efficiency-caption">分析产品数据 · 竞品链路 - 模拟用户画像 · 用户旅程 - 输出交互方案 · 产出VUE</p>
         </div>
       </div>
       <div class="wf-window-slot">
+        <div class="wf-keychains" aria-hidden="true">
+          <span class="wf-doll wf-doll-climb">
+            <img class="wf-charm" src="assets/story/cursors/chanquanquan-keychain.webp" width="360" height="440" alt="" draggable="false">
+            <span class="wf-idle"><img src="assets/practice/workflow-dolls/climb.webp" width="240" height="290" alt="" draggable="false"></span>
+          </span>
+          <span class="wf-doll wf-doll-melon">
+            <img class="wf-charm" src="assets/story/cursors/cicada-keychain.webp" width="360" height="440" alt="" draggable="false">
+            <span class="wf-idle"><img src="assets/practice/workflow-dolls/melon.webp" width="290" height="268" alt="" draggable="false"></span>
+          </span>
+          <span class="wf-doll wf-doll-peek">
+            <img class="wf-charm" src="assets/story/cursors/maimailu-keychain.webp" width="360" height="440" alt="" draggable="false">
+            <span class="wf-idle"><img src="assets/practice/workflow-dolls/peek.webp" width="134" height="290" alt="" draggable="false"></span>
+          </span>
+          <span class="wf-doll wf-doll-sleep">
+            <img class="wf-charm" src="assets/story/cursors/beibeilong-keychain.webp" width="360" height="440" alt="" draggable="false">
+            <span class="wf-idle"><img src="assets/practice/workflow-dolls/sleep.webp" width="290" height="183" alt="" draggable="false"></span>
+          </span>
+          <span class="wf-doll wf-doll-crawl">
+            <img class="wf-charm" src="assets/story/cursors/jiujiu-keychain.webp" width="360" height="440" alt="" draggable="false">
+            <span class="wf-idle"><img src="assets/practice/workflow-dolls/crawl.webp" width="290" height="158" alt="" draggable="false"></span>
+          </span>
+        </div>
         <div class="wf-desktop">
           <svg class="wf-symbols" aria-hidden="true"><defs>
             <symbol id="wf-i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l2.4 3H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 1h18"/></symbol>
@@ -387,8 +391,8 @@
                   <div class="wf-bubble" role="group" aria-label="AI 交互设计师"><p>我会给他上一节的讲师图，只说「用上次的讲师录一节新课，这次穿米色外套」，题目里不提 Edit look。HeyGen 和 Synthesia 在哪一步让人确认改的是谁？我该观察哪次点击？</p></div>
                   <div class="wf-answer">
                     <p>我会记两次选择。第一次看他从哪里开始换装，第二次看他把哪套造型放进视频。这样能分清他是找不到入口，还是进去了却选错了版本。</p>
-                    <p>HeyGen 的官方教程先让人选角色，再选一套已有 Look，点 Edit Look 后描述新衣服并比较候选。这个做法值得借到 Jogg 的工作台入口，让创作者一进来就能核对作为参考的原图。 <a href="https://www.heygen.com/academy/avatars/how-to-generate-looks" target="_blank" rel="noopener noreferrer">HeyGen 官方教程</a></p>
-                    <p>Synthesia 允许创作者在视频编辑器里选中支持定制的角色，描述新服装，从候选中选一套，再点 Use in video。Jogg 可以借鉴最后一步，让创作者在草稿里核对实际出镜的是哪套衣服。 <a href="https://help.synthesia.io/en/articles/15862482-how-do-i-customize-an-avatar" target="_blank" rel="noopener noreferrer">Synthesia 官方文档</a></p>
+                    <p>HeyGen 的官方教程先让人选角色，再选一套已有 Look，点 Edit Look 后描述新衣服并比较候选。这个做法值得借到 Jogg 的工作台入口，让创作者一进来就能核对作为参考的原图。 <button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>HeyGen 官方教程</button></p>
+                    <p>Synthesia 允许创作者在视频编辑器里选中支持定制的角色，描述新服装，从候选中选一套，再点 Use in video。Jogg 可以借鉴最后一步，让创作者在草稿里核对实际出镜的是哪套衣服。 <button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Synthesia 官方文档</button></p>
                     <p>拟邀请近期做过系列视频的创作者，用同样的讲师图完成「沿用」和「换装」两题，交错安排先后。记录首击、求助位置和草稿里最后选中的版本。结束时再请他找回蓝西装，听他解释保存后发生了什么。</p>
                     <p>如果走查里有人进了工作台却没有保存，哪种解释会改变你的排期？</p>
                   </div>
@@ -467,7 +471,7 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" class="wf-flow-attachment" aria-haspopup="dialog" data-access-required><img src="assets/practice/avatars-3-creation-flow.png" width="132" height="132" loading="lazy" alt="数字人创建主流程原图"></button>
+                      <button type="button" class="wf-image-attachment" aria-haspopup="dialog" data-access-required><img src="assets/practice/avatars-3-creation-flow.png" width="132" height="132" loading="lazy" alt="数字人创建主流程原图"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>这张数字人创建流程图就用原图吧，放在逐页说明前面。我想先带大家走一遍完整流程，再看每一页的细节。</p>
@@ -502,7 +506,7 @@
                 <article class="wf-panel wf-history wf-transcript" id="wf-jogg-black-friday" aria-label="Jogg 黑五活动开发" hidden>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <p>商品列表页面的动效需要优化<br>
-                      <a class="wf-figma-link" href="https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=95049-527&amp;p=f&amp;m=dev" target="_blank" rel="noopener noreferrer">https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=95049-527&amp;p=f&amp;m=dev</a> 设计已经更新设计方案，我的edge已经打开此页，你可以直接去看，主要看我截图里这四块，从左往右<br>
+                      <button type="button" class="wf-access-link wf-figma-link" aria-haspopup="dialog" data-access-required>商品页动效稿</button> 设计已经更新设计方案，我的edge已经打开此页，你可以直接去看，主要看我截图里这四块，从左往右<br>
                       注意从第一块往第二块的时候，遮罩需要淡入，第3块往第4块的时候遮罩需要淡出<br>
                       其他动效细节设计师已经写在设计旁边了你可以自己看<br>
                       以及之前的气球【图2】不要掉，产品认为那个效果不好，去掉</p>
@@ -516,8 +520,8 @@
                       <li>月年额度正确，再次进入不会重复播放。</li>
                     </ul>
                     <p>dev <strong>#4276</strong>、stage <strong>#772</strong> 均成功；103 项定向测试及独立审查通过。全量类型检查仍有既有错误，本地构建缺字幕产物，详情已记录。</p>
-                    <p>已按 <span class="wf-archived-reference"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg> Jogg 研发工作流</span> 更新 MR !348 和 Issue #4，临时工作区及测试标签页已清理。生产尚未发布。</p>
-                    <button type="button" class="wf-result-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/pricing-result.webp" width="696" height="321" loading="lazy" alt="抽中 50% 后的商品列表页"></button>
+                    <p>已按 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg> Jogg 研发工作流</button> 更新 MR !348 和 Issue #4，临时工作区及测试标签页已清理。生产尚未发布。</p>
+                    <button type="button" class="wf-image-attachment wf-result-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/pricing-result.webp" width="696" height="321" loading="lazy" alt="抽中 50% 后的商品列表页"></button>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files"><span class="wf-missing-attachment" role="img" aria-label="原对话中的附件加载失败">失败</span></div>
@@ -526,12 +530,12 @@
                   <p class="wf-elapsed">用时 44m 53s <span aria-hidden="true">›</span></p>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files"><span class="wf-missing-attachment" role="img" aria-label="原对话中的附件加载失败">失败</span></div>
-                    <div class="wf-user-text"><p><a class="wf-figma-link" href="https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=127550-91227&amp;m=dev" target="_blank" rel="noopener noreferrer">https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=127550-91227&amp;m=dev</a><br>红框处需要修改，设计图我的edge浏览器已经打开了</p></div>
+                    <div class="wf-user-text"><p><button type="button" class="wf-access-link wf-figma-link" aria-haspopup="dialog" data-access-required>横幅与提示条设计稿</button><br>红框处需要修改，设计图我的edge浏览器已经打开了</p></div>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                     <p>已按设计调整提示条：浅蓝背景、蓝色星光和文案，中奖比例动态显示。整条顶部横幅也已支持点击。</p>
                     <p>代码已合入 dev/stage，20 项回归通过。目前 Jenkins 持续超时，最终构建结果和 Stage 页面验收仍待确认。</p>
-                    <button type="button" class="wf-change-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/banner-changes.webp" width="1476" height="424" loading="lazy" alt="横幅和提示条的变更记录，已编辑 7 个文件，新增 115 行、删除 9 行"></button>
+                    <button type="button" class="wf-image-attachment wf-change-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/banner-changes.webp" width="1476" height="424" loading="lazy" alt="横幅和提示条的变更记录，已编辑 7 个文件，新增 115 行、删除 9 行"></button>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files"><span class="wf-missing-attachment" role="img" aria-label="原对话中的附件加载失败">失败</span></div>
@@ -541,11 +545,11 @@
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                     <p>已调整弹窗居中方式，修正上下留白不一致的问题。</p>
                     <p>改动留在黑五特性分支 <code>codex/20261109-black-friday</code> 工作区，待一起提交发布。独立源码审查通过，本轮未运行测试或构建。</p>
-                    <button type="button" class="wf-change-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/dialog-changes.webp" width="1475" height="264" loading="lazy" alt="弹窗居中的变更记录，已编辑 2 个文件，包括 SubscriptionDialogShell.vue"></button>
+                    <button type="button" class="wf-image-attachment wf-change-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/dialog-changes.webp" width="1475" height="264" loading="lazy" alt="弹窗居中的变更记录，已编辑 2 个文件，包括 SubscriptionDialogShell.vue"></button>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <p>顶部栏upgrade右上角的角标做调整<br>
-                      <a class="wf-figma-link" href="https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=67668-3922&amp;p=f&amp;m=dev" target="_blank" rel="noopener noreferrer">https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=67668-3922&amp;p=f&amp;m=dev</a><br>
+                      <button type="button" class="wf-access-link wf-figma-link" aria-haspopup="dialog" data-access-required>Upgrade 角标设计稿</button><br>
                       我的edge浏览器已经打开这个设计图</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
@@ -561,7 +565,7 @@
                       <li>黑五弹窗展示期间暂停首页教学。</li>
                     </ul>
                     <p>33 项弹窗定向测试通过，Stage 新角标及 Upgrade 入口已验证。排除身份和到期恢复已完成源码审查，未做页面模拟。MR !348 已更新，生产尚未发布。</p>
-                    <button type="button" class="wf-result-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/upgrade-result.webp" width="698" height="322" loading="lazy" alt="Jogg 首页右上角的 Black Friday 角标和 Upgrade 入口"></button>
+                    <button type="button" class="wf-image-attachment wf-result-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/upgrade-result.webp" width="698" height="322" loading="lazy" alt="Jogg 首页右上角的 Black Friday 角标和 Upgrade 入口"></button>
                   </div>
                   <p class="wf-elapsed">用时 1h 37m 14s <span aria-hidden="true">›</span></p>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
@@ -573,10 +577,10 @@
                       <li>前台和官网新增仅首页展示的活动 banner。</li>
                     </ul>
                     <p>四个自动构建均成功，定向测试、独立审查和桌面验收通过。窄屏浏览器未实测，限制已写入 MR。</p>
-                    <p>生产待人工合并：<span class="wf-archived-reference">前台 !348</span> · <span class="wf-archived-reference">官网 !47</span>。</p>
+                    <p>生产待人工合并：<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>前台 !348</button> · <button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>官网 !47</button>。</p>
                     <p>Stage 已开放；官网 dev 到正式开始时间才显示。官网按活动日历控制，后台手动关闭活动不会自动同步官网。</p>
-                    <button type="button" class="wf-result-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/bonus-result.webp" width="699" height="321" loading="lazy" alt="带 Get Bonus 按钮和积分加成的商品页"></button>
-                    <button type="button" class="wf-change-shot" data-image-preview aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/home-changes.webp" width="1476" height="355" loading="lazy" alt="前台与官网的变更记录，已编辑 13 个文件，新增 2169 行、删除 8 行"></button>
+                    <button type="button" class="wf-image-attachment wf-result-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/bonus-result.webp" width="699" height="321" loading="lazy" alt="带 Get Bonus 按钮和积分加成的商品页"></button>
+                    <button type="button" class="wf-image-attachment wf-change-shot" data-access-required aria-haspopup="dialog"><img src="assets/practice/jogg-black-friday/home-changes.webp" width="1476" height="355" loading="lazy" alt="前台与官网的变更记录，已编辑 13 个文件，新增 2169 行、删除 8 行"></button>
                   </div>
                 </article>
                 <article class="wf-panel wf-history wf-transcript" id="wf-product-design-skill" data-model="6.1 Sol" aria-label="数据分析+竞品分析+交互输出+PRD撰写 skill" hidden>
@@ -587,7 +591,7 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 业务链路图写法参考"><img src="assets/practice/product-design-skill/business-flow-reference.png" width="1660" height="1278" loading="lazy" alt="业务链路图写法参考"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 业务链路图写法参考"><img src="assets/practice/product-design-skill/business-flow-reference.png" width="1660" height="1278" loading="lazy" alt="业务链路图写法参考"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>还有写进钉钉的方法，其中有一个要写入业务链路图的，一起合并成skill</p>
@@ -597,14 +601,14 @@
                   <p>你记得“双钻模型”skill 的名称或路径吗？目前在已安装的 skill 和插件中未找到同名内容；若没有线索，我会把双钻的 Discover / Define / Develop / Deliver 四阶段融进现有七步。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
-                  <p><a href="https://pmframe.works/" target="_blank" rel="noopener noreferrer">https://pmframe.works/</a>可以到这里下载有用的，并且做成一个分析什么时候该用什么skill</p>
+                  <p><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>产品方法库</button>可以到这里下载有用的，并且做成一个分析什么时候该用什么skill</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复" data-reading-start>
-                  <p>已合并到 <a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-1" aria-haspopup="dialog" data-skill-file="skill-11-12-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>产品设计七步推导</a>，版本 <code>2026.11.12.1</code>。</p>
+                  <p>已合并到 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>产品设计七步推导</button>，版本 <code>2026.11.12.1</code>。</p>
                   <p>包含：</p>
                   <ul>
-                  <li><strong>写法提炼</strong>：结论先行 → 数据与原因假设 → 决策取舍 → 模块交互 → 指标与上线。详见 <a class="wf-document-link" href="workflow-skill-files.html#writing-study" aria-haspopup="dialog" data-skill-file="writing-study"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>原稿分析</a>。</li>
-                  <li><strong>方法选择器</strong>：从你给的网站下载了 16 份方法参考，按问题、证据和交付类型选择。详见 <a class="wf-document-link" href="workflow-skill-files.html#method-routing" aria-haspopup="dialog" data-skill-file="method-routing"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>什么时候用什么方法／skill</a>。</li>
+                  <li><strong>写法提炼</strong>：结论先行 → 数据与原因假设 → 决策取舍 → 模块交互 → 指标与上线。详见 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>原稿分析</button>。</li>
+                  <li><strong>方法选择器</strong>：从你给的网站下载了 16 份方法参考，按问题、证据和交付类型选择。详见 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>什么时候用什么方法／skill</button>。</li>
                   <li><strong>钉钉交付</strong>：融合原生多级编号、可编辑业务链路图、正文与白板写入及内容保全。</li>
                   </ul>
                   <p>旧 <code>prd-interaction-spec</code> 保留兼容入口，旧版已备份。本轮未运行测试或校验脚本。</p>
@@ -615,7 +619,7 @@
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                   <p>已将<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>《00 Jogg Avatar 改版》最终版</button>写回钉钉，回读确认成功，原文已保存恢复版本。</p>
                   <p>这次重整了结论、依据、功能取舍、业务链路、分期和衡量，补上配套文档与流程图链接，并明确数据口径、排期映射和上线依赖。</p>
-                  <p>融合后的<a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-1" aria-haspopup="dialog" data-skill-file="skill-11-12-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</a>也已安装，包含参考稿写法、双钻、方法选择和钉钉交付规则。</p>
+                  <p>融合后的<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</button>也已安装，包含参考稿写法、双钻、方法选择和钉钉交付规则。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>刚给你的skill汇总链接可能会消失，能不能提取出有用的自己保存，或者把这个链接的skill自己下载下来，然后自己存储</p>
@@ -623,15 +627,15 @@
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                   <p>已下载保存，并接入「产品设计七步推导」。</p>
                   <ul>
-                  <li><a class="wf-document-link" href="workflow-skill-files.html#method-catalog" aria-haspopup="dialog" data-skill-file="method-catalog"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>完整本地目录</a>：100 份方法卡，保留原文、来源和快照。</li>
-                  <li><a class="wf-document-link" href="workflow-skill-files.html#offline-routing" aria-haspopup="dialog" data-skill-file="offline-routing"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>方法与 skill 选择器</a>：16 个常用方法已适配，其余按需选择。</li>
-                  <li><a href="assets/practice/product-design-skill/product-design-seven-step-offline-20261112.zip" download="product-design-seven-step-offline-20261112.zip">完整 ZIP 备份</a>：包含整个 skill，可迁移、恢复。</li>
+                  <li><button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>完整本地目录</button>：100 份方法卡，保留原文、来源和快照。</li>
+                  <li><button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>方法与 skill 选择器</button>：16 个常用方法已适配，其余按需选择。</li>
+                  <li><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>完整 ZIP 备份</button>：包含整个 skill，可迁移、恢复。</li>
                   </ul>
                   <p>以后优先读取本地资料，原站消失也不影响这些方法的使用。旧版已备份。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 需要保留的钉钉文档"><img src="assets/practice/product-design-skill/documents-to-keep.png" width="614" height="832" loading="lazy" alt="需要保留的钉钉文档"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 需要保留的钉钉文档"><img src="assets/practice/product-design-skill/documents-to-keep.png" width="614" height="832" loading="lazy" alt="需要保留的钉钉文档"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>现在的钉钉文档有点多，而且复杂，这三个保留，其他的并一起，而且把一下这两个文档加入进来一个是prd（放00jogg改版）看的，一个是分析出来的改版方案（放竞品研究下方）
@@ -666,7 +670,7 @@
                   <p>找一下我之前的p0、p1、p2的规划顺序，我记得是创建弹窗、photo、text、avatar页面、custom avatar、product avatar的顺序，我要找的这个表格</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                  <p>找到了，是 <strong>2026 年 10 月 26 日原稿中的「1.3 本期范围与优化排序」</strong>：<a class="wf-document-link" href="workflow-skill-files.html#scope-table" aria-haspopup="dialog" data-skill-file="scope-table"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看原表</a>。</p>
+                  <p>找到了，是 <strong>2026 年 10 月 26 日原稿中的「1.3 本期范围与优化排序」</strong>：<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看原表</button>。</p>
                   <table>
                   <thead>
                   <tr>
@@ -735,7 +739,7 @@
                   <li><button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>03 改版方案</button></li>
                   </ul>
                   <p>保留完整章节与 FR 规格，补齐逐页布局、更改点和“其余功能照旧”。内容统一为 <strong>Photo／Avatar Builder 两个 Tab，Text 并入 Builder</strong>；框架图和业务链路图已同步为钉钉文本图卡。</p>
-                  <p>写法规则也已更新到<a class="wf-document-link" href="workflow-skill-files.html#skill-11-12-3" aria-haspopup="dialog" data-skill-file="skill-11-12-3"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」</a>。两份本地原稿未覆盖。</p>
+                  <p>写法规则也已更新到<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」</button>。两份本地原稿未覆盖。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>钉钉文档里的【prd文档】需要把这个
@@ -754,7 +758,7 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 数据诊断原表"><img src="assets/practice/product-design-skill/data-diagnosis.png" width="1664" height="1481" loading="lazy" alt="数据诊断原表"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 数据诊断原表"><img src="assets/practice/product-design-skill/data-diagnosis.png" width="1664" height="1481" loading="lazy" alt="数据诊断原表"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>这些怎么没了</p>
@@ -770,7 +774,7 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 原稿的编号和缩进"><img src="assets/practice/product-design-skill/numbering.png" width="466" height="408" loading="lazy" alt="原稿的编号和缩进"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 原稿的编号和缩进"><img src="assets/practice/product-design-skill/numbering.png" width="466" height="408" loading="lazy" alt="原稿的编号和缩进"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>这些符号要保留</p>
@@ -781,8 +785,8 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 脑图样式参考"><img src="assets/practice/product-design-skill/mindmap-reference.png" width="448" height="750" loading="lazy" alt="脑图样式参考"></button>
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 调整前的信息架构图"><img src="assets/practice/product-design-skill/mindmap-before.png" width="1614" height="1476" loading="lazy" alt="调整前的信息架构图"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 脑图样式参考"><img src="assets/practice/product-design-skill/mindmap-reference.png" width="448" height="750" loading="lazy" alt="脑图样式参考"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 调整前的信息架构图"><img src="assets/practice/product-design-skill/mindmap-before.png" width="1614" height="1476" loading="lazy" alt="调整前的信息架构图"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>文档里的图2改成图1的形式，且还需要展开收起，参考xmind</p>
@@ -812,7 +816,7 @@
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 信息架构脑图的位置"><img src="assets/practice/product-design-skill/single-mindmap.png" width="1464" height="1516" loading="lazy" alt="信息架构脑图的位置"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 信息架构脑图的位置"><img src="assets/practice/product-design-skill/single-mindmap.png" width="1464" height="1516" loading="lazy" alt="信息架构脑图的位置"></button>
                     </div>
                     <div class="wf-user-text">
                       <p>一个就行</p>
@@ -821,7 +825,7 @@
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                   <p>已只保留一张脑图，位于「03 改版方案 → 4.1 信息架构」，内容已按「一、结论先行」更新。</p>
                   <p>①～⑦符号保留；点击节点右侧数字展开、箭头收起，已实际检查。</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 最终信息架构脑图"><img src="assets/practice/product-design-skill/final-dingtalk-mindmap.jpg" width="1280" height="720" loading="lazy" alt="最终信息架构脑图"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 最终信息架构脑图"><img src="assets/practice/product-design-skill/final-dingtalk-mindmap.jpg" width="1280" height="720" loading="lazy" alt="最终信息架构脑图"></button></p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>信息架构出完后，需要根据钉钉文档里（03 改版方案的第一、结论先行）出完整的业务链路流程图</p>
@@ -835,12 +839,12 @@
                   <li>保留唯一可折叠信息架构脑图，以上更新均已回读确认。</li>
                   </ul>
                   <p>钉钉实际效果：</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 功能规格实际截图"><img src="assets/practice/product-design-skill/dingtalk-updated-spec-proof.jpg" width="601" height="847" loading="lazy" alt="功能规格实际截图"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 功能规格实际截图"><img src="assets/practice/product-design-skill/dingtalk-updated-spec-proof.jpg" width="601" height="847" loading="lazy" alt="功能规格实际截图"></button></p>
                   <p>完整业务链路图已覆盖创建、生成、提醒、资产管理、视频复用及失败恢复，尚待替换线上旧图：</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 完整业务链路预览"><img src="assets/practice/product-design-skill/avatar-business-flow-preview-v2.png" width="5184" height="5704" loading="lazy" alt="完整业务链路预览"></button></p>
-                  <p>本次新增184个图元，无阻断项；写入成功后移除旧流程图。预览为 <strong>approximate</strong>：113处字体／换行、53处圆角可能有差异；内嵌白板在预览至写入间可能变化。<a class="wf-document-link" href="workflow-skill-files.html#flow-preview" aria-haspopup="dialog" data-skill-file="flow-preview"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看矢量图及全部提示</a>。</p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 完整业务链路预览"><img src="assets/practice/product-design-skill/avatar-business-flow-preview-v2.png" width="5184" height="5704" loading="lazy" alt="完整业务链路预览"></button></p>
+                  <p>本次新增184个图元，无阻断项；写入成功后移除旧流程图。预览为 <strong>approximate</strong>：113处字体／换行、53处圆角可能有差异；内嵌白板在预览至写入间可能变化。<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看矢量图及全部提示</button>。</p>
                   <p><strong>确认按这版写入03的6.1并替换旧图吗？</strong></p>
-                  <p>此确认来自<a class="wf-document-link" href="workflow-skill-files.html#whiteboard-quote" aria-haspopup="dialog" data-skill-file="whiteboard-quote"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</a>的明确要求：“展示差异和风险后停止，等待用户明确确认当前差异。”</p>
+                  <p>此确认来自<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</button>的明确要求：“展示差异和风险后停止，等待用户明确确认当前差异。”</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>这个表格太多，显得乱，可以按功能拆多张吗</p>
@@ -856,14 +860,14 @@
                   <li>外观与商品二次创作</li>
                   <li>生成、通知与失败恢复</li>
                   </ol>
-                  <p>每张只展开本功能，跨功能用图号衔接。<a class="wf-document-link" href="workflow-skill-files.html#split-flows" aria-haspopup="dialog" data-skill-file="split-flows"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看全部分图及差异</a>。</p>
+                  <p>每张只展开本功能，跨功能用图号衔接。<button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看全部分图及差异</button>。</p>
                   <p>Photo 分图示例：</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · Photo 分图预览"><img src="assets/practice/product-design-skill/02-photo-v2.png" width="1318" height="1403" loading="lazy" alt="Photo 分图预览"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · Photo 分图预览"><img src="assets/practice/product-design-skill/02-photo-v2.png" width="1318" height="1403" loading="lazy" alt="Photo 分图预览"></button></p>
                   <p>钉钉章节和独立白板位置已准备，图元尚未写入：</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 钉钉分图位置"><img src="assets/practice/product-design-skill/dingtalk-split-targets-proof.png" width="1183" height="958" loading="lazy" alt="钉钉分图位置"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 钉钉分图位置"><img src="assets/practice/product-design-skill/dingtalk-split-targets-proof.png" width="1183" height="958" loading="lazy" alt="钉钉分图位置"></button></p>
                   <p>本版新增183个图元，无阻断项。预览存在字体、换行和圆角近似，完整提示已附在预览文件中。</p>
                   <p><strong>确认按这7张写入，并清理旧图及重复索引表吗？</strong></p>
-                  <p><a class="wf-document-link" href="workflow-skill-files.html#whiteboard-quote" aria-haspopup="dialog" data-skill-file="whiteboard-quote"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</a>明确要求：“展示差异和风险后停止，等待用户明确确认当前差异”，因此新版替换仍需这次确认。</p>
+                  <p><button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>钉钉白板技能</button>明确要求：“展示差异和风险后停止，等待用户明确确认当前差异”，因此新版替换仍需这次确认。</p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>写入</p>
@@ -875,7 +879,7 @@
                   <li>旧图和重复索引表已清理，PRD 引用已同步。</li>
                   <li>原信息架构脑图已保留。</li>
                   </ul>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 钉钉写入结果"><img src="assets/practice/product-design-skill/dingtalk-final-split-flow.png" width="1183" height="958" loading="lazy" alt="钉钉写入结果"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 钉钉写入结果"><img src="assets/practice/product-design-skill/dingtalk-final-split-flow.png" width="1183" height="958" loading="lazy" alt="钉钉写入结果"></button></p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>比如创建弹窗的可以放进</p>
@@ -887,13 +891,13 @@
                   <p>已调整，FR1 下现在的顺序是：</p>
                   <p><strong>页面布局 → 更改点与交互规格 → 创建流程图 → 其余功能照旧。</strong></p>
                   <p>其他流程图也已归入对应 FR，第六章改为位置索引，PRD 引用已同步。</p>
-                  <p><button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · FR1 中的流程图位置"><img src="assets/practice/product-design-skill/dingtalk-fr1-inline-flow.png" width="1183" height="958" loading="lazy" alt="FR1 中的流程图位置"></button></p>
+                  <p><button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · FR1 中的流程图位置"><img src="assets/practice/product-design-skill/dingtalk-fr1-inline-flow.png" width="1183" height="958" loading="lazy" alt="FR1 中的流程图位置"></button></p>
                   </div>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                   <p>总结一下然后更新skill</p>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                  <p>已更新 <a class="wf-document-link" href="workflow-skill-files.html#skill-11-13-1" aria-haspopup="dialog" data-skill-file="skill-11-13-1"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</a>，版本 <code>2026.11.13.1</code>。</p>
+                  <p>已更新 <button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-skill"></use></svg>「产品设计七步推导」skill</button>，版本 <code>2026.11.13.1</code>。</p>
                   <p>本轮总结并固化了：</p>
                   <ul>
                   <li><strong>内容统一</strong>：以你选定的原稿和「结论先行」同步正文、图、功能取舍及 P0／P1／P2。</li>
@@ -907,18 +911,18 @@
                 <article class="wf-panel wf-transcript" id="wf-chanjing-seven-step" aria-label="用七步产品法分析作品生成链路" data-model="6.2 Astra" hidden>
                   <div class="wf-bubble" role="group" aria-label="用户消息">
                     <div class="wf-files">
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 图 1 · 社区首页"><img src="assets/practice/chanjing-web-ai/home.webp" width="1098" height="672" loading="lazy" alt="图 1 · 社区首页"></button>
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 图 2 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="图 2 · 生成记录"></button>
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 图 3 · 作品详情"><img src="assets/practice/chanjing-web-ai/detail.webp" width="1208" height="784" loading="lazy" alt="图 3 · 作品详情"></button>
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 图 4 · 创作面板"><img src="assets/practice/chanjing-web-ai/composer.webp" width="1168" height="758" loading="lazy" alt="图 4 · 创作面板"></button>
-                      <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 图 5 · 项目背景、产品数据与存量困境"><img src="assets/practice/chanjing-web-ai/brief.webp" width="1030" height="442" loading="lazy" alt="图 5 · 项目背景、产品数据与存量困境"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 图 1 · 社区首页"><img src="assets/practice/chanjing-web-ai/home.webp" width="1098" height="672" loading="lazy" alt="图 1 · 社区首页"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 图 2 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="图 2 · 生成记录"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 图 3 · 作品详情"><img src="assets/practice/chanjing-web-ai/detail.webp" width="1208" height="784" loading="lazy" alt="图 3 · 作品详情"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 图 4 · 创作面板"><img src="assets/practice/chanjing-web-ai/composer.webp" width="1168" height="758" loading="lazy" alt="图 4 · 创作面板"></button>
+                      <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 图 5 · 项目背景、产品数据与存量困境"><img src="assets/practice/chanjing-web-ai/brief.webp" width="1030" height="442" loading="lazy" alt="图 5 · 项目背景、产品数据与存量困境"></button>
                     </div>
                     <div class="wf-user-text"><p>图1点击后进入图4，图2是生成记录，图3是作品详情。<br>图5是目前的项目背景、产品数据、存量困境；<br>请使用我的【七步产品skill】进行分析</p></div>
                   </div>
                   <p class="wf-elapsed">用时 27m 58s <span aria-hidden="true">›</span></p>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
                     <p>建议优先做 <strong>Web 社区的视频跟创</strong>。商家看中一条带货视频后，应该能看懂它是怎么拍的，知道哪些内容可以换，再用自己的商品和卖点做出一条愿意使用的成片。图 1 点击底部入口进入图 4 的自由创作路径，适合已经有构思的人。</p>
-                    <p><a class="wf-document-link" href="workflow-skill-files.html#chanjing-seven-step" aria-haspopup="dialog" data-skill-file="chanjing-seven-step"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看完整七步分析，含三套方案、交互流程图、低保真和指标口径</a></p>
+                    <p><button type="button" class="wf-access-link wf-document-link" aria-haspopup="dialog" data-access-required><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-file"></use></svg>查看完整七步分析，含三套方案、交互流程图、低保真和指标口径</button></p>
                     <div class="wf-table-scroll" role="region" tabindex="0" aria-label="七步推导与蝉镜的产品判断"><table>
                     <thead>
                     <tr>
@@ -932,7 +936,7 @@
                     </tr>
                     <tr>
                     <td><strong>2. 用户任务与竞品</strong></td>
-                    <td>图 3 里的「创作视频」和「做同款」对应两种意图。按历史 PRD，前者可以把获准使用的数字人带入编辑器，视频作品的「做同款」则带入提示词、参数和可用首帧。商家还可能想借用整条视频的讲述顺序。CapCut 让作者指定可替换片段，Pippit 允许用参考视频引导叙事和节奏，这两种做法分别回答了“哪里能换”和“照什么拍”。(<a target="_blank" rel="noopener noreferrer" href="https://www.capcut.com/help/how-to-set-replaceable-material-clips?utm_source=openai">capcut.com</a>)</td>
+                    <td>图 3 里的「创作视频」和「做同款」对应两种意图。按历史 PRD，前者可以把获准使用的数字人带入编辑器，视频作品的「做同款」则带入提示词、参数和可用首帧。商家还可能想借用整条视频的讲述顺序。CapCut 让作者指定可替换片段，Pippit 允许用参考视频引导叙事和节奏，这两种做法分别回答了“哪里能换”和“照什么拍”。(<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>CapCut 模板说明</button>)</td>
                     </tr>
                     <tr>
                     <td><strong>3. 假设与反证</strong></td>
@@ -961,8 +965,8 @@
                 <article class="wf-panel wf-transcript" id="wf-chanjing-first-video" aria-label="产品经理 · 首次成片" data-model="6.2 Astra" hidden>
                   <div class="wf-bubble" role="group" aria-label="AI 产品经理">
                     <div class="wf-files">
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 项目背景与业务数据"><img src="assets/practice/chanjing-web-ai/brief.webp" width="1030" height="442" loading="lazy" alt="项目背景与业务数据"></button>
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 改版前的跟创路径"><img src="assets/practice/chanjing-web-ai/old-flow.webp" width="1460" height="192" loading="lazy" alt="改版前的跟创路径"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 项目背景与业务数据"><img src="assets/practice/chanjing-web-ai/brief.webp" width="1030" height="442" loading="lazy" alt="项目背景与业务数据"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 改版前的跟创路径"><img src="assets/practice/chanjing-web-ai/old-flow.webp" width="1460" height="192" loading="lazy" alt="改版前的跟创路径"></button>
                     </div>
                     <div class="wf-user-text">
                     <p>用我的「产品设计七步推导」帮我定蝉镜 Web 这期的目标。一个商家只有一张保温杯照片，想做出第一条能放进商品页的带货视频。看这份简报和旧流程，哪一步最值得先改？</p>
@@ -970,8 +974,8 @@
                     </div>
                   </div>
                   <div class="wf-answer" role="group" aria-label="Codex 回复">
-                    <p><strong>我会先验证商家能否把样片里的商品和口播换成自己的。</strong> 旧流程里，点「做同款」后带入的是整段提示词。假设样片拍的是烧水壶，商家想借用开盖特写，他还得找出哪句话在讲「烧水」，并把它换成杯子的真实卖点。这里值得先做一次任务测试。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/old-flow.webp">改版前的跟创路径</a></p>
-                    <p>97% 是 Web 在双端社区消耗中的占比，94% 是视频在 Web 跟创中的占比。这能定下首期的端和媒介。简报提到商家缺脚本和镜头设计经验，因此第一批可以找手里只有商品图的人。完成任务分两层看，平台是否生成了可播放的首片，以及商家核对商品和口播后，是否愿意把它放进商品页草稿。<a data-image-preview aria-haspopup="dialog" href="assets/practice/chanjing-web-ai/brief.webp">项目背景与业务数据</a></p>
+                    <p><strong>我会先验证商家能否把样片里的商品和口播换成自己的。</strong> 旧流程里，点「做同款」后带入的是整段提示词。假设样片拍的是烧水壶，商家想借用开盖特写，他还得找出哪句话在讲「烧水」，并把它换成杯子的真实卖点。这里值得先做一次任务测试。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>改版前的跟创路径</button></p>
+                    <p>97% 是 Web 在双端社区消耗中的占比，94% 是视频在 Web 跟创中的占比。这能定下首期的端和媒介。简报提到商家缺脚本和镜头设计经验，因此第一批可以找手里只有商品图的人。完成任务分两层看，平台是否生成了可播放的首片，以及商家核对商品和口播后，是否愿意把它放进商品页草稿。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>项目背景与业务数据</button></p>
                     <p>要决定入口放哪，还缺<strong>有多少目标商家实际看见过详情里的「做同款」</strong>。26% 和 13% 各自的分母待核，28% 也缺起止动作。刷到作品卡、看到按钮、提交和成片是四件事。建议从首次进入社区且此前未成功成片的目标商家开始，观察 7 天，每个账号只计一次。</p>
                     <ul>
                     <li>如果很少人看到按钮，而看到后能顺利成片，值得试一次入口前移。两组都按全部入组商家计算首片率，自由创作和跟创都算。</li>
@@ -996,19 +1000,19 @@
                     <td><strong>Higgsfield · Marketing Studio</strong></td>
                     <td>按任务找拍法，可以先看对镜测评、手部开箱等示例。</td>
                     <td>上传杯图替换原商品。人物、开场和场景可以沿用，系统能生成脚本和配音。</td>
-                    <td>确认前能看到本次点数。拿杯动作和口播节奏要看成片，修改视频结果需重新生成。<a href="https://higgsfield.ai/creator-hub/help-center/tools/how-do-i-use-marketing-studio-to-create-video-ads" target="_blank" rel="noopener noreferrer">Higgsfield 模板说明</a></td>
+                    <td>确认前能看到本次点数。拿杯动作和口播节奏要看成片，修改视频结果需重新生成。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>Higgsfield 模板说明</button></td>
                     </tr>
                     <tr>
                     <td><strong>美图设计室 · 爆款复刻</strong></td>
                     <td>先找一条有权使用的参考视频，决定借它的镜头和讲述顺序。</td>
                     <td>需要商品图和参考视频。卖点可手填，也可让 AI 看图拟一版再修改，达人选填。</td>
-                    <td>提交前可以核实卖点。约 15 秒的成片出来后，再看杯盖、标识、台词和字幕。<a href="https://www.designkit.cn/help/165" target="_blank" rel="noopener noreferrer">美图设计室复刻指南</a></td>
+                    <td>提交前可以核实卖点。约 15 秒的成片出来后，再看杯盖、标识、台词和字幕。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>美图设计室复刻指南</button></td>
                     </tr>
                     <tr>
                     <td><strong>开拍 · 爆款复刻</strong></td>
-                    <td>首页把「带货口播-烧水壶」这样的具体案例和「复刻」放在一起。<a href="https://www.kaipai.com/" target="_blank" rel="noopener noreferrer">开拍案例</a></td>
+                    <td>首页把「带货口播-烧水壶」这样的具体案例和「复刻」放在一起。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>开拍案例</button></td>
                     <td>复刻页分别放参考视频和商品图，可以用示例参考，再上传杯图。「描述你想修改的内容」选填。</td>
-                    <td>换了哪张图、给了哪些修改要求，提交前可以核对。生成前能否逐句改稿、试听，公开页面尚待核实。<a href="https://www.kaipai.com/recreate-video/create" target="_blank" rel="noopener noreferrer">开拍复刻页</a></td>
+                    <td>换了哪张图、给了哪些修改要求，提交前可以核对。生成前能否逐句改稿、试听，公开页面尚待核实。<button type="button" class="wf-access-link" aria-haspopup="dialog" data-access-required>开拍复刻页</button></td>
                     </tr>
                     </tbody></table></div>
                     <ul>
@@ -1172,11 +1176,11 @@
                 <article class="wf-panel wf-transcript" id="wf-chanjing-remix" aria-label="交互设计师 · 做同款" data-model="6.2 Astra" hidden>
                   <div class="wf-bubble" role="group" aria-label="AI 交互设计师">
                     <div class="wf-files">
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · AI 创作首页"><img src="assets/practice/chanjing-web-ai/home.webp" width="1098" height="672" loading="lazy" alt="AI 创作首页"></button>
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 数字人筛选态"><img src="assets/practice/chanjing-web-ai/home-avatar.webp" width="1100" height="664" loading="lazy" alt="数字人筛选态"></button>
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 瀑布流作品详情"><img src="assets/practice/chanjing-web-ai/detail.webp" width="1208" height="784" loading="lazy" alt="瀑布流作品详情"></button>
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 输入框展开态"><img src="assets/practice/chanjing-web-ai/composer.webp" width="1168" height="758" loading="lazy" alt="输入框展开态"></button>
-                    <button type="button" data-image-preview aria-haspopup="dialog" aria-label="查看原图 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="生成记录"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · AI 创作首页"><img src="assets/practice/chanjing-web-ai/home.webp" width="1098" height="672" loading="lazy" alt="AI 创作首页"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 数字人筛选态"><img src="assets/practice/chanjing-web-ai/home-avatar.webp" width="1100" height="664" loading="lazy" alt="数字人筛选态"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 瀑布流作品详情"><img src="assets/practice/chanjing-web-ai/detail.webp" width="1208" height="784" loading="lazy" alt="瀑布流作品详情"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 输入框展开态"><img src="assets/practice/chanjing-web-ai/composer.webp" width="1168" height="758" loading="lazy" alt="输入框展开态"></button>
+                    <button type="button" class="wf-image-attachment" data-access-required aria-haspopup="dialog" aria-label="申请查看原图 · 生成记录"><img src="assets/practice/chanjing-web-ai/history.webp" width="1006" height="564" loading="lazy" alt="生成记录"></button>
                     </div>
                     <div class="wf-user-text">
                     <p>用我的「产品设计七步推导」走查这四个页面。假设商家只有一张保温杯照片，从首页直接做视频，或是先看到喜欢的开盖镜头再点「做同款」，两条路分别会在哪一步让他拿不准？</p>
@@ -1385,10 +1389,6 @@
                 </article>
                 <div id="wf-local-messages" aria-live="polite"></div>
               </div>
-              <dialog id="wf-prd" aria-labelledby="wf-prd-title">
-                <form method="dialog"><strong id="wf-prd-title" role="heading" aria-level="3">对话附件</strong><button autofocus aria-label="关闭文档">关闭</button></form>
-                <iframe title="对话附件" data-skill-src="workflow-skill-files.html"></iframe>
-              </dialog>
               <div class="wf-dock">
                 <form id="wf-composer">
                   <textarea id="wf-draft" rows="2" maxlength="2000" aria-label="撰写本地消息" placeholder="和 Codex 一起工作"></textarea>
@@ -1501,4 +1501,4 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js"></script><script src="workflow.js?v=preview-sidebar"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=plain-shutter"></script><script src="app.js?v=timed-contact-preview"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=cassette-contact-card"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=window-keychains"></script><script src="radio-door.js?v=directory-key-focus"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=full-device-screens"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=gallery-banners-tilt"></script><script src="app.js?v=cinema-wheel-600"></script></body></html>

@@ -108,22 +108,13 @@ await renderCaseCovers(groups.flatMap(group => group.works));
 const caseData = `window.playroomCaseGroups = ${JSON.stringify(groups)};\n`;
 await publish(caseScript, caseData);
 
-const [accessCss, accessJs] = await Promise.all([read('workflow-access.css'), read('workflow-access.js')]);
-function embedAccessDialog(markup) {
-  return markup
-    .replace(/<link rel="stylesheet" href="workflow-access\.css(?:\?v=[\w-]+)?">/, () => `<style>${accessCss}</style>`)
-    .replace('<script src="workflow-access.js"></script>', () => `<script>${accessJs}</script>`);
-}
-
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-html = embedAccessDialog(html);
-for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
+for (const file of ['style.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
 html = await embedPageAssets(html);
-const skillFile = 'workflow-skill-files.html';
 const campaignFile = 'jogg-black-friday.html';
 const campaignBundle = 'dist/jogg-black-friday.js';
 await build({ entryPoints: ['jogg-black-friday.js'], outfile: campaignBundle, bundle: true, minify: true, format: 'iife' });
@@ -134,8 +125,6 @@ const campaignPage = campaignMarkup
   .replace('<link rel="stylesheet" href="jogg-black-friday.css">', () => `<style>${campaignCss}</style>`)
   .replace(`<script src="${campaignBundle}"></script>`, () => `<script>${campaignJs}</script>`);
 html = html.replace(`data-page-src="${campaignFile}"`, () => `data-page-src="data:text/html;charset=utf-8;base64,${Buffer.from(campaignPage).toString('base64')}"`);
-const skillPage = embedAccessDialog(await embedPageAssets(await read(skillFile)));
-html = html.replace(`data-skill-src="${skillFile}"`, `data-skill-src="data:text/html;charset=utf-8;base64,${Buffer.from(skillPage).toString('base64')}"`);
 const assets = {};
 for (const { works } of groups) {
   for (const work of works) {
@@ -161,7 +150,7 @@ for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
   const file = directoryArt + '/' + entry.name;
   assets[file] = await asset(file);
 }
-for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','ai-gallery.js','app.js']) {
+for (const file of ['dist/badge.js','workflow-access.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','ai-gallery.js','app.js']) {
   const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + (file === caseScript ? caseData : await read(file));
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }

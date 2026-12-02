@@ -10,7 +10,6 @@
 }
 .wf-bubble .wf-access-link { color: inherit; }
 .wf-access-link:hover { text-decoration: underline; text-underline-offset: .15em; }
-.wf-files button[data-access-required] { cursor: pointer; }
 #wf-access-dialog {
   box-sizing: border-box;
   width: 290px;
@@ -26,7 +25,11 @@
   font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 #wf-access-dialog::backdrop { background: #17171966; cursor: pointer; }
-#wf-access-dialog p { margin: 0 0 20px; }
+#wf-access-dialog p { margin: 0 0 16px; font-weight: 600; }
+#wf-access-dialog figure { margin: 0 0 16px; text-align: center; }
+#wf-access-dialog figure img { display: block; width: min(152px, 100%); height: auto; margin: 0 auto 10px; }
+#wf-access-dialog figcaption { color: #4e5969; font-size: 13px; }
+#wf-access-dialog .finale-contact-phone { white-space: nowrap; user-select: all; }
 #wf-access-dialog form { margin: 0; text-align: right; }
 #wf-access-dialog button {
   padding: 5px 14px;

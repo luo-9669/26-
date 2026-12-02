@@ -92,75 +92,12 @@ function mountCardSpotlight(showcase, list, cards, theater, reduced, preview) {
   return hideAiSpotlight;
 }
 
-function createAiCurtain(reduced) {
-  const curtain = document.getElementById('ai-curtain');
-  const shutters = [...curtain.querySelectorAll('.ai-projector-shutter')];
-  const light = curtain.querySelector('.ai-projector-light');
-  const open = { transform: 'var(--shutter-open)' };
-  const closed = { transform: 'translateY(0%)' };
-  let busy = false, sequence = 0;
-  const motions = new Set();
-  function animate(node, frames, duration, easing = 'ease-in-out') {
-    const motion = node.animate(frames, { duration, easing, fill: 'both' });
-    motions.add(motion);
-    if (reduced.matches) motion.finish();
-    return motion.finished.catch(() => {});
-  }
-  function clear() {
-    sequence++;
-    busy = false;
-    for (const motion of motions) motion.cancel();
-    motions.clear();
-    curtain.hidePopover?.();
-    curtain.hidden = true;
-  }
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) for (const motion of motions) motion.finish();
-  });
-  curtain.addEventListener('wheel', event => event.preventDefault(), { passive: false });
-  function place() {
-    if (curtain.showPopover) {
-      curtain.showPopover();
-    } else {
-      (document.querySelector('#ai-preview[open]') || document.body).append(curtain);
-    }
-  }
-  async function run(swap) {
-    if (busy) return;
-    if (reduced.matches || document.hidden) { swap(); return; }
-    busy = true;
-    const token = ++sequence;
-    curtain.hidden = false;
-    place();
-    try {
-      await Promise.all([
-        ...shutters.map(blade => animate(blade, [open, closed], 300, 'cubic-bezier(.48,.04,.24,1)')),
-        animate(light, [{ opacity: 0 }, { opacity: .58 }], 300),
-      ]);
-      if (token !== sequence) return;
-      // Change the page only while both halves of the gate are opaque and meet.
-      swap();
-      if (token !== sequence) return;
-      if (!curtain.showPopover) place();
-      await Promise.all([
-        ...shutters.map(blade => animate(blade, [closed, open], 420, 'cubic-bezier(.28,.08,.18,1)')),
-        animate(light, [{ opacity: .58 }, { opacity: .20, offset: .52 }, { opacity: 0 }], 420),
-      ]);
-    } finally {
-      if (token === sequence) clear();
-    }
-  }
-  return { run, clear, get busy() { return busy; } };
-}
-
 function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
   const film = document.getElementById('ai-gallery');
   const sequence = film.closest('.ai-gallery-sequence');
   const pin = film.querySelector('.ai-gallery-pin');
   const plane = film.querySelector('.ai-wall-plane');
   const [left, middle, right] = plane.querySelectorAll('.ai-wall-column');
-  const invite = film.querySelector('.ai-wall-invitation');
-  let castLanded = false;
   let active = false, frame = 0;
   let pinnedProgress = null;
   function renderOpening(entry, projected) {
@@ -192,7 +129,7 @@ function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
     const galleryTop = film.getBoundingClientRect().top;
     const sequenceTop = sequence.getBoundingClientRect().top;
     const entryLength = galleryTop - sequenceTop;
-    const wallLength = film.offsetHeight - height;
+    const wallLength = Math.max(1, film.offsetHeight - height);
     let traveled = roomTop - galleryTop;
     // The long case studies above reflow on resize. Keep the current film frame
     // anchored to its chapter even when the chapter's document position moves.
@@ -206,24 +143,18 @@ function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
     const p = Math.max(0, Math.min(1, traveled / wallLength));
     pinnedProgress = entryTravel >= -1 && traveled <= wallLength + 1 ? (traveled < -1 ? entry - 1 : p) : null;
     renderOpening(entry, traveled >= -1);
-    const gather = reduced.matches ? 1 : recapEase(p, .08, .46);
-    const tip = reduced.matches ? 0 : recapEase(p, .48, .82);
-    const veil = reduced.matches ? recapEase(p, .38, .62) : recapEase(p, .55, .85);
+    // The original wall choreography spans 2.25 reader heights. Release the pin
+    // after the tilt, then fade the artwork as the workflow scrolls into view.
+    const wallProgress = traveled / (height * 2.25);
+    const gather = reduced.matches ? 1 : recapEase(wallProgress, .08, .46);
+    const tip = reduced.matches ? 0 : recapEase(wallProgress, .48, .82);
     pin.style.setProperty('--gather', gather);
-    pin.style.setProperty('--veil', veil);
     const spread = 1 - gather;
     left.style.transform = `translate(${-spread * 66}%, ${spread * 38}%)`;
     right.style.transform = `translate(${spread * 66}%, ${-spread * 38}%)`;
     middle.style.transform = `scale(${1 + spread * .45})`;
-    plane.style.transform = `perspective(1100px) rotateX(${tip * 16}deg) translateY(${-tip * 8}%) scale(${1 + tip * .18})`;
-    const words = recapEase(p, .56, .74);
-    invite.style.opacity = words;
-    invite.style.transform = reduced.matches ? '' : `translateY(${(1 - words) * 10}%)`;
-    invite.inert = words < .72;
-    if ((!castLanded && p >= .75) || (castLanded && p < .60)) {
-      castLanded = !castLanded;
-      pin.classList.toggle('cast-arriving', castLanded);
-    }
+    plane.style.transform = reduced.matches ? '' : `perspective(1100px) rotateX(${tip * 16}deg) translateY(${-tip * 8}%) scale(${1 + tip * .18})`;
+    plane.style.opacity = 1 - recapEase((traveled - wallLength) / height, 0, 1);
   }
   function update() { if (active && !frame) frame = requestAnimationFrame(() => render()); }
   function resize() { if (active) render(true); }
@@ -245,7 +176,8 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   const list = showcase.querySelector('.ai-showcase-cards');
   const items = [...list.querySelectorAll('.ai-photo-card')];
   const cards = items.filter(item => item.matches('button'));
-  const curtain = createAiCurtain(reduced);
+  const projects = cards.filter(card => !card.dataset.copyOf);
+  const projectFor = card => card.dataset.copyOf ? document.getElementById(card.dataset.copyOf) : card;
   const hero = preview.querySelector('.ai-preview-hero');
   const front = hero.querySelector('.ai-preview-front');
   const cover = preview.querySelector('.ai-preview-cover');
@@ -256,7 +188,10 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   const practiceLink = preview.querySelector('.ai-preview-link');
   const next = preview.querySelector('.ai-preview-next');
   const title = index => cards[index].getAttribute('aria-label');
-  const nextIndex = () => (current + 1) % cards.length;
+  const nextIndex = () => {
+    const position = projects.indexOf(projectFor(cards[current]));
+    return cards.indexOf(projects[(position + 1) % projects.length]);
+  };
   const hideSpotlight = mountCardSpotlight(showcase, list, items, theater, reduced, preview);
   const entryAnimations = [];
   let current = 0, originHash = null;
@@ -264,6 +199,7 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   let undoingPreview = false;
   for (const [index, card] of cards.entries()) {
     card.addEventListener('click', () => openProject(index));
+    if (card.dataset.copyOf) continue;
     const button = document.createElement('button');
     button.type = 'button';
     const image = card.querySelector('.ai-showcase-art img').cloneNode();
@@ -275,14 +211,15 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   }
   function setProject(index) {
     current = index;
-    const card = cards[index];
+    const card = projectFor(cards[index]);
     const source = card.querySelector('.ai-showcase-art img');
     const evidence = card.querySelector('template')?.content.querySelector('img') || source;
     const practice = card.dataset.practice && document.getElementById(card.dataset.practice);
     cover.src = source.getAttribute('src');
+    cover.classList.toggle('ai-banner-cover', source.classList.contains('ai-banner-cover'));
     preview.style.setProperty('--ai-focal-x', card.dataset.focal);
     art.parentElement.hidden = evidence === source;
-    for (const [i, button] of [...thumbs.children].entries()) button.hidden = i === index;
+    for (const [i, button] of [...thumbs.children].entries()) button.hidden = projects[i] === card;
     art.width = evidence.width;
     art.height = evidence.height;
     art.src = evidence.getAttribute('src');
@@ -360,7 +297,7 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     }, () => {});
   }
   function openProject(index, restore = false) {
-    if (preview.open || (!restore && curtain.busy)) return;
+    if (preview.open || undoingPreview) return;
     const card = cards[index];
     const origin = !restore && !reduced.matches && card.offsetWidth ? cardOrigin(card) : null;
     hideSpotlight();
@@ -388,42 +325,34 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
       }
     });
   }
-  function returnToGallery(undoEntry = true) {
-    curtain.run(() => {
-      closePreview(true);
-      if (undoEntry && Number.isInteger(history.state?.aiTicket)) {
-        undoingPreview = true;
-        history.back();
-      } else {
-        focusAfterTraversal();
-      }
-    });
+  function returnToGallery() {
+    if (!preview.open) return;
+    closePreview(true);
+    if (Number.isInteger(history.state?.aiTicket)) {
+      undoingPreview = true;
+      history.back();
+    }
   }
-  dismiss.onclick = () => returnToGallery();
+  dismiss.onclick = returnToGallery;
   preview.addEventListener('cancel', event => { event.preventDefault(); returnToGallery(); });
   reduced.addEventListener('change', () => { if (reduced.matches) finishEntry(); });
   function changeProject(index) {
-    curtain.run(() => {
-      finishEntry();
-      setProject(index);
-      history.replaceState({ ...history.state, aiTicket: index }, '', location.href);
-      dismiss.focus({ preventScroll: true });
-    });
+    finishEntry();
+    setProject(index);
+    history.replaceState({ ...history.state, aiTicket: index }, '', location.href);
+    dismiss.focus({ preventScroll: true });
   }
   next.onclick = () => changeProject(nextIndex());
   preview.querySelector('.ai-preview-down').onclick = () => {
     copy.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
     copy.focus({ preventScroll: true });
   };
-  function visit(hash) {
-    curtain.run(() => navigate(hash));
-  }
   function follow(event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    visit(event.currentTarget.hash);
+    navigate(event.currentTarget.hash);
   }
-  document.querySelectorAll('.ai-wall-link, .ai-wall-invitation a, .ai-preview-link').forEach(link => link.addEventListener('click', follow));
+  document.querySelectorAll('.ai-wall-link, .ai-preview-link').forEach(link => link.addEventListener('click', follow));
   function restoreHistory() {
     const index = history.state?.aiTicket;
     if (Number.isInteger(index) && cards[index] && !preview.open && document.body.hasAttribute('data-reading-ai')) {
@@ -431,19 +360,15 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     }
   }
   window.addEventListener('popstate', () => {
-    // The close button consumes the modal history entry while the curtain covers the page.
-    // A second dismissal here would interrupt the projector reopening.
-    if (undoingPreview) {
-      undoingPreview = false;
-      if (location.hash === originHash && !Number.isInteger(history.state?.aiTicket)) {
-        focusAfterTraversal();
-        return;
-      }
+    const leavingPreview = preview.open || undoingPreview;
+    undoingPreview = false;
+    if (leavingPreview && location.hash === originHash && !Number.isInteger(history.state?.aiTicket)) {
+      closePreview(true);
+      focusAfterTraversal();
+    } else {
+      restoreHistory();
     }
-    curtain.clear();
-    if (preview.open && location.hash === originHash && !Number.isInteger(history.state?.aiTicket)) returnToGallery(false);
-    else restoreHistory();
   });
   const renderFilm = mountAiFilm(theater, reduced, showcase, list, hideSpotlight);
-  return { cards, closePreview, restoreHistory, visit, renderFilm };
+  return { cards, closePreview, restoreHistory, renderFilm };
 }

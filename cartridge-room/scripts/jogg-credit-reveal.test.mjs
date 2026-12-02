@@ -4,6 +4,35 @@ import { chromium } from 'playwright-chromium';
 
 const campaign = new URL('../jogg-black-friday.html', import.meta.url).href;
 
+test('pricing cards use the yearly boost arrow and show their purchase actions as static labels', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(campaign);
+    await page.locator('#spin').click();
+    await page.locator('#claim').click();
+
+    for (const [period, paidPlans] of [['yearly', 3], ['monthly', 2]]) {
+      await page.locator('#' + period).click();
+      const badges = page.locator('.boost-badge:visible');
+      assert.equal(await badges.count(), paidPlans);
+      const arrows = badges.locator('img[src$="/yearly-credit-arrow.svg"][alt=""]');
+      assert.equal(await arrows.count(), paidPlans);
+      await arrows.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+
+      const labels = page.locator('#plans .plan-action');
+      assert.equal(await labels.count(), paidPlans + 2);
+      for (const label of await labels.all()) {
+        await label.click();
+        assert.equal(await page.locator('body').getAttribute('data-screen'), 'pricing');
+        assert.equal(await label.evaluate(element => element.tabIndex), -1);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the lottery and reward backdrops cover the home navigation rail', async () => {
   const browser = await chromium.launch();
   try {

@@ -50,6 +50,139 @@ function sameBounds(a, b) {
   a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1, `bounds differ: ${a} and ${b}`));
 }
 
+test('gallery links, project switches and dismissal take effect on click', async t => {
+  const page = await open(t, { reducedMotion: 'no-preference' });
+  const hashAfterClick = element => {
+    element.click();
+    return location.hash;
+  };
+  assert.equal(await page.locator('.ai-wall-link').evaluate(hashAfterClick), '#ai-gallery');
+  assert.equal(await page.locator('#nav-ai').evaluate(hashAfterClick), '#ai');
+
+  const cards = page.locator('button.ai-showcase-card');
+  await cards.first().press('Enter');
+  const preview = page.locator('#ai-preview');
+  const nextTitle = await cards.nth(1).getAttribute('aria-label');
+  assert.equal(await preview.locator('.ai-preview-next').evaluate(button => {
+    button.click();
+    return document.getElementById('ai-preview-title').textContent;
+  }), nextTitle);
+  assert.equal(await preview.locator('.ai-preview-dismiss').evaluate(button => {
+    button.click();
+    return button.closest('dialog').open;
+  }), false);
+  await page.waitForFunction(title =>
+    history.state?.aiTicket == null && document.activeElement.getAttribute('aria-label') === title, nextTitle);
+
+  await page.goForward();
+  await preview.waitFor();
+  assert.equal(await page.locator('#ai-preview-title').textContent(), nextTitle);
+  await page.goBack();
+  await preview.waitFor({ state: 'hidden' });
+});
+
+test('the header switches the AIGC artwork between night and day and remembers the day palette', async t => {
+  const page = await open(t, { reducedMotion: 'reduce' });
+  const toggle = page.getByRole('switch', { name: '夜间模式' });
+  const ink = 'rgb(34, 34, 34)', white = 'rgb(255, 255, 255)';
+  const night = {
+    background: 'rgb(2, 0, 20)', title: white, year: 'rgba(255, 255, 255, 0.2)',
+    hint: 'linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02))',
+  };
+  const day = {
+    background: white, title: ink, year: 'rgba(0, 0, 0, 0.1)',
+    hint: 'linear-gradient(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1))',
+  };
+  async function checkPalette(expected) {
+    await page.waitForFunction(({ background, title, year, hint }) => {
+      const hero = document.getElementById('ai-showcase');
+      return getComputedStyle(hero).backgroundColor === background
+        && getComputedStyle(hero.querySelector('h1')).color === title
+        && getComputedStyle(hero.querySelector('.ai-showcase-year')).color === year
+        && getComputedStyle(hero.querySelector('.ai-showcase-hint')).backgroundImage === hint;
+    }, expected, { timeout: 3000 });
+    const cards = page.locator('.ai-showcase-cards .ai-photo-card');
+    assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n =>
+      getComputedStyle(n).boxShadow.includes('rgba(255, 255, 255, 0.1)'))),
+    [expected === night, false, false, false, false]);
+    assert.ok(await cards.locator('.ai-photo-caption').evaluateAll((captions, color) =>
+      captions.every(n => getComputedStyle(n).color === color && getComputedStyle(n).fontWeight === '600'), ink));
+  }
+  await checkPalette(night);
+  await toggle.click();
+  await checkPalette(day);
+  await page.reload();
+  await page.waitForSelector('#ai-showcase:visible');
+  await checkPalette(day);
+  await toggle.click();
+  await checkPalette(night);
+});
+
+test('the repeated deer print opens the same work and returns focus to the print that opened it', async t => {
+  const page = await open(t, { reducedMotion: 'reduce' });
+  const prints = page.getByRole('button', { name: '麦麦路', exact: true });
+  const preview = page.locator('#ai-preview');
+  assert.equal(await prints.count(), 2);
+  for (const print of await prints.all()) {
+    await print.press('Enter');
+    assert.equal(await preview.locator('h2').textContent(), '麦麦路');
+    assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
+    assert.deepEqual(await preview.locator('.ai-preview-thumbs button:visible').allTextContents(),
+      ['蝉镜APP-双旦H5', '蝉镜APP-新春活动']);
+    assert.equal(await preview.locator('.ai-preview-next strong').textContent(), '蝉镜APP-双旦H5');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => history.state?.aiTicket == null && !document.getElementById('ai-preview').open);
+    assert.ok(await print.evaluate(card => document.activeElement === card));
+  }
+});
+
+test('chat resources open the contact dialog and the Black Friday preview stays interactive', async t => {
+  const page = await open(t, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' },
+    '?chat=avatar-review#ai-prototype');
+  const transcripts = page.locator('.wf-paper');
+  assert.deepEqual(await transcripts.locator('a[href], [download]').allTextContents(), [],
+    'the transcripts must not expose navigable destinations or downloads');
+
+  const dialog = page.getByRole('dialog', { name: '请联系黄清文申请权限' });
+  async function checkResource(button, keyboard = false) {
+    const url = page.url();
+    if (keyboard) {
+      await button.focus();
+      await page.keyboard.press('Enter');
+    } else {
+      await button.click();
+    }
+    await dialog.waitFor();
+    assert.ok(await dialog.evaluate(element => element.matches(':modal')));
+    assert.ok(await dialog.getByRole('img', { name: '黄清文的微信二维码' }).isVisible());
+    if (keyboard) await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: '关闭' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await button.evaluate(element => document.activeElement === element));
+    assert.equal(page.url(), url);
+    assert.equal(page.context().pages().length, 1);
+  }
+
+  await checkResource(transcripts.getByRole('button', { name: 'HeyGen 官方教程' }), true);
+  await page.locator('[data-thread="product-design-skill"]').click();
+  for (const name of ['原稿分析', '完整 ZIP 备份', /业务链路图写法参考/]) {
+    await checkResource(transcripts.getByRole('button', { name, exact: true }));
+  }
+
+  await page.locator('[data-thread="jogg-black-friday"]').click();
+  const figma = transcripts.locator('.wf-figma-link');
+  assert.deepEqual(await figma.allTextContents(), ['商品页动效稿', '横幅与提示条设计稿', 'Upgrade 角标设计稿']);
+  for (const design of await figma.all()) await checkResource(design);
+  await checkResource(transcripts.getByRole('button', { name: '前台 !348' }));
+
+  await page.getByRole('button', { name: '关闭本地页面' }).click();
+  await page.getByRole('button', { name: '打开本地页面' }).click();
+  const campaign = page.frameLocator('#wf-local-content iframe');
+  await campaign.locator('#spin').click();
+  await campaign.locator('#reward').waitFor();
+  assert.equal(await dialog.isVisible(), false);
+});
+
 test('workflow chats share the Black Friday window, slide left and enlarge on hover', async t => {
   const viewport = { width: 1920, height: 820 };
   const page = await open(t, { viewport, reducedMotion: 'no-preference' }, '?chat=jogg-black-friday#ai-prototype');
@@ -83,6 +216,52 @@ test('workflow chats share the Black Friday window, slide left and enlarge on ho
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`five small keychains land on the workflow window after the gallery at ${viewport.width}px`, async t => {
+    const page = await open(t, { viewport, reducedMotion: 'no-preference' }, '#ai-gallery');
+    assert.equal(await page.getByText(/一起做点\s*好作品/).count(), 0);
+    const rail = page.locator('#ai-prototype .wf-keychains');
+    const charms = rail.locator('.wf-charm');
+    const poses = rail.locator('.wf-idle img');
+    assert.equal(await charms.count(), 5);
+    await rail.evaluate(async el => {
+      const theater = el.closest('#theater');
+      theater.scrollBy({ top: el.getBoundingClientRect().bottom - theater.getBoundingClientRect().bottom, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    assert.equal(await charms.first().evaluate(img => img.getAnimations().length), 0);
+
+    await rail.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.wf-charm')].every(img => img.getAnimations().length));
+    await charms.evaluateAll(imgs => Promise.all(imgs.flatMap(img => img.getAnimations().map(a => a.finished))));
+    const frame = await page.locator('.wf-desktop').boundingBox();
+    const landing = await rail.boundingBox();
+    assert.ok(Math.abs(landing.y + landing.height - frame.y) < 1);
+    let previousRight = frame.x;
+    for (const charm of await charms.all()) {
+      assert.ok(await charm.evaluate(img => img.complete && img.naturalWidth && getComputedStyle(img).visibility === 'visible'));
+      const box = await charm.boundingBox();
+      assert.ok(box.x >= previousRight && box.x + box.width <= frame.x + frame.width);
+      assert.ok(box.height <= 95 && Math.abs(box.y + box.height - frame.y) < 15);
+      previousRight = box.x + box.width;
+    }
+    const activities = await poses.evaluateAll(images => images.map(img => ({
+      name: getComputedStyle(img).animationName,
+      loaded: img.complete && img.naturalWidth > 0,
+      visible: Number(getComputedStyle(img.parentElement).opacity),
+    })));
+    assert.deepEqual(activities.map(activity => activity.name), ['wf-climb', 'wf-nibble', 'wf-peek', 'wf-breathe', 'wf-inch']);
+    assert.ok(activities.every(activity => activity.loaded && activity.visible === 1));
+    assert.ok(await charms.evaluateAll(images => images.every(img => getComputedStyle(img).opacity === '0')));
+    if (viewport.width < 1200) {
+      const copy = await page.locator('.wf-copy').boundingBox();
+      assert.ok(copy.y + copy.height <= landing.y + 1);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.ok(await poses.evaluateAll(imgs => imgs.every(img =>
+      img.getAnimations().length === 0 && getComputedStyle(img).visibility === 'visible')));
+  });
+
   test(`closing the Jogg preview restores the conversation list at ${viewport.width}px`, async t => {
     const page = await open(t, { viewport, reducedMotion: 'reduce' }, '?chat=jogg-black-friday#ai-prototype');
     const preview = page.locator('#wf-local-page');
@@ -104,7 +283,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     }
   });
 
-  test(`the AIGC print fills the pinned gallery and scrolls back at ${viewport.width}px`, async t => {
+  test(`the AIGC print fills the gallery, gathers into a tilting wall and scrolls back at ${viewport.width}px`, async t => {
     const page = await open(t, { viewport });
     const start = await snapshot(page);
     assert.ok(start.interactive && start.visible);
@@ -125,6 +304,25 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 
     await scrollEntry(page, 2.1);
     assert.ok((await snapshot(page)).wall[2] < full.wall[2]);
+    const wall = page.locator('.ai-wall-plane');
+    const wallAngle = () => wall.evaluate(el => {
+      const transform = getComputedStyle(el).transform;
+      const matrix = new DOMMatrix(transform === 'none' ? undefined : transform);
+      return Math.atan2(matrix.m23, matrix.m22) * 180 / Math.PI;
+    });
+    await scrollEntry(page, 2.47);
+    const midTilt = await wallAngle();
+    assert.ok(midTilt > 6 && midTilt < 10, 'the gathered wall tilts with the scroll');
+    await scrollEntry(page, 2.84);
+    assert.ok(Math.abs(await wallAngle() - 16) < .1);
+    sameBounds((await snapshot(page)).stage, full.room);
+    await scrollEntry(page, 3.35);
+    const workflow = await page.locator('#ai-prototype').boundingBox();
+    const opacity = await wall.evaluate(el => Number(getComputedStyle(el).opacity));
+    assert.ok(workflow.y > full.room[1] && workflow.y < full.room[1] + full.room[3]);
+    assert.ok(opacity > 0 && opacity < 1, 'the picture wall fades as the workflow enters');
+    await scrollEntry(page, 2.47);
+    assert.ok(Math.abs(await wallAngle() - midTilt) < .1);
     await scrollEntry(page, .48);
     sameBounds((await snapshot(page)).print, halfway.print);
     await scrollEntry(page, 0);
