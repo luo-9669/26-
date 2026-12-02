@@ -81,6 +81,24 @@ test('contact links land at the original QR on the same stage and Back returns t
   assert.equal(new URL(page.url()).hash, '#ai-prototype');
 });
 
+test('the credits QR closes after two seconds and stays open when reopened by hand', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  t.after(() => page.close());
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto(new URL('#contact', portfolio).href);
+  const card = page.locator('#finale-contact-card');
+  const trigger = page.locator('#finale-resume');
+  assert.equal(await card.isVisible(), true);
+  await page.clock.fastForward(1999);
+  assert.equal(await card.isVisible(), true);
+  await page.clock.fastForward(1);
+  assert.equal(await card.isVisible(), false, 'the entry preview expires at two seconds');
+  await trigger.tap();
+  await page.clock.fastForward(2500);
+  assert.equal(await card.isVisible(), true, 'a visitor can keep the QR open to scan');
+});
+
 for (const viewport of [{ width: 740, height: 360 }, { width: 320, height: 480 }]) {
   test('the entire credits card fits a ' + viewport.width + ' × ' + viewport.height + ' stage', async t => {
     const page = await openReader(t, '#contact', { viewport });
