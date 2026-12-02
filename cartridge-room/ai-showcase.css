@@ -56,8 +56,10 @@
   color-scheme: light;
 }
 :root[data-site-mode="overtime"] :is(#ai, #ai-preview) { color-scheme: dark; }
-:root[data-site-mode] #ai :is(.workflow, .invite-finale) { background: var(--ai-background); }
+:root[data-site-mode] #ai .workflow { background: var(--ai-background); }
 :root[data-site-mode] #ai .ai-notes h2 { color: var(--ai-foreground); }
+
+.ai-home-link { display: inline-block; margin: 20px auto 0; color: var(--ai-muted); font-weight: 600; text-underline-offset: 4px; }
 
 .ai-showcase {
   position: relative;

@@ -26,7 +26,7 @@ const asset = async file => {
 };
 
 async function embedPageAssets(markup) {
-  const paths = markup.matchAll(/\s(?:src|href|data-src|data-cursor-src)="(assets\/[^" ]+)"/g);
+  const paths = markup.matchAll(/\s(?:src|href|poster|data-src|data-cursor-src)="(assets\/[^" ]+)"/g);
   for (const [, path] of paths) markup = markup.replaceAll(path, await asset(path));
   return markup;
 }

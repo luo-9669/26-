@@ -387,25 +387,103 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
 .ai-notes p { max-width: 41em; margin: 0; color: var(--ai-muted); line-height: 1.85; }
 .ai-notes img { display: block; width: 100%; height: auto; margin-top: 24px; }
 
+body[data-cinema-view] {
+  --header-page-bg: #020308;
+  --header-page-ink: #f0e6d6;
+}
+body[data-cinema-view] #site-header nav {
+  --nav-glass: rgb(255 255 255 / 8%);
+  --nav-selected: rgb(255 255 255 / 16%);
+}
+.cinema-finale {
+  --curtain-travel: 200px;
+  position: relative;
+  height: calc(var(--reader-screen-height) + var(--curtain-travel));
+  background: #020308;
+  overflow-anchor: none;
+}
+.cinema-finale:focus { outline: none; }
+.cinema-stage {
+  --credits: 0;
+  --closed: 0;
+  --cue-opacity: 1;
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: var(--reader-screen-height);
+  overflow: clip;
+  isolation: isolate;
+}
+.cinema-shot {
+  position: relative;
+  width: min(100%, calc(var(--reader-screen-height) * 2.0382));
+  aspect-ratio: 1920 / 942;
+}
+.cinema-shot :is(video, img) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cinema-closed { opacity: var(--closed); pointer-events: none; }
+.cinema-cue {
+  position: absolute;
+  right: max(18px, var(--site-header-gutter));
+  bottom: max(16px, 3svh, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(239 230 214 / 36%);
+  border-radius: 999px;
+  background: rgb(6 10 22 / 80%);
+  color: #f0e6d6;
+  font: 500 14px/1.4 'PingFang SC', sans-serif;
+  opacity: var(--cue-opacity);
+}
+.cinema-cue:is(:hover, :focus-visible) { border-color: currentColor; background: #11172a; }
+.cinema-cue:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.cinema-cue:disabled { visibility: hidden; }
+@media (max-aspect-ratio: 1/1) {
+  /* Crop the outer aisles but retain all five seats and the wand. */
+  .cinema-stage { grid-template-columns: minmax(0, 1fr); }
+  .cinema-shot { width: 116%; }
+  .cinema-cue { bottom: max(16px, calc(50% - 28.5vw - 64px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-finale { --curtain-travel: 0px; }
+  .cinema-cue { display: none; }
+}
+
 .invite-finale {
-  --floor-key: rgb(224 211 193 / .20);
-  --floor-fill: rgb(184 191 202 / .14);
-  --cast-opacity: .32;
   --ticket-ink: var(--ink);
   --ticket-accent: var(--radio-amber);
   --ticket-accent-hover: #ffdc91;
+  --floor-key: rgb(224 211 193 / .20);
+  --floor-fill: rgb(184 191 202 / .14);
+  --cast-opacity: .32;
   --finale-art-height: clamp(225px, 46svh, 440px);
-  position: relative;
+  position: absolute;
+  inset: 0;
+  opacity: var(--credits);
+  scroll-margin-top: calc(0px - var(--curtain-travel));
   isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(12px, 2.4svh, 26px);
-  min-height: var(--reader-screen-height);
   padding-top: clamp(34px, 7svh, 77px);
   overflow: clip;
   color: var(--ai-foreground);
-  background: radial-gradient(ellipse at 50% 81%, var(--ai-glow), transparent 71%), var(--ai-background);
+  background: linear-gradient(180deg, rgb(3 5 12 / 78%), rgb(3 5 12 / 91%) 68%, rgb(3 5 12 / 98%));
+  --ai-foreground: #f5f0e7;
+  --ai-muted: #d7d0c4;
+  --ai-focus: #ffdb91;
+  --ai-card-stock: #1d1b20;
+  color-scheme: dark;
 }
 :root[data-site-mode="overtime"] .invite-finale {
   --floor-key: rgb(181 166 144 / .28);
@@ -464,10 +542,9 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   background: var(--ticket-accent);
   box-shadow: 0 8px 15px var(--ai-shadow);
   font: 850 clamp(21px, 2.8vw, 39px)/1.25 Inter, 'PingFang SC', sans-serif;
-  rotate: -3deg;
-  transition: rotate .24s ease-out, background-color .2s ease-out;
+  transition: background-color .2s ease-out;
 }
-#finale-resume:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--ticket-accent-hover); rotate: 0deg; }
+#finale-resume:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--ticket-accent-hover); }
 #finale-resume:focus-visible { outline: 3px solid var(--ai-foreground); outline-offset: 4px; }
 #finale-contact-card {
   position: absolute;
@@ -549,16 +626,6 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   .finale-contact-copy:hover { background-color: #4e5969; }
 }
 .finale-contact-copy:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
-/* In short windows the reader can scroll the full card into view below the trigger. */
-@media (max-height: 640px), (max-width: 650px) and (max-height: 700px) {
-  .invite-finale { overflow-anchor: none; }
-  #finale-contact-card {
-    position: relative;
-    inset: auto;
-    translate: none;
-    margin-top: var(--contact-gap);
-  }
-}
 .invite-finale-art {
   container-type: size;
   display: grid;
@@ -762,6 +829,58 @@ body:has(#ai:not([hidden])) { background: var(--ai-background); }
   .invite-finale-actions { margin-top: clamp(12px, 3.6svh, 22px); }
 }
 
+@media (max-height: 700px) {
+  .invite-finale { padding-top: clamp(10px, 3svh, 20px); }
+  .invite-finale h2 { font-size: clamp(30px, min(7.8vw, 8.4svh), 60px); }
+  .invite-finale-actions { margin-top: 14px; }
+  #finale-resume { min-height: 42px; font-size: 22px; }
+  .invite-finale .ai-home-link { margin-top: 10px; }
+  #finale-contact-card { padding: 14px; gap: 7px; }
+  #finale-contact-card .finale-contact-title { margin-bottom: 1px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .invite-finale { justify-content: center; padding: 10px 0; contain: layout; }
+  .invite-finale-copy:has(#finale-contact-card[open]) {
+    padding-inline: 14px;
+    margin-right: min(40%, 355px);
+  }
+  .invite-finale-copy p { font-size: clamp(14px, 3.5svh, 21px); }
+  .invite-finale-actions { position: static; }
+  #finale-resume { min-width: 142px; }
+  #finale-contact-card {
+    position: fixed;
+    inset: 50% max(14px, 4vw) auto auto;
+    translate: 0 -50%;
+    width: min(38%, 315px);
+    gap: 5px;
+    padding: 12px 10px;
+  }
+  #finale-contact-card .finale-contact-title { font-size: 15px; line-height: 18px; }
+  #finale-contact-card .finale-contact-qr { width: 118px; height: 118px; padding: 11px; }
+  #finale-contact-card .finale-contact-copy { min-height: 30px; }
+  .invite-finale:has(#finale-contact-card[open]) .invite-finale-art { display: none; }
+}
+@media (max-width: 650px) and (max-height: 600px) and (orientation: portrait) {
+  #finale-contact-card[open] {
+    display: grid;
+    grid-template-columns: clamp(116px, 33vw, 140px) minmax(0, 1fr);
+    gap: 5px 10px;
+    align-items: center;
+    justify-items: center;
+    padding: 12px;
+  }
+  #finale-contact-card .finale-contact-qr {
+    grid-area: 1 / 1 / 4 / 2;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 10px;
+  }
+  #finale-contact-card .finale-contact-title { margin: 0; font-size: 14px; line-height: 1.4; }
+  #finale-contact-card .finale-contact-detail { display: block; white-space: normal; }
+  #finale-contact-card .finale-contact-phone { font-size: 13px; }
+  #finale-contact-card .finale-contact-copy { max-width: 100%; }
+}
 body #theater[data-recap-entry="cover"][inert] {
   --recap-surroundings: 0%;
   overflow-anchor: none;
