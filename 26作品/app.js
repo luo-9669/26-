@@ -1118,7 +1118,6 @@ function applySiteMode(mode) {
 applySiteMode(document.documentElement.dataset.siteMode);
 function toggleSiteMode(event) {
   const next = document.documentElement.dataset.siteMode === 'overtime' ? 'work' : 'overtime';
-  hideAiSpotlight();
   applySiteMode(next);
   hideModeTip();
   const status = next === 'work' ? '上班中 · 白天模式' : '下班了 · 夜间模式';
@@ -1130,8 +1129,6 @@ function toggleSiteMode(event) {
   } else {
     announce(status);
   }
-  aiCardIntroPlayed = false;
-  playAiCardIntro();
   try { localStorage.setItem(siteModeKey, next); } catch {}
 }
 siteModeSwitch.addEventListener('click', toggleSiteMode);
@@ -1145,136 +1142,7 @@ siteModeSwitch.addEventListener('keydown', event => {
 });
 
 const aiShowcase = byId('ai-showcase');
-const aiSpotlight = aiShowcase.querySelector('.ai-showcase-spotlight');
-const aiCardGallery = aiShowcase.querySelector('.ai-showcase-cards');
-const aiShowcaseCards = [...aiShowcase.querySelectorAll('.ai-showcase-card')];
-const aiCardIntroThreshold = .72;
-const aiCardExitThreshold = .22;
-const aiCardIntroDuration = 1380;
-let aiCardsInView = false;
-let aiCardIntroPlayed = false;
-let aiCardIntroFrame = 0;
-let aiSpotlitCard = null;
-new IntersectionObserver(([entry]) => {
-  aiCardsInView = entry.intersectionRatio >= aiCardIntroThreshold;
-  if (entry.intersectionRatio < aiCardExitThreshold) aiCardIntroPlayed = false;
-  if (aiCardsInView) playAiCardIntro();
-  else if (aiCardIntroFrame) hideAiSpotlight();
-}, { root: theater, threshold: [aiCardExitThreshold, aiCardIntroThreshold] }).observe(aiCardGallery);
-
-function setAiSpotlitCard(card) {
-  if (card === aiSpotlitCard) return;
-  aiSpotlitCard?.classList.remove('is-spotlit');
-  card?.classList.add('is-spotlit');
-  aiSpotlitCard = card;
-}
-function showAiSpotlight(x, y, card) {
-  aiSpotlight.style.setProperty('--ai-spot-x', `${x}px`);
-  aiSpotlight.style.setProperty('--ai-spot-y', `${y}px`);
-  aiShowcase.classList.add('has-spotlight');
-  setAiSpotlitCard(card);
-}
-function hideAiSpotlight() {
-  cancelAnimationFrame(aiCardIntroFrame);
-  aiCardIntroFrame = 0;
-  aiShowcase.classList.remove('has-spotlight');
-  setAiSpotlitCard(null);
-}
-
-function playAiCardIntro() {
-  if (aiCardIntroPlayed || !aiCardsInView || reduced.matches || document.hidden
-    || document.documentElement.dataset.siteMode !== 'overtime') return;
-  const { left, right } = aiShowcase.getBoundingClientRect();
-  const bounds = aiShowcaseCards.map(card => card.getBoundingClientRect())
-    .filter(box => box.right > left && box.left < right);
-  if (!bounds.length) return;
-  aiCardIntroPlayed = true;
-  const path = bounds.map(box => ({
-    x: (Math.max(box.left, left) + Math.min(box.right, right)) / 2,
-    y: box.top + box.height / 2,
-  }));
-  path.unshift({ x: Math.max(bounds[0].left - 20, left), y: path[0].y });
-  path.push({ x: Math.min(bounds.at(-1).right + 20, right), y: path.at(-1).y });
-  const startScrollTop = theater.scrollTop;
-  let startTime;
-  const animate = now => {
-    startTime ??= now;
-    const progress = (now - startTime) / aiCardIntroDuration;
-    if (progress >= 1) {
-      hideAiSpotlight();
-      return;
-    }
-    const position = progress * (path.length - 1);
-    const segment = Math.floor(position);
-    const portion = position - segment;
-    const from = path[segment], to = path[segment + 1];
-    const x = from.x + (to.x - from.x) * portion;
-    const y = from.y + (to.y - from.y) * portion + startScrollTop - theater.scrollTop;
-    const card = document.elementFromPoint(x, y)?.closest('.ai-showcase-card') ?? null;
-    showAiSpotlight(x, y, card);
-    aiCardIntroFrame = requestAnimationFrame(animate);
-  };
-  aiCardIntroFrame = requestAnimationFrame(animate);
-}
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hideAiSpotlight();
-  else playAiCardIntro();
-});
-reduced.addEventListener('change', () => {
-  if (reduced.matches) hideAiSpotlight();
-  else playAiCardIntro();
-});
-
-const aiPreviewArt = aiPreview.querySelector('.ai-preview-art');
-const aiPreviewImage = aiPreviewArt.querySelector('img');
-const aiPreviewLink = aiPreview.querySelector('.ai-preview-link');
-function openAiPreview(card) {
-  hideAiSpotlight();
-  const practice = card.dataset.practice ? byId(card.dataset.practice) : null;
-  const artwork = card.querySelector('template')?.content.querySelector('img') || card.querySelector('.ai-showcase-art img');
-  const origin = card.querySelector('.ai-showcase-art').getBoundingClientRect();
-  byId('ai-preview-title').textContent = card.getAttribute('aria-label');
-  byId('ai-preview-description').textContent = card.dataset.summary || practice?.querySelector(':scope > p')?.textContent || '';
-  aiPreviewImage.alt = artwork.alt;
-  aiPreviewImage.src = artwork.getAttribute('src');
-  aiPreviewImage.style.setProperty('--ai-preview-ratio', `${artwork.getAttribute('width')} / ${artwork.getAttribute('height')}`);
-  aiPreviewLink.hidden = !practice;
-  if (practice) aiPreviewLink.href = `#${practice.id}`;
-  else aiPreviewLink.removeAttribute('href');
-  card.focus({ preventScroll: true });
-  aiPreview.showModal();
-  aiPreview.scrollTop = 0;
-  if (reduced.matches) return;
-  const frame = aiPreviewArt.getBoundingClientRect();
-  aiPreviewArt.animate([
-    { transform: `translate(${origin.left - frame.left}px, ${origin.top - frame.top}px) scale(${origin.width / frame.width}, ${origin.height / frame.height})` },
-    { transform: 'none' },
-  ], { duration: 360, easing: 'cubic-bezier(.22,.75,.22,1)' });
-}
-aiPreview.addEventListener('close', () => {
-  for (const animation of aiPreviewArt.getAnimations()) animation.cancel();
-});
-aiPreviewLink.onclick = event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  goToSection(aiPreviewLink.hash);
-};
-for (const card of aiShowcaseCards) {
-  card.onclick = () => openAiPreview(card);
-}
-function moveAiSpotlight(event) {
-  if (document.documentElement.dataset.siteMode !== 'overtime' || event.pointerType === 'touch') return;
-  if (aiCardIntroFrame) hideAiSpotlight();
-  showAiSpotlight(event.clientX, event.clientY, event.target.closest('.ai-showcase-card'));
-}
-function leaveAiSpotlight() {
-  if (!aiCardIntroFrame) hideAiSpotlight();
-}
-aiShowcase.addEventListener('pointermove', moveAiSpotlight);
-aiShowcase.addEventListener('pointerleave', leaveAiSpotlight);
-aiShowcase.addEventListener('pointercancel', leaveAiSpotlight);
-aiCardGallery.addEventListener('scroll', hideAiSpotlight, { passive: true });
-window.addEventListener('blur', hideAiSpotlight);
+const aiGallery = createAiGallery({ showcase: aiShowcase, preview: aiPreview, theater, reduced, navigate: goToSection });
 
 const inviteFinale = byId('contact');
 const cinema = byId('cinema');
@@ -1376,16 +1244,13 @@ function bindContactCard(button) {
 }
 bindContactCard(byId('nav-resume'));
 const pinFinaleContact = bindContactCard(byId('finale-resume'));
-const aiAnchors = new Set([
-  '#ai', '#cinema', '#contact',
-  ...aiShowcaseCards.filter(card => card.dataset.practice).map(card => `#${card.dataset.practice}`),
-]);
+const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
   ['#ai-cover', '#ai-prototype'],
   ['#ai-vue', '#ai'],
   ['#ai-skills', '#ai'],
 ]);
-const readerScreens = [aiShowcase, cinema];
+const readerScreens = [aiPage, cinema];
 let lastReaderStop = theater.scrollTop;
 function alignReaderScreen() {
   const previousStop = lastReaderStop;
@@ -1396,7 +1261,7 @@ function alignReaderScreen() {
   const nearby = Math.min(96, theater.clientHeight * .14);
   for (const screen of readerScreens) {
     const top = screen.offsetTop;
-    if (screen === cinema && currentStop > top) continue;
+    if (currentStop > top) continue;
     const distance = Math.abs(top - currentStop);
     // Align on approach so another small scroll can move away from the screen.
     if (distance <= 1 || distance > nearby || distance >= Math.abs(top - previousStop)) continue;
@@ -1658,8 +1523,7 @@ function dismissNavDirectory(restoreFocus = false) {
 function syncSection({ directoryFromComputer = false } = {}) {
   activeContact?.close();
   clearTimeout(directoryTimer);
-  hideAiSpotlight();
-  if (aiPreview.open) aiPreview.close();
+  aiGallery.closePreview();
   if (directoryPreview.open) directoryPreview.close();
   const hash = aiAnchorRedirects.get(location.hash) ?? location.hash;
   if (hash !== location.hash) history.replaceState(null, '', hash);
@@ -1712,11 +1576,9 @@ function syncSection({ directoryFromComputer = false } = {}) {
       destination.focus({ preventScroll: true });
     }
     if (returningToNav && directoryNavOrigin.readerTop != null) theater.scrollTop = directoryNavOrigin.readerTop;
+    if (hash === '#ai' || hash === '#ai-gallery') aiGallery.renderFilm();
     updateReadingChapter();
-    if (hash === '#ai') {
-      aiCardIntroPlayed = false;
-      playAiCardIntro();
-    }
+    aiGallery.restoreHistory();
   } else if (returningToNav) {
     pages.scrollTop = directoryNavOrigin.scrollTop;
   } else if (hash === '#projects' || hash === '#about' || hash === '#home' || !hash) {
@@ -1819,9 +1681,9 @@ directoryToggle.onclick = event => {
   else openNavDirectory(event.detail === 0);
 };
 window.addEventListener('hashchange', syncSection);
-byId('nav-about').onclick = () => goToSection('#about');
-navProjects.onclick = () => goToSection('#projects');
-byId('nav-ai').onclick = () => goToSection('#ai');
+byId('nav-about').onclick = () => document.body.hasAttribute('data-reading-ai') ? aiGallery.visit('#about') : goToSection('#about');
+navProjects.onclick = () => document.body.hasAttribute('data-reading-ai') ? aiGallery.visit('#projects') : goToSection('#projects');
+byId('nav-ai').onclick = () => aiGallery.visit('#ai');
 syncSection();
 function atFirstCover() {
   return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];
