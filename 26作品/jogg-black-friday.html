@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jogg · Black Friday</title>
+  <link rel="stylesheet" href="jogg-black-friday.css">
+</head>
+<body data-screen="lottery">
+  <main id="home" inert>
+    <button class="home-banner" data-open-offer aria-label="Black Friday Lucky Wheel, up to 100% credit boost. Get Bonus">
+      <span class="home-promotion"><span class="countdown shot-clock" aria-hidden="true"></span></span>
+    </button>
+    <div class="workspace">
+      <aside class="home-rail" aria-label="Jogg workspace">
+        <img class="rail-top" width="184" height="1040" src="assets/practice/jogg-black-friday/screens/home-navigation.webp" alt="JoggAI — Home, Create, Avatar, Apps, Projects, Library, Brand Kit">
+        <div class="rail-bottom">
+          <img width="264" height="480" src="assets/practice/jogg-black-friday/screens/home-navigation-bottom.webp" alt="">
+          <button class="rail-offer" data-open-offer aria-label="Open Black Friday lucky wheel"></button>
+        </div>
+      </aside>
+      <div class="home-main">
+        <div class="account">
+          <img src="assets/practice/jogg-black-friday/screens/home-account.webp" width="548" height="109" alt="Enterprise workspace">
+          <button data-open-offer aria-label="Upgrade"></button>
+        </div>
+        <h1 class="sr-only">Hey, what are we making today?</h1>
+        <div class="home-creation">
+          <div class="workspace-shot" role="img" aria-label="Talking Avatar workspace with the script editor, avatar picker and generation button"></div>
+          <img class="quick-tools" src="assets/practice/jogg-black-friday/screens/home-tools.webp" width="2552" height="152" alt="Avatar Video, Create Avatar, Talking Photo, AvatarX">
+        </div>
+        <section class="home-gallery"><h2>Start with Your Ideal Avatar</h2><div data-gallery="avatars"></div></section>
+        <section class="home-gallery"><h2>See what you can create with JoggAI ✨</h2><div data-gallery="examples"></div></section>
+      </div>
+    </div>
+  </main>
+
+  <section id="pricing" aria-labelledby="pricing-title" hidden>
+    <button class="pricing-close" aria-label="Close pricing">×</button>
+    <div class="pricing-banner" role="group" aria-label="Black Friday Lucky Wheel">
+      <button class="banner-hit" aria-label="Open Black Friday lucky wheel" data-open-offer></button>
+      <button class="banner-rules" aria-label="Black Friday rules" data-open-rules></button>
+      <div class="countdown shot-clock" aria-hidden="true"></div>
+      <button class="banner-cta" aria-label="Get Bonus" data-open-offer></button>
+    </div>
+    <h1 id="pricing-title">Limited-Time <span>50% Credit Boost!</span></h1>
+    <div class="billing-switch" role="group" aria-label="Billing period">
+      <button id="monthly" aria-pressed="false">Monthly</button>
+      <button id="yearly" aria-pressed="true">Yearly <img class="yearly-badge" src="assets/practice/jogg-black-friday/screens/yearly-badge.webp" width="305" height="40" alt="17% off, 50% extra credits"></button>
+    </div>
+    <div id="plans" aria-label="Available plans"></div>
+    <template id="plan-template">
+      <article class="plan">
+        <span class="popular" hidden><span class="sr-only">Most popular</span></span>
+        <h2 class="plan-heading"><span class="sr-only"></span></h2>
+        <div class="plan-terms"><div class="plan-price"><strong></strong><span></span></div><p class="plan-note"></p></div>
+        <div class="credit-box"><div><strong></strong><b class="boost-badge" hidden>↑ 50%</b> <span></span></div>
+          <div class="usage"></div><small></small>
+        </div>
+        <button class="plan-action"></button>
+        <div class="benefits"><b>Performance and key benefits</b><p></p><p>Shared across <strong>API/MCP &amp; Platform</strong></p></div>
+      </article>
+    </template>
+    <div id="credit-shade" aria-hidden="true" hidden></div>
+    <canvas id="credit-ribbons" aria-hidden="true" hidden></canvas>
+  </section>
+
+  <div id="overlay">
+    <section id="lottery" class="lottery-card" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
+      <button class="art-close" data-dismiss aria-label="Close lottery"></button>
+      <div class="intro">
+        <h2 id="lottery-title"><img src="assets/practice/jogg-black-friday/campaign/home-title.webp" alt="Black Friday Lottery"></h2>
+        <p class="description">Upgrade now and grab bonus credits during our Black Friday sale.</p>
+        <img class="boost-title" src="assets/practice/jogg-black-friday/campaign/home-credit-boost.webp" alt="Up to 100% Credits Boost">
+        <div class="countdown" aria-label="Campaign countdown"></div>
+        <button id="spin" class="spin">Get Bonus</button>
+      </div>
+      <div class="wheel">
+        <img class="wheel-base" src="assets/practice/jogg-black-friday/campaign/wheel.webp" alt="">
+        <img id="sectors" src="assets/practice/jogg-black-friday/campaign/wheel-sectors.webp" alt="">
+        <button id="go" aria-label="Spin the wheel"><img src="assets/practice/jogg-black-friday/campaign/wheel-pointer.webp" alt=""></button>
+      </div>
+      <p class="terms">Your boost stays active while you’re subscribed. <button data-open-rules>See rules.</button></p>
+      <span id="spin-status" role="status"></span>
+    </section>
+    <section id="reward" class="reward-card" role="dialog" aria-modal="true" aria-labelledby="reward-title" hidden>
+      <button class="art-close" data-dismiss aria-label="Close reward"></button>
+      <h2 id="reward-title"><img src="assets/practice/jogg-black-friday/campaign/result-title.webp" alt="Congratulations"></h2>
+      <p class="reward-copy">You’ve unlocked a 50% credit boost.</p>
+      <div class="ticket">
+        <img class="ticket-back" src="assets/practice/jogg-black-friday/campaign/ticket-back.webp" alt="">
+        <img class="ticket-front" src="assets/practice/jogg-black-friday/campaign/ticket-background.webp" alt="">
+        <div class="ticket-value"><strong>50<small>%</small></strong><b>Boost<br>Credits</b></div>
+        <img class="ticket-divider" src="assets/practice/jogg-black-friday/campaign/ticket-divider.webp" alt=""><b class="ticket-label">Unlocked</b>
+      </div>
+      <button id="claim"><img src="assets/practice/jogg-black-friday/campaign/result-button.webp" alt="Upgrade to Claim Boost"></button>
+      <p class="terms">Your boost stays active while you’re subscribed. <button data-open-rules>See rules.</button></p>
+    </section>
+    <section id="rules" class="info-card" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+      <h2 id="rules-title">Black Friday Lucky Wheel rules</h2>
+      <p>The campaign runs November 18 through December 4, 2026, US Eastern Time. Eligible users can spin once.</p>
+      <p>Purchase a subscription or make an eligible upgrade during the campaign to activate your credit boost. Your boost continues with each uninterrupted renewal of that plan.</p>
+      <p>Monthly credits are granted each month. Annual credits are granted upfront.</p>
+      <button id="back-rules">Back</button>
+    </section>
+    <section id="plan-summary" class="info-card" role="dialog" aria-modal="true" aria-labelledby="plan-name" hidden>
+      <h2 id="plan-name"></h2><p id="plan-description"></p><button data-dismiss>Back to plans</button>
+    </section>
+  </div>
+  <div id="demo-cursor" aria-hidden="true" hidden>
+    <svg viewBox="0 0 22 28" width="22" height="28"><path fill="#19191d" stroke="white" stroke-width="1.65" stroke-linejoin="round" d="M2 2v21l5.5-5 4.2 8.1 4-2.1-4.2-7.9 7.5-.7z"/></svg>
+  </div>
+  <script src="dist/jogg-black-friday.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@
     "watch:covers": "node scripts/watch-case-covers.mjs"
   },
   "dependencies": {
+    "canvas-confetti": "1.9.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.182.0"

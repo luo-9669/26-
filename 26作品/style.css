@@ -133,8 +133,9 @@ body:has(> #project-directory:not([hidden])) #site-header {
 }
 #site-header .brand {
   display: flex; align-items: center; gap: 12px; justify-self: start;
-  white-space: nowrap; font-weight: 700;
+  white-space: nowrap; font-weight: 700; color: inherit; text-decoration: none;
 }
+#site-header .brand:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 #site-header .brand-avatar {
   position: relative; display: block; flex: none; width: 32px; height: 32px; overflow: hidden;
   border-radius: 50%; background: #fff url(assets/nav-avatar.png) center / cover no-repeat;
@@ -195,8 +196,9 @@ body:has(> #project-directory:not([hidden])) #site-header {
   padding: 8px 16px; border-radius: 100px;
   background: var(--interview-fill); color: var(--interview-ink);
   font-family: 'Playroom MiSans', 'PingFang SC', sans-serif; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
 }
-#site-header #nav-resume:focus-visible { outline-color: var(--header-ink); }
+#site-header #nav-resume:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
 .mode-anchor { position: relative; --cassette-height: 14px; --hint-offset: clamp(10px, 3svh, 28px); }
 #site-header #nav-ai-mode {
   display: grid; place-items: center; width: 44px; height: 44px;
@@ -406,7 +408,6 @@ body[data-cinema-view] #site-header nav {
 .cinema-stage {
   --credits: 0;
   --closed: 0;
-  --cue-opacity: 1;
   position: sticky;
   top: 0;
   display: grid;
@@ -428,34 +429,13 @@ body[data-cinema-view] #site-header nav {
   height: 100%;
 }
 .cinema-closed { opacity: var(--closed); pointer-events: none; }
-.cinema-cue {
-  position: absolute;
-  right: max(18px, var(--site-header-gutter));
-  bottom: max(16px, 3svh, env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: .65em;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgb(239 230 214 / 36%);
-  border-radius: 999px;
-  background: rgb(6 10 22 / 80%);
-  color: #f0e6d6;
-  font: 500 14px/1.4 'PingFang SC', sans-serif;
-  opacity: var(--cue-opacity);
-}
-.cinema-cue:is(:hover, :focus-visible) { border-color: currentColor; background: #11172a; }
-.cinema-cue:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.cinema-cue:disabled { visibility: hidden; }
 @media (max-aspect-ratio: 1/1) {
   /* Crop the outer aisles but retain all five seats and the wand. */
   .cinema-stage { grid-template-columns: minmax(0, 1fr); }
   .cinema-shot { width: 116%; }
-  .cinema-cue { bottom: max(16px, calc(50% - 28.5vw - 64px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cinema-finale { --curtain-travel: 0px; }
-  .cinema-cue { display: none; }
 }
 
 .ai-wall-invitation, .invite-finale {
@@ -494,17 +474,6 @@ body[data-cinema-view] #site-header nav {
   --scene-exposure: .96;
 }
 .invite-finale:focus { outline: none; }
-.invite-finale::before, .invite-finale::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  border: clamp(42px, 8.5vw, 150px) solid var(--ai-glow);
-  opacity: .26;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.invite-finale::before { inset: -32% 36% -64% 13%; transform: rotate(-28deg); }
-.invite-finale::after { inset: -40% 11% -55% 42%; transform: rotate(32deg); }
 .invite-finale-copy {
   position: relative;
   z-index: 1;
@@ -836,7 +805,6 @@ body[data-cinema-view] #site-header nav {
   .invite-finale h2 { font-size: clamp(30px, min(7.8vw, 8.4svh), 60px); }
   .invite-finale-actions { margin-top: 14px; }
   #finale-resume { min-height: 42px; font-size: 22px; }
-  .invite-finale .ai-home-link { margin-top: 10px; }
   #finale-contact-card { padding: 14px; gap: 7px; }
   #finale-contact-card .finale-contact-title { margin-bottom: 1px; }
 }

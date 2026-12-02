@@ -86,7 +86,7 @@ for (const viewport of [{ width: 740, height: 360 }, { width: 320, height: 480 }
     const page = await openReader(t, '#contact', { viewport });
     await expectContact(page);
     const header = await page.locator('#site-header').boundingBox();
-    for (const selector of ['#contact-title', '#finale-resume', '#contact .ai-home-link', '#contact .finale-contact-copy']) {
+    for (const selector of ['#contact-title', '#finale-resume', '#contact .finale-contact-copy']) {
       const box = await page.locator(selector).boundingBox();
       assert.ok(box && box.y >= header.height - 1 && box.y + box.height <= viewport.height + 1, selector);
     }
