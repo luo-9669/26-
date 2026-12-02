@@ -19,7 +19,7 @@ async function publish(file, content) {
   await writeFile(temporary, content);
   await rename(temporary, file);
 }
-const assetTypes = { jpg: 'image/jpeg', mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip', txt: 'text/plain', pdf: 'application/pdf' };
+const assetTypes = { jpg: 'image/jpeg', mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip' };
 const asset = async file => {
   const extension = file.split('.').at(-1);
   return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
@@ -105,17 +105,17 @@ await publish(caseScript, caseData);
 const [accessCss, accessJs] = await Promise.all([read('workflow-access.css'), read('workflow-access.js')]);
 function embedAccessDialog(markup) {
   return markup
-    .replace('<link rel="stylesheet" href="workflow-access.css">', () => `<style>${accessCss}</style>`)
+    .replace(/<link rel="stylesheet" href="workflow-access\.css(?:\?v=[\w-]+)?">/, () => `<style>${accessCss}</style>`)
     .replace('<script src="workflow-access.js"></script>', () => `<script>${accessJs}</script>`);
 }
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
 html = embedAccessDialog(html);
-for (const file of ['typography.css','style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
+for (const file of ['style.css','workflow.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
   let css = await read(file);
   for (const [,path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
-  html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style data-source="${file}">${css}</style>`);
+  html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
 html = await embedPageAssets(html);
 const skillFile = 'workflow-skill-files.html';

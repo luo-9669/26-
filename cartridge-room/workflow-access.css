@@ -23,7 +23,7 @@
   color: #191c1f;
   box-shadow: 0 12px 36px #17171926;
   color-scheme: light;
-  font: 15px/1.55 var(--font-body);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 #wf-access-dialog::backdrop { background: #17171966; cursor: pointer; }
 #wf-access-dialog p { margin: 0 0 20px; }

@@ -132,12 +132,9 @@
     // Large documents embedded in the offline portfolio exceed iframe URL limits.
     const encoded = source.slice(source.indexOf(',') + 1);
     const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
-    // The attachment shares the portfolio's embedded fonts in both the dialog and a new tab.
-    const typography = document.querySelector('style[data-source="typography.css"]');
-    const markup = new TextDecoder().decode(bytes)
-      .replace('<link rel="stylesheet" href="typography.css">', () => typography.outerHTML);
-    embeddedSkillMarkup = markup.replace('<head>', '<head><base href="about:srcdoc">');
-    const url = URL.createObjectURL(new Blob([markup], { type: 'text/html;charset=utf-8' }));
+    embeddedSkillMarkup = new TextDecoder().decode(bytes)
+      .replace('<head>', '<head><base href="about:srcdoc">');
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'text/html;charset=utf-8' }));
     prdFrame.dataset.skillSrc = url;
     return url;
   }

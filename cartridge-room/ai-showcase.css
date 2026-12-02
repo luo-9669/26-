@@ -1,3 +1,22 @@
+@font-face {
+  font-family: 'BBH Sans Hegarty';
+  src: url(assets/fonts/bbh-sans-hegarty-regular.ttf) format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url(assets/fonts/poppins-bold.ttf) format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Albert Sans';
+  src: url(assets/fonts/albert-sans.ttf) format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root[data-site-mode] {
   --ai-background: #fff;
   --ai-foreground: #161616;
@@ -94,7 +113,7 @@
   top: calc(var(--ai-title-size) * .75);
   left: 50%;
   translate: -50% -50%;
-  font: 400 min(18.06vw, 32svh, 260px)/1.2 var(--font-heading);
+  font: 400 min(18.06vw, 32svh, 260px)/1.2 'BBH Sans Hegarty', 'Arial Black', sans-serif;
   letter-spacing: .04em;
   white-space: nowrap;
   color: transparent;
@@ -105,13 +124,13 @@
 }
 .ai-showcase-title {
   margin: 0;
-  font: 700 var(--ai-title-size)/1.5 var(--font-heading);
+  font: 700 var(--ai-title-size)/1.5 'Poppins', Arial, sans-serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
 .ai-showcase-subtitle {
   margin: -.214em 0 0;
-  font: 500 clamp(16px, min(2.4vw, 4.5svh), 28px)/1.2 var(--font-body);
+  font: 500 clamp(16px, min(2.4vw, 4.5svh), 28px)/1.2 'Albert Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   letter-spacing: .04em;
 }
 .ai-showcase-cards {
@@ -260,7 +279,7 @@
   border: 1px solid var(--ai-rule);
   border-radius: 50%;
   background: var(--ai-control);
-  font: 28px/1 var(--font-body);
+  font: 28px/1 Arial, sans-serif;
 }
 .ai-preview-dismiss button:hover { background: var(--ai-control-hover); }
 .ai-preview-art {
