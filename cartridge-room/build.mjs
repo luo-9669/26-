@@ -146,7 +146,7 @@ for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
   const file = directoryArt + '/' + entry.name;
   assets[file] = await asset(file);
 }
-for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','app.js']) {
+for (const file of ['dist/badge.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','ai-gallery.js','app.js']) {
   const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + (file === caseScript ? caseData : await read(file));
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }

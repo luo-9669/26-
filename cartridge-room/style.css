@@ -458,10 +458,12 @@ body[data-cinema-view] #site-header nav {
   .cinema-cue { display: none; }
 }
 
-.invite-finale {
+.ai-wall-invitation, .invite-finale {
   --ticket-ink: var(--ink);
   --ticket-accent: var(--radio-amber);
   --ticket-accent-hover: #ffdc91;
+}
+.invite-finale {
   --floor-key: rgb(224 211 193 / .20);
   --floor-fill: rgb(184 191 202 / .14);
   --cast-opacity: .32;
