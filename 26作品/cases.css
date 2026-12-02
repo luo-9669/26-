@@ -108,7 +108,7 @@ body:not([data-reading-ai]) #theater {
   margin-inline: auto;
   color: var(--recap-ink);
   background: var(--recap-background);
-  font-family: var(--font-body);
+  font-family: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 .case-study + .case-study {
