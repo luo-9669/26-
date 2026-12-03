@@ -71,40 +71,102 @@ test('the pinned AIGC curtain advances gradually with the mouse wheel in either 
     await route.fulfill({ path: fileURLToPath(new URL('.' + path, portfolio)) });
   });
   await page.goto('http://portfolio.test/index.html#cinema');
-  const film = page.locator('#ai #cinema video');
+  const film = page.locator('#cinema .cinema-shot video');
   assert.equal(await page.locator('#cinema #contact').count(), 1, 'credits share the theater stage');
+  const backdrop = page.locator('#cinema .finale-video');
+  const composition = await page.locator('.finale-composition').boundingBox();
   const initial = await film.boundingBox();
+  assert.equal(await film.getAttribute('data-src'), 'assets/story/cinema-projection.mp4');
+  assert.ok(Math.abs(initial.width / composition.width - 1036 / 1440) < .002);
+  assert.ok(Math.abs((initial.y - composition.y) / composition.height - 45 / 932) < .002);
+  await page.waitForTimeout(250);
+  assert.deepEqual(await backdrop.evaluate(v => [v.paused, v.currentTime]), [true, 0], 'enter on the first frame');
+  const openingLight = page.locator('.finale-opening-light');
+  const lights = () => openingLight.evaluate(el => Number(getComputedStyle(el).opacity));
+  assert.deepEqual(await openingLight.evaluate(el => {
+    const paint = getComputedStyle(el, '::after');
+    return [paint.backgroundColor, paint.mixBlendMode];
+  }), ['rgb(63, 30, 124)', 'soft-light']);
+  assert.equal(await lights(), 1, 'enter with the house lights on');
   const start = await page.locator('#theater').evaluate(el => el.scrollTop);
   await page.mouse.move(640, 480);
   await page.mouse.wheel(0, 72);
   await page.waitForFunction(start => {
-    const v = document.querySelector('#cinema video');
+    const v = document.querySelector('#cinema .cinema-shot video');
     return document.getElementById('theater').scrollTop === start + 72 &&
       v.paused && !v.seeking && v.currentTime > .05 && v.currentTime < v.duration - .05;
   }, start, { timeout: 4000 });
   const middle = await film.evaluate(v => v.currentTime);
   const duration = await film.evaluate(v => v.duration);
+  const lightAt72 = await lights();
+  assert.ok(Math.abs(lightAt72 - (1 - middle / duration)) < .04, 'lighting follows the curtain film');
   assert.ok(middle < duration / 3, 'a 72px scroll advances less than a third of the film');
   await page.waitForTimeout(300);
   assert.equal(await film.evaluate(v => v.currentTime), middle);
+  assert.equal(await lights(), lightAt72, 'stopping the wheel holds the illumination');
+  assert.deepEqual(await backdrop.evaluate(v => [v.paused, v.currentTime]), [true, 0], 'the audience waits throughout the curtain movement');
   assert.equal(await page.locator('#finale-contact-card').isVisible(), false);
   assert.ok(Math.abs((await film.boundingBox()).y - initial.y) < 2);
   await page.mouse.wheel(0, 155);
   await page.waitForFunction(middle => {
-    const v = document.querySelector('#cinema video');
+    const v = document.querySelector('#cinema .cinema-shot video');
     return !v.seeking && v.currentTime > middle;
   }, middle);
+  await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + 227);
   assert.ok(await page.locator('#contact').evaluate(el => el.inert), 'the curtain is still closing after 227px');
-  await page.mouse.wheel(0, 110);
+  const wheelTo = async offset => {
+    const scroll = page.locator('#theater');
+    const actual = await scroll.evaluate(e => e.scrollTop);
+    await page.mouse.wheel(0, start + offset - actual);
+    await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + offset);
+  };
+  await wheelTo(320);
+  assert.equal(await lights(), 0, 'the house lights are out as the curtain finishes closing');
+  assert.deepEqual(await backdrop.evaluate(v => [v.paused, v.currentTime]), [true, 0]);
+  assert.equal(await backdrop.evaluate(v => Math.round(v.duration * 24)), 169, 'the film includes all five gestures after the turn');
+  const fullTravel = await page.locator('#cinema').evaluate(e => e.offsetHeight - e.firstElementChild.offsetHeight);
+  const facingFront = Math.round((320 + fullTravel) / 2);
+  const halfway = Math.round((320 + facingFront) / 2);
+  await page.mouse.wheel(0, halfway - 320);
+  await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + halfway, { timeout: 400 });
+  await page.waitForFunction(() => {
+    const v = document.querySelector('.finale-video');
+    return v.paused && !v.seeking && v.currentTime > .8 && v.currentTime < 1.4;
+  });
+  const held = await backdrop.evaluate(v => v.currentTime);
+  await page.waitForTimeout(200);
+  assert.equal(await backdrop.evaluate(v => v.currentTime), held);
+  const waitForFrame = frame => page.waitForFunction(n => {
+    const v = document.querySelector('.finale-video');
+    return v.paused && !v.seeking && Math.round(v.currentTime * 24) === n;
+  }, frame);
+  const actors = page.locator('.finale-dolls button');
+  await page.mouse.move(8, 180);
+  await wheelTo(facingFront);
+  await waitForFrame(52);
+  const restingPoses = await Promise.all((await actors.all()).map(actor => actor.screenshot()));
+  await wheelTo(Math.round(facingFront + (fullTravel - facingFront) / 4));
+  await waitForFrame(81);
+  assert.equal(await page.locator('.finale-dolls').evaluate(el => el.inert), true);
+  for (const [index, actor] of (await actors.all()).entries()) {
+    assert.notDeepEqual(await actor.screenshot(), restingPoses[index], await actor.getAttribute('aria-label'));
+  }
+  await page.waitForTimeout(200);
+  assert.equal(await backdrop.evaluate(v => Math.round(v.currentTime * 24)), 81, 'a pause holds the group gesture');
+  await wheelTo(facingFront);
+  await waitForFrame(52);
+  assert.deepEqual(await actors.last().screenshot(), restingPoses[4], 'rewinding restores the lowered wand');
+  await wheelTo(fullTravel);
+  await waitForFrame(168);
   await expectContact(page);
-  const travel = await page.locator('#theater').evaluate((el, start) => el.scrollTop - start, start);
-  assert.ok(travel > 227 && travel <= 337);
+  assert.equal(await lights(), 0, 'the house lights stay down throughout the turn');
   assert.ok(Math.abs((await film.boundingBox()).y - initial.y) < 2);
-  await page.mouse.wheel(0, -125);
-  await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
-  await page.mouse.wheel(0, -145);
+  await wheelTo(168);
+  await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open && document.querySelector('.finale-video').currentTime === 0);
+  await wheelTo(24);
+  assert.ok(await lights() > lightAt72, 'reopening the curtain brings up the lights');
   await page.waitForFunction(middle => {
-    const v = document.querySelector('#cinema video');
+    const v = document.querySelector('#cinema .cinema-shot video');
     return !v.seeking && v.currentTime < middle && v.paused;
   }, middle);
 });
@@ -153,10 +215,84 @@ for (const viewport of [{ width: 740, height: 360 }, { width: 320, height: 480 }
   });
 }
 
-test('reduced motion opens the QR with no film download', async t => {
+test('the theater fills an ultrawide browser and keeps all five dolls inside the picture', async t => {
+  const viewport = { width: 1893, height: 827 };
+  const page = await openReader(t, '#cinema', { viewport });
+  const scene = await page.locator('#contact').boundingBox();
+  assert.deepEqual(scene, { x: 0, y: 0, ...viewport });
+  const picture = await page.locator('.finale-video').boundingBox();
+  assert.ok(picture.x <= 0 && picture.x + picture.width >= viewport.width - 1, 'the projected scene reaches both edges');
+  const actors = page.locator('.finale-dolls button');
+  assert.equal(await actors.count(), 5);
+  for (const actor of await actors.all()) {
+    const box = await actor.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1);
+  }
+});
+
+test('the projection passes behind both antlers and remains visible in the gap', async t => {
+  const page = await openReader(t, '#contact', { viewport: { width: 1440, height: 932 } });
+  await page.waitForFunction(() => document.querySelector('.cinema-stage').hasAttribute('data-turned'));
+  await page.locator('.finale-ready-frame').evaluate(img => img.decode());
+  await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
+  const stage = await page.locator('.finale-composition').boundingBox();
+  const sample = (x, y) => page.screenshot({ clip: {
+    x: Math.round(stage.x + stage.width * x / 1440),
+    y: Math.round(stage.y + stage.height * y / 932), width: 3, height: 3
+  } });
+  const points = [[907, 365], [1008, 365], [959, 365]];
+  const samples = () => Promise.all(points.map(([x, y]) => sample(x, y)));
+  const resting = await samples();
+  // Exercise the overlap possible while seeking back through the transition.
+  await page.addStyleTag({ content: '.cinema-shot { opacity: 1 !important; background: lime; } .cinema-shot video { visibility: hidden; }' });
+  const projected = await samples();
+  assert.deepEqual(projected[0], resting[0], 'left antler in front');
+  assert.deepEqual(projected[1], resting[1], 'right antler in front');
+  assert.notDeepEqual(projected[2], resting[2], 'screen still visible between the antlers');
+});
+
+test('after the turn, hovering each doll plays only its own closing gesture', async t => {
+  const page = await openReader(t, '#contact', { viewport: { width: 1440, height: 900 } });
+  const actors = page.locator('.finale-dolls button');
+  assert.equal(await actors.count(), 5, 'five individual targets');
+  await page.waitForFunction(() => !document.querySelector('.finale-dolls').inert);
+  await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
+  for (const actor of await actors.all()) {
+    await actor.hover();
+    const clip = actor.locator('video');
+    await page.waitForFunction(v => !v.paused && v.currentTime > .06, await clip.elementHandle());
+    assert.equal(await actors.locator('video').evaluateAll(videos => videos.filter(v => !v.paused).length), 1);
+    assert.equal(await page.locator('.finale-video').evaluate(v => v.paused), true);
+  }
+  await page.mouse.move(4, 4);
+  await page.waitForFunction(() => [...document.querySelectorAll('.finale-dolls video')].every(v => v.paused));
+  await actors.first().hover();
+  await page.waitForFunction(v => v.currentTime > .05 && !v.paused, await actors.first().locator('video').elementHandle());
+  await page.evaluate(() => { location.hash = 'cinema'; });
+  await page.waitForFunction(() => document.querySelector('.finale-video').currentTime === 0);
+  assert.ok(await page.locator('.finale-dolls').evaluate(e => e.inert));
+});
+
+test('a touch or keyboard activation can replay a single doll', async t => {
+  const page = await openReader(t, '#contact', { viewport: { width: 390, height: 844 }, hasTouch: true });
+  const actors = page.locator('.finale-dolls button');
+  assert.equal(await actors.count(), 5);
+  await page.waitForFunction(() => !document.querySelector('.finale-dolls').inert);
+  await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
+  await actors.last().tap();
+  await page.waitForFunction(v => v.currentTime > .06 && !v.paused, await actors.last().locator('video').elementHandle());
+  await actors.first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(v => v.currentTime > .06 && !v.paused, await actors.first().locator('video').elementHandle());
+  assert.equal(await actors.last().locator('video').evaluate(v => v.paused), true);
+});
+
+test('reduced motion shows the credits poster and QR without downloading either film', async t => {
   const page = await openReader(t, '#cinema', { reducedMotion: 'reduce' });
   await expectContact(page);
-  assert.equal(await page.locator('#cinema video').evaluate(video => video.currentSrc), '');
+  const films = await page.locator('#cinema video').evaluateAll(nodes => nodes.map(v => [v.currentSrc, !!v.poster]));
+  assert.ok(films.every(([src]) => src === ''));
+  assert.ok(films[0][1] && films[1][1]);
 });
 
 test('each published project cover uses its own artwork in the shelf and directory', async t => {
