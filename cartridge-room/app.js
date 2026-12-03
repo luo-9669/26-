@@ -1087,7 +1087,10 @@ function renderStory() {
   currentLine = next;
 }
 pages.addEventListener('scroll', renderStory, { passive: true });
-window.addEventListener('resize', renderStory);
+window.addEventListener('resize', () => {
+  if (location.hash === '#projects' || intro.hasAttribute('data-exiting')) pages.scrollTop = shelf.offsetTop;
+  renderStory();
+});
 renderStory();
 setAutoplay(autoplay);
 const shelfIsOpen = () => pages.scrollTop >= shelf.offsetTop - 1;
