@@ -3,31 +3,28 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   const passage = document.getElementById('radio-passage');
   const returnClip = document.getElementById('radio-return');
   const returnShot = returnClip.parentElement;
-  const returnDesk = document.getElementById('radio-return-desk');
   const cover = intro.querySelector('.story-viewport');
+  const doorPoster = cover.querySelector('.radio-door-poster');
   const wordmark = cover.querySelector('.radio-wordmark');
   const matte = wordmark.querySelector('.radio-wordmark-matte');
   const { width: matteWidth, height: matteHeight } = matte.viewBox.baseVal;
   const matteColumns = Number(matte.dataset.columns);
-  const shotWidth = 960, shotHeight = 540;
+  const shotWidth = 960;
   const stage = document.getElementById('stage');
-  const camera = document.getElementById('camera');
-  const roomArt = document.querySelector('.radio-player');
   const resumeAnchor = document.querySelector('#site-header .resume-anchor');
   const travel = () => Math.max(1, intro.offsetHeight - pages.clientHeight);
-  const doorFrameRate = 24;
+  const doorFrameRate = 60;
   const doorFrameCount = 76;
   const grippedFrame = 51;
-  const flightFrameTime = 1 / 60;
-  const shoulderStartFrame = 178;
-  const shoulderEndFrame = 202;
-  // The opening ends on the first frame of the passage. Seek inside that final frame.
-  const holdTime = () => (Number.isFinite(video.duration) ? video.duration : doorFrameCount / doorFrameRate) - 1 / (2 * doorFrameRate);
+  // The initial scroll scrubs the door. The following five seconds play at native speed.
+  const passageStart = 1.25, roomStart = 6.25, returnStart = 7;
+  const deskRevealStart = (75 + 282) / doorFrameRate;
+  const homeHoldStart = 725 / doorFrameRate;
   let frame = 0, lastTick = 0, cursor = 0, target = null, wantedTime = 0;
   let manual = false, armed = true, exit = null, waiting = false;
   let guardUntil = 0, guardDirection = 0, resumeTimer = 0, touching = false;
   let returnFlight = null;
-  const startGraceMs = 850;
+  const startGraceMs = 4500;
   const stallGraceMs = 1800;
   const newFlight = () => ({ idle: 0, mediaTime: 0, started: false });
   const clampUnit = value => Math.max(0, Math.min(1, value));
@@ -49,14 +46,13 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     else showDoorFrame(intro.hasAttribute('data-door-gripped') ? grippedFrame : 0);
   }
   function fitWordmarkMatte() {
-    // Matte coordinates come from the 960 × 540 frames of the centered cover shot.
-    const shot = cover.getBoundingClientRect();
+    const shot = doorPoster.getBoundingClientRect();
     const title = wordmark.getBoundingClientRect();
-    if (!title.width || !shot.height) return;
-    const scale = Math.max(shot.width / shotWidth, shot.height / shotHeight);
+    if (!title.width || !shot.width) return;
+    const scale = shot.width / shotWidth;
     const units = wordmark.viewBox.baseVal.width / title.width;
-    const x = (shot.x - title.x + (shot.width - shotWidth * scale) / 2) * units;
-    const y = (shot.y - title.y + (shot.height - shotHeight * scale) / 2) * units;
+    const x = (shot.x - title.x) * units;
+    const y = (shot.y - title.y) * units;
     matte.parentElement.setAttribute('transform', `matrix(${scale * units} 0 0 ${scale * units} ${x} ${y})`);
   }
   const matteResize = new ResizeObserver(fitWordmarkMatte);
@@ -66,7 +62,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   const hasVideoFrameCallback = typeof video.requestVideoFrameCallback === 'function';
   if (hasVideoFrameCallback) {
     function followDoorFrame(_, { mediaTime }) {
-      showDoorFrame(Math.round(mediaTime * doorFrameRate));
+      if (video.hasAttribute('data-ready')) showDoorFrame(Math.round(mediaTime * doorFrameRate));
       video.requestVideoFrameCallback(followDoorFrame);
     }
     video.requestVideoFrameCallback(followDoorFrame);
@@ -81,17 +77,33 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     guardDirection = direction;
     guardUntil = performance.now() + 300;
   }
-  function prepareFlightClip(clip) {
-    if (clip.hasAttribute('src')) return;
+  let filmSource;
+  async function loadFilm() {
+    const source = video.dataset.src;
+    if (location.protocol === 'file:' && !source.startsWith('data:')) return source;
+    // Share one seekable copy, including in the standalone HTML and on hosts without range requests.
+    try {
+      const response = await fetch(source);
+      if (response.ok) return URL.createObjectURL(await response.blob());
+    } catch { /* The native loader can still open the source directly. */ }
+    return source;
+  }
+  function prepareClip(clip) {
+    if (clip.dataset.loading) return;
+    clip.dataset.loading = 'true';
     clip.preload = 'auto';
-    clip.src = clip.dataset.src;
+    const start = clip === passage ? passageStart : clip === returnClip ? returnStart : 0;
+    if (start) clip.addEventListener('loadedmetadata', () => { clip.currentTime = start; }, { once: true });
+    (filmSource ??= loadFilm()).then(source => {
+      clip.src = source;
+      clip.playbackRate = clip.defaultPlaybackRate;
+    });
   }
   function clearReturn() {
     if (!returnFlight) return;
     returnFlight = null;
     returnClip.pause();
-    clearReturnDesk();
-    returnClip.style.removeProperty('--return-pan');
+    returnClip.style.removeProperty('opacity');
     returnShot.style.removeProperty('opacity');
     delete document.body.dataset.radioReturn;
     setControlsLocked(false);
@@ -101,13 +113,13 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     reset();
     armed = false;
     wantedTime = 0;
-    if (!video.dataset.loading) loadClip();
+    prepareClip(video);
     seek();
-    prepareFlightClip(returnClip);
+    prepareClip(returnClip);
     returnFlight = { ...newFlight(), done };
     document.body.dataset.radioReturn = 'loading';
     setControlsLocked(true);
-    returnClip.currentTime = 0;
+    if (returnClip.readyState && returnClip.currentTime !== returnStart) returnClip.currentTime = returnStart;
     lastTick = performance.now();
     wake();
     return true;
@@ -150,18 +162,18 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   }
   let lastWheel = -Infinity;
   function seek() {
-    if (exit) return;
-    if (!video.seeking && Number.isFinite(video.duration) && Math.abs(video.currentTime - wantedTime) >= (waiting ? .001 : 1 / 36)) {
-      video.currentTime = Math.min(holdTime(), wantedTime);
+    if (exit || video.seeking || !Number.isFinite(video.duration)) return;
+    if (Math.abs(video.currentTime - wantedTime) >= (waiting ? .001 : 1 / 36)) {
+      video.currentTime = Math.min(passageStart, wantedTime);
+    } else if (video.readyState >= 2 && !video.hasAttribute('data-ready')) {
+      // Keep the matching still visible until the opening clip has reached the requested pose.
+      showDoorFrame(Math.round(video.currentTime * doorFrameRate));
+      video.setAttribute('data-ready', '');
     }
   }
-  video.addEventListener('loadeddata', () => {
-    showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
-    video.setAttribute('data-ready', '');
-    seek();
-  });
+  video.addEventListener('loadeddata', seek);
   video.addEventListener('seeked', () => {
-    if (!hasVideoFrameCallback) showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
+    if (!hasVideoFrameCallback && video.hasAttribute('data-ready')) showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
     seek();
   });
   function wake() {
@@ -182,126 +194,39 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   }
   function clearPassage() {
     passage.pause();
-    if (passage.currentTime) passage.currentTime = 0;
+    if (passage.readyState && passage.currentTime !== passageStart) passage.currentTime = passageStart;
     intro.removeAttribute('data-passage');
     intro.removeAttribute('data-passage-handoff');
-    passage.style.removeProperty('--entry-pan');
-    passage.style.removeProperty('--entry-mask-position');
-    passage.style.removeProperty('--entry-foreground-opacity');
+    passage.style.removeProperty('--entry-opacity');
   }
   passage.addEventListener('playing', () => {
     if (exit) intro.setAttribute('data-passage', '');
   });
-  function measureReturnDesk() {
-    clearRoomPosition();
-    returnShot.style.removeProperty('--return-desk-position');
-    const shot = returnDesk.getBoundingClientRect();
-    const live = roomArt.getBoundingClientRect();
-    return { shot, live };
+  function paintEntry(mediaTime) {
+    if (mediaTime >= passageStart + .3) intro.setAttribute('data-passage-handoff', '');
+    // The shoulder has completely cleared before the stationary desk reveals its live controls.
+    const reveal = easeBetween(mediaTime, deskRevealStart, roomStart - 1 / doorFrameRate);
+    passage.style.setProperty('--entry-opacity', String(1 - reveal));
   }
-  function clearRoomPosition() {
-    camera.style.removeProperty('translate');
-    camera.style.removeProperty('scale');
+  function followFrames(clip, isActive, paint) {
+    if (!clip.requestVideoFrameCallback) return false;
+    function follow(_, { mediaTime }) {
+      if (isActive()) paint(mediaTime);
+      clip.requestVideoFrameCallback(follow);
+    }
+    clip.requestVideoFrameCallback(follow);
+    return true;
   }
-  function clearReturnDesk() {
-    returnShot.removeAttribute('data-desk');
-    returnShot.style.removeProperty('--return-desk-position');
-    returnDesk.style.removeProperty('opacity');
-    returnClip.style.removeProperty('opacity');
-    returnClip.style.removeProperty('--return-crt-opacity');
-    clearRoomPosition();
-  }
-  function paintReturnDesk(time, chairFade) {
-    const { shot, live } = returnFlight.alignment ??= measureReturnDesk();
-    // The live room and the moving hand share the same coordinates. Push in only after shutdown.
-    const roomScale = 1 + .035 * easeBetween(time, 34 * flightFrameTime, .81);
-    const x = (live.x + live.width / 2) * (1 - roomScale);
-    const y = (live.y + live.height / 2) * (1 - roomScale);
-    const clipScale = live.width * roomScale / shot.width;
-    camera.style.translate = `${x}px ${y}px`;
-    camera.style.scale = roomScale;
-    returnShot.style.setProperty('--return-desk-position',
-      `translate(${live.x * roomScale + x - shot.x}px, ${live.y * roomScale + y - shot.y}px) scale(${clipScale})`);
-    // Place the unlit frame underneath the motion before the side angle takes over.
-    returnDesk.style.opacity = String(easeBetween(time, .61, .64));
-
-    if (time < 39 * flightFrameTime) {
-      returnShot.dataset.desk = 'motion';
-      returnClip.style.opacity = String(easeBetween(time, .15, .22));
-      returnClip.style.setProperty('--return-crt-opacity', String(easeBetween(time, .429, .455)));
-    } else {
-      // Hold the last dark desk frame as the separately framed chair shot fades in.
-      returnShot.dataset.desk = 'hold';
-      returnClip.style.opacity = String(chairFade);
-    }
-  }
-  function paintEntry(time) {
-    // Keep the switch, then the hand on the chair back, in the portrait crop.
-    let pan = 0;
-    if (time < 2.46) {
-      const approachSwitch = easeBetween(time, .60, 1);
-      const leaveSwitch = easeBetween(time, 1.52, 1.75);
-      const switchPan = 9.4 + 3.4 * easeBetween(time, .95, 1.52);
-      const approachChair = easeBetween(time, 1.62, 1.88);
-      const centerOnDesk = easeBetween(time, 2.03, 2.46);
-      pan = switchPan * approachSwitch * (1 - leaveSwitch) - 10 * approachChair * (1 - centerOnDesk);
-    } else {
-      // Keep the old monitor behind the shoulder on narrow screens until the reveal.
-      pan = 7 * easeBetween(time, 2.59, 2.92) * (1 - easeBetween(time, 2.98, 3.23));
-    }
-    if (pan) {
-      passage.style.setProperty('--entry-pan', `${pan}%`);
-    } else if (passage.style.getPropertyValue('--entry-pan')) {
-      passage.style.removeProperty('--entry-pan');
-    }
-    const sourceFrame = Math.round(time / flightFrameTime);
-    if (sourceFrame < shoulderStartFrame) return;
-
-    // The last shot uses a 5 × 5 atlas of the character's silhouette.
-    // Reveal the live room behind the shoulder and retain the original camera motion.
-    const tile = Math.min(sourceFrame, shoulderEndFrame) - shoulderStartFrame;
-    const column = tile % 5;
-    const row = Math.floor(tile / 5);
-    const foreground = 1 - easeBetween(time, 3.26, 3.41);
-    passage.style.setProperty('--entry-mask-position', `${column * 25}% ${row * 25}%`);
-    passage.style.setProperty('--entry-foreground-opacity', String(foreground));
-    intro.setAttribute('data-passage-handoff', '');
-  }
-  const entryFrameCallback = typeof passage.requestVideoFrameCallback === 'function';
-  if (entryFrameCallback) {
-    function followPassageFrame(_, { mediaTime }) {
-      if (exit) paintEntry(mediaTime);
-      passage.requestVideoFrameCallback(followPassageFrame);
-    }
-    passage.requestVideoFrameCallback(followPassageFrame);
-  }
-  function paintReturn() {
-    const time = returnClip.currentTime;
-    const chairFade = easeBetween(time, .70, .91);
-    if (chairFade < 1) paintReturnDesk(time, chairFade);
-    else if (returnShot.hasAttribute('data-desk')) clearReturnDesk();
-    // Retain the subject and the door handle when the 16:9 shots fill a portrait screen.
-    const chairStart = .66;
-    const pullStart = 148 * flightFrameTime;
-    const hallStart = 201 * flightFrameTime;
-    let focus = .5;
-    if (time >= hallStart) {
-      focus += .053 * easeBetween(time, 3.44, 3.71) - .053 * easeBetween(time, 3.91, 4.83);
-    } else if (time >= pullStart) {
-      focus = .54 - .235 * easeBetween(time, 2.54, 3) + .31 * easeBetween(time, 3.16, hallStart);
-    } else if (time >= chairStart) {
-      focus = .5 - .20 * easeBetween(time, chairStart, .92)
-        + .145 * easeBetween(time, .92, 1.21) + .337 * easeBetween(time, 1.43, pullStart);
-    }
-    returnClip.style.setProperty('--return-pan', `${(0.5 - focus) * 100}%`);
-    const remaining = returnClip.duration - time;
-    const handoffTime = .52;
-    if (remaining <= handoffTime) {
-      stageHome();
-      document.body.dataset.radioReturn = 'settling';
-      const progress = clampUnit((handoffTime - remaining) / (handoffTime - flightFrameTime));
-      returnShot.style.opacity = String(1 - smooth(progress));
-    }
+  const entryFrameCallback = followFrames(passage, () => exit, paintEntry);
+  const returnFrameCallback = followFrames(returnClip, () => returnFlight, paintReturn);
+  function paintReturn(mediaTime) {
+    // Let the live labels fade out over the same desk before the CRT shuts down.
+    returnClip.style.opacity = String(easeBetween(mediaTime, returnStart, returnStart + .24));
+    if (mediaTime < homeHoldStart) return;
+    stageHome();
+    document.body.dataset.radioReturn = 'settling';
+    // Both layers now show the exact homepage pose and door light.
+    returnShot.style.opacity = String(1 - easeBetween(mediaTime, homeHoldStart, homeHoldStart + .18));
   }
   function tickFlight(elapsed) {
     const flight = returnFlight ?? exit;
@@ -312,24 +237,23 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       flight.mediaTime = clip.currentTime;
       flight.idle = 0;
     }
-    const grace = flight.mediaTime > 0 ? stallGraceMs : startGraceMs;
-    if (clip.error || clip.ended || reduced.matches || flight.idle >= grace) {
+    const grace = flight.started ? stallGraceMs : startGraceMs;
+    if (clip.error || clip.ended || (exit && clip.currentTime >= roomStart) || reduced.matches || flight.idle >= grace) {
       finish();
       return;
     }
-    if (!flight.started && clip.readyState < 3) return;
+    if (!flight.started && (clip.readyState < 3 || clip.seeking ||
+        clip.currentTime < (returnFlight ? returnStart : passageStart) - 1 / doorFrameRate)) return;
     if (clip.paused) {
       flight.started = true;
       clip.play().catch(error => {
         if ((returnFlight ?? exit) === flight && error.name !== 'AbortError') finish();
       });
     }
-    if (returnFlight) paintReturn();
-    else if (!entryFrameCallback) paintEntry(passage.currentTime);
+    if (returnFlight) {
+      if (!returnFrameCallback) paintReturn(clip.currentTime);
+    } else if (!entryFrameCallback) paintEntry(clip.currentTime);
   }
-  window.addEventListener('resize', () => {
-    if (returnFlight) returnFlight.alignment = null;
-  });
   function pauseFlight() {
     if ((exit || returnFlight) && (document.hidden || document.querySelector('#resume-dialog').open)) {
       lastTick = 0;
@@ -344,6 +268,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     setWaiting(false);
     target = null;
     exit = newFlight();
+    prepareClip(passage);
     intro.setAttribute('data-exiting', '');
     syncDoorPoster();
     setControlsLocked(true);
@@ -381,35 +306,19 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       pages.scrollTop = Math.min(limit, cursor);
       if (cursor >= limit) {
         setWaiting(true);
-        wantedTime = holdTime();
+        wantedTime = passageStart;
         seek();
       }
     }
     wake();
   }
-  async function loadClip() {
-    video.dataset.loading = 'true';
-    video.preload = 'auto';
-    const source = video.dataset.src;
-    // A blob remains seekable even on static hosts without byte-range support.
-    if (!source.startsWith('data:') && /^https?:$/.test(location.protocol)) {
-      try {
-        const response = await fetch(source);
-        if (response.ok) {
-          video.src = URL.createObjectURL(await response.blob());
-          return;
-        }
-      } catch { /* Fall back to the media element's native loader. */ }
-    }
-    video.src = source;
-  }
   function render(line) {
     const atRoom = pages.scrollTop >= shelf.offsetTop - 1;
     if (!reduced.matches) {
-      if (atRoom) prepareFlightClip(returnClip);
+      if (atRoom) prepareClip(returnClip);
       else {
-        if (!video.dataset.loading) loadClip();
-        prepareFlightClip(passage);
+        prepareClip(video);
+        prepareClip(passage);
       }
     }
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
@@ -427,7 +336,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     // Give the reach a brisk start, then keep advancing through every line.
     // The same curve runs backwards when the reader scrolls up.
     const progress = .48 * fraction + .52 * (1 - (1 - fraction) ** 4);
-    wantedTime = holdTime() * progress;
+    wantedTime = passageStart * progress;
     if (!reduced.matches) seek();
 
   }

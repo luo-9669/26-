@@ -8,6 +8,7 @@
   --night-line: #403e35;
   --night-accent: #fff058;
   --night-room-light: 58%;
+  --scene-matte: #0c080f;
 }
 
 :root[data-site-mode="overtime"] body {
@@ -15,20 +16,14 @@
   color: var(--night-ink);
 }
 
-/* Match the brightness of the radio room stills, moving shots and extended edges. */
-:root[data-site-mode="overtime"] #intro:not([data-passage-handoff]) .story-viewport {
-  background-color: hsl(0 0% var(--night-room-light));
-  background-blend-mode: multiply;
+:root[data-site-mode="overtime"] #room {
+  --room-art: url(assets/radio-desk-night.webp?v=3da2b1c3);
 }
-:root[data-site-mode="overtime"] :is(#radio-door, #radio-passage, #radio-return, #radio-return-desk),
-:root[data-site-mode="overtime"] .radio-player::before,
-:root[data-site-mode="overtime"] .radio-player::after,
-:root[data-site-mode="overtime"] #radio-wall-shelf::before,
-:root[data-site-mode="overtime"] .radio-room-wall-art,
-:root[data-site-mode="overtime"] #room::after {
+
+/* The room still includes the Figma lighting. Dim the transition shots separately. */
+:root[data-site-mode="overtime"] :is(.radio-door-poster, #radio-door, #radio-passage, #radio-return) {
   filter: brightness(var(--night-room-light));
 }
-:root[data-site-mode="overtime"] #stage { background-color: #0c080f; }
 :root[data-site-mode="overtime"] #shelf { background: var(--night-background); }
 :root[data-site-mode="overtime"] .story-line { color: var(--night-ink); }
 :root[data-site-mode="overtime"] .story-line em { color: var(--night-accent); }
