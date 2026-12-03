@@ -397,127 +397,198 @@ body[data-cinema-view] #site-header nav {
   --nav-glass: rgb(255 255 255 / 8%);
   --nav-selected: rgb(255 255 255 / 16%);
 }
+body[data-cinema-view] #theater { top: 0; }
+body[data-cinema-view] .cinema-finale { --reader-screen-height: 100dvh; }
+body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
+  background: linear-gradient(to bottom, rgb(5 5 16 / 75%), transparent);
+}
 .cinema-finale {
   --curtain-travel: 200px;
+  --turn-travel: clamp(320px, 64dvh, 680px);
   position: relative;
-  height: calc(var(--reader-screen-height) + var(--curtain-travel));
+  height: calc(var(--reader-screen-height) + var(--curtain-travel) + 2 * var(--turn-travel));
   background: #020308;
   overflow-anchor: none;
 }
 .cinema-finale:focus { outline: none; }
 .cinema-stage {
   --credits: 0;
-  --closed: 0;
+  --projection: 1;
+  --house-light: 1;
   position: sticky;
   top: 0;
   display: grid;
   place-items: center;
   height: var(--reader-screen-height);
-  overflow: clip;
   isolation: isolate;
-}
-.cinema-shot {
-  position: relative;
-  width: min(100%, calc(var(--reader-screen-height) * 2.0382));
-  aspect-ratio: 1920 / 942;
-}
-.cinema-shot :is(video, img) {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.cinema-closed { opacity: var(--closed); pointer-events: none; }
-@media (max-aspect-ratio: 1/1) {
-  /* Crop the outer aisles but retain all five seats and the wand. */
-  .cinema-stage { grid-template-columns: minmax(0, 1fr); }
-  .cinema-shot { width: 116%; }
 }
 @media (any-pointer: fine) {
   .cinema-finale { --curtain-travel: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cinema-finale { --curtain-travel: 0px; }
+  .cinema-finale { --curtain-travel: 0px; --turn-travel: 0px; }
+}
+
+@font-face {
+  font-family: 'Finale FangYuan';
+  src: url(assets/fonts/finale-fangyuan-bold.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Finale MiSans';
+  src: url(assets/fonts/finale-misans-medium.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Finale MiSans';
+  src: url(assets/fonts/finale-misans-semibold.woff2) format('woff2');
+  font-weight: 600;
+  font-display: swap;
 }
 
 .invite-finale {
-  --ticket-ink: var(--ink);
-  --ticket-accent: var(--radio-amber);
-  --ticket-accent-hover: #ffdc91;
-  --floor-key: rgb(224 211 193 / .20);
-  --floor-fill: rgb(184 191 202 / .14);
-  --cast-opacity: .32;
-  --finale-art-height: clamp(225px, 46svh, 440px);
   position: absolute;
   inset: 0;
-  opacity: var(--credits);
-  scroll-margin-top: calc(0px - var(--curtain-travel));
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(12px, 2.4svh, 26px);
-  padding-top: clamp(34px, 7svh, 77px);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container: finale / size;
   overflow: clip;
-  color: var(--ai-foreground);
-  background: linear-gradient(180deg, rgb(3 5 12 / 78%), rgb(3 5 12 / 91%) 68%, rgb(3 5 12 / 98%));
-  --ai-foreground: #f5f0e7;
-  --ai-muted: #d7d0c4;
-  --ai-focus: #ffdb91;
-  --ai-card-stock: #1d1b20;
+  isolation: isolate;
+  scroll-margin-top: calc(0px - var(--curtain-travel));
+  color: white;
+  background: #020014;
   color-scheme: dark;
 }
-:root[data-site-mode="overtime"] .invite-finale {
-  --floor-key: rgb(181 166 144 / .28);
-  --floor-fill: rgb(116 124 142 / .24);
-  --cast-opacity: .71;
-  --scene-exposure: .96;
-}
 .invite-finale:focus { outline: none; }
-.invite-finale-copy {
+.finale-composition {
+  /* 1440 × 932 is the original stage inside a 3456-square extended theater. */
+  --scene-width: min(100cqw, calc(100cqh * 1440 / 932));
   position: relative;
+  width: max(var(--scene-width), calc(100cqw * 1440 / 3456));
+  height: max(calc(var(--scene-width) * 932 / 1440), calc(100cqh * 932 / 3456));
+  container-type: inline-size;
+}
+.finale-footage, .finale-scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.finale-footage { isolation: isolate; }
+.finale-mask-defs { position: absolute; pointer-events: none; }
+.finale-scenery { mask: url(#cinema-screen-matte); }
+.finale-video, .finale-ready-frame, .finale-opening-light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  max-width: none;
+  height: calc(100% * 3456 / 932);
+  translate: -50% -50%;
+  display: block;
+  pointer-events: none;
+}
+.finale-opening-light {
+  isolation: isolate;
+  opacity: var(--house-light);
+}
+.finale-opening-light img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.finale-opening-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #3f1e7c;
+  mix-blend-mode: soft-light;
+}
+.finale-ready-frame { visibility: hidden; }
+.cinema-stage[data-turned] .finale-ready-frame { visibility: visible; }
+.cinema-shot, .invite-finale-copy {
+  position: absolute;
+  top: calc(45 / 932 * 100%);
+  left: calc(202 / 1440 * 100%);
+  width: calc(1036 / 1440 * 100%);
+  height: calc(356 / 932 * 100%);
+}
+.cinema-shot {
+  opacity: var(--projection);
+  pointer-events: none;
+}
+.cinema-shot video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  clip-path: inset(0 var(--projection-inset, 0%));
+}
+.finale-scenery::after {
+  content: '';
+  position: absolute;
+  top: calc(-144 / 932 * 100%);
+  left: -10%;
+  width: 120%;
+  aspect-ratio: 1728 / 569;
+  background: url(assets/story/finale-curtain-shade.svg) center / 100% 100% no-repeat;
+  opacity: var(--credits);
+  pointer-events: none;
+}
+.invite-finale-copy {
+  pointer-events: none;
+  /* Keep the type aligned with the curtain in the film. */
+  --unit: calc(100cqw / 1440);
   z-index: 1;
-  padding-inline: max(16px, var(--site-header-gutter));
+  opacity: var(--credits);
+  padding-top: calc(95 * var(--unit));
   text-align: center;
 }
+.invite-finale-copy:has(dialog[open]) { z-index: 3; }
 .invite-finale h2 {
   margin: 0;
-  font: 900 clamp(42px, min(7.6vw, 12.3svh), 96px)/1.1 Inter, 'PingFang SC', sans-serif;
-  letter-spacing: -.036em;
+  font: 700 calc(100 * var(--unit))/1.2 'Finale FangYuan', 'PingFang SC', sans-serif;
+  letter-spacing: .04em;
 }
-.invite-finale h2 span { display: inline-block; }
-.invite-finale-copy p {
-  margin: clamp(9px, 1.5svh, 17px) 0 0;
-  color: var(--ai-muted);
-  font-size: clamp(17px, 2.15vw, 30px);
-  line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: .015em;
+.invite-finale-copy > p {
+  margin: calc(4 * var(--unit)) 0 0;
+  color: rgb(255 255 255 / 60%);
+  font: 500 calc(28 * var(--unit))/1.32143 'Finale MiSans', 'PingFang SC', sans-serif;
+  letter-spacing: .04em;
 }
 .invite-finale-actions {
+  pointer-events: auto;
   --contact-gap: 12px;
   position: relative;
   width: fit-content;
-  margin-inline: auto;
-  margin-top: clamp(26px, 4.8svh, 52px);
+  margin: calc(19 * var(--unit)) auto 0;
 }
 #finale-resume {
-  display: block;
-  margin-inline: auto;
-  min-height: clamp(54px, 8.2svh, 76px);
-  min-width: clamp(182px, 23vw, 330px);
-  padding: 8px 28px;
-  border: clamp(2px, .36vw, 5px) solid var(--ai-foreground);
-  border-radius: clamp(14px, 1.65vw, 24px);
-  color: var(--ticket-ink);
-  background: var(--ticket-accent);
-  box-shadow: 0 8px 15px var(--ai-shadow);
-  font: 850 clamp(21px, 2.8vw, 39px)/1.25 Inter, 'PingFang SC', sans-serif;
-  transition: background-color .2s ease-out;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(200 * var(--unit));
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  rotate: -2deg;
+  color: #1d1501;
+  background: #ffdb80;
+  font: 600 20px/1.25 'Finale MiSans', 'PingFang SC', sans-serif;
+  letter-spacing: .04em;
 }
-#finale-resume:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--ticket-accent-hover); }
-#finale-resume:focus-visible { outline: 3px solid var(--ai-foreground); outline-offset: 4px; }
+#finale-resume::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(100%, 44px);
+  translate: 0 -50%;
+}
+#finale-resume:is(:hover, :focus-visible) { background: #ffe6a3; }
+#finale-resume:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 #finale-contact-card {
   position: absolute;
   inset: calc(100% + var(--contact-gap)) auto auto 50%;
@@ -598,238 +669,74 @@ body[data-cinema-view] #site-header nav {
   .finale-contact-copy:hover { background-color: #4e5969; }
 }
 .finale-contact-copy:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
-.invite-finale-art {
-  container-type: size;
-  display: grid;
-  place-items: end center;
-  flex: 1 0 0px;
-  min-height: clamp(124px, 28svh, 244px);
-  max-height: var(--finale-art-height);
-  margin: 0 clamp(12px, 4vw, 56px) clamp(19px, 4.5svh, 46px);
-  pointer-events: none;
-}
-.invite-finale-lineup {
-  --thought-size: clamp(54px, min(6.4vw, 11.6svh), 90px);
-  position: relative;
-  width: min(94%, 242cqh);
-  aspect-ratio: 2.42;
-  isolation: isolate;
-}
-.finale-light-defs { position: absolute; pointer-events: none; }
-.invite-finale-lineup::before {
-  content: '';
+/* The five crops share their first frame with the end of the scroll-controlled turn. */
+.finale-dolls { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.finale-dolls button {
   position: absolute;
-  z-index: -1;
-  inset: 56% -24% -25%;
-  background:
-    radial-gradient(ellipse 43% 43% at 44% 52%, var(--floor-key), transparent),
-    radial-gradient(ellipse 41% 36% at 58% 63%, var(--floor-fill), transparent);
-  pointer-events: none;
-}
-.finale-cast {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--cast-opacity);
-  filter: blur(clamp(1.7px, .30cqw, 4px));
-}
-.finale-cast::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--silhouette, none) center / 100% 100% no-repeat;
-  filter: brightness(0);
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / .22), rgb(0 0 0 / .54) 60%, black 96%);
-  /* Project points above the soles onto the floor, towards the lower right. */
-  transform-origin: 50% var(--sole-line);
-  transform: matrix(1, 0, -.31, -.089, 0, 0);
-}
-.invite-finale-lineup img, .finale-pose {
-  filter: url(#finale-key-light) brightness(calc(var(--scene-exposure, 1) * var(--figure-exposure, 1)));
-}
-.invite-finale-lineup img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.finale-character, .finale-duo {
-  position: absolute;
-  bottom: 0;
-}
-.finale-character {
-  --thought-lift: calc(var(--thought-size) * .33);
-  --middle-dot-x: 69%;
-  --small-dot-x: 88%;
-  appearance: none;
+  left: calc(var(--x) / 1440 * 100%);
+  top: calc(var(--y) / 932 * 100%);
+  width: calc(var(--w) / 1440 * 100%);
+  height: calc(var(--h) / 932 * 100%);
+  margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 18%;
+  border-radius: 38%;
   background: transparent;
-  pointer-events: auto;
+  cursor: pointer;
+  pointer-events: none;
   touch-action: manipulation;
 }
-.finale-character:focus-visible { outline: 2px dashed var(--ai-focus); outline-offset: 2px; }
-.finale-cicada { --sole-line: 94.3%; left: 0; height: 64%; aspect-ratio: 456 / 445; --thought-x: 39%; }
-.finale-duo { --sole-line: 95.9%; left: 50%; height: 100%; aspect-ratio: 1125 / 1207; translate: -50% 0; }
-/* The two center characters share one image. Each target follows its figure within that image. */
-.finale-researcher { inset: 19% 42% 4% 4%; --thought-x: 0%; --thought-lift: min(calc(var(--thought-size) * -.15), calc(24% - var(--thought-size) - 3px)); }
-.finale-deer { inset: 2% 4% 4% 59%; --thought-x: calc(96% + var(--thought-size) * .55); --thought-lift: calc(-1 * var(--thought-size)); }
-.finale-wand { --sole-line: 94.6%; --figure-exposure: .98; right: 0; height: 71%; aspect-ratio: 653 / 804; --thought-x: 73%; }
-.finale-deer { --middle-dot-x: -17%; --small-dot-x: -34%; }
-.finale-wand { --middle-dot-x: 10%; --small-dot-x: 0%; }
-
-/* All actors, their shadows, and the travelling star sample one animated image.
-   Slot coordinates match scripts/render-finale-motion.py. */
-.finale-cicada {
-  --tile-x: 722; --tile-y: 4; --tile-w: 492; --tile-h: 481;
-  --pose-top: -8.09%; --pose-side: -3.947%; --pose-sole: 94.73%;
-}
-.finale-duo  { --tile-x: 4; --tile-y: 4; --tile-w: 710; --tile-h: 762; }
-.finale-wand { --tile-x: 722; --tile-y: 496; --tile-w: 408; --tile-h: 502; }
-.finale-pose, .finale-spark { display: none; position: absolute; pointer-events: none; }
-.finale-pose, .is-playing .finale-cast::before {
-  inset: var(--pose-top, 0) var(--pose-side, 0) 0;
-}
-.is-playing .finale-cast::before { transform-origin: 50% var(--pose-sole, var(--sole-line)); }
-.is-playing .finale-pose, .is-playing .finale-spark, .is-playing .finale-cast::before {
-  display: block;
-  background-image: var(--scene-film);
-  background-repeat: no-repeat;
-  background-size: calc(100% * 1224 / var(--tile-w)) calc(100% * 1104 / var(--tile-h));
-  background-position: calc(100% * var(--tile-x) / (1224 - var(--tile-w))) calc(100% * var(--tile-y) / (1104 - var(--tile-h)));
-}
-.invite-finale-lineup.is-playing img { visibility: hidden; }
-.finale-spark {
-  --tile-x: 4; --tile-y: 774; --tile-w: 480; --tile-h: 322;
-  left: calc(100% * 540 / 1210); top: 6.4%;
-  width: calc(100% * 480 / 1210); height: 64.4%;
-  z-index: 1;
-}
-.finale-character[aria-expanded="true"], .finale-duo:has([aria-expanded="true"]) { z-index: 2; }
-
-.finale-thought {
+.finale-dolls:not([inert]) button { pointer-events: auto; }
+.finale-dolls button:focus-visible { outline: 2px solid #ffdb80; outline-offset: -4px; }
+.finale-dolls video {
   position: absolute;
-  left: var(--thought-x);
-  bottom: calc(100% + var(--thought-lift));
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  width: var(--thought-size);
-  aspect-ratio: 1;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  background: var(--ai-card-stock);
-  color: var(--ai-foreground);
-  box-shadow: 0 3px 0 var(--ai-shadow);
-  font: 800 clamp(13px, calc(var(--thought-size) * .235), 21px)/1 Inter, 'PingFang SC', sans-serif;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
   opacity: 0;
   pointer-events: none;
-  transform-origin: var(--small-dot-x) 100%;
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent), linear-gradient(to bottom, transparent, black 3%, black 92%, transparent);
+  mask-composite: intersect;
 }
-.finale-thought::before, .finale-thought::after {
-  content: '';
-  position: absolute;
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  border: inherit;
-  border-radius: 50%;
-  background: inherit;
-}
-.finale-thought::before { top: 98%; left: var(--middle-dot-x); width: 23%; }
-.finale-thought::after { top: 123%; left: var(--small-dot-x); width: 13%; border-width: 1.5px; }
-.finale-deer .finale-thought::before { top: 68%; }
-.finale-deer .finale-thought::after { top: 84%; }
-.finale-character[aria-expanded="true"] .finale-thought { opacity: 1; pointer-events: auto; }
-/* Keep the bubble open as the pointer crosses the space between the two dots. */
-.finale-character[aria-expanded="true"]::after {
-  content: '';
-  position: absolute;
-  left: var(--thought-x);
-  bottom: 100%;
-  translate: -50% 0;
-  width: var(--thought-size);
-  height: max(0px, var(--thought-lift));
-}
-@keyframes finale-thought-in {
-  from { opacity: 0; transform: translateY(3px) scale(.92); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .invite-finale-art:not(.has-arrived) .invite-finale-lineup { visibility: hidden; }
-  .invite-finale-art.has-arrived .invite-finale-lineup { animation: fade-in 420ms ease-out both; }
-  .finale-character[aria-expanded="true"] .finale-thought { animation: finale-thought-in 160ms ease-out; }
-}
-@media (min-width: 651px) and (max-height: 700px) {
-  .invite-finale { --finale-art-height: max(194px, 42svh); padding-top: 4.5svh; }
-  .invite-finale-actions { margin-top: 4svh; }
-}
-@media(max-width:650px) {
-  .invite-finale {
-    --finale-art-height: clamp(190px, 39svh, 390px);
-    padding-top: clamp(26px, 6.7svh, 52px);
+.finale-dolls [data-playing] video { opacity: 1; }
+@container (max-width: 680px) {
+  .invite-finale-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
-  .invite-finale h2 { font-size: clamp(36px, 11.3vw, 65px); line-height: 1.08; }
-  .invite-finale h2 span { display: block; }
-  .invite-finale-actions { margin-top: clamp(20px, 4.35svh, 38px); }
+  .invite-finale h2 { font-size: clamp(28px, 8cqw, 50px); }
+  .invite-finale-copy > p { font-size: clamp(12px, 2.6cqw, 17px); }
+  .invite-finale-actions { margin-top: 7px; }
+  #finale-resume { width: max(100px, 18cqw); }
 }
-@media (max-width: 650px) and (orientation: portrait) {
-  .invite-finale-art { max-height: none; place-items: center; }
-  .invite-finale-lineup { width: min(96%, 126cqh); aspect-ratio: 1.26; }
-  .finale-cast::before { transform: matrix(1, 0, -.25, -.074, 0, 0); }
-  .finale-spark {
-    --tile-x: 492; --tile-y: 774; --tile-w: 215; --tile-h: 292;
-    left: calc(100% * 214 / 504); top: 6%;
-    width: calc(100% * 215 / 504); height: 73%;
-  }
-  .finale-cicada { height: 39%; z-index: 1; }
-  .invite-finale-lineup .finale-duo { bottom: 16%; height: 80%; }
-  .finale-wand { height: 44%; }
-}
-@media (max-width: 400px) and (max-height: 610px) {
-  .invite-finale { --finale-art-height: max(170px, 36svh); padding-top: 24px; }
-  .invite-finale-actions { margin-top: 19px; }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .invite-finale {
-    padding-top: clamp(12px, 4svh, 24px);
-  }
-  .invite-finale h2 { font-size: clamp(27px, min(7vw, 9svh), 54px); }
-  .invite-finale h2 span { display: inline-block; }
-  .invite-finale-art { min-height: clamp(100px, 30svh, 124px); }
-  .invite-finale-actions { margin-top: clamp(12px, 3.6svh, 22px); }
-}
-
 @media (max-height: 700px) {
-  .invite-finale { padding-top: clamp(10px, 3svh, 20px); }
-  .invite-finale h2 { font-size: clamp(30px, min(7.8vw, 8.4svh), 60px); }
-  .invite-finale-actions { margin-top: 14px; }
-  #finale-resume { min-height: 42px; font-size: 22px; }
-  #finale-contact-card { padding: 14px; gap: 7px; }
+  #finale-contact-card { gap: 7px; padding: 14px; }
   #finale-contact-card .finale-contact-title { margin-bottom: 1px; }
 }
 @media (max-height: 550px) and (orientation: landscape) {
-  .invite-finale { justify-content: center; padding: 10px 0; contain: layout; }
-  .invite-finale-copy:has(#finale-contact-card[open]) {
-    padding-inline: 14px;
-    margin-right: min(40%, 355px);
+  .invite-finale-copy { translate: 0 max(0px, calc(var(--site-header-height) - 8cqh)); }
+  @container (max-width: 680px) {
+    .invite-finale-copy {
+      top: calc(var(--site-header-height) + 4px);
+      height: auto;
+      translate: none;
+    }
   }
-  .invite-finale-copy p { font-size: clamp(14px, 3.5svh, 21px); }
-  .invite-finale-actions { position: static; }
-  #finale-resume { min-width: 142px; }
   #finale-contact-card {
-    position: fixed;
-    inset: 50% max(14px, 4vw) auto auto;
-    translate: 0 -50%;
-    width: min(38%, 315px);
-    gap: 5px;
-    padding: 12px 10px;
+    position: absolute;
+    inset: 50% auto auto calc(100% + 12px);
+    translate: 0 -38%;
+    width: min(34vw, 250px);
+    gap: 4px;
+    padding: 10px;
   }
   #finale-contact-card .finale-contact-title { font-size: 15px; line-height: 18px; }
-  #finale-contact-card .finale-contact-qr { width: 118px; height: 118px; padding: 11px; }
+  #finale-contact-card .finale-contact-qr { width: 98px; height: 98px; padding: 9px; }
   #finale-contact-card .finale-contact-copy { min-height: 30px; }
-  .invite-finale:has(#finale-contact-card[open]) .invite-finale-art { display: none; }
 }
 @media (max-width: 650px) and (max-height: 600px) and (orientation: portrait) {
   #finale-contact-card[open] {

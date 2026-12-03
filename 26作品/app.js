@@ -1291,41 +1291,103 @@ else {
 
 function mountCinema() {
   const stage = cinema.querySelector('.cinema-stage');
-  const film = stage.querySelector('video');
+  const projection = stage.querySelector('.cinema-shot');
+  const film = projection.querySelector('video');
+  const farewell = stage.querySelector('.finale-video');
+  const antlerFrame = byId('cinema-antler-frame');
   const card = byId('finale-contact-card');
+  const dolls = stage.querySelector('.finale-dolls');
+  const requested = new WeakSet();
+  const farewellFps = 24;
+  const facingFrontFrame = 52;
+  const lastFarewellFrame = 168;
   const wheelDurationMs = 600;
   let wheelMotion = null;
-  let progress = 0;
   let nearby = false;
   let pendingFrame = 0;
-  let filmRequested = false;
+  let activeDoll = null;
+  let atEnd = false;
+  let decodedFrame = 0;
+  let maskedFrame = -1;
 
-  async function loadFilm() {
-    if (filmRequested) return;
-    filmRequested = true;
-    const src = film.dataset.src;
-    film.preload = 'auto';
+  function syncAntlerMask(finished) {
+    // A seek changes currentTime before the old picture leaves the screen.
+    if (!farewell.seeking && farewell.readyState >= 2) {
+      decodedFrame = Math.min(lastFarewellFrame, Math.round(farewell.currentTime * farewellFps));
+    }
+    const frame = finished ? lastFarewellFrame : decodedFrame;
+    if (frame === maskedFrame) return;
+    maskedFrame = frame;
+    // Only the antlers cross the screen. Each tile masks the scenery over that pose.
+    const { width, height } = antlerFrame.viewBox.baseVal;
+    const x = frame % 8 * width;
+    const y = Math.floor(frame / 8) * height;
+    antlerFrame.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+  }
+
+  async function loadTrack(video) {
+    if (requested.has(video)) return;
+    requested.add(video);
+    const src = video.dataset.src;
+    video.preload = 'auto';
     if (location.protocol === 'file:' || src.startsWith('data:')) {
-      film.src = src;
+      video.src = src;
       return;
     }
-    // A complete local blob stays seekable on static hosts that ignore HTTP Range.
+    // A complete blob stays seekable on static hosts that don't implement HTTP Range.
     try {
       const response = await fetch(src);
       if (!response.ok) throw new Error('Film unavailable');
-      film.src = URL.createObjectURL(await response.blob());
+      video.src = URL.createObjectURL(await response.blob());
     } catch {
-      // The poster and closed still can carry the scroll transition by themselves.
-      schedule();
+      video.src = src;
     }
   }
-  function seekFilm() {
-    if (reduced.matches || film.error || film.seeking || !Number.isFinite(film.duration)
-        || !film.seekable.length || film.seekable.end(0) === 0) return;
-    // The last decoded frame is the closed curtain. The rest of the stroke reveals the credits.
-    const lastFrame = Math.round(film.duration * 30) - 1;
-    const time = Math.round(Math.min(progress / .78, 1) * lastFrame) / 30;
-    if (Math.abs(film.currentTime - time) > .012) film.currentTime = time;
+
+  function seekTrack(video, fraction, fps) {
+    if (video.seeking || !Number.isFinite(video.duration) || !video.seekable.length) return;
+    const lastFrame = Math.round(video.duration * fps) - 1;
+    const frame = Math.round(fraction * lastFrame);
+    const time = frame === 0 ? 0 : (frame + .1) / fps;
+    if (Math.abs(video.currentTime - time) > .002) video.currentTime = time;
+  }
+
+  function stopGesture() {
+    if (!activeDoll) return;
+    const video = activeDoll.querySelector('video');
+    video.pause();
+    if (video.readyState) video.currentTime = 0;
+    activeDoll.removeAttribute('data-playing');
+    activeDoll = null;
+  }
+
+  function playGesture(button) {
+    if (dolls.inert || document.hidden) return;
+    const video = button.querySelector('video');
+    if (activeDoll === button && !video.ended) return;
+    stopGesture();
+    activeDoll = button;
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    video.play().catch(() => {
+      if (activeDoll === button && video.paused) stopGesture();
+    });
+  }
+
+  for (const button of dolls.querySelectorAll('button')) {
+    const video = button.querySelector('video');
+    video.addEventListener('playing', () => {
+      if (activeDoll === button) button.setAttribute('data-playing', '');
+    });
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') playGesture(button);
+    });
+    button.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' && activeDoll === button) stopGesture();
+    });
+    button.addEventListener('click', () => playGesture(button));
+    button.addEventListener('blur', () => {
+      if (activeDoll === button) stopGesture();
+    });
   }
 
   function render(openCard) {
@@ -1335,27 +1397,47 @@ function mountCinema() {
     const visible = reading && scene.top < room.bottom && scene.bottom > room.top;
     const travel = cinema.offsetHeight - stage.offsetHeight;
     const distance = room.top - scene.top;
-    progress = travel > 0 ? Math.max(0, Math.min(1, (distance + .5) / travel)) : Number(distance >= -1);
-    if (distance < 1 && travel > 0) progress = 0;
-    document.body.toggleAttribute('data-cinema-view', visible && distance > -room.height * .3);
-    const credits = reduced.matches ? Number(progress >= 1) : recapEase(progress, .76, 1);
+    const curtainTravel = parseFloat(getComputedStyle(cinema).getPropertyValue('--curtain-travel'));
+    const turnTravel = (travel - curtainTravel) / 2;
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const curtain = curtainTravel > 0 ? clamp(distance / curtainTravel) : Number(distance >= -1);
+    // The original turn keeps its scroll distance. The next interval scrubs the group gestures.
+    const castProgress = turnTravel > 0 ? (distance - curtainTravel) / turnTravel : 2 * curtain;
+    const castFrame = facingFrontFrame * clamp(castProgress) +
+      (lastFarewellFrame - facingFrontFrame) * clamp(castProgress - 1);
+    const onStage = visible && distance > -room.height * .3;
+    document.body.toggleAttribute('data-cinema-view', onStage);
+    const finished = onStage && (reduced.matches || distance >= travel - .5);
+    stage.toggleAttribute('data-turned', finished);
+    syncAntlerMask(finished);
+    dolls.inert = !finished || reduced.matches;
+    if (dolls.inert || document.hidden) stopGesture();
+
+    const credits = reduced.matches ? Number(finished) : recapEase(curtain, .76, 1);
     stage.style.setProperty('--credits', credits);
-    // The still also covers direct links and browsers that cannot decode or seek the film.
-    stage.style.setProperty('--closed', film.readyState < 2 || film.error ? progress : Number(progress >= .78));
-    if (visible && !reduced.matches && progress < 1) loadFilm();
-    if (visible) seekFilm();
+    stage.style.setProperty('--projection', 1 - recapEase(curtain, .58, .78));
+    const shutter = Math.min(curtain / .78, 1);
+    stage.style.setProperty('--house-light', 1 - shutter);
+    projection.style.setProperty('--projection-inset', film.readyState < 2 || film.error ? 50 * shutter + '%' : '0%');
+    if (onStage && !reduced.matches) {
+      if (curtain < 1) loadTrack(film);
+      loadTrack(farewell);
+      seekTrack(film, shutter, 30);
+      seekTrack(farewell, castFrame / lastFarewellFrame, farewellFps);
+    } else if (!visible) {
+      seekTrack(farewell, 0, farewellFps);
+    }
+
     const revealed = visible && credits > .01;
-    const arriving = revealed && inviteFinale.inert;
-    const departing = !revealed && !inviteFinale.inert;
     const focusedCredits = inviteFinale.contains(document.activeElement);
     inviteFinale.inert = !revealed;
-    if (arriving || departing) syncFinaleMotion();
-    if (revealed && (openCard ?? arriving)) previewFinaleContact();
-    if (!revealed && card.open) card.close();
+    if (finished && (openCard ?? !atEnd)) previewFinaleContact();
+    if (!finished && atEnd && card.open) card.close();
     if (!revealed && focusedCredits && visible) cinema.focus({ preventScroll: true });
-    if (visible && progress === 1 && aiAnchors.has(location.hash) && location.hash !== '#contact') {
+    atEnd = finished;
+    if (finished && aiAnchors.has(location.hash) && location.hash !== '#contact') {
       history.replaceState(history.state, '', '#contact');
-    } else if (visible && progress < .76 && location.hash === '#contact') {
+    } else if (visible && !finished && location.hash === '#contact') {
       history.replaceState(history.state, '', '#cinema');
     }
   }
@@ -1375,6 +1457,14 @@ function mountCinema() {
     const continuing = wheelMotion && wheelMotion.lastTop === position &&
       Math.sign(wheelMotion.to - position) === Math.sign(distance);
     const to = Math.max(0, Math.min(end, (continuing ? wheelMotion.to : position) + distance));
+    // After the curtain closes, each wheel delta directly advances the cast footage.
+    const curtainEnd = top + parseFloat(getComputedStyle(cinema).getPropertyValue('--curtain-travel'));
+    if (position >= curtainEnd - .5 && to >= curtainEnd - .5) {
+      wheelMotion = null;
+      theater.scrollTop = to;
+      schedule();
+      return true;
+    }
     if (!continuing || to !== wheelMotion.to) {
       const now = performance.now();
       if (continuing) advanceWheel(now);
@@ -1423,80 +1513,17 @@ function mountCinema() {
   new ResizeObserver(schedule).observe(stage);
   new MutationObserver(schedule).observe(theater, { attributes: true, attributeFilter: ['hidden', 'inert'] });
   reduced.addEventListener('change', schedule);
-  film.addEventListener('loadeddata', schedule);
-  film.addEventListener('seeked', seekFilm);
-  film.addEventListener('error', schedule);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopGesture();
+    schedule();
+  });
+  for (const video of [film, farewell]) {
+    for (const event of ['loadeddata', 'canplay', 'seeked', 'error']) video.addEventListener(event, schedule);
+  }
   return { enter, scrollByWheel };
 }
 const cinemaControls = mountCinema();
 
-const finaleArt = inviteFinale.querySelector('.invite-finale-art');
-const finaleLineup = finaleArt.querySelector('.invite-finale-lineup');
-const finaleFilm = new Image();
-let finaleFilmReady = false;
-
-function syncFinaleMotion() {
-  const play = !inviteFinale.inert && finaleArt.classList.contains('has-arrived') && !reduced.matches && !document.hidden;
-  if (play && !finaleFilm.src) finaleFilm.src = finaleLineup.dataset.src;
-  finaleLineup.classList.toggle('is-playing', play && finaleFilmReady);
-}
-finaleFilm.addEventListener('load', () => {
-  finaleLineup.style.setProperty('--scene-film', 'url("' + finaleFilm.src + '")');
-  finaleFilmReady = true;
-  syncFinaleMotion();
-});
-for (const image of finaleLineup.querySelectorAll('img')) {
-  const cast = image.parentElement.querySelector('.finale-cast');
-  function syncSilhouette() {
-    cast.style.setProperty('--silhouette', 'url("' + image.currentSrc + '")');
-  }
-  image.addEventListener('load', syncSilhouette);
-  if (image.complete && image.naturalWidth) syncSilhouette();
-}
-reduced.addEventListener('change', syncFinaleMotion);
-document.addEventListener('visibilitychange', syncFinaleMotion);
-
-let activeFinaleCharacter = null;
-function showFinaleCharacter(character) {
-  if (activeFinaleCharacter === character) return;
-  activeFinaleCharacter?.setAttribute('aria-expanded', 'false');
-  activeFinaleCharacter = character;
-  character?.setAttribute('aria-expanded', 'true');
-}
-for (const character of finaleArt.querySelectorAll('.finale-character')) {
-  character.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') showFinaleCharacter(character);
-  });
-  character.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'touch' && activeFinaleCharacter === character) {
-      showFinaleCharacter(finaleArt.querySelector('.finale-character:focus-visible'));
-    }
-  });
-  character.addEventListener('focus', () => {
-    if (character.matches(':focus-visible')) showFinaleCharacter(character);
-  });
-  character.addEventListener('blur', () => {
-    if (activeFinaleCharacter === character) showFinaleCharacter(null);
-  });
-  character.addEventListener('click', () => {
-    showFinaleCharacter(activeFinaleCharacter === character ? null : character);
-  });
-}
-document.addEventListener('pointerdown', event => {
-  if (activeFinaleCharacter && !event.target.closest('.finale-character')) showFinaleCharacter(null);
-});
-
-const finaleEntranceThreshold = .66;
-new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (entry.intersectionRatio >= finaleEntranceThreshold) finaleArt.classList.add('has-arrived');
-    else if (!entry.isIntersecting) {
-      finaleArt.classList.remove('has-arrived');
-      showFinaleCharacter(null);
-    }
-  }
-  syncFinaleMotion();
-}, { root: theater, threshold: [0, finaleEntranceThreshold] }).observe(finaleArt);
 function openRecapReader(index) {
   pages.scrollTop = shelf.offsetTop;
   const card = cartridgeButtons[index];
@@ -1908,11 +1935,6 @@ window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
   if (e.defaultPrevented || projectDirectory.isOpen || readerModalIsOpen()) return;
   if (e.key === 'Escape') {
-    if (activeFinaleCharacter) {
-      showFinaleCharacter(null);
-      e.preventDefault();
-      return;
-    }
     if (previewAnchor) hidePreview();
     else reset();
   }
