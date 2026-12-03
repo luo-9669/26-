@@ -33,7 +33,7 @@ async function embedPageAssets(markup) {
 
 async function embeddedCss(file) {
   let css = await read(file);
-  for (const [, path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path));
+  for (const [, path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path.split('?')[0]));
   return css;
 }
 
@@ -110,7 +110,7 @@ await publish(caseScript, caseData);
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-for (const file of ['style.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
+for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }

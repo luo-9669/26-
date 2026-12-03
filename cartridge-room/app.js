@@ -1291,33 +1291,74 @@ else {
 
 function mountCinema() {
   const stage = cinema.querySelector('.cinema-stage');
+  const picture = stage.querySelector('.finale-picture');
   const projection = stage.querySelector('.cinema-shot');
+  const aperture = projection.querySelector('.cinema-aperture');
   const film = projection.querySelector('video');
   const farewell = stage.querySelector('.finale-video');
+  const reverse = stage.querySelector('.finale-reverse-video');
   const antlerFrame = byId('cinema-antler-frame');
   const card = byId('finale-contact-card');
   const dolls = stage.querySelector('.finale-dolls');
-  const requested = new WeakSet();
+  // A streaming source can be upgraded once if the static host cannot seek to the matching pose.
+  const seekableRequests = new WeakMap();
   const farewellFps = 24;
-  const facingFrontFrame = 52;
   const lastFarewellFrame = 168;
   const wheelDurationMs = 600;
   let wheelMotion = null;
   let nearby = false;
   let pendingFrame = 0;
   let activeDoll = null;
-  let atEnd = false;
-  let decodedFrame = 0;
-  let maskedFrame = -1;
+  let castState = 'idle';
+  let castClip = farewell;
+  let requestedClip = null;
+  let switchFrame = null;
+  let speedTimer;
+  let paintedFrame = -1;
+  let framing;
 
-  function syncAntlerMask(finished) {
-    // A seek changes currentTime before the old picture leaves the screen.
-    if (!farewell.seeking && farewell.readyState >= 2) {
-      decodedFrame = Math.min(lastFarewellFrame, Math.round(farewell.currentTime * farewellFps));
-    }
-    const frame = finished ? lastFarewellFrame : decodedFrame;
-    if (frame === maskedFrame) return;
-    maskedFrame = frame;
+  function measureFraming() {
+    const width = stage.clientWidth, height = stage.clientHeight;
+    if (!width || !height || (framing?.width === width && framing.height === height)) return false;
+    // Measure the opening inside the film's black frame in the resting, wide shot.
+    picture.style.transform = 'none';
+    picture.style.translate = 'none';
+    const screen = aperture.getBoundingClientRect();
+    const square = picture.getBoundingClientRect();
+    const view = stage.getBoundingClientRect();
+    picture.style.removeProperty('translate');
+    const x = screen.x + screen.width / 2;
+    const y = screen.y + screen.height / 2;
+    const zoom = Math.max((width + 2) / screen.width, (height + 2) / screen.height);
+    picture.style.transformOrigin = `${x - square.x}px ${y - square.y}px`;
+    framing = {
+      width, height, zoom,
+      panX: view.x + width / 2 - x, panY: view.y + height / 2 - y,
+      slideScale: Math.min(width / screen.width, height / screen.height) / zoom,
+    };
+    return true;
+  }
+
+  function frameProjection(closeUp) {
+    if (closeUp === framing.closeUp) return;
+    framing.closeUp = closeUp;
+    stage.toggleAttribute('data-pullback', closeUp > 0);
+    // A uniform camera scale keeps the screen, stairs, cast and their hit areas in register.
+    picture.style.transform = closeUp > 0
+      ? `translate(${framing.panX * closeUp}px, ${framing.panY * closeUp}px) scale(${framing.zoom ** closeUp})`
+      : 'none';
+    aperture.style.setProperty('--close-up', closeUp);
+    aperture.style.setProperty('--slide-width', 100 * framing.slideScale ** closeUp + '%');
+  }
+
+  function paintCastFrame(frame) {
+    if (frame === paintedFrame) return;
+    paintedFrame = frame;
+    // The recorded room lights fade over the first 19 frames; the opening gel follows that exposure.
+    stage.style.setProperty('--cast-frame', frame);
+    const credits = recapEase(frame, 0, farewellFps / 2);
+    stage.style.setProperty('--credits', credits);
+    inviteFinale.inert = credits === 0;
     // Only the antlers cross the screen. Each tile masks the scenery over that pose.
     const { width, height } = antlerFrame.viewBox.baseVal;
     const x = frame % 8 * width;
@@ -1325,12 +1366,106 @@ function mountCinema() {
     antlerFrame.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
   }
 
-  async function loadTrack(video) {
-    if (requested.has(video)) return;
-    requested.add(video);
+  function presentCastFrame(clip, time) {
+    if (clip !== castClip || castState !== 'active' || clip.seeking) return;
+    const frame = Math.min(lastFarewellFrame, Math.round(time * farewellFps));
+    const view = clip === reverse ? 'reverse' : 'forward';
+    if (stage.dataset.castView !== view) stage.dataset.castView = view;
+    paintCastFrame(clip === reverse ? lastFarewellFrame - frame : frame);
+  }
+
+  for (const clip of [farewell, reverse]) {
+    if (clip.requestVideoFrameCallback) {
+      function followCast(_, { mediaTime }) {
+        if (!clip.paused) presentCastFrame(clip, mediaTime);
+        clip.requestVideoFrameCallback(followCast);
+      }
+      clip.requestVideoFrameCallback(followCast);
+    }
+    clip.addEventListener('ended', schedule);
+  }
+
+  function resetCastSpeed() {
+    clearTimeout(speedTimer);
+    if (farewell.playbackRate !== 1) farewell.playbackRate = 1;
+  }
+
+  function switchCastWhenReady() {
+    const clip = requestedClip;
+    if (clip.error) {
+      requestedClip = null;
+      switchFrame = null;
+      return;
+    }
+    if (clip.readyState < 2 || clip.seeking) return;
+    const matchingFrame = clip === reverse ? lastFarewellFrame - paintedFrame : paintedFrame;
+    // The visible film keeps moving during buffering. Follow its pose again after a slow seek.
+    if (switchFrame === null || Math.abs(matchingFrame - switchFrame) > 2) switchFrame = matchingFrame;
+    const time = switchFrame ? (switchFrame + .1) / farewellFps : 0;
+    if (Math.abs(clip.currentTime - time) > .003) {
+      if (time > 0 && (!clip.seekable.length || clip.seekable.end(clip.seekable.length - 1) < time)) {
+        loadTrack(clip, true);
+      } else {
+        clip.currentTime = time;
+      }
+      return;
+    }
+    castClip.pause();
+    castClip = clip;
+    castState = 'active';
+    requestedClip = null;
+    switchFrame = null;
+    presentCastFrame(clip, time);
+  }
+
+  function syncCast(closed) {
+    if (!closed) {
+      if (!castClip.paused) castClip.pause();
+      castClip = farewell;
+      requestedClip = null;
+      switchFrame = null;
+      castState = 'idle';
+    } else if (reduced.matches) castState = 'finished';
+    else if (castState === 'idle') castState = 'active';
+
+    if (closed && requestedClip && !document.hidden && !theater.inert) switchCastWhenReady();
+    const clip = castClip;
+    const restingState = clip === reverse ? 'rewound' : 'finished';
+    if (castState === 'active' && (clip.error || clip.ended)) castState = restingState;
+    if (castState !== 'active' || document.hidden || theater.inert) {
+      if (!clip.paused) clip.pause();
+      resetCastSpeed();
+      if (castState === 'idle' || castState === 'rewound') {
+        if (farewell.currentTime > 0) farewell.currentTime = 0;
+        stage.dataset.castView = 'opening';
+        paintCastFrame(0);
+      } else if (castState === 'finished') {
+        stage.dataset.castView = 'poster';
+        paintCastFrame(lastFarewellFrame);
+      }
+      return;
+    }
+    if (clip.paused && !clip.seeking && clip.hasAttribute('src')) {
+      clip.play().catch(error => {
+        if (error.name !== 'AbortError' && castClip === clip && castState === 'active') {
+          castState = restingState;
+          schedule();
+        }
+      });
+    }
+    if (!clip.requestVideoFrameCallback && !clip.paused && clip.readyState >= 2) {
+      presentCastFrame(clip, clip.currentTime);
+      schedule();
+    }
+  }
+
+  async function loadTrack(video, needSeeking = video !== farewell) {
+    if (seekableRequests.has(video) && (!needSeeking || seekableRequests.get(video))) return;
     const src = video.dataset.src;
+    const local = location.protocol === 'file:' || src.startsWith('data:');
+    seekableRequests.set(video, needSeeking || local);
     video.preload = 'auto';
-    if (location.protocol === 'file:' || src.startsWith('data:')) {
+    if (!needSeeking || local) {
       video.src = src;
       return;
     }
@@ -1378,6 +1513,7 @@ function mountCinema() {
     video.addEventListener('playing', () => {
       if (activeDoll === button) button.setAttribute('data-playing', '');
     });
+    video.addEventListener('ended', () => button.removeAttribute('data-playing'));
     button.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'touch') playGesture(button);
     });
@@ -1393,48 +1529,50 @@ function mountCinema() {
   function render(openCard) {
     const room = theater.getBoundingClientRect();
     const scene = cinema.getBoundingClientRect();
-    const reading = phase === 'viewing' && !theater.hidden && !theater.inert && !aiPage.hidden;
-    const visible = reading && scene.top < room.bottom && scene.bottom > room.top;
-    const travel = cinema.offsetHeight - stage.offsetHeight;
-    const distance = room.top - scene.top;
+    const reading = phase === 'viewing' && !theater.hidden && !aiPage.hidden;
+    const top = Math.round(theater.scrollTop + scene.top - room.top);
+    const travel = cinemaEnd(top) - top;
     const curtainTravel = parseFloat(getComputedStyle(cinema).getPropertyValue('--curtain-travel'));
-    const turnTravel = (travel - curtainTravel) / 2;
-    const clamp = value => Math.max(0, Math.min(1, value));
-    const curtain = curtainTravel > 0 ? clamp(distance / curtainTravel) : Number(distance >= -1);
-    // The original turn keeps its scroll distance. The next interval scrubs the group gestures.
-    const castProgress = turnTravel > 0 ? (distance - curtainTravel) / turnTravel : 2 * curtain;
-    const castFrame = facingFrontFrame * clamp(castProgress) +
-      (lastFarewellFrame - facingFrontFrame) * clamp(castProgress - 1);
+    const pullbackTravel = travel - curtainTravel;
+    let distance = Math.round(theater.scrollTop - top);
+    const previousScroll = framing?.scroll;
+    if (reading && measureFraming() && previousScroll) {
+      // Rotating the device reflows the preceding chapters. Keep the visible film position.
+      const target = Math.round(previousScroll.pullback * pullbackTravel + previousScroll.shutter * curtainTravel);
+      theater.scrollTop += target - distance;
+      wheelMotion = null;
+      distance = Math.round(theater.scrollTop - top);
+    }
+    const visible = reading && distance > -room.height && distance < scene.height;
     const onStage = visible && distance > -room.height * .3;
+    const closed = onStage && (reduced.matches || distance >= travel - .5);
+    const pullback = Math.min(1, Math.max(0, distance / (pullbackTravel || 1)));
+    const shutter = closed ? 1 : Math.min(1, Math.max(0, (distance - pullbackTravel) / (curtainTravel || 1)));
     document.body.toggleAttribute('data-cinema-view', onStage);
-    const finished = onStage && (reduced.matches || distance >= travel - .5);
-    stage.toggleAttribute('data-turned', finished);
-    syncAntlerMask(finished);
-    dolls.inert = !finished || reduced.matches;
-    if (dolls.inert || document.hidden) stopGesture();
-
-    const credits = reduced.matches ? Number(finished) : recapEase(curtain, .76, 1);
-    stage.style.setProperty('--credits', credits);
-    stage.style.setProperty('--projection', 1 - recapEase(curtain, .58, .78));
-    const shutter = Math.min(curtain / .78, 1);
+    if (framing) {
+      // Hold the fully revealed, lit room briefly before the curtain starts to move.
+      if (reading) frameProjection(reduced.matches ? 0 : 1 - recapEase(pullback, 0, .9));
+      framing.scroll = visible && distance >= 0 ? { pullback, shutter } : null;
+    }
+    stage.style.setProperty('--projection', 1 - recapEase(shutter, .74, 1));
     stage.style.setProperty('--house-light', 1 - shutter);
     projection.style.setProperty('--projection-inset', film.readyState < 2 || film.error ? 50 * shutter + '%' : '0%');
     if (onStage && !reduced.matches) {
-      if (curtain < 1) loadTrack(film);
-      loadTrack(farewell);
+      if (!closed) loadTrack(film);
+      if (!closed || castState !== 'finished') loadTrack(farewell);
       seekTrack(film, shutter, 30);
-      seekTrack(farewell, castFrame / lastFarewellFrame, farewellFps);
-    } else if (!visible) {
-      seekTrack(farewell, 0, farewellFps);
     }
 
-    const revealed = visible && credits > .01;
     const focusedCredits = inviteFinale.contains(document.activeElement);
-    inviteFinale.inert = !revealed;
-    if (finished && (openCard ?? !atEnd)) previewFinaleContact();
-    if (!finished && atEnd && card.open) card.close();
-    if (!revealed && focusedCredits && visible) cinema.focus({ preventScroll: true });
-    atEnd = finished;
+    syncCast(closed);
+    const finished = castState === 'finished' && !requestedClip;
+    const wasFinished = stage.hasAttribute('data-turned');
+    stage.toggleAttribute('data-turned', finished);
+    dolls.inert = !finished || reduced.matches;
+    if (dolls.inert || document.hidden || theater.inert) stopGesture();
+    if (finished && (openCard ?? !wasFinished)) previewFinaleContact();
+    if (!closed && card.open) card.close();
+    if (!closed && focusedCredits && visible) cinema.focus({ preventScroll: true });
     if (finished && aiAnchors.has(location.hash) && location.hash !== '#contact') {
       history.replaceState(history.state, '', '#contact');
     } else if (visible && !finished && location.hash === '#contact') {
@@ -1442,13 +1580,46 @@ function mountCinema() {
     }
   }
   function cinemaTop() {
-    return theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+    return Math.round(theater.scrollTop + cinema.getBoundingClientRect().top - theater.getBoundingClientRect().top);
+  }
+  function cinemaEnd(top) {
+    // Fractional section heights can put the calculated end one pixel beyond the scroll limit.
+    return Math.min(top + cinema.offsetHeight - stage.offsetHeight, theater.scrollHeight - theater.clientHeight);
+  }
+  function scrollCast(distance) {
+    if (!distance || castState === 'idle' || reduced.matches || theater.inert) return false;
+    const clip = distance < 0 ? reverse : farewell;
+    if (requestedClip && requestedClip !== clip) {
+      requestedClip = null;
+      switchFrame = null;
+      schedule();
+    }
+    if (clip === reverse && (castState === 'rewound' || paintedFrame <= 0)) return false;
+    if (clip === farewell && castState === 'finished') return false;
+    if (castClip !== clip && requestedClip !== clip) {
+      resetCastSpeed();
+      requestedClip = clip;
+      stopGesture();
+      if (card.open) card.close();
+      loadTrack(clip, false);
+      schedule();
+    }
+    if (clip === farewell) {
+      if (farewell.playbackRate !== 2) farewell.playbackRate = 2;
+      clearTimeout(speedTimer);
+      speedTimer = setTimeout(resetCastSpeed, 400);
+    }
+    return true;
   }
   function scrollByWheel(distance) {
     if (reduced.matches || theater.inert) return false;
     const position = theater.scrollTop;
     const top = cinemaTop();
-    const end = top + cinema.offsetHeight - stage.offsetHeight;
+    const end = cinemaEnd(top);
+    if (position >= end - .5 && scrollCast(distance)) {
+      wheelMotion = null;
+      return true;
+    }
     if ((position <= top && position + distance <= top) || (position >= end - .5 && distance > 0)) {
       wheelMotion = null;
       return false;
@@ -1457,14 +1628,6 @@ function mountCinema() {
     const continuing = wheelMotion && wheelMotion.lastTop === position &&
       Math.sign(wheelMotion.to - position) === Math.sign(distance);
     const to = Math.max(0, Math.min(end, (continuing ? wheelMotion.to : position) + distance));
-    // After the curtain closes, each wheel delta directly advances the cast footage.
-    const curtainEnd = top + parseFloat(getComputedStyle(cinema).getPropertyValue('--curtain-travel'));
-    if (position >= curtainEnd - .5 && to >= curtainEnd - .5) {
-      wheelMotion = null;
-      theater.scrollTop = to;
-      schedule();
-      return true;
-    }
     if (!continuing || to !== wheelMotion.to) {
       const now = performance.now();
       if (continuing) advanceWheel(now);
@@ -1498,9 +1661,15 @@ function mountCinema() {
   }
   function enter(credits, openCard = true) {
     wheelMotion = null;
+    if (framing) framing.scroll = null;
     const top = cinemaTop();
     const end = credits || reduced.matches;
-    theater.scrollTo({ top: top + (end ? cinema.offsetHeight - stage.offsetHeight : 0), behavior: 'instant' });
+    castClip.pause();
+    castClip = farewell;
+    requestedClip = null;
+    switchFrame = null;
+    castState = end ? 'finished' : 'idle';
+    theater.scrollTo({ top: end ? cinemaEnd(top) : top, behavior: 'instant' });
     render(end && openCard);
     (end ? inviteFinale : cinema).focus({ preventScroll: true });
   }
@@ -1514,13 +1683,20 @@ function mountCinema() {
   new MutationObserver(schedule).observe(theater, { attributes: true, attributeFilter: ['hidden', 'inert'] });
   reduced.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopGesture();
+    if (document.hidden) {
+      castClip.pause();
+      resetCastSpeed();
+      stopGesture();
+    }
     schedule();
   });
-  for (const video of [film, farewell]) {
+  farewell.addEventListener('playing', () => {
+    if (castState === 'active' && !reduced.matches) loadTrack(reverse);
+  });
+  for (const video of [film, farewell, reverse]) {
     for (const event of ['loadeddata', 'canplay', 'seeked', 'error']) video.addEventListener(event, schedule);
   }
-  return { enter, scrollByWheel };
+  return { enter, scrollByWheel, scrollCast };
 }
 const cinemaControls = mountCinema();
 
@@ -1877,10 +2053,11 @@ function zoomFromScroll(delta, pixelsPerZoom) {
   updateRecapProgress();
   if (next > 1 && phase === 'viewing') theater.scrollTop += (next - 1) * pixelsPerZoom;
 }
-let lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
+let lastTouchX = 0, lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
 window.addEventListener('touchstart', event => {
   if (projectDirectory.isOpen || event.target.closest('.header-actions')) return;
   const touch = event.touches[0];
+  lastTouchX = touch.clientX;
   lastTouchY = touch.clientY;
   shelfTouch = phase === 'shelf' && shelfIsOpen() && stage.scrollTop <= 1 && event.touches.length === 1
     ? { x: touch.clientX, y: touch.clientY } : null;
@@ -1889,6 +2066,14 @@ window.addEventListener('touchstart', event => {
 window.addEventListener('touchmove', event => {
   if (projectDirectory.isOpen || event.target.closest('.header-actions') || event.touches.length !== 1 || readerModalIsOpen()) return;
   const touch = event.touches[0];
+  const distance = lastTouchY - touch.clientY;
+  const vertical = Math.abs(distance) > Math.abs(lastTouchX - touch.clientX);
+  lastTouchX = touch.clientX;
+  lastTouchY = touch.clientY;
+  if (phase === 'viewing' && cinema.contains(event.target) && event.cancelable && vertical && cinemaControls.scrollCast(distance)) {
+    event.preventDefault();
+    return;
+  }
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
     if (pull < -10) shelfTouch = null;
@@ -1908,14 +2093,12 @@ window.addEventListener('touchmove', event => {
   }
   if (phase === 'ready' || (phase === 'viewing' && !theater.contains(event.target))) {
     event.preventDefault();
-    const distance = lastTouchY - touch.clientY;
     if (phase === 'ready') {
       touchZoom = true;
       zoomFromScroll(distance / 300, 300);
     } else {
       theater.scrollTop += distance;
     }
-    lastTouchY = touch.clientY;
   }
 }, { passive: false });
 function finishTouch(event) {

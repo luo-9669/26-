@@ -397,7 +397,6 @@ body[data-cinema-view] #site-header nav {
   --nav-selected: rgb(255 255 255 / 16%);
 }
 body[data-cinema-view] #theater { top: 0; }
-body[data-cinema-view] .cinema-finale { --reader-screen-height: 100dvh; }
 body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   background: linear-gradient(to bottom, rgb(5 5 16 / 75%), transparent);
 }
@@ -407,10 +406,11 @@ body[data-cinema-view] #nav-resume,
   --interview-ink: #000;
 }
 .cinema-finale {
+  --reader-screen-height: 100dvh;
+  --pullback-travel: clamp(360px, 82dvh, 880px);
   --curtain-travel: 200px;
-  --turn-travel: clamp(320px, 64dvh, 680px);
   position: relative;
-  height: calc(var(--reader-screen-height) + var(--curtain-travel) + 2 * var(--turn-travel));
+  height: calc(var(--reader-screen-height) + var(--pullback-travel) + var(--curtain-travel));
   background: #020308;
   overflow-anchor: none;
 }
@@ -419,6 +419,8 @@ body[data-cinema-view] #nav-resume,
   --credits: 0;
   --projection: 1;
   --house-light: 1;
+  --cast-frame: 0;
+  --opening-exposure: clamp(0, 1 - var(--cast-frame) / 19, 1);
   position: sticky;
   top: 0;
   display: grid;
@@ -430,12 +432,12 @@ body[data-cinema-view] #nav-resume,
   .cinema-finale { --curtain-travel: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cinema-finale { --curtain-travel: 0px; --turn-travel: 0px; }
+  .cinema-finale { --pullback-travel: 0px; --curtain-travel: 0px; }
 }
 
 @font-face {
   font-family: 'Finale FangYuan';
-  src: url(assets/fonts/finale-fangyuan-bold.woff2) format('woff2');
+  src: url(assets/fonts/finale-fangyuan-bold.woff2?v=cinema-titles) format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -461,18 +463,32 @@ body[data-cinema-view] #nav-resume,
   container: finale / size;
   overflow: clip;
   isolation: isolate;
-  scroll-margin-top: calc(0px - var(--curtain-travel));
+  scroll-margin-top: calc(0px - var(--pullback-travel) - var(--curtain-travel));
   color: white;
   background: #020014;
   color-scheme: dark;
 }
 .invite-finale:focus { outline: none; }
+.finale-picture {
+  --film-size: 100cqw;
+  --film-unit: calc(var(--film-size) / 1440);
+  /* Center taller views around source y=677. On a wide screen the open shot starts at y=210. */
+  --room-top: clamp(calc(-210 * var(--film-unit)), calc(50cqh - 677 * var(--film-unit)),
+    max(0px, calc(50cqh - 50cqw)));
+  /* The visible Figma frames both end at source y=1156, just below the cast's feet. */
+  --curtain-pan: min(0px, calc(100cqh - var(--room-top) - 1156 * var(--film-unit)));
+  position: absolute;
+  left: 0;
+  top: var(--room-top);
+  translate: 0 calc((1 - var(--house-light)) * var(--curtain-pan));
+  width: var(--film-size);
+  aspect-ratio: 1;
+}
 .finale-composition {
-  /* 1440 × 932 is the original stage inside a 3456-square extended theater. */
-  --scene-width: min(100cqw, calc(100cqh * 1440 / 932));
-  position: relative;
-  width: max(var(--scene-width), calc(100cqw * 1440 / 3456));
-  height: max(calc(var(--scene-width) * 932 / 1440), calc(100cqh * 932 / 3456));
+  /* The design overlay starts at y=210 in the native 1440-square film. */
+  position: absolute;
+  inset: calc(210 / 1440 * 100%) 0 auto;
+  height: calc(932 / 1440 * 100%);
   container-type: inline-size;
 }
 .finale-footage, .finale-scenery {
@@ -480,38 +496,66 @@ body[data-cinema-view] #nav-resume,
   inset: 0;
   pointer-events: none;
 }
-.finale-footage { isolation: isolate; }
-.finale-mask-defs { position: absolute; pointer-events: none; }
-.finale-scenery { mask: url(#cinema-screen-matte); }
-.finale-video, .finale-ready-frame, .finale-opening-light {
+.cinema-auditorium {
   position: absolute;
-  top: 50%;
   left: 50%;
-  width: 240%;
-  max-width: none;
-  height: calc(100% * 3456 / 932);
+  top: 50%;
   translate: -50% -50%;
+  width: max(100%, 100cqw);
+  height: max(100%, 100cqh);
+  overflow: clip;
+  isolation: isolate;
+  pointer-events: none;
+  filter: brightness(calc(1 - .25 * (1 - var(--house-light)) * var(--opening-exposure)));
+}
+.finale-footage {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: var(--film-size);
+  height: var(--film-size);
+  overflow: clip;
+}
+.finale-mask-defs { position: absolute; pointer-events: none; }
+.finale-scenery { mask: url(#cinema-screen-matte); clip-path: inset(-20% 0); }
+.finale-scenery::before {
+  /* Feather the reflection on the stage top, behind the projection and the antler matte. */
+  content: '';
+  position: absolute;
+  top: calc(394 / 932 * 100%);
+  inset-inline: calc(160 / 1440 * 100%);
+  height: calc(50 / 932 * 100%);
+  background: linear-gradient(to bottom, transparent, rgb(32 20 56 / 54%) 16%,
+    rgb(32 20 56 / 42%) 68%, rgb(32 20 56 / 24%) 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  opacity: var(--opening-exposure);
+}
+.finale-video, .finale-reverse-video, .finale-ready-frame, .finale-opening-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
   pointer-events: none;
 }
-.finale-opening-light {
-  isolation: isolate;
-  opacity: var(--house-light);
-}
-.finale-opening-light img {
+.finale-opening-frame { isolation: isolate; }
+.cinema-stage[data-cast-view]:not([data-cast-view="opening"]) .finale-opening-frame { visibility: hidden; }
+.finale-opening-frame img {
   display: block;
   width: 100%;
   height: 100%;
 }
-.finale-opening-light::after {
-  content: '';
+.finale-house-shade {
   position: absolute;
   inset: 0;
   background: #3f1e7c;
   mix-blend-mode: soft-light;
+  opacity: var(--opening-exposure);
 }
+.finale-reverse-video { opacity: 0; }
+.cinema-stage[data-cast-view="reverse"] .finale-reverse-video { opacity: 1; }
 .finale-ready-frame { visibility: hidden; }
-.cinema-stage[data-turned] .finale-ready-frame { visibility: visible; }
+.cinema-stage[data-cast-view="poster"] .finale-ready-frame { visibility: visible; }
 .cinema-shot, .invite-finale-copy {
   position: absolute;
   top: calc(45 / 932 * 100%);
@@ -530,27 +574,69 @@ body[data-cinema-view] #nav-resume,
   object-fit: fill;
   clip-path: inset(0 var(--projection-inset, 0%));
 }
-.finale-scenery::after {
+/* The lit image inside the black borders of the 1380 × 384 projection track. */
+.cinema-aperture {
+  position: absolute;
+  inset: calc(23 / 384 * 100%) calc(42 / 1380 * 100%) calc(10 / 384 * 100%);
+  overflow: clip;
+  background: #1d1848;
+  visibility: hidden;
+}
+.cinema-stage[data-pullback] .cinema-aperture { visibility: visible; }
+.cinema-slide {
+  position: absolute;
+  container-type: inline-size;
+  inset: 50% auto auto 50%;
+  width: var(--slide-width, 100%);
+  height: var(--slide-width, 100%);
+  translate: -50% -50%;
+}
+.cinema-slide-room {
+  position: absolute;
+  inset: 0;
+  transform-origin: 76% 50%;
+}
+.cinema-slide-room::before {
   content: '';
   position: absolute;
-  top: calc(-144 / 932 * 100%);
-  left: -10%;
-  width: 120%;
-  aspect-ratio: 1728 / 569;
-  background: url(assets/story/finale-curtain-shade.svg) center / 100% 100% no-repeat;
-  opacity: var(--credits);
-  pointer-events: none;
+  inset: -100% -25%;
+  background: url(assets/story/cinema-title-room.webp) center / 100% 100% no-repeat;
+}
+.cinema-slide-title {
+  position: absolute;
+  left: calc(53 / 1296 * 100%);
+  top: calc(75 / 351 * 100%);
+  width: calc(522 / 1296 * 100%);
+  height: calc(146 / 351 * 100%);
+  transform-origin: left center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  color: #fff3e2;
+  font: 700 2.5cqw/1.1 'Finale FangYuan', 'PingFang SC', sans-serif;
+  white-space: nowrap;
+}
+.cinema-slide-title strong { font: inherit; font-size: 5.95cqw; }
+/* Give the source lettering and figure their own space on a portrait opening. */
+@container finale (aspect-ratio < 4 / 5) {
+  .cinema-slide-room {
+    transform: translate(calc(-25% * var(--close-up)), calc(78% * var(--close-up))) scale(calc(1 + .85 * var(--close-up)));
+  }
+  .cinema-slide-title {
+    transform: translate(calc(13% * var(--close-up)), calc(-248% * var(--close-up))) scale(calc(1 + .95 * var(--close-up)));
+  }
 }
 .invite-finale-copy {
   pointer-events: none;
   /* Keep the type aligned with the curtain in the film. */
   --unit: calc(100cqw / 1440);
-  z-index: 1;
+  z-index: 3;
   opacity: var(--credits);
   padding-top: calc(95 * var(--unit));
   text-align: center;
 }
-.invite-finale-copy:has(dialog[open]) { z-index: 3; }
 .invite-finale h2 {
   margin: 0;
   font: 700 calc(100 * var(--unit))/1.2 'Finale FangYuan', 'PingFang SC', sans-serif;
@@ -672,7 +758,6 @@ body[data-cinema-view] #nav-resume,
   .finale-contact-copy:hover { background-color: #4e5969; }
 }
 .finale-contact-copy:focus-visible { outline: 2px solid #1d2129; outline-offset: 3px; }
-/* The five crops share their first frame with the end of the scroll-controlled turn. */
 .finale-dolls { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .finale-dolls button {
   position: absolute;
@@ -683,24 +768,30 @@ body[data-cinema-view] #nav-resume,
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 38%;
   background: transparent;
-  cursor: pointer;
   pointer-events: none;
   touch-action: manipulation;
 }
-.finale-dolls:not([inert]) button { pointer-events: auto; }
-.finale-dolls button:focus-visible { outline: 2px solid #ffdb80; outline-offset: -4px; }
-.finale-dolls video {
+.finale-dolls button:focus-visible { outline: none; }
+.finale-dolls svg, .finale-dolls video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  opacity: 0;
   pointer-events: none;
-  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent), linear-gradient(to bottom, transparent, black 3%, black 92%, transparent);
-  mask-composite: intersect;
+}
+.finale-dolls svg { z-index: 1; }
+.doll-hit { fill: transparent; }
+.finale-dolls:not([inert]) .doll-hit { pointer-events: fill; cursor: pointer; }
+.finale-dolls button:focus-visible .doll-hit { stroke: #ffdb80; stroke-width: 2px; }
+.finale-dolls video { object-fit: contain; opacity: 0; mask: var(--edge); }
+/* Place the foreleg crop within the full-size deer hit area. */
+.finale-dolls .deer-foreleg {
+  left: calc(14 / var(--w) * 100%);
+  top: calc(354 / var(--h) * 100%);
+  width: calc(256 / var(--w) * 100%);
+  height: calc(256 / var(--h) * 100%);
+  mask: radial-gradient(closest-side, #000 90%, transparent);
 }
 .finale-dolls [data-playing] video { opacity: 1; }
 @container (max-width: 680px) {
