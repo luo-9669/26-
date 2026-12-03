@@ -167,6 +167,10 @@
   transform-origin: top left;
 }
 .directory-device-screen img { object-fit: cover; object-position: left top; }
+#directory-ip-design .directory-device-screen img {
+  width: 100%;
+  height: auto;
+}
 /* Project the UI onto the four inner bezel corners. Perspective scales with the photograph. */
 .directory-laptop .directory-device-screen {
   /* 649 × 626 lid, clockwise from the upper left: (178,31), (616,124), (620,417), (204,309). */
@@ -267,8 +271,14 @@
 #flight[data-directory-takeoff] > img:first-child { visibility: hidden; }
 #flightDirectoryCard { position: absolute; inset: 0; }
 #flightDirectoryCard img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#directory-podcastor .directory-device-screen img,
+.directory-card-print[aria-haspopup="dialog"] img,
 #flightDirectoryCard.directory-card-print > img,
-#flightFront[data-preview], #mountedCart[data-preview] { object-fit: cover; object-position: top; }
+#flightFront[data-preview], #mountedCart[data-preview] {
+  object-fit: contain;
+  object-position: center;
+  background-color: #090a0a;
+}
 #mountedCart[data-preview] { aspect-ratio: 261 / 168; }
 
 @media (prefers-reduced-motion: reduce) {

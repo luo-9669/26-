@@ -11,7 +11,9 @@ const anchor = button.parentElement;
 const host = document.getElementById('lanyard');
 const dialog = document.getElementById('resume-dialog');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const paletteObserver = new MutationObserver(renderBadge);
+const modeObserver = new MutationObserver(renderBadge);
+// The black strap artwork has transparent lettering that reveals this ink.
+const strapInk = '#fff';
 const pullDistance = 48;
 let root, pull, closeTimer;
 let flatPreview = false;
@@ -25,16 +27,14 @@ function scheduleClose() {
 
 function renderBadge() {
   if (!root) return;
-  const style = getComputedStyle(button);
-  const printColors = ['--interview-highlight', '--interview-base'].map(name => style.getPropertyValue(name).trim());
   const night = document.documentElement.dataset.siteMode === 'overtime';
   const doll = night ? offDutyDoll : workDoll;
   root.render(<>
     {!flatPreview && !reduced.matches && <Lanyard anchorElement={cassette} frontImage={doll} cutoutAspect={512 / 640} imageFit="contain"
-      strapImage={strapStencil} strapPrintColors={printColors} anchor="center" size={0.59}
+      strapImage={strapStencil} strapPrintColors={[strapInk, strapInk]} anchor="center" size={0.59}
       strapLength={0.31} damping={0.84} breeze={0} />}
     <div className="lanyard-fallback">
-      <span className="lanyard-fallback-strap" style={{ '--strap-stencil': 'url(' + strapStencil + ')' }} />
+      <span className="lanyard-fallback-strap" style={{ backgroundImage: 'url(' + strapStencil + ')', backgroundColor: strapInk }} />
       <img className="lanyard-fallback-grip" src={doll} width="512" height="640" alt="" draggable="false" />
     </div>
     <span className="lanyard-hint">{night ? '下拉上班' : '下拉下班'}</span>
@@ -51,9 +51,7 @@ function open(useFallback = false) {
   flatPreview = useFallback;
   host.hidden = false;
   root = createRoot(host);
-  paletteObserver.observe(document.documentElement, { attributeFilter: ['data-site-mode'] });
-  paletteObserver.observe(document.body, { attributeFilter: ['data-phase', 'data-reading-ai'] });
-  paletteObserver.observe(document.getElementById('project-directory'), { attributeFilter: ['hidden'] });
+  modeObserver.observe(document.documentElement, { attributeFilter: ['data-site-mode'] });
   renderBadge();
 }
 
@@ -68,7 +66,7 @@ function releasePull() {
 
 export function close() {
   clearTimeout(closeTimer);
-  paletteObserver.disconnect();
+  modeObserver.disconnect();
   releasePull();
   host.hidden = true;
   root?.unmount();
