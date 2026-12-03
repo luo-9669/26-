@@ -904,6 +904,7 @@ const Lanyard = ({
     let layout = cardLayout('portrait', 0.3);
     let applied = {};
     let strapScale = STRAP_WIDTH;
+    let coveredStrapLength = 0;
     let tileRatio = 2;
     let raf = 0;
     let last = performance.now();
@@ -959,6 +960,10 @@ const Lanyard = ({
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
       if (mount) {
+        const control = anchorElement.closest('button');
+        // Leave room for the switch's 2px focus outline and its 2px offset.
+        const printTop = control ? control.getBoundingClientRect().bottom + 4 : mount.bottom;
+        coveredStrapLength = Math.max(0, printTop - mount.bottom) * viewHeight / height;
         // Keep the ribbon behind its attachment, including transparent artwork.
         canvas.style.clipPath = `polygon(0 0, ${mount.left}px 0, ${mount.left}px ${mount.bottom}px,
           ${mount.right}px ${mount.bottom}px, ${mount.right}px 0, 100% 0, 100% 100%, 0 100%)`;
@@ -1102,7 +1107,15 @@ const Lanyard = ({
       const uv = bandGeometry.getAttribute('uv');
       const columns = BAND_COLUMNS.length;
       const restLength = sim.rest * JOINTS;
-      const repeats = restLength / (strapScale * tileRatio);
+      const tileLength = strapScale * tileRatio;
+      const repeats = restLength / tileLength;
+      if (anchorElement && images.strap) {
+        // Fit the print on a short ribbon and start it below the switch.
+        const exposedLength = Math.max(0.001, restLength - coveredStrapLength);
+        const scale = Math.max(1, tileLength / exposedLength);
+        strapTexture.repeat.set(scale, scale);
+        strapTexture.offset.set((1 - scale) / 2, 1 - exposedLength * scale / tileLength);
+      }
       const width = strapScale / Math.pow(Math.max(1, length / Math.max(restLength, 0.001)), 0.35);
       const { tangent, toCamera, across, facing } = work;
       for (let i = 0; i < SAMPLES; i++) {

@@ -104,8 +104,6 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
   --nav-glass: rgb(255 255 255 / 10%);
   --nav-selected: rgb(255 255 255 / 20%);
   --interview-base: #fff;
-  --interview-highlight: var(--interview-base);
-  --interview-fill: var(--interview-base);
   --interview-ink: #222;
   position: fixed; z-index: 11; inset: 0 0 auto;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
@@ -121,9 +119,7 @@ body:is([data-phase="viewing"], [data-phase="leaving-reader"], [data-reading-ai]
   :root[data-site-mode="work"] & {
     --nav-glass: #f6f6f6;
     --nav-selected: #fff;
-    --interview-base: #9858ff;
-    --interview-highlight: #ea2bff;
-    --interview-fill: radial-gradient(ellipse 98% 440% at 10.56% -25%, var(--interview-highlight), rgb(236 67 211 / 75%) 25%, rgb(238 91 167 / 50%) 50%, transparent) var(--interview-base);
+    --interview-base: #000;
     --interview-ink: #fff;
   }
 }
@@ -194,7 +190,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
 }
 #site-header #nav-resume {
   padding: 8px 16px; border-radius: 100px;
-  background: var(--interview-fill); color: var(--interview-ink);
+  background: var(--interview-base); color: var(--interview-ink);
   font-family: 'Playroom MiSans', 'PingFang SC', sans-serif; font-weight: 600;
   text-decoration: none; white-space: nowrap;
 }
@@ -210,20 +206,24 @@ body:has(> #project-directory:not([hidden])) #site-header {
   transform-style: preserve-3d;
 }
 .cassette-face {
+  --cassette-shell: #000;
   position: absolute; inset: 0; display: grid; place-items: center;
-  padding-bottom: 2px; border: 1px solid #33283e; border-radius: 3px;
-  background: #dcc0ff; box-shadow: inset 0 1px 0 #ffffff80;
+  padding-bottom: 2px; border: 1px solid var(--header-ink); border-radius: 3px;
+  background: var(--cassette-shell); color: #fff; box-shadow: inset 0 1px 0 #ffffff80;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .cassette-face::before {
   content: ''; width: 15px; height: 6px; border-radius: 4px;
-  background: radial-gradient(circle at 3px 50%, #f7f0ff 1.2px, transparent 1.5px),
-    radial-gradient(circle at 12px 50%, #f7f0ff 1.2px, transparent 1.5px), #352a3f;
+  background: radial-gradient(circle at 3px 50%, var(--cassette-shell) 1.2px, transparent 1.5px),
+    radial-gradient(circle at 12px 50%, var(--cassette-shell) 1.2px, transparent 1.5px), currentColor;
 }
 .cassette-face::after {
-  content: ''; position: absolute; bottom: 1px; width: 9px; height: 1px; background: #50405c;
+  content: ''; position: absolute; bottom: 1px; width: 9px; height: 1px; background: currentColor;
 }
-.cassette-b { background: var(--night-accent, #fff058); transform: rotateY(180deg); }
+.cassette-b {
+  --cassette-shell: var(--night-accent, #fff058);
+  color: #292929; border-color: currentColor; transform: rotateY(180deg);
+}
 :root[data-site-mode="overtime"] .mode-cassette { transform: rotateY(-180deg); }
 #nav-mode-tip {
   position: absolute; z-index: 3; right: calc(50% + 16px);
@@ -342,7 +342,6 @@ body:has(> #project-directory:not([hidden])) #site-header {
   height: 16px;
   transform: rotate(90deg);
   transform-origin: top left;
-  background-image: var(--strap-stencil), linear-gradient(to top, var(--interview-highlight), var(--interview-base));
   background-size: auto 100%;
   pointer-events: auto; touch-action: none; cursor: grab;
 }
@@ -401,6 +400,11 @@ body[data-cinema-view] #theater { top: 0; }
 body[data-cinema-view] .cinema-finale { --reader-screen-height: 100dvh; }
 body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   background: linear-gradient(to bottom, rgb(5 5 16 / 75%), transparent);
+}
+body[data-cinema-view] #nav-resume,
+#finale-resume {
+  --interview-base: #fff;
+  --interview-ink: #000;
 }
 .cinema-finale {
   --curtain-travel: 200px;
@@ -575,8 +579,8 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   border: 0;
   border-radius: 999px;
   rotate: -2deg;
-  color: #1d1501;
-  background: #ffdb80;
+  color: var(--interview-ink);
+  background: var(--interview-base);
   font: 600 20px/1.25 'Finale MiSans', 'PingFang SC', sans-serif;
   letter-spacing: .04em;
 }
@@ -587,7 +591,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   height: max(100%, 44px);
   translate: 0 -50%;
 }
-#finale-resume:is(:hover, :focus-visible) { background: #ffe6a3; }
+#finale-resume:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px rgb(0 0 0 / 14%); }
 #finale-resume:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 #finale-contact-card {
   position: absolute;
@@ -597,7 +601,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
 }
 #finale-contact-card:not([open]) { display: none; }
 .interview-contact-card {
-  --contact-accent: var(--pink);
+  --contact-accent: var(--radio-amber);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -613,7 +617,6 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   letter-spacing: normal;
   font: 400 14px/22px 'PingFang SC', Arial, sans-serif;
 }
-:root[data-site-mode="overtime"] .interview-contact-card { --contact-accent: var(--radio-amber); }
 /* Include the gap in the open card's hover area so the QR stays visible on approach. */
 #finale-contact-card::before {
   content: '';

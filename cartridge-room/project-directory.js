@@ -12,20 +12,27 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   const route = '#project-directory';
   const art = 'assets/project-directory/art/';
   const forThemes = (...themes) => works.filter(work => themes.includes(work.theme));
+  function galleryItems(category) {
+    const cards = document.querySelectorAll(`#ai-showcase [data-directory-category="${category}"]`);
+    return Array.from(cards, card => {
+      const phonePage = category === 'aigc-h5' ? card.querySelector('template')?.content.querySelector('img') : null;
+      return {
+        title: card.getAttribute('aria-label'),
+        cover: card.querySelector('.ai-showcase-art img').getAttribute('src'),
+        deviceScreen: phonePage?.getAttribute('src'),
+      };
+    });
+  }
+
   const entries = [
     { name: '蝉镜AI', slug: 'chanjing', items: forThemes('app', 'studio') },
     { name: 'JOGGAI', slug: 'jogg', items: forThemes('jogg') },
     { name: '蝉圈圈', slug: 'chanquanquan', items: forThemes('circle') },
     { name: 'Podcastor', slug: 'podcastor', device: 'laptop', items: [
-      { title: 'Podcastor 封面工作台', cover: art + 'podcastor.webp' },
+      { title: 'Podcastor 视频播客首页', cover: art + 'podcastor-home.webp' },
     ] },
-    { name: 'AIGC H5', slug: 'aigc-h5', device: 'phone', displayOnly: true, items: [
-      { title: '春节抽福卡 H5', cover: art + 'festival-h5.webp' },
-    ] },
-    { name: 'IP 设计', slug: 'ip-design', device: 'art', displayOnly: true, items: [
-      { title: '春节小羊', cover: art + 'lamb.webp' },
-      { title: '鸽子角色探索', cover: art + 'pigeon.webp' },
-    ] },
+    { name: 'AIGC H5', slug: 'aigc-h5', device: 'phone', displayOnly: true, items: galleryItems('aigc-h5') },
+    { name: 'IP 设计', slug: 'ip-design', device: 'laptop', displayOnly: true, items: galleryItems('ip-design') },
   ].filter(entry => entry.items.length > 0);
   const compact = matchMedia('(max-width: 700px) and (orientation: portrait)');
   const steps = [];
