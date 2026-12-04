@@ -585,7 +585,13 @@ function caseArticle(work) {
 }
 function prepareReader() {
   if (reader.childElementCount) return;
-  reader.append(...works.map(caseArticle));
+  works.forEach((work, index) => {
+    const article = caseArticle(work);
+    if (index < works.length - 1) {
+      article.append(caseElement('p', 'case-next-notice', '即将进入下一个项目'));
+    }
+    reader.append(article);
+  });
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
   mountChanjingCommunity(reader);

@@ -111,8 +111,17 @@ body:not([data-reading-ai]) #theater {
   font-family: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
-.case-study + .case-study {
-  margin-top: clamp(20px, 4vw, 52px);
+.case-next-notice {
+  display: grid;
+  place-items: center;
+  min-height: clamp(72px, 8vw, 118px);
+  margin: 0;
+  background: #ffda33;
+  box-shadow: 0 0 0 100vmax #ffda33;
+  clip-path: inset(0 -100vmax);
+  color: #161616;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 700;
 }
 
 #recapReader .case-detail-image {
