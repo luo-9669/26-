@@ -110,6 +110,8 @@
 
   function positionReadingStart() {
     if (!readingStart || !paper.clientHeight) return;
+    const bounds = paper.getBoundingClientRect();
+    const scale = bounds.height / paper.offsetHeight;
     const padding = parseFloat(getComputedStyle(paper).paddingTop);
     let top = readingStart.getBoundingClientRect().top;
     const prompt = readingStart.previousElementSibling;
@@ -117,7 +119,7 @@
       const promptTop = prompt.getBoundingClientRect().top;
       if (top - promptTop <= paper.clientHeight * .28) top = promptTop;
     }
-    paper.scrollTop += top - paper.getBoundingClientRect().top - padding;
+    paper.scrollTop += (top - bounds.top) / scale - padding;
     readingStart = null;
   }
   // A direct link can select a chat before the portfolio reader becomes visible.
@@ -127,10 +129,113 @@
   const submit = get('submit');
   const picker = get('picker');
   const chats = buttons.map(() => ({ draft: '', messages: [] }));
+  const thinking = get('thinking');
+  const cursor = desktop.querySelector('.wf-demo-cursor');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let playingBlock;
+  let paperVisible = false;
+  let nextStep;
+  let replyTimer;
+
+  function follow(part) {
+    if (!paperVisible || !paper.clientHeight) return;
+    const bounds = paper.getBoundingClientRect();
+    const scale = bounds.height / paper.offsetHeight;
+    const bottom = (part.getBoundingClientRect().bottom - bounds.bottom) / scale;
+    const overflow = bottom + parseFloat(getComputedStyle(paper).paddingBottom);
+    if (overflow > 1) paper.scrollBy({ top: overflow, behavior: 'smooth' });
+  }
+  function syncPlayback() {
+    clearTimeout(replyTimer);
+    if (!nextStep || !paperVisible || document.hidden || browserPane.inert || accessDialog.open) return;
+    if (thinking.isConnected && !thinking.hidden) follow(thinking);
+    replyTimer = setTimeout(nextStep.run, nextStep.delay);
+  }
+  function schedule(run, delay) {
+    nextStep = { run, delay };
+    syncPlayback();
+  }
+  new IntersectionObserver(entries => {
+    const entry = entries.at(-1);
+    paperVisible = entry.isIntersecting && entry.boundingClientRect.height > 0;
+    syncPlayback();
+  }, { root: root.closest('#theater') }).observe(paper);
+  document.addEventListener('visibilitychange', syncPlayback);
+  accessDialog.addEventListener('toggle', syncPlayback);
 
   function updateComposer() {
-    submit.disabled = !draft.value.trim();
+    const hasDraft = Boolean(draft.value.trim());
+    const canStop = Boolean(playingBlock) && !hasDraft;
+    submit.disabled = !canStop && !hasDraft;
+    submit.toggleAttribute('data-playing', canStop);
+    submit.setAttribute('aria-label', canStop ? '停止回放' : '发送消息');
   }
+  function finishPlayback() {
+    clearTimeout(replyTimer);
+    nextStep = null;
+    cursor.hidden = true;
+    buttons[1].classList.remove('wf-demo-target');
+    if (!playingBlock) return;
+    thinking.remove();
+    playingBlock.querySelectorAll('.wf-pending').forEach(part => part.classList.remove('wf-pending'));
+    playingBlock.classList.remove('wf-playing');
+    playingBlock = null;
+    updateComposer();
+  }
+  function approachSecondChat() {
+    const target = buttons[1];
+    if (narrow.matches || !target.offsetWidth) {
+      show(1);
+      return;
+    }
+    const frame = desktop.getBoundingClientRect();
+    const row = target.getBoundingClientRect();
+    const scale = frame.width / desktop.offsetWidth;
+    cursor.style.left = ((row.left + row.width * .65 - frame.left) / scale - desktop.clientLeft) + 'px';
+    cursor.style.top = ((row.top + row.height * .55 - frame.top) / scale - desktop.clientTop) + 'px';
+    target.classList.add('wf-demo-target');
+    cursor.hidden = false;
+    schedule(() => show(1), 840);
+  }
+  function advanceBlock() {
+    const next = playingBlock.nextElementSibling;
+    if (current < 2 && next) playBlock(next);
+    else if (current === 0) approachSecondChat();
+    else finishPlayback();
+  }
+  function revealReplyPart() {
+    thinking.remove();
+    const part = playingBlock.querySelector('.wf-pending');
+    part.classList.remove('wf-pending');
+    part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    follow(part);
+    if (playingBlock.querySelector('.wf-pending')) schedule(revealReplyPart, 500);
+    else schedule(advanceBlock, 1000);
+  }
+  function playBlock(block) {
+    playingBlock?.classList.remove('wf-playing');
+    playingBlock = block;
+    block.classList.add('wf-playing');
+    if (!block.classList.contains('wf-answer')) {
+      follow(block);
+      schedule(advanceBlock, 900);
+      return;
+    }
+    const parts = block.querySelectorAll(':scope > :not(ul, ol), :scope > :is(ul, ol) > li, table > tbody > tr');
+    parts.forEach(part => part.classList.add('wf-pending'));
+    block.append(thinking);
+    thinking.hidden = false;
+    schedule(parts.length ? revealReplyPart : advanceBlock, 900);
+  }
+  function preparePlayback(panel) {
+    if (reducedMotion.matches || !panel.matches('.wf-history, .wf-transcript')) return;
+    const answer = panel.querySelector('.wf-answer[data-reading-start], [data-reading-start] ~ .wf-answer')
+      || panel.querySelector('.wf-answer');
+    if (!answer?.childElementCount) return;
+    playBlock(answer);
+    updateComposer();
+  }
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) finishPlayback(); });
   function setSidebar(open) {
     if (open && !localPage.hidden) setLocalPage(false);
     desktop.dataset.sidebar = open ? 'open' : 'closed';
@@ -139,6 +244,7 @@
     browserPane.inert = narrow.matches && open;
     localPage.inert = browserPane.inert;
     sendVisibility();
+    syncPlayback();
   }
   setSidebar(!narrow.matches);
   narrow.addEventListener('change', () => setSidebar(!narrow.matches && localPage.hidden));
@@ -171,6 +277,7 @@
     }));
   }
   function show(index) {
+    finishPlayback();
     const changed = current !== index;
     current = index;
     draft.value = chats[index].draft;
@@ -197,6 +304,7 @@
     paper.scrollTop = 0;
     readingStart = panel.querySelector('[data-reading-start]');
     positionReadingStart();
+    preparePlayback(panel);
   }
   function select(index) {
     const pageWasHidden = localPage.hidden;
@@ -248,7 +356,13 @@
   });
   draft.addEventListener('input', () => {
     chats[current].draft = draft.value;
+    finishPlayback();
     updateComposer();
+  });
+  paper.addEventListener('wheel', event => { if (event.deltaY < 0) finishPlayback(); }, { passive: true });
+  paper.addEventListener('touchmove', finishPlayback, { passive: true });
+  paper.addEventListener('keydown', event => {
+    if (['Home', 'PageUp', 'ArrowUp'].includes(event.key)) finishPlayback();
   });
   draft.addEventListener('keydown', event => {
     event.stopPropagation();
@@ -259,6 +373,7 @@
   });
   get('composer').addEventListener('submit', event => {
     event.preventDefault();
+    finishPlayback();
     const text = draft.value.trim();
     if (!text) return;
     chats[current].messages.push(text);

@@ -169,6 +169,7 @@
   }
 }
 .wf-window-slot {
+  --wf-cursor: url(assets/practice/workflow-input-cursor.svg);
   /* Keep the sliding window clear of the copy in the two-column layout. */
   --wf-hover-shift: clamp(20px, calc(100vw - 1380px), 60px);
   --wf-keychain-height: clamp(52px, 6vw, 80px);
@@ -365,7 +366,10 @@
   .wf-window-slot { --wf-hover-shift: 3vw; margin-top: 0; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .wf-window-slot:is(:hover, :has(:focus-visible)) .wf-desktop {
+  .wf-window-slot, .wf-window-slot .wf-desktop :is(button, input, select, textarea, summary) {
+    cursor: var(--wf-cursor) 1 1, auto;
+  }
+  .wf-window-slot:is(:hover, :has(:focus-visible, .wf-demo-target)) .wf-desktop {
     box-shadow: 0 12px 32px #1b253222;
   }
 }
@@ -373,7 +377,7 @@
   .wf-keychains, .wf-desktop { transition: transform 240ms cubic-bezier(.2, .72, .25, 1), box-shadow .18s ease-out; }
 }
 @media (min-width: 681px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .wf-window-slot:is(:hover, :has(:focus-visible)) :is(.wf-keychains, .wf-desktop) {
+  .wf-window-slot:is(:hover, :has(:focus-visible, .wf-demo-target)) :is(.wf-keychains, .wf-desktop) {
     transform: translateX(calc(0px - var(--wf-hover-shift))) scale(1.02);
   }
 }
@@ -486,6 +490,30 @@
 .wf-nav [data-thread] { padding: 5px 7px 5px 24px; font-size: 12px; line-height: 18px; color: #3d3e40; }
 .wf-nav [data-thread]:hover { background: #ebebea; }
 .wf-nav [aria-pressed="true"] { background: var(--selected); color: var(--ink); font-weight: 550; }
+.wf-demo-cursor {
+  position: absolute;
+  z-index: 3;
+  width: 121px;
+  height: 47px;
+  background: var(--wf-cursor) top left / contain no-repeat;
+  pointer-events: none;
+  transform-origin: top left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-demo-cursor:not([hidden]) { animation: wf-click-thread 840ms both; }
+  .wf-nav .wf-demo-target { animation: wf-press-thread 840ms both; }
+}
+@keyframes wf-click-thread {
+  from { opacity: 0; transform: translate(150px, 62px); animation-timing-function: ease-out; }
+  20% { opacity: 1; }
+  64%, 100% { transform: none; }
+  82% { transform: scale(.82); }
+}
+@keyframes wf-press-thread {
+  0%, 60% { background: transparent; }
+  72%, 100% { background: #ebebea; }
+  82% { background: #d9d9d8; }
+}
 .wf-desktop[data-sidebar="closed"] { --side-width: 84px; }
 .wf-desktop[data-sidebar="closed"] .wf-spread { grid-template-columns: minmax(0, 1fr); }
 .wf-desktop[data-sidebar="closed"] :is(.wf-rail, .wf-nav, .wf-navigation-arrows) { display: none; }
@@ -495,6 +523,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-anchor: none;
+  container-type: size;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #d5d5d5 transparent;
@@ -534,6 +564,21 @@
 .wf-answer li { margin: .08em 0; }
 .wf-answer strong { font-weight: 600; }
 .wf-answer + .wf-answer { margin-top: 16px; }
+/* Leave room below the opening prompt while the first reply is still short. */
+.wf-answer.wf-playing { min-height: 100cqh; }
+.wf-playing .wf-pending, .wf-playing ~ * { display: none !important; }
+#wf-thinking {
+  color: #6b7176;
+  font-size: 13px;
+}
+#wf-thinking span { display: flex; gap: 6px; margin-top: 6px; }
+#wf-thinking i { width: 6px; height: 6px; border-radius: 50%; background: #479afe; }
+@media (prefers-reduced-motion: no-preference) {
+  #wf-thinking i { animation: wf-pulse .85s ease-in-out infinite alternate; }
+  #wf-thinking i:nth-child(2) { animation-delay: .12s; }
+  #wf-thinking i:nth-child(3) { animation-delay: .24s; }
+}
+@keyframes wf-pulse { from { opacity: .35; } to { opacity: 1; } }
 #wf-jogg-black-friday {
   --bubble: #f5f5f5;
   color: #1a1c1f;
@@ -657,6 +702,8 @@
 }
 #wf-submit:disabled { background: #8e8e90; cursor: default; }
 #wf-submit .wf-icon { width: 15px; height: 15px; }
+#wf-submit[data-playing] .wf-icon { display: none; }
+#wf-submit[data-playing]::after { content: ''; width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
 #wf-picker { position: absolute; z-index: 1; bottom: 35px; left: 6px; max-width: calc(100% - 12px); padding: 4px; border: 1px solid #e0e0e0; border-radius: 9px; background: white; box-shadow: 0 5px 18px #0002; }
 #wf-picker button { padding: 6px 9px; font-size: 12px; }
 

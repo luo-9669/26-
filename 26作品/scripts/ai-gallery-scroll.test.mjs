@@ -183,6 +183,89 @@ test('chat resources open the contact dialog and the Black Friday preview stays 
   assert.equal(await dialog.isVisible(), false);
 });
 
+test('Codex waits for the reader to enter view, then reveals the selected reply in parts', async t => {
+  const page = await open(t, { reducedMotion: 'no-preference' }, '#ai-gallery');
+  const paper = page.locator('.wf-paper');
+  const answer = paper.locator('#wf-avatar-review [data-reading-start] + .wf-answer');
+  await page.waitForTimeout(1100); // Stay in the gallery past the thinking interval.
+  await paper.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const thinking = answer.getByRole('status');
+  assert.ok(await thinking.isVisible(), 'the thinking indicator is visible on arrival');
+  assert.match(await thinking.textContent(), /正在思考/);
+  const first = answer.locator('p').first();
+  assert.equal(await first.isVisible(), false);
+  await first.waitFor();
+  assert.equal(await thinking.isVisible(), false);
+  assert.equal(await answer.locator('table').isVisible(), false, 'the table follows the opening paragraph');
+  await answer.locator('p').last().waitFor();
+  assert.ok(await answer.locator('table').isVisible());
+});
+
+test('switching a Codex chat restarts the reply, and stopping or reducing motion reveals it immediately', async t => {
+  const page = await open(t, { reducedMotion: 'no-preference' }, '?chat=chanjing-seven-step#ai-prototype');
+  const panel = page.locator('#wf-chanjing-seven-step');
+  assert.ok(await panel.getByRole('status').isVisible(), 'a direct link replays its selected chat');
+  await page.locator('[data-thread="jogg-development"]').click();
+  const next = page.locator('#wf-jogg-development');
+  assert.ok(await next.getByRole('status').isVisible());
+  await page.getByRole('button', { name: '停止回放' }).click();
+  assert.equal(await next.getByRole('status').isVisible(), false);
+  assert.ok(await next.locator('.wf-answer').last().isVisible());
+  await page.goBack();
+  await panel.getByRole('status').waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await panel.getByRole('status').waitFor({ state: 'hidden' });
+  assert.ok(await panel.locator('.wf-answer table').isVisible());
+  await page.locator('[data-thread="jogg-development"]').click();
+  assert.equal(await next.getByRole('status').isVisible(), false);
+  assert.ok(await next.locator('.wf-answer').first().locator('p').first().isVisible());
+});
+
+test('the workflow follows both transcripts, clicks the second chat and stops at its last reply', async t => {
+  const page = await open(t, { viewport: { width: 1468, height: 790 } }, '#ai-gallery');
+  await page.clock.install();
+  const paper = page.locator('.wf-paper');
+  const first = page.locator('#wf-avatar-review');
+  const second = page.locator('#wf-jogg-development');
+  const secondButton = page.locator('[data-thread="jogg-development"]');
+  const selected = page.locator('.wf-nav [aria-pressed="true"]');
+  const lastPart = panel => panel.locator('.wf-answer').last().locator('p, li').last();
+  async function playUntil(visible, limit = 60000) {
+    for (let elapsed = 0; elapsed < limit; elapsed += 300) {
+      if (await visible.isVisible()) return;
+      await page.clock.runFor(300);
+    }
+    assert.fail('Timed out waiting for ' + visible);
+  }
+
+  await paper.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await first.getByRole('status').waitFor();
+  const start = await paper.evaluate(el => el.scrollTop);
+  const outer = await page.locator('#theater').evaluate(el => el.scrollTop);
+  const historyLength = await page.evaluate(() => history.length);
+  await playUntil(first.getByText('我会给他上一节的讲师图', { exact: false }));
+  assert.equal(await lastPart(first).isVisible(), false, 'later turns are still queued');
+  await page.waitForFunction(y => document.querySelector('.wf-paper').scrollTop > y + 100, start);
+  await playUntil(lastPart(first));
+  assert.equal(await selected.getAttribute('data-thread'), 'avatar-review');
+  await playUntil(page.locator('.wf-desktop .wf-demo-cursor:visible'));
+  assert.equal(await secondButton.getAttribute('aria-pressed'), 'false', 'the cursor arrives before selecting');
+  await playUntil(second.getByRole('status'));
+  assert.equal(await selected.getAttribute('data-thread'), 'jogg-development');
+  assert.equal(await lastPart(second).isVisible(), false);
+  assert.ok(await paper.evaluate(el => el.scrollTop) < 5, 'the second chat starts at the top');
+  await playUntil(lastPart(second));
+  await playUntil(page.locator('#wf-submit:disabled'));
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.wf-paper');
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 3;
+  });
+  await page.clock.runFor(3000);
+  assert.equal(await selected.getAttribute('data-thread'), 'jogg-development');
+  assert.equal(await page.locator('#theater').evaluate(el => el.scrollTop), outer);
+  assert.equal(await page.evaluate(() => history.length), historyLength);
+});
+
 test('workflow chats share the Black Friday window, slide left and enlarge on hover', async t => {
   const viewport = { width: 1920, height: 820 };
   const page = await open(t, { viewport, reducedMotion: 'no-preference' }, '?chat=jogg-black-friday#ai-prototype');
@@ -197,6 +280,9 @@ test('workflow chats share the Black Friday window, slide left and enlarge on ho
   const width = frame[1] - frame[0];
   assert.equal(width, 806);
   assert.ok(frame[0] >= 0 && frame[1] <= viewport.width);
+  for (const selector of ['.wf-window-slot', '#wf-sidebar-toggle', '#wf-draft']) {
+    assert.match(await page.locator(selector).evaluate(el => getComputedStyle(el).cursor), /workflow-input-cursor\.svg/);
+  }
   await page.locator('.wf-window-slot').hover({ position: { x: width - 3, y: 18 } });
   const hovered = await edges(desktop);
   assert.ok(hovered[1] < frame[1] - 1, 'hover moves the right edge inward');
