@@ -1297,21 +1297,20 @@ function mountCinema() {
   const picture = stage.querySelector('.finale-picture');
   const projection = stage.querySelector('.cinema-shot');
   const aperture = projection.querySelector('.cinema-aperture');
-  const film = projection.querySelector('video');
+  const film = stage.querySelector('.cinema-curtain');
   const farewell = stage.querySelector('.finale-video');
   const reverse = stage.querySelector('.finale-reverse-video');
-  const antlerFrame = byId('cinema-antler-frame');
   const card = byId('finale-contact-card');
   const dolls = stage.querySelector('.finale-dolls');
+  const activeGestures = new Map();
   // A streaming source can be upgraded once if the static host cannot seek to the matching pose.
   const seekableRequests = new WeakMap();
-  const farewellFps = 24;
-  const lastFarewellFrame = 168;
+  const farewellFps = 30;
+  const lastFarewellFrame = Number(farewell.dataset.frames) - 1;
   const wheelDurationMs = 600;
   let wheelMotion = null;
   let nearby = false;
   let pendingFrame = 0;
-  let activeDoll = null;
   let castState = 'idle';
   let castClip = farewell;
   let requestedClip = null;
@@ -1323,7 +1322,7 @@ function mountCinema() {
   function measureFraming() {
     const width = stage.clientWidth, height = stage.clientHeight;
     if (!width || !height || (framing?.width === width && framing.height === height)) return false;
-    // Measure the opening inside the film's black frame in the resting, wide shot.
+    // Measure the projector opening between the curtains in the native wide shot.
     picture.style.transform = 'none';
     picture.style.translate = 'none';
     const screen = aperture.getBoundingClientRect();
@@ -1337,7 +1336,7 @@ function mountCinema() {
     framing = {
       width, height, zoom,
       panX: view.x + width / 2 - x, panY: view.y + height / 2 - y,
-      slideScale: Math.min(width / screen.width, height / screen.height) / zoom,
+      slideScale: Math.min(width, height * 3) / (screen.width * zoom),
     };
     return true;
   }
@@ -1357,16 +1356,9 @@ function mountCinema() {
   function paintCastFrame(frame) {
     if (frame === paintedFrame) return;
     paintedFrame = frame;
-    // The recorded room lights fade over the first 19 frames; the opening gel follows that exposure.
-    stage.style.setProperty('--cast-frame', frame);
     const credits = recapEase(frame, 0, farewellFps / 2);
     stage.style.setProperty('--credits', credits);
     inviteFinale.inert = credits === 0;
-    // Only the antlers cross the screen. Each tile masks the scenery over that pose.
-    const { width, height } = antlerFrame.viewBox.baseVal;
-    const x = frame % 8 * width;
-    const y = Math.floor(frame / 8) * height;
-    antlerFrame.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
   }
 
   function presentCastFrame(clip, time) {
@@ -1490,42 +1482,49 @@ function mountCinema() {
     if (Math.abs(video.currentTime - time) > .002) video.currentTime = time;
   }
 
-  function stopGesture() {
-    if (!activeDoll) return;
-    const video = activeDoll.querySelector('video');
+  function stopGesture(button) {
+    const video = button.querySelector('video');
     video.pause();
     if (video.readyState) video.currentTime = 0;
-    activeDoll.removeAttribute('data-playing');
-    activeDoll = null;
+    button.removeAttribute('data-playing');
+    activeGestures.delete(button);
   }
 
-  function playGesture(button) {
-    if (dolls.inert || document.hidden) return;
+  function stopGestures() {
+    for (const button of activeGestures.keys()) stopGesture(button);
+  }
+
+  function playGesture(button, trigger) {
+    if (dolls.inert || theater.inert || document.hidden) return;
     const video = button.querySelector('video');
-    if (activeDoll === button && !video.ended) return;
-    stopGesture();
-    activeDoll = button;
+    if (activeGestures.has(button) && !video.ended) return;
+    if (trigger === 'activation') stopGestures();
+    activeGestures.set(button, trigger);
     if (!video.hasAttribute('src')) video.src = video.dataset.src;
     video.play().catch(() => {
-      if (activeDoll === button && video.paused) stopGesture();
+      if (activeGestures.has(button) && video.paused) stopGesture(button);
     });
   }
 
   for (const button of dolls.querySelectorAll('button')) {
     const video = button.querySelector('video');
     video.addEventListener('playing', () => {
-      if (activeDoll === button) button.setAttribute('data-playing', '');
+      if (activeGestures.has(button) && !video.paused) button.setAttribute('data-playing', '');
     });
-    video.addEventListener('ended', () => button.removeAttribute('data-playing'));
+    video.addEventListener('ended', () => {
+      if (!video.ended) return;
+      activeGestures.delete(button);
+      button.removeAttribute('data-playing');
+    });
     button.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') playGesture(button);
+      if (event.pointerType !== 'touch') playGesture(button, 'hover');
     });
-    button.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'touch' && activeDoll === button) stopGesture();
+    button.addEventListener('click', event => {
+      const hover = event.pointerType === 'mouse' || event.pointerType === 'pen';
+      playGesture(button, hover ? 'hover' : 'activation');
     });
-    button.addEventListener('click', () => playGesture(button));
     button.addEventListener('blur', () => {
-      if (activeDoll === button) stopGesture();
+      if (activeGestures.get(button) === 'activation') stopGesture(button);
     });
   }
 
@@ -1557,11 +1556,9 @@ function mountCinema() {
       if (reading) frameProjection(reduced.matches ? 0 : 1 - recapEase(pullback, 0, .9));
       framing.scroll = visible && distance >= 0 ? { pullback, shutter } : null;
     }
-    stage.style.setProperty('--projection', 1 - recapEase(shutter, .74, 1));
     stage.style.setProperty('--house-light', 1 - shutter);
-    projection.style.setProperty('--projection-inset', film.readyState < 2 || film.error ? 50 * shutter + '%' : '0%');
     if (onStage && !reduced.matches) {
-      if (!closed) loadTrack(film);
+      if (!closed || castState === 'rewound' || castClip === reverse) loadTrack(film);
       if (!closed || castState !== 'finished') loadTrack(farewell);
       seekTrack(film, shutter, 30);
     }
@@ -1572,7 +1569,7 @@ function mountCinema() {
     const wasFinished = stage.hasAttribute('data-turned');
     stage.toggleAttribute('data-turned', finished);
     dolls.inert = !finished || reduced.matches;
-    if (dolls.inert || document.hidden || theater.inert) stopGesture();
+    if (dolls.inert || document.hidden || theater.inert) stopGestures();
     if (finished && (openCard ?? !wasFinished)) previewFinaleContact();
     if (!closed && card.open) card.close();
     if (!closed && focusedCredits && visible) cinema.focus({ preventScroll: true });
@@ -1602,7 +1599,7 @@ function mountCinema() {
     if (castClip !== clip && requestedClip !== clip) {
       resetCastSpeed();
       requestedClip = clip;
-      stopGesture();
+      stopGestures();
       if (card.open) card.close();
       loadTrack(clip, false);
       schedule();
@@ -1689,7 +1686,7 @@ function mountCinema() {
     if (document.hidden) {
       castClip.pause();
       resetCastSpeed();
-      stopGesture();
+      stopGestures();
     }
     schedule();
   });

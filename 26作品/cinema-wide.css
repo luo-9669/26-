@@ -2,27 +2,29 @@
 
 @container finale (aspect-ratio > 1440 / 946) {
   .invite-finale-copy {
-    /* The Figma title sits 670 source pixels above the bottom of the closing crop. */
-    --title-top: clamp(calc(var(--site-header-height) + 8px),
-      calc(100cqh - 670 * var(--film-unit)), calc(140 * var(--film-unit)));
-    top: calc(var(--title-top) - var(--room-top) - var(--curtain-pan) - 210 * var(--film-unit));
+    /* Pin the credits below the header when the closing camera crops the ceiling. */
+    --title-top: max(calc(var(--site-header-height) + 8px), calc(204 * var(--film-unit) + var(--room-top) + var(--curtain-pan)));
+    top: calc(var(--title-top) - var(--room-top) - var(--curtain-pan));
     height: auto;
     padding-top: 0;
     translate: none;
   }
 }
 
-@container finale (aspect-ratio < 1 / 1) {
+@container finale (aspect-ratio < 1662 / 1246) {
   .cinema-sidewalls {
-    --border-height: calc((100cqh - var(--film-size)) / 2 + 1px);
+    --border-height: calc((100cqh - var(--film-height)) / 2 + 1px);
     display: block;
     position: absolute;
-    inset: 0;
+    inset: 50% 0 auto;
+    translate: 0 -50%;
+    height: 100cqh;
     background-image: url(assets/story/cinema-ceiling.webp), url(assets/story/cinema-floor.webp);
     background-size: 300% var(--border-height);
     background-position: left top, left bottom;
     background-repeat: no-repeat;
   }
+  .finale-house-shade { inset: 50% 0 auto; translate: 0 -50%; height: 100cqh; }
   .cinema-sidewalls::before { background-position: center top, center bottom; }
   .cinema-sidewalls-lit { background-position: right top, right bottom; }
 }
@@ -36,6 +38,6 @@
 }
 .cinema-sidewalls::before {
   content: '';
-  opacity: clamp(0, (var(--cast-frame) - 80) / 10, 1);
+  opacity: var(--credits);
 }
-.cinema-sidewalls-lit { opacity: var(--opening-exposure); }
+.cinema-sidewalls-lit { opacity: var(--house-light); }
