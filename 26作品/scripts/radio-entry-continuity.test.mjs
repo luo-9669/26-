@@ -45,14 +45,14 @@ test('the performer, the chair and the over-the-shoulder move follow the origina
     const readOriginal = await window.readClip('assets/story/radio-room-entry-4s.mp4');
     // Positions are inside the filmed shoes, hand on the chair, coat, and turning headband.
     const samples = [
+      [49, [174, 0, 33, 30], 172], [49, [174, 0, 33, 30], 173],
       [100, [173, 146, 49, 48]], [126, [183, 76, 47, 34]], [140, [241, 51, 58, 80]],
       [154, [168, 34, 47, 30]], [160, [160, 37, 58, 56]], [166, [145, 46, 70, 59]],
       [173, [123, 32, 102, 76]], [177, [105, 35, 108, 79]], [184, [25, 12, 108, 85]],
     ];
     const results = [];
-    for (const [source, rect] of samples) {
-      // After the switch, each master frame advances exactly one original exposure.
-      const master = 75 + 77 + source;
+    // After the switch, each master frame advances exactly one original exposure.
+    for (const [source, rect, master = 152 + source] of samples) {
       const a = await readOriginal(source, rect);
       const b = await window.readMaster(master, rect);
       let sa = 0, sb = 0, aa = 0, ab = 0, bb = 0;
@@ -71,6 +71,62 @@ test('the performer, the chair and the over-the-shoulder move follow the origina
     assert.ok(correlation > .9,
       `pose at film frame ${master} differs from original frame ${source} (correlation ${correlation.toFixed(3)})`);
   }
+});
+
+test('the doorway light reaches the whole room while the performer steps inside', async t => {
+  const levels = await sampleEntry(t, async () => {
+    const original = await window.readClip('assets/story/radio-room-entry-4s.mp4');
+    const regions = {
+      leftWall: [333, 124, 37, 26], rightFigure: [568, 23, 34, 31], desktop: [375, 64, 51, 20],
+      sleeve: [537, 177, 14, 14], floorLeft: [354, 258, 35, 34], floorRight: [560, 260, 25, 28],
+    };
+    function medianLight(pixels) {
+      const values = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        values.push(.213 * pixels[i] + .715 * pixels[i + 1] + .072 * pixels[i + 2]);
+      }
+      return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    }
+    const result = [];
+    for (const [name, rect] of Object.entries(regions)) {
+      const filmed = medianLight(await original(51, rect));
+      const actual = medianLight(await window.readMaster(177, rect));
+      result.push({ name, filmed, actual });
+    }
+    return result;
+  }, 960);
+  for (const { name, filmed, actual } of levels) {
+    assert.ok(Math.abs(actual - filmed) < 19,
+      `${name} at the open door measures ${actual.toFixed(1)} against the filmed ${filmed.toFixed(1)}`);
+  }
+});
+
+test('the left skirting follows the filmed edge when the performer releases the switch', async t => {
+  const error = await sampleEntry(t, async () => {
+    const original = await window.readClip('assets/story/radio-room-entry-4s.mp4');
+    const left = 271, top = 320, width = 35, height = 25;
+    const rect = [left, top, width, height];
+    const filmed = await original(87, rect);
+    const actual = await window.readMaster(239, rect);
+    // Follow the reflection along the bead, stopping before it meets the dark cable on the floor.
+    function ridge(pixels, y) {
+      const center = Math.floor(299 - .84 * (y - 318));
+      const light = x => {
+        const i = 4 * ((y - top) * width + x - left);
+        return .213 * pixels[i] + .715 * pixels[i + 1] + .072 * pixels[i + 2];
+      };
+      let peak = -Infinity, ridgeX;
+      for (let x = Math.max(left + 1, center - 10); x <= Math.min(left + width - 2, center + 10); x++) {
+        const luma = light(x - 1) + 2 * light(x) + light(x + 1);
+        if (luma > peak) { peak = luma; ridgeX = x; }
+      }
+      return ridgeX;
+    }
+    const squared = [];
+    for (let y = 321; y <= 343; y++) squared.push((ridge(actual, y) - ridge(filmed, y)) ** 2);
+    return Math.sqrt(squared.reduce((sum, v) => sum + v, 0) / squared.length);
+  }, 960);
+  assert.ok(error < 1.25, `the skirting kinks away from the photographed line by ${error.toFixed(2)} pixels RMS`);
 });
 
 test('the hallway wall stays steady as the performer reaches for the light switch', async t => {
@@ -261,4 +317,74 @@ test('the backward visor stays clear of the door and the performer’s forehead'
   for (const [offset, fraction] of samples.forehead.entries()) {
     assert.ok(fraction < .09, `a visor crosses the hair at frame ${630 + offset}`);
   }
+});
+
+test('the red print is removed above the filmed bed as the entry door swings past', async t => {
+  const samples = await sampleEntry(t, async () => {
+    const values = [];
+    for (let frame = 258; frame <= 262; frame++) {
+      // The red wall print and the blue duvet are separate surfaces behind the door.
+      const poster = await window.readMaster(frame, [715, 69, 75, 115]);
+      const bed = await window.readMaster(frame, [737, 281, 32, 37]);
+      let red = 0, teal = 0;
+      for (let i = 0; i < poster.length; i += 4) {
+        if (poster[i] - poster[i + 2] > 9 && poster[i] - poster[i + 1] > 13) red++;
+      }
+      for (let i = 0; i < bed.length; i += 4) {
+        if (bed[i + 1] - bed[i] > 6 && bed[i + 2] - bed[i] > 16) teal++;
+      }
+      // The door clears the white lettering on the print after frame 258.
+      let letteringContrast = 0;
+      if (frame > 258) {
+        const caption = await window.readMaster(frame, [716, 145, 71, 34]);
+        let sum = 0, squares = 0;
+        for (let i = 0; i < caption.length; i += 4) {
+          const luma = .213 * caption[i] + .715 * caption[i + 1] + .072 * caption[i + 2];
+          sum += luma;
+          squares += luma * luma;
+        }
+        const count = caption.length / 4;
+        letteringContrast = Math.sqrt(Math.max(0, squares / count - (sum / count) ** 2));
+      }
+      values.push({ frame, red: red / (poster.length / 4), teal: teal / (bed.length / 4), letteringContrast });
+    }
+    return values;
+  }, 960);
+  for (const { frame, red, teal, letteringContrast } of samples) {
+    assert.ok(red < .08, `old red wall print visible at frame ${frame} (${red.toFixed(2)})`);
+    assert.ok(letteringContrast < 3.5, `the print’s lettering remains visible at frame ${frame}`);
+    assert.ok(teal > .10, `the bed disappears at frame ${frame} (${teal.toFixed(2)})`);
+  }
+});
+
+test('the left tabletop follows a single straight edge up to the front rail', async t => {
+  const errors = await sampleEntry(t, async () => {
+    const [left, top, width, height] = [245, 226, 48, 40];
+    const pixels = await window.readMaster(261, [left, top, width, height]);
+    const result = [];
+    for (let y = top; y < top + height; y++) {
+      // Two points on the marked edge registered to the 960 × 540 frame.
+      const x = 279.71 + (y - 222.75) * (262.87 - 279.71) / (269.14 - 222.75);
+      const start = Math.round(x) - 6;
+      const row = Array.from({ length: 13 }, (_, k) => {
+        const pos = 4 * ((y - top) * width + start + k - left);
+        return [pixels[pos], pixels[pos + 1], pixels[pos + 2]];
+      });
+      const mean = colors => [0, 1, 2].map(channel =>
+        colors.reduce((sum, rgb) => sum + rgb[channel], 0) / colors.length);
+      const wall = mean(row.slice(0, 3));
+      const direction = mean(row.slice(-3)).map((channel, i) => channel - wall[i]);
+      const lengthSquared = direction.reduce((sum, channel) => sum + channel * channel, 0);
+      if (lengthSquared < 36) continue;
+      const ramp = row.map(rgb => rgb.reduce((sum, c, i) => sum + (c - wall[i]) * direction[i], 0) / lengthSquared);
+      const crossings = [];
+      for (let k = 0; k < ramp.length - 1; k++) {
+        if (ramp[k] <= .5 && ramp[k + 1] > .5) crossings.push(k + (.5 - ramp[k]) / (ramp[k + 1] - ramp[k]));
+      }
+      if (crossings.length === 1) result.push(Math.abs(start + crossings[0] - x));
+    }
+    return result.sort((a, b) => a - b);
+  }, 960);
+  assert.ok(errors.length >= 32, 'the desk must have one visible edge through the marked span');
+  assert.ok(errors[Math.floor(errors.length / 2)] < 1.2, 'the front corner sticks past the tabletop');
 });
