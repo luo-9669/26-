@@ -264,7 +264,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   }
   document.addEventListener('visibilitychange', pauseFlight);
   function beginExit() {
-    if (!waiting || !armed || exit) return;
+    if (!armed || exit) return;
     setWaiting(false);
     target = null;
     exit = newFlight();
@@ -360,23 +360,24 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
   pages.addEventListener('scroll', () => { if (manual) resumeAfterIdle(); }, { passive: true });
   const inIntro = () => armed && !pages.inert && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
   function forward(fresh) {
-    if (waiting && fresh) beginExit();
+    if (fresh && (waiting || !lines[lines.length - 1].hidden)) beginExit();
     else if (reduced.matches && fresh) next(lines.findIndex(line => !line.hidden));
   }
   let startTouch = null;
   pages.addEventListener('touchstart', event => {
     touching = true;
     startTouch = inIntro() && event.touches.length === 1
-      ? { y: event.touches[0].clientY, ready: waiting, used: false } : null;
+      ? { y: event.touches[0].clientY, ready: waiting || !lines[lines.length - 1].hidden, used: false } : null;
   }, { passive: true });
   pages.addEventListener('touchmove', event => {
     if (!startTouch || event.touches.length !== 1) return;
     const dy = startTouch.y - event.touches[0].clientY;
     if (dy < 0 && !exit) { takeControl(); return; }
     if (event.cancelable) event.preventDefault();
-    if (dy > 18 && !startTouch.used) {
+    const reachedThreshold = dy > (startTouch.ready ? 0 : 18);
+    if (reachedThreshold && !startTouch.used) {
       startTouch.used = true;
-      if (startTouch.ready || !waiting) forward(true);
+      if (startTouch.ready || (!waiting && lines[lines.length - 1].hidden)) forward(true);
     }
   }, { passive: false });
   function finishTouch(event) {
@@ -400,7 +401,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     } else if (['ArrowUp','PageUp','Home'].includes(event.key)) takeControl();
   });
   function consumeWheel(distance, now) {
-    const fresh = now - lastWheel > 180;
+    const fresh = now - lastWheel > 135;
     lastWheel = now;
     if (returnFlight) return true;
     if (exit || (Math.sign(distance) === guardDirection && now < guardUntil)) {
