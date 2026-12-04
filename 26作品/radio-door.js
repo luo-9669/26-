@@ -1,4 +1,4 @@
-function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, canAdvance, onArrive }) {
+function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onArrive }) {
   const video = document.getElementById('radio-door');
   const passage = document.getElementById('radio-passage');
   const returnClip = document.getElementById('radio-return');
@@ -197,16 +197,19 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     if (passage.readyState && passage.currentTime !== passageStart) passage.currentTime = passageStart;
     intro.removeAttribute('data-passage');
     intro.removeAttribute('data-passage-handoff');
-    passage.style.removeProperty('--entry-opacity');
+    intro.removeAttribute('data-desk-reveal');
+    shelf.style.removeProperty('--desk-reveal');
   }
   passage.addEventListener('playing', () => {
     if (exit) intro.setAttribute('data-passage', '');
   });
   function paintEntry(mediaTime) {
     if (mediaTime >= passageStart + .3) intro.setAttribute('data-passage-handoff', '');
-    // The shoulder has completely cleared before the stationary desk reveals its live controls.
+    if (mediaTime < deskRevealStart) return;
+    // Once the shoulder clears, the live desk owns the picture and only its controls and lighting develop.
+    intro.setAttribute('data-desk-reveal', '');
     const reveal = easeBetween(mediaTime, deskRevealStart, roomStart - 1 / doorFrameRate);
-    passage.style.setProperty('--entry-opacity', String(1 - reveal));
+    shelf.style.setProperty('--desk-reveal', String(reveal));
   }
   function followFrames(clip, isActive, paint) {
     if (!clip.requestVideoFrameCallback) return false;
@@ -268,13 +271,13 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
     setWaiting(false);
     target = null;
     exit = newFlight();
-    prepareClip(passage);
     intro.setAttribute('data-exiting', '');
     syncDoorPoster();
     setControlsLocked(true);
     // Stage the live room behind the shot before the camera moves.
     pages.scrollTop = shelf.offsetTop;
     if (reduced.matches) { arrive(); return; }
+    prepareClip(passage);
     video.pause();
     lastTick = performance.now();
     wake();
@@ -301,7 +304,9 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval, c
       } else if (manual) {
         return;
       } else if (!holdingFirstFrame) {
-        cursor += dt * speed * limit / (lines.length * storyInterval);
+        const lineTravel = limit / lines.length;
+        const interval = cursor < lineTravel ? 600 : 2000;
+        cursor += dt * speed * lineTravel / interval;
       }
       pages.scrollTop = Math.min(limit, cursor);
       if (cursor >= limit) {

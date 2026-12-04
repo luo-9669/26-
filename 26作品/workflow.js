@@ -228,7 +228,7 @@
     schedule(parts.length ? revealReplyPart : advanceBlock, 900);
   }
   function preparePlayback(panel) {
-    if (reducedMotion.matches || !panel.matches('.wf-history, .wf-transcript')) return;
+    if (reducedMotion.matches) return;
     const answer = panel.querySelector('.wf-answer[data-reading-start], [data-reading-start] ~ .wf-answer')
       || panel.querySelector('.wf-answer');
     if (!answer?.childElementCount) return;
@@ -385,40 +385,4 @@
   });
   window.addEventListener('popstate', restore);
   restore();
-
-  function createProject(name) {
-    return { name: name.trim(), template: '空白项目', access: '仅自己' };
-  }
-  let project;
-  get('source').textContent = createProject.toString();
-  get('name').addEventListener('input', () => get('name').setCustomValidity(''));
-  get('create').addEventListener('submit', event => {
-    event.preventDefault();
-    if (!get('name').value.trim()) {
-      get('name').setCustomValidity('请输入项目名称');
-      get('name').reportValidity();
-      return;
-    }
-    project = createProject(get('name').value);
-    get('project').textContent = project.name;
-    get('create').hidden = true;
-    get('settings').hidden = false;
-    get('status').textContent = '已创建。现在可以补充项目配置。';
-    get('template').focus({ preventScroll: true });
-  });
-  get('settings').addEventListener('submit', event => {
-    event.preventDefault();
-    project.template = get('template').value;
-    project.access = get('access').value;
-    get('status').textContent = `本次演示已保存：${project.template}，${project.access}。`;
-  });
-  get('reset').addEventListener('click', () => {
-    project = null;
-    get('settings').reset();
-    get('create').reset();
-    get('settings').hidden = true;
-    get('create').hidden = false;
-    get('status').textContent = '';
-    get('name').focus({ preventScroll: true });
-  });
 })();

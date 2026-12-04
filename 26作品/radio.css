@@ -7,8 +7,12 @@
   --radio-room: #1d0d31;
   --scene-width: min(1920px, 100vw, 100dvh * 16 / 9);
   --scene-height: calc(var(--scene-width) * 9 / 16);
-  --scene-top: calc((100dvh - var(--scene-height)) / 2);
+  --scene-center-top: calc((100dvh - var(--scene-height)) / 2);
+  --scene-top: var(--scene-center-top);
   --scene-matte: #140d1d;
+  --shelf-height-fraction: .196;
+  --stack-width: clamp(66px, var(--scene-width) * .07, 132px);
+  --stack-step: clamp(6px, var(--scene-width) * .005, 10px);
   --radio-amber: #ffcb65;
   --display: Impact, 'Arial Narrow', 'Arial Black', sans-serif;
   --ui: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -16,6 +20,19 @@
 
 @media (850px < width <= 1920px), (orientation: landscape) and (width <= 850px) {
   :root { --scene-width: max(100vw, 100dvh * 16 / 9); }
+}
+@media (min-width: 851px) {
+  :root {
+    /* The deepest rack has one full cartridge and three exposed back edges. */
+    --stack-height: calc(var(--stack-width) * 168 / 261 + 5px + 3 * var(--stack-step));
+    --shelf-in-frame: calc(var(--scene-height) / 2 - var(--scene-width) * (.5 - var(--shelf-height-fraction)) * 932 / 1592);
+    --shelf-front: calc(var(--scene-width) * 24 / 1592);
+    --shelf-clearance: calc(var(--site-header-height) + 2px + var(--stack-height) - var(--shelf-in-frame));
+  }
+}
+@media (850px < width <= 1920px) and (aspect-ratio > 16/9) {
+  /* Let the cases sit forward on the photographed ledge before changing the common film crop. */
+  :root { --scene-top: clamp(var(--scene-center-top), var(--shelf-clearance) - var(--shelf-front), 0px); }
 }
 @media (orientation: portrait) and (max-width: 850px) {
   :root { --scene-width: min(135vw, 100dvh * 16 / 9); }
@@ -34,10 +51,10 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
-.radio-door-poster { background-image: url(assets/story/radio-room-closed-reference.webp?v=fa013785); }
+.radio-door-poster { background-image: url(assets/story/radio-room-closed-reference.webp?v=ffeb6916); }
 .radio-door-poster::before, .radio-door-poster::after { content: ''; position: absolute; inset: 0; opacity: 0; }
-.radio-door-poster::before { background-image: url(assets/story/radio-room-gripped-reference.webp?v=fa013785); }
-.radio-door-poster::after { background-image: url(assets/story/radio-room-half-open-reference.webp?v=fa013785); }
+.radio-door-poster::before { background-image: url(assets/story/radio-room-gripped-reference.webp?v=4cfa8260); }
+.radio-door-poster::after { background-image: url(assets/story/radio-room-half-open-reference.webp?v=a22a9e97); }
 #intro[data-door-gripped] .radio-door-poster::before,
 #intro:is([data-awaiting-scroll], [data-exiting]) .radio-door-poster::after { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
@@ -140,8 +157,8 @@
 }
 #camera { overflow: clip; }
 #room {
-  --room-art: url(assets/radio-desk-day.webp?v=74271ba4);
-  --shelf-height-fraction: .196;
+  --room-day-art: url(assets/radio-desk-day.webp?v=74271ba4);
+  --room-art: var(--room-day-art);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -271,14 +288,35 @@
   pointer-events: none;
 }
 .radio-idle-copy strong {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   font-size: clamp(11px, 6.8cqw, 22px);
   font-weight: 650;
 }
+.radio-idle-copy strong::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + .55em);
+  translate: -50% 0;
+  width: 1em;
+  height: 1.35em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 39%, 87% 51%, 59% 29%, 59% 100%, 41% 100%, 41% 29%, 13% 51%, 0 39%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radio-idle-copy strong::before {
+    animation: cartridge-arrow-lift 1.6s ease-in-out infinite;
+  }
+}
+@keyframes cartridge-arrow-lift {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-.28em); }
+}
 .radio-idle-copy strong span { white-space: nowrap; }
-.radio-idle-scroll { color: #b8d6cc; }
+.radio-idle-scroll { color: #b8d6cc; font-size: calc(1em - 2px); }
 @media (any-hover: none) {
   .radio-idle-scroll { display: none; }
 }
@@ -311,8 +349,6 @@
 }
 
 #radio-wall-shelf {
-  --stack-width: clamp(66px, var(--scene-width) * .07, 132px);
-  --stack-step: clamp(6px, var(--scene-width) * .005, 10px);
   --rack-lip: clamp(22px, 3.3dvh, 31px);
   position: absolute;
   z-index: 2;
@@ -382,7 +418,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .rack-name > span { transition: opacity 150ms ease-out, translate 180ms ease-out; }
 }
-.rack-count { flex: none; color: #ffeafa; opacity: .8; font: 600 .8em var(--mono); }
+.rack-directory-toggle {
+  flex: none; display: grid; place-items: center; align-self: stretch;
+  width: 24px; padding: 0; border: 0; border-radius: 4px;
+  color: inherit; background: transparent; cursor: pointer; pointer-events: auto;
+}
+.rack-directory-toggle::after {
+  content: ''; width: 12px; height: 12px; background: currentColor;
+  mask: url(assets/nav-projects-chevron.svg) center / contain no-repeat;
+}
+.rack-directory-toggle:is(:hover, :focus-visible) { background: #ffffff26; }
+body:not([data-phase="shelf"]) .rack-directory-toggle { visibility: hidden; }
+
 
 .rack-cards {
   position: absolute;
@@ -399,7 +446,7 @@
   --card-bottom: calc(5px + var(--stack-depth) * var(--stack-step));
   --card-hit-height: var(--stack-step);
   position: absolute;
-  left: calc(50% + var(--stack-depth) * 1px);
+  left: 50%;
   bottom: calc(var(--card-bottom) + var(--exposed-height) - var(--card-hit-height));
   z-index: var(--card-layer);
   padding: 0;
@@ -416,19 +463,34 @@
 }
 #radio-wall-shelf .cart:disabled { pointer-events: none; }
 #radio-wall-shelf .cart:nth-child(1 of .cart:not(:disabled)) {
-  --card-hit-height: max(var(--stack-step), calc(var(--exposed-height) + 5px - var(--rack-lip)));
+  --card-hit-height: max(var(--stack-step), min(var(--card-height), calc(var(--exposed-height) + 5px - var(--rack-lip))));
 }
 
-@media (min-width: 851px) and (min-aspect-ratio: 16/9) {
-  /* Slide each card farther into its rack when the center crop brings the shelf near the header. */
+@media (min-width: 851px) {
   #radio-wall-shelf {
-    --shelf-y: calc(50dvh - var(--scene-width) * (0.5 - var(--shelf-height-fraction)) * 932 / 1592);
-    --rack-space: max(0px, var(--shelf-y) - var(--site-header-height) - 3px);
-    --stack-step: clamp(5px, min(var(--scene-width) * .005, var(--rack-space) * .14), 10px);
-    --rack-lip: clamp(12px, min(3.3dvh, var(--rack-space) * .31), 31px);
-    --card-clearance: max(14px, var(--rack-space) - 5px - 3 * var(--stack-step));
+    --shelf-drop: clamp(0px, var(--shelf-clearance) - var(--scene-top), var(--shelf-front));
+    --shelf-y: calc(var(--scene-top) + var(--shelf-in-frame) + var(--shelf-drop));
+    --rack-lip: clamp(22px, var(--scene-height) * .033, 31px);
+    --card-clearance: calc(var(--shelf-y) - var(--site-header-height) - 2px - 5px - 3 * var(--stack-step));
+    translate: 0 var(--shelf-drop);
   }
   .rack-cards { clip-path: inset(-100% -8px 0); }
+  #radio-wall-shelf .cart {
+    /* Keep a lifted back cartridge below the navigation pill. */
+    --card-lift: clamp(4px, var(--shelf-y) - var(--card-bottom) - var(--exposed-height) - var(--site-header-height) + 8px, 20px);
+  }
+}
+@media (1500px <= width <= 1920px) {
+  :root {
+    /* Contact line on the upper surface of the 1592 × 932 desk photograph. */
+    --shelf-height-fraction: calc(181 / 932);
+    --shelf-front: 0px;
+  }
+  #radio-wall-shelf {
+    --stack-width: clamp(66px, min(6.6vw, 11.6dvh), 124px);
+    --stack-step: var(--touch-stack-step, clamp(6px, var(--stack-width) * .075, 10px));
+    --rack-lip: clamp(22px, var(--stack-width) * .235, 30px);
+  }
 }
 #radio-wall-shelf .cart:focus-visible { outline: none; }
 #radio-wall-shelf .cart:focus-visible .cart-art { outline: 2px solid #f6cfe5; outline-offset: 2px; }
@@ -436,7 +498,7 @@
 #radio-wall-shelf .cart .cart-art {
   display: block; position: absolute; inset: 0;
   width: 100%; height: auto; pointer-events: none;
-  translate: 0 calc(-20px * var(--card-lifted, 0));
+  translate: 0 calc(-1 * var(--card-lift, 20px) * var(--card-lifted, 0));
   border-radius: 4px;
   filter: brightness(calc(1 + .12 * var(--card-lifted, 0))) drop-shadow(1px 3px 3px #160a21c4);
   transition: translate 245ms cubic-bezier(.2,.72,.24,1), filter 180ms ease;
@@ -454,7 +516,16 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
   }
 }
 @media (hover: none) and (pointer: coarse) {
-  #radio-wall-shelf { --stack-step: clamp(13px, 4vw, 20px); }
+  :root {
+    --touch-stack-step: clamp(13px, 4vw, 20px);
+    --stack-step: var(--touch-stack-step);
+  }
+}
+@media (min-width: 851px) and (hover: none) and (pointer: coarse) {
+  #radio-wall-shelf {
+    /* Share tight headroom between all four tap targets above the label. */
+    --stack-step: clamp(4px, (var(--shelf-y) - var(--site-header-height) - 2px - var(--rack-lip)) / 4, var(--touch-stack-step));
+  }
 }
 .radio-room-shade {
   position: absolute; inset: 0; z-index: 2;
@@ -509,8 +580,26 @@ body[data-radio-return] #radio-return {
 #intro[data-passage-handoff] .story-viewport { background: transparent; }
 #intro[data-passage-handoff] :is(#radio-door, .radio-door-poster) { visibility: hidden; }
 #intro[data-passage-handoff] #radio-passage {
-  opacity: var(--entry-opacity, 1);
+  opacity: 1;
   transition: none;
+}
+#intro[data-desk-reveal] #radio-passage { opacity: 0; }
+#intro[data-exiting] + #shelf :is(#radio-wall-shelf, .radio-idle-copy) { opacity: var(--desk-reveal, 0); }
+/* Match the dimmed film with the day photograph, then develop the night lighting in the same bounds. */
+:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf .radio-player::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-100% * 76 / 1440);
+  z-index: 1;
+  background: var(--room-day-art) center / cover no-repeat;
+  filter: brightness(var(--night-room-light));
+  pointer-events: none;
+}
+:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf .radio-player::after {
+  opacity: var(--desk-reveal, 0);
+}
+:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf #glass {
+  filter: brightness(calc(var(--night-room-light) + (100% - var(--night-room-light)) * var(--desk-reveal, 0)));
 }
 #pages:has(#intro[data-exiting]) #shelf { pointer-events: none; }
 .radio-return-shot { display: none; }
@@ -521,3 +610,39 @@ body[data-radio-return] .radio-return-shot {
 body[data-radio-return="playing"] .radio-return-shot { opacity: 1; }
 body[data-radio-return="settling"] .radio-return-shot { transition: none; }
 body[data-radio-return] #pages { overflow: hidden; }
+
+/* Demonstrate the tap directly on the exposed face of the first cartridge. */
+body[data-phase="shelf"] #radio-wall-shelf:not([inert]) .show-click-guide::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 53%;
+  width: clamp(25px, 3vw, 42px);
+  aspect-ratio: 480 / 395;
+  background: url(assets/cartridge-hand.png) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #23102a88);
+  transform-origin: top left;
+  pointer-events: none;
+  --guide-start: .25s;
+  --tap-duration: 1.45s;
+  --guide-end: calc(var(--guide-start) + 3 * var(--tap-duration));
+  animation: cartridge-tap var(--tap-duration) ease-in-out var(--guide-start) 3 both,
+    cartridge-guide-out .25s ease-out var(--guide-end) forwards;
+}
+
+@keyframes cartridge-tap {
+  0%, 100% { transform: translate(5px, 5px); }
+  20%, 75% { transform: translate(3px, 3px); }
+  45%, 55% { transform: scale(.91); }
+}
+
+@keyframes cartridge-guide-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-phase="shelf"] #radio-wall-shelf:not([inert]) .show-click-guide::after {
+    animation: none;
+  }
+}

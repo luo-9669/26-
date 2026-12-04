@@ -9,6 +9,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   const preview = document.getElementById('directory-preview');
   const previewTitle = document.getElementById('directory-preview-title');
   const previewImage = preview.querySelector('img');
+  root.querySelector('#directory-back').addEventListener('click', () => onExit());
   const route = '#project-directory';
   const art = 'assets/project-directory/art/';
   const forThemes = (...themes) => works.filter(work => themes.includes(work.theme));
@@ -447,7 +448,6 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     }
   }
   scroll.addEventListener('wheel', onDirectoryWheel, { passive: false });
-  document.querySelector('.nav-projects-tab').addEventListener('wheel', onDirectoryWheel, { passive: false });
 
   function endDrag() {
     const gesture = drag;

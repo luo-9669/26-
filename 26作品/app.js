@@ -7,8 +7,7 @@ const flightDirectoryCard = byId('flightDirectoryCard');
 const crtScreen = byId('screen'), theater = byId('theater');
 const wallShelf = byId('radio-wall-shelf');
 const navProjects = byId('nav-projects');
-const directoryToggle = byId('nav-directory-toggle');
-const projectTab = navProjects.parentElement;
+const rackDirectoryButtons = [];
 const directoryPanel = byId('project-directory');
 const roomShade = stage.querySelector('.radio-room-shade');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -182,7 +181,13 @@ for (const { name, themes } of rackThemes) {
   rack.setAttribute('role', 'group');
   rack.setAttribute('aria-labelledby', category.id);
   label.append(category, ...buttons.map(button => rackTitles.get(button)));
-  face.append(label, caseElement('span', 'rack-count', String(buttons.length)));
+  const toggle = caseElement('button', 'rack-directory-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', `打开${name}项目目录，共 ${buttons.length} 个项目`);
+  toggle.setAttribute('aria-controls', 'project-directory');
+  toggle.setAttribute('aria-expanded', 'false');
+  rackDirectoryButtons.push(toggle);
+  face.append(label, toggle);
   cards.append(...buttons);
   rack.append(face, cards);
   wallShelf.append(rack);
@@ -190,6 +195,14 @@ for (const { name, themes } of rackThemes) {
   buttons.forEach((button, position) => {
     button.style.setProperty('--stack-depth', position);
     button.style.setProperty('--card-layer', buttons.length - position);
+  });
+}
+
+const guideTarget = wallShelf.querySelector('.cart');
+if (guideTarget) {
+  guideTarget.classList.add('show-click-guide');
+  wallShelf.addEventListener('click', () => guideTarget.classList.remove('show-click-guide'), {
+    capture: true, once: true,
   });
 }
 
@@ -611,8 +624,23 @@ function syncReaderSelection() {
   buildTracks();
   announce(`正在查看${workName(works[index])}`);
 }
+let previousChapterScrollTop = theater.scrollTop;
 theater.addEventListener('scroll', () => {
+  const movingForward = theater.scrollTop > previousChapterScrollTop;
+  previousChapterScrollTop = theater.scrollTop;
   if (phase !== 'viewing') return;
+  const aiTop = aiPage.offsetTop;
+  const lastScreenEnd = aiTop - theater.clientHeight;
+  if (movingForward && !aiPage.hidden && !reduced.matches && !document.body.hasAttribute('data-reading-ai')
+      && !aiAnchors.has(location.hash) && theater.scrollTop > lastScreenEnd + 4) {
+    playAiShutter(() => {
+      if (phase === 'viewing' && theater.scrollTop > lastScreenEnd + 4) {
+        if (theater.scrollTop < aiTop) theater.scrollTo({ top: aiTop, behavior: 'instant' });
+        updateReadingChapter();
+      }
+    });
+    return;
+  }
   updateReadingChapter();
   if (!document.body.hasAttribute('data-reading-ai')) syncReaderSelection();
 }, { passive: true });
@@ -992,7 +1020,7 @@ const directoryPreview = byId('directory-preview');
 const workflowAccess = byId('wf-access-dialog');
 const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowAccess?.open;
 let autoplay = !reduced.matches;
-const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines, storyInterval: 1800,
+const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines,
   canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
   onArrive: () => {
     history.replaceState(null, '', '#projects');
@@ -1745,24 +1773,22 @@ let directoryTimer, focusBeforeDirectory;
 
 function setDirectoryExpanded(expanded) {
   clearTimeout(directoryTimer);
-  navProjects.setAttribute('aria-expanded', String(expanded));
-  directoryToggle.setAttribute('aria-expanded', String(expanded));
+  directoryTimer = undefined;
+  for (const button of rackDirectoryButtons) {
+    button.setAttribute('aria-expanded', String(expanded && transientDirectory && button === focusBeforeDirectory));
+  }
   pages.inert = expanded;
   if (phase === 'viewing') theater.inert = expanded;
 }
 
-function openNavDirectory(focus = false) {
+function openRackDirectory(button, category) {
   clearTimeout(directoryTimer);
-  if (readerModalIsOpen()) return;
-  if (projectDirectory.isOpen) {
-    if (focus) byId('directory-scroll').focus({ preventScroll: true });
-    return;
-  }
-  focusBeforeDirectory = document.activeElement;
+  if (phase !== 'shelf' || readerModalIsOpen() || projectDirectory.isOpen) return;
+  focusBeforeDirectory = button;
   transientDirectory = true;
   hidePreview();
   setDirectoryExpanded(true);
-  projectDirectory.show(undefined, { focus });
+  projectDirectory.show(category);
 }
 
 function hideDirectory(transition) {
@@ -1776,7 +1802,7 @@ function dismissNavDirectory(restoreFocus = false) {
   if (!transientDirectory || readerModalIsOpen()) return;
   const focusInPanel = directoryPanel.contains(document.activeElement);
   hideDirectory('dropdown');
-  if (restoreFocus || focusInPanel) navProjects.focus({ preventScroll: true });
+  if (restoreFocus || focusInPanel) focusBeforeDirectory?.focus({ preventScroll: true });
   else if (document.activeElement === document.body) focusBeforeDirectory?.focus({ preventScroll: true });
 }
 
@@ -1927,36 +1953,58 @@ function dismissDirectory(restoreFocus = true) {
   }
 }
 
-const insideDirectoryMenu = node => node instanceof Node && (projectTab.contains(node) || directoryPanel.contains(node));
-projectTab.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'touch') return;
-  clearTimeout(directoryTimer);
-  if (!projectDirectory.isOpen) directoryTimer = setTimeout(openNavDirectory, 90);
+rackDirectoryButtons.forEach((button, category) => {
+  button.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || directoryTimer) return;
+    directoryTimer = setTimeout(() => openRackDirectory(button, category), 90);
+  });
+  button.addEventListener('pointerleave', () => {
+    clearTimeout(directoryTimer);
+    directoryTimer = undefined;
+  });
+  button.onclick = () => openRackDirectory(button, category);
+});
+directoryPanel.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'touch' && transientDirectory) {
+    directoryTimer = setTimeout(() => dismissNavDirectory(false), 170);
+  }
 });
 directoryPanel.addEventListener('pointerenter', () => clearTimeout(directoryTimer));
-for (const region of [projectTab, directoryPanel]) {
-  region.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'touch' || insideDirectoryMenu(event.relatedTarget)) return;
-    clearTimeout(directoryTimer);
-    if (projectDirectory.isOpen) directoryTimer = setTimeout(() => dismissDirectory(false), 170);
-  });
-}
 document.addEventListener('focusin', event => {
-  if (transientDirectory && !insideDirectoryMenu(event.target)) dismissNavDirectory();
+  if (transientDirectory && !directoryPanel.contains(event.target) && !directoryPreview.contains(event.target)) dismissNavDirectory(false);
 });
-navProjects.addEventListener('keydown', event => {
-  if (event.key !== 'ArrowDown') return;
-  event.preventDefault();
-  openNavDirectory(true);
-});
-directoryToggle.onclick = event => {
-  if (projectDirectory.isOpen) dismissDirectory();
-  else openNavDirectory(event.detail === 0);
-};
 window.addEventListener('hashchange', syncSection);
 byId('nav-about').onclick = () => goToSection('#about');
 navProjects.onclick = () => goToSection('#projects');
-byId('nav-ai').onclick = () => goToSection('#ai');
+async function playAiShutter(onClosed) {
+  if (document.querySelector('.ai-shutter')) return;
+  if (reduced.matches) return onClosed();
+
+  const shutter = document.createElement('div');
+  shutter.className = 'ai-shutter';
+  shutter.setAttribute('aria-hidden', 'true');
+  shutter.append(document.createElement('i'), document.createElement('i'));
+  document.body.append(shutter);
+  const blades = Array.from(shutter.children);
+  const slide = (opening) => Promise.all(blades.map((blade, index) => {
+    const outside = index === 0 ? 'translateY(-100%)' : 'translateY(100%)';
+    const positions = opening ? ['translateY(0)', outside] : [outside, 'translateY(0)'];
+    return blade.animate({ transform: positions }, {
+      duration: opening ? 190 : 105,
+      easing: opening ? 'ease-out' : 'ease-in',
+      fill: 'forwards',
+    }).finished;
+  }));
+  const origin = location.href;
+  try {
+    await slide(false);
+    if (location.href === origin) onClosed();
+    await slide(true);
+  } finally {
+    shutter.remove();
+  }
+}
+byId('nav-ai').onclick = () => playAiShutter(() => goToSection('#ai'));
 syncSection();
 function atFirstCover() {
   return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];

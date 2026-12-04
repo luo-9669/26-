@@ -129,6 +129,34 @@ test('the left skirting follows the filmed edge when the performer releases the 
   assert.ok(error < 1.25, `the skirting kinks away from the photographed line by ${error.toFixed(2)} pixels RMS`);
 });
 
+test('the rounded chair rim is visible at the doorway and the old shelf clears the seated collar', async t => {
+  const { rimCorrelation, shelfPixels } = await sampleEntry(t, async () => {
+    const original = await window.readClip('assets/story/radio-room-entry-4s.mp4');
+    const rim = [530, 74, 23, 16];
+    function luma(pixels) {
+      const result = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        result.push(.213 * pixels[i] + .715 * pixels[i + 1] + .072 * pixels[i + 2]);
+      }
+      return result;
+    }
+    const a = luma(await original(48, rim)), b = luma(await window.readMaster(170, rim));
+    const mean = values => values.reduce((sum, v) => sum + v, 0) / values.length;
+    const meanA = mean(a), meanB = mean(b);
+    const dot = a.reduce((sum, x, i) => sum + (x - meanA) * (b[i] - meanB), 0);
+    const length = (v, avg) => Math.sqrt(v.reduce((sum, x) => sum + (x - avg) ** 2, 0));
+    // The bright strip on the old shelf was exposed immediately to the left of the hoodie.
+    const collar = await window.readMaster(303, [380, 101, 25, 20]);
+    let shelfPixels = 0;
+    for (let i = 0; i < collar.length; i += 4) {
+      if (Math.min(collar[i], collar[i + 1], collar[i + 2]) > 120) shelfPixels++;
+    }
+    return { rimCorrelation: dot / (length(a, meanA) * length(b, meanB)), shelfPixels };
+  }, 960);
+  assert.ok(rimCorrelation > .85, `the chair rim has lost its photographed arc (${rimCorrelation.toFixed(2)})`);
+  assert.ok(shelfPixels < 8, `${shelfPixels} bright shelf pixels remain beside the collar`);
+});
+
 test('the hallway wall stays steady as the performer reaches for the light switch', async t => {
   const levels = await sampleEntry(t, async () => {
     const values = [];
@@ -148,7 +176,7 @@ test('the hallway wall stays steady as the performer reaches for the light switc
   assert.ok(step < 2.5, `the wall changes by ${step.toFixed(1)} levels in one frame`);
 });
 
-test('a late film download keeps the half-open door in view until the entry shot takes over', async t => {
+test('a late download holds the half-open door and the entry shot hands off directly to the live desk', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -171,24 +199,32 @@ test('a late film download keeps the half-open door in view until the entry shot
     const intro = document.querySelector('#intro'), door = document.querySelector('#radio-door');
     const passage = document.querySelector('#radio-passage');
     const stale = [];
+    const movingOpacity = new Set(), revealOpacity = new Set();
     function inspect() {
+      if (!intro.hasAttribute('data-exiting')) {
+        resolve({ stale, moving: [...movingOpacity], reveal: [...revealOpacity] });
+        return;
+      }
       const style = getComputedStyle(door);
-      if (Number(getComputedStyle(passage).opacity) < .99 && style.display !== 'none' &&
+      const opacity = Number(getComputedStyle(passage).opacity);
+      if (opacity < .99 && style.display !== 'none' &&
           style.visibility === 'visible' && Number(style.opacity) > 0 && door.currentTime < 1.25 - 1 / 60) {
         stale.push(door.currentTime);
       }
-      if (intro.hasAttribute('data-passage-handoff') || !intro.hasAttribute('data-exiting')) {
-        resolve({ stale, entryTime: passage.currentTime });
-      } else {
-        requestAnimationFrame(inspect);
+      if (intro.hasAttribute('data-desk-reveal')) {
+        revealOpacity.add(opacity);
+      } else if (passage.currentTime >= 4 && passage.currentTime <= 5.85) {
+        movingOpacity.add(opacity);
       }
+      requestAnimationFrame(inspect);
     }
     inspect();
   }));
   release();
   const result = await handoff;
-  assert.ok(result.entryTime > 1.5, 'the entry shot must actually play');
   assert.deepEqual(result.stale, [], 'the closed-door frame appeared over the half-open door');
+  assert.deepEqual(result.moving, [1], 'the moving shot must fully cover the live desk');
+  assert.deepEqual(result.reveal, [0], 'only the live desk should be visible as the controls appear');
 });
 
 test('the headband stays opaque and the old shelf disappears behind the filmed hair', async t => {
@@ -251,6 +287,9 @@ test('the two doorway shots contain the artwork and figurines from the interacti
       leftUpper: [201, 83, 51, 66], leftLower: [128, 185, 56, 48],
       rightUpper: [580, 41, 55, 69], rightLower: [631, 155, 49, 67],
       gold: [110, 242, 72, 100], white: [635, 249, 65, 62],
+      leftOfChair: [214, 361, 22, 20], rightOfChair: [564, 359, 22, 23],
+      keys: [302, 375, 78, 26], controller: [688, 381, 28, 24],
+      caseStack: [758, 378, 28, 20], headboard: [730, 265, 54, 20], pillow: [759, 345, 32, 22],
     };
     // Camera correspondence for unobstructed features, in the complete 796 × 466 desk photograph.
     const shots = [
@@ -258,6 +297,20 @@ test('the two doorway shots contain the artwork and figurines from the interacti
       // The walking character partly covers the upper-left frame in this exposure.
       [224, [.4448, .0010, 308.59, -3.33], ['leftLower', 'gold', 'white']],
       [248, [.4819, .0018, 294.58, 10.81], ['leftUpper', 'leftLower', 'rightUpper', 'rightLower', 'gold', 'white']],
+      [254, [.51089, .00091, 282.78, 16.42], ['caseStack', 'headboard', 'pillow']],
+      [261, [.55963, .00577, 262.16, 24.03], ['keys']],
+      // These two pieces of the desk are exposed alongside the curved chair back as the glove lands.
+      [275, [.69423, .00600, 208.645, 17.033], ['leftOfChair']],
+      [283, [.73053, .00702, 194.162, 7.761], ['rightOfChair']],
+      // Use the filmed front edge of the desk as the vertical reference while the performer sits.
+      [300, [.81062, .00579, 162.778, -2.251], ['leftUpper', 'rightUpper', 'rightLower']],
+      [303, [.83285, .00549, 153.49, -6.04], ['rightLower', 'controller', 'caseStack', 'headboard', 'pillow']],
+      [306, [.85611, .00509, 143.514, -9.860], ['leftUpper', 'rightUpper', 'rightLower']],
+      [310, [.88882, .00462, 129.466, -14.446], ['leftUpper', 'rightUpper', 'rightLower']],
+      // Exposed details on both sides of the seated performer must track one uniform desk photograph.
+      [317, [.94790, .00465, 104.77, -18.37], ['white', 'controller', 'caseStack', 'headboard', 'pillow']],
+      [323, [1.01853, .00428, 76.57, -18.62], ['rightLower', 'controller', 'caseStack', 'headboard', 'pillow']],
+      [337, [1.18178, .00047, 8.61, -13.76], ['keys', 'controller', 'caseStack', 'headboard', 'pillow']],
       [646, [.4303, .0020, 310.63, 22.19], ['leftUpper', 'leftLower', 'rightUpper', 'rightLower', 'gold', 'white']],
       [658, [.4300, .0018, 310.44, 16.89], ['leftUpper', 'leftLower', 'rightUpper', 'rightLower', 'gold', 'white']],
       // His head passes in front of the upper-right print as he turns.
@@ -321,6 +374,21 @@ test('the backward visor stays clear of the door and the performer’s forehead'
 
 test('the red print is removed above the filmed bed as the entry door swings past', async t => {
   const samples = await sampleEntry(t, async () => {
+    const original = await window.readClip('assets/story/radio-room-entry-4s.mp4');
+    const captionRect = [716, 145, 71, 34];
+    function letteringDetail(pixels) {
+      // A letter crosses a scanline several times. The long headboard edge also crosses this crop.
+      const width = captionRect[2], height = captionRect[3];
+      const luma = i => .213 * pixels[i] + .715 * pixels[i + 1] + .072 * pixels[i + 2];
+      let squares = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width - 2; x++) {
+          const i = 4 * (y * width + x);
+          squares += (luma(i + 8) - luma(i)) ** 2;
+        }
+      }
+      return Math.sqrt(squares / ((width - 2) * height));
+    }
     const values = [];
     for (let frame = 258; frame <= 262; frame++) {
       // The red wall print and the blue duvet are separate surfaces behind the door.
@@ -334,25 +402,21 @@ test('the red print is removed above the filmed bed as the entry door swings pas
         if (bed[i + 1] - bed[i] > 6 && bed[i + 2] - bed[i] > 16) teal++;
       }
       // The door clears the white lettering on the print after frame 258.
-      let letteringContrast = 0;
+      let caption = 0, originalCaption = 0;
       if (frame > 258) {
-        const caption = await window.readMaster(frame, [716, 145, 71, 34]);
-        let sum = 0, squares = 0;
-        for (let i = 0; i < caption.length; i += 4) {
-          const luma = .213 * caption[i] + .715 * caption[i + 1] + .072 * caption[i + 2];
-          sum += luma;
-          squares += luma * luma;
-        }
-        const count = caption.length / 4;
-        letteringContrast = Math.sqrt(Math.max(0, squares / count - (sum / count) ** 2));
+        caption = letteringDetail(await window.readMaster(frame, captionRect));
+        originalCaption = letteringDetail(await original(frame - 152, captionRect));
       }
-      values.push({ frame, red: red / (poster.length / 4), teal: teal / (bed.length / 4), letteringContrast });
+      values.push({ frame, red: red / (poster.length / 4), teal: teal / (bed.length / 4), caption, originalCaption });
     }
     return values;
   }, 960);
-  for (const { frame, red, teal, letteringContrast } of samples) {
+  for (const { frame, red, teal, caption, originalCaption } of samples) {
     assert.ok(red < .08, `old red wall print visible at frame ${frame} (${red.toFixed(2)})`);
-    assert.ok(letteringContrast < 3.5, `the print’s lettering remains visible at frame ${frame}`);
+    if (frame > 258) {
+      assert.ok(originalCaption > 4, `the original lettering must be visible in the sampled region at frame ${frame}`);
+      assert.ok(caption < 1.6, `the print’s lettering remains visible at frame ${frame} (${caption.toFixed(2)})`);
+    }
     assert.ok(teal > .10, `the bed disappears at frame ${frame} (${teal.toFixed(2)})`);
   }
 });

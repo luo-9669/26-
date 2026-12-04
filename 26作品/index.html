@@ -9,15 +9,13 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=blue-wave-feather"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=f0daaa06"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=aigc-day-night-banners"><link rel="stylesheet" href="site-mode.css?v=76edd364"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only"><link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
+</script><link rel="stylesheet" href="style.css?v=interview-sheen-balanced"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=d63dbcd3"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=gallery-artwork-fit"><link rel="stylesheet" href="site-mode.css?v=76edd364"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+<link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="#home" aria-label="黄清文，回到首页"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></a>
   <nav aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
-    <span class="nav-projects-tab">
-      <button id="nav-projects" type="button" aria-controls="project-directory" aria-expanded="false" aria-keyshortcuts="ArrowDown">项目复盘<span class="nav-projects-chevron" aria-hidden="true"></span></button>
-      <button id="nav-directory-toggle" type="button" aria-label="项目目录" aria-controls="project-directory" aria-expanded="false"><span class="nav-projects-chevron" aria-hidden="true"></span></button>
-    </span>
+    <button id="nav-projects" type="button">项目复盘</button>
     <button id="nav-ai">AIGC</button>
   </nav>
   <div class="header-actions">
@@ -67,7 +65,7 @@
 <section id="intro" aria-label="关于我" tabindex="-1">
   <div class="story-viewport">
     <div class="radio-door-poster" aria-hidden="true"></div>
-    <video id="radio-door" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-room-film.mp4?v=6c664368"></video>
+    <video id="radio-door" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-room-film.mp4?v=5810c852"></video>
     <video id="radio-passage" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
     <div class="radio-wall-prints" aria-hidden="true">
       <div class="radio-wall-plane">
@@ -123,8 +121,8 @@
         <div id="slot"><img id="mountedCart" alt="" hidden></div>
         <div id="glass" role="group" aria-label="电脑待机">
           <div class="radio-idle-copy">
-            <strong><span>选一张卡带</span><span>进入复盘</span></strong>
-            <span class="radio-idle-scroll">或向下滚动查看</span>
+            <strong><span>点击一张卡带</span><span>进入复盘</span></strong>
+            <span class="radio-idle-scroll">向上滚动返回或向下滚动查看</span>
           </div>
           <span id="boot-progress"></span>
           <button id="screen" type="button" aria-controls="theater" disabled>
@@ -144,7 +142,10 @@
     <div class="directory-track">
       <div class="directory-stage">
         <div class="directory-canvas">
-          <h1 id="directory-title"><img src="assets/project-directory/title-star.svg" alt="">项目目录</h1>
+          <div class="directory-heading">
+            <button id="directory-back" type="button" aria-label="返回卡带架" title="返回卡带架"></button>
+            <h1 id="directory-title">项目目录</h1>
+          </div>
           <nav id="directory-categories" aria-label="项目分类"></nav>
           <div id="directory-projects">
             <div class="directory-rail" role="group" aria-label="项目卡带"></div>
@@ -235,18 +236,18 @@
         </div>
         <div class="ai-wall-plane" aria-hidden="true">
           <div class="ai-wall-column ai-wall-left">
-            <img src="assets/aigc/paipai-cover.webp" alt="">
-            <img src="assets/aigc/maimai-deer-cover.webp" alt="">
-            <img src="assets/aigc/sunny-bear-diner.webp" alt="">
+            <img src="assets/aigc/paipai-cover.webp" width="1296" height="723" alt="">
+            <img src="assets/aigc/maimai-deer-cover.webp" width="1728" height="958" alt="">
+            <img src="assets/aigc/sunny-bear-diner.webp" width="960" height="430" alt="">
           </div>
           <div class="ai-wall-column ai-wall-middle">
-            <img src="assets/aigc/paipai-outdoors.webp" alt=""><span></span>
-            <img src="assets/aigc/maimai-deer-lantern.webp" alt="">
+            <img src="assets/aigc/paipai-outdoors.webp" width="960" height="533" alt=""><span></span>
+            <img src="assets/aigc/maimai-deer-lantern.webp" width="765" height="800" alt="">
           </div>
           <div class="ai-wall-column ai-wall-right">
-            <img src="assets/aigc/sunny-bear-cast.webp" alt="">
-            <img src="assets/aigc/sunny-bear-cover.webp" alt="">
-            <img src="assets/aigc/rich-yaya-game.webp" alt="">
+            <img src="assets/aigc/sunny-bear-cast.webp" width="960" height="395" alt="">
+            <img src="assets/aigc/sunny-bear-cover.webp" width="1417" height="756" alt="">
+            <img src="assets/aigc/rich-yaya-game.webp" width="960" height="585" alt="">
           </div>
           <div class="ai-wall-focus"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt=""></div>
         </div>
@@ -260,11 +261,7 @@
     <div class="wf-layout">
       <div class="wf-copy">
         <h2 class="wf-heading">AIGC辅助产品分析</h2>
-        <div class="wf-summary">
-          <p><strong>问题总情: (1)信息层级乱、</strong>我不宝常阳比配，占372%[2)信想通理解新不省路路租诊服究管业被现，占315%:13)信任度不高，不显国，占247%</p>
-          <p><strong>设计方向: </strong>把速三围核心问圆作为设计优化的服心方向</p>
-          <p><strong>AGC处理花码: </strong>相比人工分高联时更路，险通体身的独理效市机升</p>
-        </div>
+        <p class="wf-summary">我用 Codex 从数据中找出用户在哪一步流失，结合自己的七步产品 Skill 设计改版方案，也用提示词实现了黑五活动页的抽奖动效。</p>
         <div class="wf-efficiency">
           <h3 class="wf-efficiency-line">
             <span class="wf-efficiency-label">借助<span class="wf-efficiency-logo"><img src="assets/practice/workflow-codex-logo.png" width="110" height="108" alt=""></span>Codex提升效率</span>
@@ -275,26 +272,11 @@
       </div>
       <div class="wf-window-slot">
         <div class="wf-keychains" aria-hidden="true">
-          <span class="wf-doll wf-doll-climb">
-            <img class="wf-charm" src="assets/story/cursors/chanquanquan-keychain.webp" width="360" height="440" alt="" draggable="false">
-            <span class="wf-idle"><img src="assets/practice/workflow-dolls/climb.webp" width="240" height="290" alt="" draggable="false"></span>
-          </span>
-          <span class="wf-doll wf-doll-melon">
-            <img class="wf-charm" src="assets/story/cursors/cicada-keychain.webp" width="360" height="440" alt="" draggable="false">
-            <span class="wf-idle"><img src="assets/practice/workflow-dolls/melon.webp" width="290" height="268" alt="" draggable="false"></span>
-          </span>
-          <span class="wf-doll wf-doll-peek">
-            <img class="wf-charm" src="assets/story/cursors/maimailu-keychain.webp" width="360" height="440" alt="" draggable="false">
-            <span class="wf-idle"><img src="assets/practice/workflow-dolls/peek.webp" width="134" height="290" alt="" draggable="false"></span>
-          </span>
-          <span class="wf-doll wf-doll-sleep">
-            <img class="wf-charm" src="assets/story/cursors/beibeilong-keychain.webp" width="360" height="440" alt="" draggable="false">
-            <span class="wf-idle"><img src="assets/practice/workflow-dolls/sleep.webp" width="290" height="183" alt="" draggable="false"></span>
-          </span>
-          <span class="wf-doll wf-doll-crawl">
-            <img class="wf-charm" src="assets/story/cursors/jiujiu-keychain.webp" width="360" height="440" alt="" draggable="false">
-            <span class="wf-idle"><img src="assets/practice/workflow-dolls/crawl.webp" width="290" height="158" alt="" draggable="false"></span>
-          </span>
+          <img class="wf-charm" src="assets/story/cursors/chanquanquan-keychain.webp" width="360" height="440" alt="" draggable="false" style="--tilt: -9deg; --delay: 50ms">
+          <img class="wf-charm" src="assets/story/cursors/cicada-keychain.webp" width="360" height="440" alt="" draggable="false" style="--tilt: 7deg; --delay: 170ms; --foot-inset: 11%">
+          <img class="wf-charm" src="assets/story/cursors/maimailu-keychain.webp" width="360" height="440" alt="" draggable="false" style="--tilt: -4deg; --delay: 0ms; --foot-inset: 4%">
+          <img class="wf-charm" src="assets/story/cursors/beibeilong-keychain.webp" width="360" height="440" alt="" draggable="false" style="--tilt: 9deg; --delay: 220ms; --foot-inset: 2%">
+          <img class="wf-charm" src="assets/story/cursors/jiujiu-keychain.webp" width="360" height="440" alt="" draggable="false" style="--tilt: -7deg; --delay: 110ms; --foot-inset: 2%">
         </div>
         <div class="wf-desktop">
           <span class="wf-demo-cursor" aria-hidden="true" hidden></span>
@@ -348,11 +330,6 @@
               <button type="button" data-thread="chanjing-seven-step" aria-controls="wf-chanjing-seven-step" title="用七步产品法分析作品生成链路">用七步产品法分析作品生成链路</button>
               <button type="button" data-thread="chanjing-first-video" aria-controls="wf-chanjing-first-video">产品经理 · 首次成片</button>
               <button type="button" data-thread="chanjing-remix" aria-controls="wf-chanjing-remix">交互设计师 · 做同款</button>
-              <div class="wf-folder"><svg class="wf-icon" aria-hidden="true"><use href="#wf-i-folder"></use></svg>新建项目流程</div>
-              <button type="button" data-thread="competitors" aria-controls="wf-competitors">竞品分析</button>
-              <button type="button" data-thread="funnel" aria-controls="wf-funnel">数据分析</button>
-              <button type="button" data-thread="ui-design" aria-controls="wf-ui-design">UI 设计方案</button>
-              <button type="button" data-thread="development" aria-controls="wf-development">VOE 开发</button>
             </nav>
             <section class="wf-browser" aria-label="选中对话的历史记录">
               <div class="wf-paper" tabindex="0" aria-label="滚动阅读对话">
@@ -1343,41 +1320,6 @@
                     <p>PRD 可以先写一条研发能复现的验收用例。给草稿 A 放入杯图和两句手改台词，预览 B 后直接关闭，再打开应仍是 A 和原来的两句。明确换用 B 后，才按新结构安排台词。再模拟提交超时，从「我的生成」找回原任务，核对任务数和预留流水各一条。真实报价、提交去重和草稿恢复需要联调，商家的通过情况等原型测试后再填。</p>
                   </div>
                 </article>
-                <article class="wf-panel" id="wf-competitors" hidden>
-                  <p class="wf-bubble">创建项目，哪一步可以省？</p>
-                  <div class="wf-answer">
-                    <table><caption>三种模拟创建路径</caption><thead><tr><th>创建路径</th><th>创建前必填</th><th>其余设置</th></tr></thead><tbody>
-                      <tr><th>A · 完整配置</th><td>名称、模板、权限</td><td>创建前</td></tr>
-                      <tr><th>B · 模板优先</th><td>模板、名称</td><td>进入后</td></tr>
-                      <tr><th>C · 快速开始</th><td>仅名称</td><td>进入后</td></tr>
-                    </tbody></table>
-                    <p>待验证的假设：先进入工作区，再选择模板和权限，可能让更多人完成创建。</p>
-                  </div>
-                </article>
-                <article class="wf-panel" id="wf-funnel" hidden>
-                  <p class="wf-bubble">用户在哪一步离开？</p>
-                  <div class="wf-answer">
-                    <p>这组模拟数据里，640 人开始配置，只有 320 人提交。</p>
-                    <div class="wf-chart"><div style="--w:100%">点击新建 <strong>800</strong></div><div style="--w:80%">开始配置 <strong>640</strong></div><div style="--w:40%">提交配置 <strong>320</strong></div><div style="--w:38%">创建成功 <strong>304</strong></div></div>
-                    <p>按用户去重。开始配置到提交流失 50%，优先验证简化配置能否改善这一环节。</p>
-                  </div>
-                </article>
-                <article class="wf-panel" id="wf-ui-design" hidden>
-                  <p class="wf-bubble">新建项目，只填一个名称。</p>
-                  <div class="wf-answer">
-                    <p>先命名，再配置。</p>
-                    <div class="wf-mock"><strong role="heading" aria-level="4">新建项目</strong><span>项目名称</span><span class="wf-field">我的第一个项目</span><span class="wf-action">创建项目</span></div>
-                    <p>采用竞品 C 的单字段入口，针对漏斗中流失最高的配置环节，将模板与权限移至项目设置。</p>
-                  </div>
-                </article>
-                <article class="wf-panel" id="wf-development" hidden>
-                  <p class="wf-bubble">把这张设计稿写成代码。</p>
-                  <div class="wf-answer">
-                    <form class="wf-mock" id="wf-create"><strong role="heading" aria-level="4">新建项目</strong><label for="wf-name">项目名称</label><input id="wf-name" required maxlength="60" placeholder="我的第一个项目"><button class="wf-action">创建项目</button></form>
-                    <form class="wf-mock" id="wf-settings" hidden><strong id="wf-project" role="heading" aria-level="4"></strong><label for="wf-template">模板</label><select id="wf-template"><option>空白项目</option><option>设计评审</option></select><label for="wf-access">可见范围</label><select id="wf-access"><option>仅自己</option><option>团队可见</option></select><button class="wf-action">保存配置</button><button id="wf-reset" type="button">重新演示</button></form>
-                    <p role="status" id="wf-status"></p><details class="wf-code-file"><summary>createProject.js</summary><pre id="wf-source"></pre></details>
-                  </div>
-                </article>
                 <div id="wf-thinking" role="status" hidden>正在思考<span aria-hidden="true"><i></i><i></i><i></i></span></div>
                 <div id="wf-local-messages" aria-live="polite"></div>
               </div>
@@ -1530,4 +1472,5 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=2bda74cf"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=podcastor-home"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=gallery-banners-tilt"></script><script src="app.js?v=hover-finish"></script></body></html>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=a2bfa83e"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=podcastor-home"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=gallery-banners-tilt"></script><script src="app.js?v=rack-front-alignment"></script>
+</body></html>

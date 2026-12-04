@@ -56,23 +56,42 @@
   container-type: size;
 }
 
-#directory-title {
+.directory-heading {
   position: absolute;
   z-index: 3;
   top: 9.12%;
   left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: min(2.7778cqw, 4.292cqh);
+}
+#directory-title {
   margin: 0;
-  padding-inline-start: .82em;
-  font: 900 min(2.7778cqw, 4.292cqh)/1.4 'Alibaba PuHuiTi 3.0', var(--ui);
+  font: 900 1em/1.4 'Alibaba PuHuiTi 3.0', var(--ui);
 }
-#directory-title img {
-  position: absolute;
-  z-index: -1;
-  top: -.61em;
-  left: 0;
-  width: 1.30em;
-  height: auto;
+#directory-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  color: white;
+  background: #ffffff0d;
+  cursor: pointer;
 }
+#directory-back::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url(assets/nav-projects-chevron.svg) center / contain no-repeat;
+  rotate: 90deg;
+}
+#directory-back:hover { background: #ffffff24; }
+#project-directory #directory-back:focus-visible { outline-color: white; }
 #directory-categories {
   position: absolute;
   z-index: 3;
@@ -344,7 +363,7 @@
     --directory-category-inset: max(48px, calc(env(safe-area-inset-bottom) + 38px));
     width: 100%; height: 100%;
   }
-  #directory-title { top: max(30px, calc(env(safe-area-inset-top) + 10px)); left: var(--directory-gutter); font-size: clamp(22px, 6cqw, 34px); }
+  .directory-heading { top: max(30px, calc(env(safe-area-inset-top) + 10px)); left: var(--directory-gutter); font-size: clamp(22px, 6cqw, 34px); }
   #directory-categories {
     inset: auto var(--directory-gutter) var(--directory-category-inset);
     grid-template-columns: repeat(2, minmax(0, 1fr));

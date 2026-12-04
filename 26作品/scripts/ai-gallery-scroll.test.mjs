@@ -50,6 +50,36 @@ function sameBounds(a, b) {
   a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1, `bounds differ: ${a} and ${b}`));
 }
 
+test('gathered gallery cards fit the artwork at desktop, square and phone sizes', async t => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 838, height: 845 }, { width: 390, height: 844 }]) {
+    const page = await open(t, { viewport, reducedMotion: 'reduce' }, '#ai-gallery');
+    const cards = await page.locator('.ai-wall-plane img').evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      const stage = images[0].closest('.ai-gallery-pin').getBoundingClientRect();
+      return images.map(img => {
+        const { width, height, x, y } = img.getBoundingClientRect();
+        return {
+          file: img.getAttribute('src'), width, height, x, y,
+          expected: width * img.naturalHeight / img.naturalWidth,
+          inside: x >= stage.left - 1 && y >= stage.top - 1 &&
+            x + width <= stage.right + 1 && y + height <= stage.bottom + 1,
+        };
+      });
+    });
+    assert.equal(cards.length, 9);
+    for (const [i, { file, width, height, expected, x, y, inside }] of cards.entries()) {
+      assert.ok(width > 0 && Math.abs(height - expected) < 1,
+        `${file} at ${viewport.width}px is ${height}px high, expected ${expected}px`);
+      assert.ok(inside, `${file} extends outside the gallery at ${viewport.width}px`);
+      for (const other of cards.slice(i + 1)) {
+        assert.ok(x + width <= other.x || other.x + other.width <= x ||
+          y + height <= other.y || other.y + other.height <= y,
+          `${file} overlaps ${other.file} at ${viewport.width}px`);
+      }
+    }
+  }
+});
+
 test('gallery links, project switches and dismissal take effect on click', async t => {
   const page = await open(t, { reducedMotion: 'no-preference' });
   const hashAfterClick = element => {
@@ -302,12 +332,11 @@ test('workflow chats share the Black Friday window, slide left and enlarge on ho
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-  test(`five small keychains land on the workflow window after the gallery at ${viewport.width}px`, async t => {
+  test(`five small keychains drop onto the workflow window and stay still at ${viewport.width}px`, async t => {
     const page = await open(t, { viewport, reducedMotion: 'no-preference' }, '#ai-gallery');
     assert.equal(await page.getByText(/一起做点\s*好作品/).count(), 0);
     const rail = page.locator('#ai-prototype .wf-keychains');
     const charms = rail.locator('.wf-charm');
-    const poses = rail.locator('.wf-idle img');
     assert.equal(await charms.count(), 5);
     await rail.evaluate(async el => {
       const theater = el.closest('#theater');
@@ -319,33 +348,31 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await rail.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() =>
       [...document.querySelectorAll('.wf-charm')].every(img => img.getAnimations().length));
+    const animations = await rail.evaluate(el =>
+      el.getAnimations({ subtree: true }).map(a => [a.animationName, a.effect.getTiming().iterations]));
+    assert.deepEqual(animations, Array.from({ length: 5 }, () => ['wf-keychain-drop', 1]));
     await charms.evaluateAll(imgs => Promise.all(imgs.flatMap(img => img.getAnimations().map(a => a.finished))));
     const frame = await page.locator('.wf-desktop').boundingBox();
     const landing = await rail.boundingBox();
     assert.ok(Math.abs(landing.y + landing.height - frame.y) < 1);
     let previousRight = frame.x;
     for (const charm of await charms.all()) {
-      assert.ok(await charm.evaluate(img => img.complete && img.naturalWidth && getComputedStyle(img).visibility === 'visible'));
+      assert.ok(await charm.evaluate(img => img.complete && img.naturalWidth > 0 &&
+        img.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
       const box = await charm.boundingBox();
       assert.ok(box.x >= previousRight && box.x + box.width <= frame.x + frame.width);
       assert.ok(box.height <= 95 && Math.abs(box.y + box.height - frame.y) < 15);
       previousRight = box.x + box.width;
     }
-    const activities = await poses.evaluateAll(images => images.map(img => ({
-      name: getComputedStyle(img).animationName,
-      loaded: img.complete && img.naturalWidth > 0,
-      visible: Number(getComputedStyle(img.parentElement).opacity),
-    })));
-    assert.deepEqual(activities.map(activity => activity.name), ['wf-climb', 'wf-nibble', 'wf-peek', 'wf-breathe', 'wf-inch']);
-    assert.ok(activities.every(activity => activity.loaded && activity.visible === 1));
-    assert.ok(await charms.evaluateAll(images => images.every(img => getComputedStyle(img).opacity === '0')));
+    assert.ok(await rail.evaluate(el => el.getAnimations({ subtree: true }).every(a => a.playState === 'finished')));
     if (viewport.width < 1200) {
       const copy = await page.locator('.wf-copy').boundingBox();
       assert.ok(copy.y + copy.height <= landing.y + 1);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    assert.ok(await poses.evaluateAll(imgs => imgs.every(img =>
-      img.getAnimations().length === 0 && getComputedStyle(img).visibility === 'visible')));
+    assert.equal(await rail.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    assert.ok(await charms.evaluateAll(imgs => imgs.every(img =>
+      img.checkVisibility({ opacityProperty: true, visibilityProperty: true }))));
   });
 
   test(`closing the Jogg preview restores the conversation list at ${viewport.width}px`, async t => {

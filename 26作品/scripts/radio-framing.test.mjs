@@ -5,10 +5,10 @@ import { chromium } from 'playwright-chromium';
 
 const root = new URL('../', import.meta.url);
 
-async function openRoom(t) {
+async function openRoom(t, pageOptions) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await browser.newPage(pageOptions);
   await page.route('http://portfolio.test/**', route => {
     const { pathname } = new URL(route.request().url());
     return route.fulfill({ path: fileURLToPath(new URL('.' + pathname, root)) });
@@ -17,24 +17,38 @@ async function openRoom(t) {
   return page;
 }
 
-test('the desk uses the same centered 16:9 stage at desktop sizes', async t => {
+test('the desk, door and both directions of playback use the same 16:9 desktop framing', async t => {
   const page = await openRoom(t);
-  for (const [width, height, expected] of [[2560, 1440, 1920], [1920, 1080, 1920], [1920, 950, 1920], [1440, 900, 1600], [1280, 720, 1280]]) {
+  for (const [width, height, expected] of [[2560, 1440, 1920], [1920, 1080, 1920], [1920, 950, 1920], [1920, 918, 1920], [1440, 900, 1600], [1280, 720, 1280]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const geometry = await page.evaluate(() => {
+    const { geometry, shotErrors } = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const stage = box('#camera'), art = box('.radio-player');
-      return [stage.x, stage.y, stage.width, stage.height, art.width / art.height, art.x - stage.x, art.y - stage.y];
+      const stage = box('#camera'), origin = box('#stage'), art = box('.radio-player');
+      const intro = document.querySelector('#intro');
+      intro.setAttribute('data-exiting', '');
+      document.body.dataset.radioReturn = 'playing';
+      const shotErrors = ['.radio-door-poster', '#radio-door', '#radio-passage', '#radio-return'].map(selector => {
+        const shot = box(selector);
+        return [shot.x - (stage.x - origin.x), shot.y - (stage.y - origin.y), shot.width - stage.width, shot.height - stage.height];
+      });
+      intro.removeAttribute('data-exiting');
+      delete document.body.dataset.radioReturn;
+      return { geometry: [stage.x, stage.y, stage.width, stage.height, art.width / art.height, art.x - stage.x, art.y - stage.y], shotErrors };
     });
     const target = [(width - expected) / 2, (height - expected * 9 / 16) / 2, expected, expected * 9 / 16,
       1440 / 932, expected * 76 / 1592, (expected * 9 / 16 - expected * 932 / 1592) / 2];
     geometry.forEach((value, i) => {
+      if (i === 1 && width === 1920 && height < 1080) {
+        assert.ok(value > target[i] + 8 && value <= .51, `${width} × ${height} needs more headroom than the center crop`);
+        return;
+      }
       // Scrolling to the shelf can round its fractional page offset to a device pixel.
       const tolerance = [0, 1, 5, 6].includes(i) ? .51 : .05;
       assert.ok(Math.abs(value - target[i]) < tolerance,
         `${width}px, measurement ${i} was ${value}, expected ${target[i]}`);
     });
+    assert.ok(shotErrors.flat().every(error => Math.abs(error) < .05), `film and desk crops diverge at ${width} × ${height}`);
   }
 });
 
@@ -90,23 +104,53 @@ test('the four prints in the film meet the same prints in the live desk photogra
   }
 });
 
-test('the 1920-wide room covers short and tall windows with all cartridges reachable', async t => {
+test('cartridges keep their exposed covers, legible labels and hit areas below the navigation', async t => {
   const page = await openRoom(t);
-  for (const height of [950, 900, 1080, 1200]) {
-    await page.setViewportSize({ width: 1920, height });
+  for (const [width, height] of [[1920, 918], [1920, 950], [1920, 1080], [1920, 900], [1920, 1200], [1440, 900], [1440, 768], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const { frame, obscured } = await page.evaluate(() => {
+    const { frame, headerBottom, racks } = await page.evaluate(() => {
       const frame = document.querySelector('#camera').getBoundingClientRect().toJSON();
-      const obscured = [...document.querySelectorAll('#radio-wall-shelf .cart:enabled')].filter(card => {
-        const box = card.getBoundingClientRect();
-        return !card.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-      }).map(card => card.getAttribute('aria-label'));
-      return { frame, obscured };
+      const headerBottom = document.querySelector('#site-header').getBoundingClientRect().bottom;
+      const racks = [...document.querySelectorAll('.cartridge-rack')].map(rack => {
+        const face = rack.querySelector('.rack-face').getBoundingClientRect();
+        const cards = [...rack.querySelectorAll('.cart:enabled')].map(card => {
+          const hit = card.getBoundingClientRect(), art = card.querySelector('img').getBoundingClientRect();
+          const underPointer = document.elementFromPoint(hit.x + hit.width / 2, hit.y + hit.height / 2);
+          return { width: art.width, height: art.height, top: art.top, hitHeight: hit.height, reachable: card.contains(underPointer) };
+        });
+        return { labelHeight: face.height, labelTop: face.top, cards };
+      });
+      return { frame, headerBottom, racks };
     });
-    assert.ok(frame.left <= .51 && frame.top <= .51 && frame.right >= 1919.49 && frame.bottom >= height - .51,
-      `1920 × ${height} has an uncovered edge: ${JSON.stringify(frame)}`);
+    const size = `${width} × ${height}`;
+    assert.ok(frame.left <= .51 && frame.top <= .51 && frame.right >= width - .51 && frame.bottom >= height - .51,
+      `${size} has an uncovered edge: ${JSON.stringify(frame)}`);
     assert.ok(Math.abs(frame.width / frame.height - 16 / 9) < .0001);
-    assert.deepEqual(obscured, []);
+    for (const { labelHeight, labelTop, cards } of racks) {
+      const front = cards[0];
+      // The label may cover the lower cartridge shell, but the artwork above it must stay visible and clickable.
+      assert.ok(labelTop - front.top > front.height * .60 && front.hitHeight > front.height * .60,
+        `${size} exposes only ${front.hitHeight.toFixed(1)}px of the ${front.height.toFixed(1)}px front cartridge`);
+      assert.ok(labelHeight >= front.width * .20 && labelHeight >= 22, `${size} compresses the rack label to ${labelHeight}px`);
+      for (const card of cards) {
+        assert.ok(card.top >= headerBottom - .51 && card.reachable, `${size} puts a cartridge under the header`);
+        assert.ok(card.hitHeight >= card.width * .065, `${size} leaves too little space to pick a back cartridge`);
+      }
+    }
+  }
+});
+
+test('the deeper touch stack keeps a tappable strip on each cartridge in a short desktop window', async t => {
+  const page = await openRoom(t, { hasTouch: true });
+  for (const [width, height] of [[1920, 918], [1280, 720], [960, 540]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const blocked = await page.locator('.rack-cards .cart').evaluateAll(cards => cards.filter(card => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      return !card.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }).map(card => card.getAttribute('aria-label')));
+    assert.deepEqual(blocked, [], `${width} × ${height} hides touch targets`);
   }
 });
 

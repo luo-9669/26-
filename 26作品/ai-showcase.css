@@ -282,9 +282,8 @@
 }
 .ai-gallery-film:focus { outline: none; }
 .ai-gallery-pin {
-  --tile-w: 37%;
-  --tile-h: 55%;
   --gather: 0;
+  container: ai-gallery / size;
   position: sticky;
   top: 0;
   height: var(--reader-screen-height);
@@ -316,21 +315,33 @@
   --caption-height: calc(max(13px, var(--ai-card-width) * 27 / 324) * var(--ai-paper));
 }
 .ai-showcase.is-projecting .ai-gallery-origin .ai-photo-caption { opacity: var(--ai-paper); }
-.ai-wall-plane { position: absolute; inset: 0; will-change: transform; }
+.ai-wall-plane {
+  --wall-gap: clamp(4px, .6vw, 10px);
+  --tile-w: min(40cqw, 105cqh);
+  --tile-h: calc(var(--tile-w) * 840 / 1500);
+  position: absolute; inset: 0;
+  will-change: transform;
+}
 .ai-wall-column {
   position: absolute;
   display: grid;
-  gap: clamp(4px, .6vw, 10px);
-  inset-block: -10%;
-  --outside: calc((100% - var(--tile-w)) / 2);
-  width: calc(var(--outside) - clamp(4px, .6vw, 10px));
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--wall-gap);
+  inset-block: 0;
+  width: min(calc((100% - var(--tile-w)) / 2 - var(--wall-gap)), 95cqh);
 }
-.ai-wall-column img, .ai-wall-focus img {
-  display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 5px;
+.ai-wall-column img {
+  display: block; width: 100%; height: auto; min-width: 0; border-radius: 5px;
 }
-.ai-wall-left { left: 0; grid-template-rows: 1.05fr 1.35fr .75fr; }
-.ai-wall-middle { left: calc((100% - var(--tile-w)) / 2); width: var(--tile-w); grid-template-rows: 1fr calc(var(--tile-h) / 1.2) 1fr; }
-.ai-wall-right { right: 0; grid-template-rows: .72fr 1.19fr 1.08fr; }
+.ai-wall-column img:is(:first-child, :last-child) {
+  width: auto; max-width: 100%; max-height: 100%; justify-self: center;
+}
+.ai-wall-column img:first-child { align-self: end; }
+.ai-wall-column img:last-child { align-self: start; }
+.ai-wall-left { right: calc((100% + var(--tile-w)) / 2 + var(--wall-gap)); }
+.ai-wall-middle { left: calc((100% - var(--tile-w)) / 2); width: var(--tile-w); }
+.ai-wall-middle span { height: var(--tile-h); }
+.ai-wall-right { left: calc((100% + var(--tile-w)) / 2 + var(--wall-gap)); }
 .ai-wall-focus {
   position: absolute;
   left: 50%; top: 50%;
@@ -339,7 +350,40 @@
   translate: -50% -50%;
   overflow: hidden;
 }
-.ai-wall-focus img { border-radius: calc(5px * var(--gather)); }
+.ai-wall-focus img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(5px * var(--gather)); }
+
+/* Give the banner its own row when three columns would make the artwork too small. */
+@container ai-gallery (max-aspect-ratio: 9/10) {
+  .ai-wall-plane {
+    --tile-w: min(calc(100cqw - 2 * var(--wall-gap)), 64cqh);
+    --pair-height: calc((var(--tile-w) - var(--wall-gap)) * .28);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) var(--pair-height) var(--tile-h) var(--pair-height) minmax(0, 1fr);
+    grid-template-areas:
+      "skate outdoors"
+      "singer cast"
+      ". ."
+      "bear game"
+      "diner lantern";
+    gap: var(--wall-gap);
+    padding-inline: calc((100% - var(--tile-w)) / 2);
+  }
+  .ai-wall-column { display: contents; }
+  .ai-wall-middle span { display: none; }
+  .ai-wall-column img {
+    width: auto; max-width: 100%; max-height: 100%; justify-self: center;
+    transform: inherit;
+  }
+  .ai-wall-left img:nth-child(1) { grid-area: skate; align-self: end; }
+  .ai-wall-left img:nth-child(2) { grid-area: singer; align-self: end; }
+  .ai-wall-left img:nth-child(3) { grid-area: diner; align-self: start; }
+  .ai-wall-middle img:first-child { grid-area: outdoors; align-self: end; }
+  .ai-wall-middle img:last-child { grid-area: lantern; align-self: start; }
+  .ai-wall-right img:nth-child(1) { grid-area: cast; align-self: end; }
+  .ai-wall-right img:nth-child(2) { grid-area: bear; align-self: start; }
+  .ai-wall-right img:nth-child(3) { grid-area: game; align-self: start; }
+}
 .ai-preview-link {
   padding: 11px 19px;
   border: 1px solid var(--ai-card-line);
@@ -397,7 +441,6 @@
 .ai-preview-next small { display: block; margin-bottom: 6px; color: var(--ai-muted); font-size: 13px; font-weight: 600; }
 .ai-preview-next:hover strong { text-decoration: underline; text-underline-offset: .13em; }
 @media (max-width: 700px) {
-  .ai-gallery-pin { --tile-w: 51%; --tile-h: 48%; }
   .ai-preview-cover { object-position: var(--ai-focal-x, 68%) center; }
 }
 @media (max-height: 520px) and (min-width: 701px) {
@@ -409,3 +452,13 @@
   .ai-showcase-spotlight { transition: none; }
   .ai-gallery-film { height: var(--reader-screen-height); }
 }
+
+.ai-shutter { position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; }
+.ai-shutter > i {
+  position: absolute;
+  inset-inline: 0;
+  height: calc(50% + 1px);
+  background: linear-gradient(175deg, #27282a, #101113 72%);
+}
+.ai-shutter > i:first-child { top: 0; border-bottom: 1px solid #525356; }
+.ai-shutter > i:last-child { bottom: 0; }
