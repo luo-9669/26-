@@ -4,6 +4,84 @@ function mountChanjingPpt(root = document) {
   if (!entry || !parseCard || parseCard.hasAttribute('data-state')) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const guide = root.querySelector('.ppt-guide');
+  const cards = [...guide.querySelectorAll('.ppt-guide-card')];
+  let centerCard = guide.querySelector('[data-position="center"]');
+  const guideMenu = centerCard.querySelector('.ppt-guide-menu');
+  for (const card of cards) {
+    if (card === centerCard) continue;
+    const menu = guideMenu.cloneNode(true);
+    for (const option of menu.querySelectorAll('[data-ppt-step]')) {
+      option.setAttribute('aria-pressed', String(option.dataset.pptStep === card.dataset.cardStep));
+    }
+    menu.inert = true;
+    card.prepend(menu);
+  }
+
+  const guideClips = guide.querySelectorAll('video');
+  const visibleClips = new Set();
+
+  function syncGuidePlayback() {
+    for (const clip of guideClips) {
+      if (reduced.matches || document.hidden || clip.hidden || !visibleClips.has(clip)) {
+        clip.pause();
+        if (reduced.matches && clip.readyState) clip.load(); // Restore the step's poster.
+      } else if (clip.paused) {
+        clip.play().catch(() => {}); // The poster also works with autoplay disabled.
+      }
+    }
+  }
+
+  const guideObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visibleClips.add(target);
+      else visibleClips.delete(target);
+    }
+    syncGuidePlayback();
+  });
+  for (const clip of guideClips) guideObserver.observe(clip);
+  document.addEventListener('visibilitychange', syncGuidePlayback);
+  reduced.addEventListener('change', syncGuidePlayback);
+
+  const cardMoves = new WeakMap();
+  function moveToCenter(nextCard) {
+    const previousCard = centerCard;
+    const moving = [previousCard, nextCard];
+    const from = moving.map(card => card.getBoundingClientRect());
+    for (const card of moving) cardMoves.get(card)?.cancel();
+
+    previousCard.dataset.position = nextCard.dataset.position;
+    nextCard.dataset.position = 'center';
+    centerCard = nextCard;
+    for (const card of moving) {
+      const active = card === centerCard;
+      card.querySelector('.ppt-guide-menu').inert = !active;
+      card.querySelector('.ppt-side-preview').hidden = active;
+    }
+    centerCard.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+
+    if (reduced.matches) return;
+    moving.forEach((card, index) => {
+      const start = from[index];
+      const end = card.getBoundingClientRect();
+      const translate = `translate(${start.left - end.left}px, ${start.top - end.top}px)`;
+      const scale = `scale(${start.width / end.width}, ${start.height / end.height})`;
+      const move = card.animate([{ transform: translate + ' ' + scale }, { transform: 'none' }],
+        { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      cardMoves.set(card, move);
+    });
+  }
+
+  guide.addEventListener('click', event => {
+    const button = event.target.closest('[data-ppt-step]');
+    if (!button) return;
+    const nextCard = cards.find(card => card.dataset.cardStep === button.dataset.pptStep);
+    if (nextCard !== centerCard) moveToCenter(nextCard);
+    const clip = centerCard.querySelector('video');
+    if (!reduced.matches && clip.readyState) clip.currentTime = 0;
+    syncGuidePlayback();
+  });
+
   const preview = entry.querySelector('.ppt-example-state');
   const uploadPanel = preview.querySelector('[data-ppt-stage="upload"]');
 
@@ -264,7 +342,8 @@ function mountChanjingPpt(root = document) {
       syncPlayback();
       entry.querySelector('.ppt-pick').focus({ preventScroll: true });
     });
-    root.querySelector('.ppt-guide-start').addEventListener('click', () => {
+    guide.addEventListener('click', event => {
+      if (!event.target.closest('.ppt-guide-start')) return;
       entry.scrollIntoView({ block: 'center', behavior: 'instant' });
       startUpload();
     });
@@ -284,16 +363,7 @@ mountChanjingPpt();
 document.addEventListener('click', event => {
   const button = event.target.closest('.chanjing-ppt button');
   if (!button) return;
-  if (button.hasAttribute('data-ppt-step')) {
-    const guide = button.closest('.ppt-guide');
-    const step = Number(button.dataset.pptStep);
-    for (const option of guide.querySelectorAll('.ppt-guide-steps button')) {
-      option.setAttribute('aria-pressed', String(Number(option.dataset.pptStep) === step));
-    }
-    [...guide.querySelector('.ppt-guide-art').children].forEach((image, index) => {
-      image.hidden = index !== step;
-    });
-  } else if (button.matches('.ppt-tools button[aria-pressed]')) {
+  if (button.matches('.ppt-tools button[aria-pressed]')) {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
   }
 });

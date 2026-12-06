@@ -1,6 +1,7 @@
 {
   "headline": "让商家在下载前看懂达人建联怎么做",
-  "deviceScreen": "assets/recaps/portrait/laptop-landing-hero.webp",
+  "reader": { "layout": "scroll-video" },
+  "deviceScreen": "assets/recaps/portrait/interactions/chanquanquan-landing.webp",
   "intro": "电商商务人员需要为商品找达人并发出邀约，蝉圈圈落地页帮助首次访问者判断插件能接手哪些工作，以及如何开始使用。",
   "role": "基于产品需求了解业务流程与工具用法，参与蝉圈圈落地页的方案探索、界面设计和动效设计。",
   "sections": [
@@ -95,6 +96,6 @@
   "gaps": [
     "实际下载和新手教程的跳转地址、支持的浏览器和登录时点待核。",
     "界面示意中的推荐配比与邀约数量缺少实际任务记录。",
-    "上线版本、从下载到首次邀约任务的实际转化、可用性测试结果待核。"
+    "从下载到首次邀约任务的实际转化、可用性测试结果待核。"
   ]
 }

@@ -111,6 +111,41 @@ body:not([data-reading-ai]) #theater {
   font-family: var(--portfolio-font);
 }
 
+.case-film-track {
+  --case-nav-height: 58px;
+  height: calc(var(--reader-screen-height) + clamp(2000px, 480dvh, 4800px));
+}
+
+.case-film-stage {
+  --stage-height: calc(var(--reader-screen-height) - var(--case-nav-height));
+  position: sticky;
+  top: var(--case-nav-height);
+  height: var(--stage-height);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-inline: clamp(12px, 2vw, 28px);
+}
+
+.case-film-frame {
+  width: min(100%, calc((var(--stage-height) - 24px) * var(--film-ratio)));
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--film-ratio);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+#recapReader .case-film-frame img, .case-film-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.case-film-frame > video { position: absolute; inset: 0; }
+.case-film-frame video[hidden] { display: none; }
+
 .case-next-notice {
   display: grid;
   place-items: center;

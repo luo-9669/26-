@@ -63,7 +63,7 @@ const caseGroups = [
     ['jogg-mobile', '首页移动适配', 'phone'],
     ['jogg-avatar', '造人流程改版'],
   ] },
-  { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', cases: [
+  { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', liveUrl: 'https://ai.kolkoc.com/#/', cases: [
     ['chanquanquan-landing', '落地页'],
   ] },
 ];
@@ -78,7 +78,13 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, li
   works: await Promise.all(cases.map(async ([id, title, projectDevice = device]) => {
     const { headline, intro, role, sections, takeaway, reader, coverImage, deviceScreen, detailImages = [] } = JSON.parse(await read(`cases/${id}.json`));
     const usesReaderImage = !detailPages[id] && !detailImages.length && reader?.cover !== false;
-    const demo = demos[id];
+    const demo = demos[id] && {
+      ...demos[id],
+      file: `${portrait}interactions/${id}.mp4`,
+      poster: `${portrait}interactions/${id}.webp`,
+    };
+    const base = { id, title, group: name, theme, device: projectDevice, deviceScreen, reader, liveUrl, demo };
+    if (reader?.layout === 'scroll-video') return { ...base, visuals: [], detailImages: [] };
     const screens = visuals[id].map(visual => ({ ...visual, file: portrait + visual.file }));
     const primaryPath = paths[id].map((key, index, path) => {
       const screen = screens.find(visual => visual.key === key);
@@ -88,18 +94,13 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, li
       return { key, action };
     });
     return {
-      id, title, group: name, theme, device: projectDevice, deviceScreen, headline, intro, role, sections, takeaway, reader, liveUrl,
+      ...base, headline, intro, role, sections, takeaway,
       comparison: comparisons[id],
       ...(usesReaderImage && { readerImage: coverImage ?? `${portrait}${id}-cover-white.webp` }),
       detailImages: detailImages.map(image => ({ ...image, file: portrait + image.file })),
       ...(detailPages[id] && { detailMarkup: await readDetailPage(detailPages[id]) }),
       visuals: screens,
       primaryPath,
-      demo: demo && {
-        ...demo,
-        file: `${portrait}interactions/${id}.mp4`,
-        poster: `${portrait}interactions/${id}.webp`,
-      },
     };
   })),
 })));

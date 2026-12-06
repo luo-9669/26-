@@ -596,6 +596,55 @@
 .cc-mode-avatar .cc-detail-right { width: 24.45%; left: 68.5%; top: 68.7%; transform: rotate(5.56deg); }
 .cc-mode-image .cc-detail-left { width: 13.4%; left: 13%; top: 62.9%; transform: rotate(-5.1deg); }
 .cc-mode-image .cc-detail-right { width: 12.78%; left: 75.1%; top: 64.2%; transform: rotate(6.74deg); }
+
+/* Old and new template detail pages share a caption column in the design. */
+.cc-remix {
+  display: grid;
+  gap: calc(97 * var(--u));
+  padding: calc(120 * var(--u)) calc(80 * var(--u)) calc(80 * var(--u)) 0;
+}
+.cc-remix-row {
+  display: grid;
+  grid-template-columns: minmax(0, 754fr) minmax(0, 560fr);
+  align-items: start;
+  gap: calc(46 * var(--u));
+}
+.cc-remix-screen { position: relative; }
+.cc-remix-screen img {
+  width: 100%;
+  border-radius: calc(16 * var(--u));
+  box-shadow: 0 0 0 calc(4 * var(--u)) white, 0 0 calc(28 * var(--u)) #0002;
+}
+.cc-remix-old .cc-remix-screen { margin-left: calc(80 * var(--u)); }
+.cc-remix-new .cc-remix-screen img { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cc-remix-pointer {
+  position: absolute;
+  width: 21.36%;
+  left: 84.42%;
+  top: 56.88%;
+  color: #ed8b4c;
+  pointer-events: none;
+}
+.cc-remix-row figcaption { margin-top: calc(48 * var(--u)); font-size: max(14px, 14 * var(--u)); line-height: 1.45; }
+.cc-remix-old figcaption { margin-top: calc(90 * var(--u)); }
+.cc-remix-row .cc-version { margin: 0 0 calc(28 * var(--u)); }
+.cc-remix-new .cc-version { background: #000; }
+.cc-remix-row .cc-subtitle { margin-bottom: calc(16 * var(--u)); }
+.cc-remix-row ul { color: var(--cc-muted); }
+.cc-remix-row p + ul { margin-top: 6px; }
+.cc-remix-row ul + p { margin-top: calc(16 * var(--u)); }
+
+@container community (max-width: 720px) {
+  .cc-remix { padding: 40px max(20px, 5cqw); gap: 40px; }
+  .cc-remix-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cc-remix-old .cc-remix-screen, .cc-remix-row figcaption { margin: 0; }
+  .cc-remix-screen img, .cc-remix-new .cc-remix-screen img { border-radius: 12px; }
+  .cc-remix-pointer { display: none; }
+  .cc-remix-row .cc-version { margin-bottom: 12px; }
+  .cc-remix-row .cc-subtitle { margin-bottom: 12px; }
+  .cc-remix-row figcaption { line-height: 1.6; }
+}
+
 .cc-results { padding-block: 0 calc(40 * var(--u)); }
 .cc-results-main {
   display: grid;

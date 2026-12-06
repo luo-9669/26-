@@ -17,7 +17,7 @@ const featuredWorks = featuredIds.map(id => catalog.find(work => work.id === id)
 const works = [...featuredWorks, ...catalog.filter(work => !featuredIds.includes(work.id))];
 const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 const cartridgeButtons = [];
-const readerButtons = [];
+const readerButtons = new Map();
 const rackTitles = new Map();
 const rackTextMetrics = document.createElement('canvas').getContext('2d');
 const rackLabelResize = new ResizeObserver(entries => {
@@ -139,6 +139,9 @@ function cartridgeImage(path) {
 function workName(work) {
   return work.group ? `${work.group} · ${work.title}` : work.title;
 }
+function readerProjectName(work) {
+  return work.group === 'Jogg Web' ? work.group : workName(work);
+}
 function syncRackTitle() {
   const hovered = shelfHover.matches && wallShelf.querySelector('.cart:enabled:hover');
   const active = hovered || wallShelf.querySelector('.cart:enabled:focus-visible');
@@ -149,7 +152,7 @@ function syncRackTitle() {
 for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
   wallShelf.addEventListener(event, () => requestAnimationFrame(syncRackTitle));
 }
-for (const [index, work] of works.entries()) {
+for (const work of works) {
   const button = caseElement('button', 'cart');
   button.type = 'button';
   button.dataset.caseTheme = work.theme;
@@ -162,12 +165,16 @@ for (const [index, work] of works.entries()) {
   const rackTitle = caseElement('span', 'rack-work-name', work.title);
   rackTitle.setAttribute('aria-hidden', 'true');
   rackTitles.set(button, rackTitle);
+}
 
+for (const [name, chapters] of Map.groupBy(works, readerProjectName)) {
+  const [work] = chapters;
+  const index = works.indexOf(work);
   const startsGroup = index > 0 && works[index - 1].group !== work.group;
   const mini = caseElement('button', startsGroup ? 'project-group-start' : '');
   mini.type = 'button';
-  mini.setAttribute('aria-label', `查看${workName(work)}`);
-  mini.setAttribute('aria-controls', work.id);
+  mini.setAttribute('aria-label', `查看${name}`);
+  mini.setAttribute('aria-controls', chapters.map(chapter => chapter.id).join(' '));
   mini.setAttribute('aria-pressed', 'false');
   mini.append(cartridgeImage(work.front));
   mini.onpointerenter = event => {
@@ -179,7 +186,7 @@ for (const [index, work] of works.entries()) {
     if (phase === 'viewing') jumpToRecap(index);
   };
   projectSwitch.append(mini);
-  readerButtons.push(mini);
+  readerButtons.set(name, mini);
 }
 for (const { name, themes } of rackThemes) {
   const rack = caseElement('div', 'cartridge-rack');
@@ -319,6 +326,35 @@ function scrollCaseFlow(event) {
   flow.scrollLeft += distance * unit;
 }
 
+const seekableRequests = new WeakMap();
+async function loadTrack(video, needSeeking = true) {
+  if (seekableRequests.has(video) && (!needSeeking || seekableRequests.get(video))) return;
+  const src = video.dataset.src;
+  const local = location.protocol === 'file:' || src.startsWith('data:');
+  seekableRequests.set(video, needSeeking || local);
+  video.preload = 'auto';
+  if (!needSeeking || local) {
+    video.src = src;
+    return;
+  }
+  // A complete blob stays seekable on static hosts that don't implement HTTP Range.
+  try {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error('Film unavailable');
+    video.src = URL.createObjectURL(await response.blob());
+  } catch {
+    video.src = src;
+  }
+}
+
+function seekTrack(video, fraction, fps) {
+  if (video.seeking || !Number.isFinite(video.duration) || !video.seekable.length) return;
+  const lastFrame = Math.round(video.duration * fps) - 1;
+  const frame = Math.round(fraction * lastFrame);
+  const time = frame === 0 ? 0 : (frame + .1) / fps;
+  if (Math.abs(video.currentTime - time) > .002) video.currentTime = time;
+}
+
 const caseDemoObserver = new IntersectionObserver(entries => {
   for (const { target: video, isIntersecting } of entries) {
     if (isIntersecting) {
@@ -352,6 +388,66 @@ function caseDemo(demo) {
   );
   section.append(frame, note);
   return section;
+}
+
+function caseScrollFilm(demo) {
+  const track = caseElement('div', 'case-film-track');
+  const stage = caseElement('div', 'case-film-stage');
+  const frame = caseElement('div', 'case-film-frame');
+  frame.dataset.caseCover = '';
+  stage.style.setProperty('--film-ratio', demo.width / demo.height);
+  const still = new Image(demo.width, demo.height);
+  still.alt = '';
+  still.src = assetUrl(demo.poster);
+  const video = caseElement('video');
+  video.hidden = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.dataset.src = assetUrl(demo.file);
+  video.dataset.fps = demo.fps;
+  video.setAttribute('aria-label', demo.title);
+  frame.append(still, video);
+
+  stage.append(frame);
+  track.append(stage);
+  return track;
+}
+
+function mountCaseScrollFilm(track) {
+  const video = track.querySelector('video');
+  const fps = Number(video.dataset.fps);
+  let visible = false;
+  let pending = 0;
+  function render() {
+    pending = 0;
+    if (!visible || !theater.clientHeight) return;
+    const navHeight = projectSwitch.offsetHeight;
+    track.style.setProperty('--case-nav-height', navHeight + 'px');
+    const bounds = track.getBoundingClientRect();
+    const distance = theater.getBoundingClientRect().top + navHeight - bounds.top;
+    const travel = bounds.height - (theater.clientHeight - navHeight);
+    if (travel > 0) seekTrack(video, Math.min(1, Math.max(0, distance / travel)), fps);
+  }
+  function schedule() {
+    if (visible && !pending) pending = requestAnimationFrame(render);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) loadTrack(video);
+    schedule();
+  }, { root: theater, rootMargin: '200px 0px' }).observe(track);
+  const resize = new ResizeObserver(schedule);
+  resize.observe(theater);
+  resize.observe(projectSwitch);
+  theater.addEventListener('scroll', schedule, { passive: true });
+  video.addEventListener('loadeddata', () => { video.hidden = false; schedule(); });
+  video.addEventListener('seeked', schedule);
+  video.addEventListener('error', () => {
+    video.hidden = true;
+    const error = caseElement('p', '', '录屏加载失败');
+    error.setAttribute('role', 'status');
+    track.querySelector('.case-film-stage').append(error);
+  }, { once: true });
 }
 
 const caseLeaderLayouts = new WeakMap();
@@ -518,6 +614,14 @@ function caseArticle(work) {
   article.dataset.caseTheme = work.theme;
   article.setAttribute('aria-labelledby', title.id);
 
+  if (work.reader?.layout === 'scroll-video') {
+    article.classList.add('case-study--film');
+    title.className = 'sr';
+    title.textContent = work.demo.title;
+    article.append(title, caseScrollFilm(work.demo));
+    return article;
+  }
+
   if (work.detailMarkup) {
     const template = document.createElement('template');
     template.innerHTML = work.detailMarkup;
@@ -596,7 +700,8 @@ function prepareReader() {
   if (reader.childElementCount) return;
   works.forEach((work, index) => {
     const article = caseArticle(work);
-    if (index < works.length - 1) {
+    const next = works[index + 1];
+    if (!next || readerProjectName(next) !== readerProjectName(work)) {
       const notice = caseElement('p', 'case-next-notice');
       notice.append(caseElement('span', '', '即将进入下一个项目'));
       if (work.liveUrl) {
@@ -611,6 +716,7 @@ function prepareReader() {
       article.append(notice);
     }
     reader.append(article);
+    if (work.reader?.layout === 'scroll-video') mountCaseScrollFilm(article.querySelector('.case-film-track'));
   });
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
@@ -696,10 +802,10 @@ function selectWork(work, button) {
   byId('screenType').textContent = work.group ?? '';
   crtScreen.setAttribute('aria-label', `查看作品：${workName(work)}`);
   updateScreen(work);
-  readerButtons.forEach((mini, i) => {
-    const isCurrent = works[i] === work;
-    mini.setAttribute('aria-pressed', String(isCurrent));
-  });
+  const currentProject = readerProjectName(work);
+  for (const [name, mini] of readerButtons) {
+    mini.setAttribute('aria-pressed', String(name === currentProject));
+  }
 }
 function setDirectoryTakeoff(takeoff) {
   if (!directoryTakeoff && !takeoff) return;
@@ -1348,7 +1454,6 @@ function mountCinema() {
   const dolls = stage.querySelector('.finale-dolls');
   const activeGestures = new Map();
   // A streaming source can be upgraded once if the static host cannot seek to the matching pose.
-  const seekableRequests = new WeakMap();
   const farewellFps = 30;
   const lastFarewellFrame = Number(farewell.dataset.frames) - 1;
   const wheelDurationMs = 600;
@@ -1502,34 +1607,6 @@ function mountCinema() {
     }
   }
 
-  async function loadTrack(video, needSeeking = video !== farewell) {
-    if (seekableRequests.has(video) && (!needSeeking || seekableRequests.get(video))) return;
-    const src = video.dataset.src;
-    const local = location.protocol === 'file:' || src.startsWith('data:');
-    seekableRequests.set(video, needSeeking || local);
-    video.preload = 'auto';
-    if (!needSeeking || local) {
-      video.src = src;
-      return;
-    }
-    // A complete blob stays seekable on static hosts that don't implement HTTP Range.
-    try {
-      const response = await fetch(src);
-      if (!response.ok) throw new Error('Film unavailable');
-      video.src = URL.createObjectURL(await response.blob());
-    } catch {
-      video.src = src;
-    }
-  }
-
-  function seekTrack(video, fraction, fps) {
-    if (video.seeking || !Number.isFinite(video.duration) || !video.seekable.length) return;
-    const lastFrame = Math.round(video.duration * fps) - 1;
-    const frame = Math.round(fraction * lastFrame);
-    const time = frame === 0 ? 0 : (frame + .1) / fps;
-    if (Math.abs(video.currentTime - time) > .002) video.currentTime = time;
-  }
-
   function stopGesture(button) {
     const video = button.querySelector('video');
     video.pause();
@@ -1612,7 +1689,7 @@ function mountCinema() {
     stage.style.setProperty('--house-light', 1 - shutter);
     if (onStage && !reduced.matches) {
       if (!closed || castState === 'rewound' || castClip === reverse || requestedClip === reverse) loadTrack(film);
-      if (!closed || castState !== 'finished') loadTrack(farewell);
+      if (!closed || castState !== 'finished') loadTrack(farewell, false);
       seekTrack(film, shutter, 30);
     }
 

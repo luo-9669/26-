@@ -6,7 +6,7 @@
   <title>蝉镜 AI创作改版 · Web 端</title>
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="chanjing-home.css?v=original-type">
-  <link rel="stylesheet" href="chanjing-community.css?v=original-type">
+  <link rel="stylesheet" href="chanjing-community.css?v=remix-detail">
   <script defer src="chanjing-community.js?v=static-portraits"></script>
 </head>
 <body class="chanjing-page">
@@ -372,6 +372,36 @@
       </div>
     </div>
 
+    <section class="cc-remix" id="community-remix" aria-label="做同款详情页改版对比">
+      <figure class="cc-remix-row cc-remix-old">
+        <div class="cc-remix-screen">
+          <img src="assets/chanjing-community/legacy-detail.webp" width="1150" height="744" alt="旧版详情页左侧播放样片，右侧展示整段提示词和复制按钮" loading="lazy" decoding="async">
+          <svg class="cc-remix-pointer" viewBox="0 0 144 64" fill="none" aria-hidden="true" focusable="false">
+            <path d="M6 57h52q8 0 8-8V13q0-8 8-8h69" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>
+            <circle cx="6" cy="57" r="5" fill="currentColor"/>
+          </svg>
+        </div>
+        <figcaption>
+          <p class="cc-version">旧版本</p>
+          <h2 class="cc-subtitle">优化</h2>
+          <ul><li>旧版“浏览样片 → 复制提示词”的旁观模式，看完仍要回到输入区手动仿写，链路断裂；</li></ul>
+        </figcaption>
+      </figure>
+      <figure class="cc-remix-row cc-remix-new">
+        <div class="cc-remix-screen">
+          <img src="assets/chanjing-community/remix-detail.webp" width="1508" height="990" alt="新版工厂爽剧模板左侧预览样片，右侧可上传产品图片、选择出镜人物并填写产品信息" loading="lazy" decoding="async">
+        </div>
+        <figcaption>
+          <p class="cc-version">新版本</p>
+          <h2 class="cc-subtitle">做同款详情页</h2>
+          <p><strong>💡 设计做法：</strong></p>
+          <ul><li>模板标题 + 一句业务说明（剧情、可替换商品 / 人物 / 台词），字段化采集</li></ul>
+          <p><strong>✍️ 为什么这样设计：</strong></p>
+          <ul><li>从旧版“浏览样片 → 复制提示词”的旁观模式，改为“选模板 → 填业务信息 → AI写提示词（暂未开放）→ 一键生成”的创作模式。样片仍在左侧预览作为预期管理，右侧把模板需要替换的要素拆成可填字段，商家不用读懂、也不用直接改写整段原始 Prompt。</li></ul>
+        </figcaption>
+      </figure>
+    </section>
+
     <section class="cc-section cc-results" aria-labelledby="community-results">
       <div class="cc-results-main">
         <h2 class="cc-title" id="community-results">上线数据</h2>
@@ -397,7 +427,7 @@
           <li>存量大型产品改版，不一定全盘推翻旧资产；可以采用新主线升级 + 旧资产降级兼容方案，平衡体验、研发成本、老用户链路。</li>
           <li>AI 工具设计师不能只画 UI 界面，需要理解后台 Prompt 链路、模型能力边界、运营维护成本，方案才具备真实可落地性。</li>
         </ol>
-        <h3>🎯 后续迭代机会（来自 PRD P1 需求）</h3>
+        <h3>🎯 后续迭代机会</h3>
         <ul><li>短期低成本：优化微文案，帮助用户区分视频模板范式和自由生成；持续迭代视频类型案例样片。</li><li>中期迭代：AI 读图解析上传商品图片，自动提取产品卖点；根据上传素材行业，智能推荐适配视频类型；根据视频类型自动推荐匹配风格数字人。</li><li>产出后链路：生成完成后，AI 输出配套发布文案、封面素材，完善从生成到发布的完整链路。</li></ul>
       </div>
     </section>

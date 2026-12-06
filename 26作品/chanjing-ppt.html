@@ -7,7 +7,7 @@
   <title>蝉镜 Web · PPT 转视频功能与交互体验设计</title>
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="chanjing-home.css?v=original-type">
-  <link rel="stylesheet" href="chanjing-ppt.css?v=original-type">
+  <link rel="stylesheet" href="chanjing-ppt.css?v=guide-carousel">
 </head>
 <body class="chanjing-page">
 <main>
@@ -212,28 +212,34 @@
     <section class="ppt-section ppt-tour" aria-labelledby="ppt-tour-title">
       <div class="ppt-note"><h2 id="ppt-tour-title">新用户</h2><ul><li>场景：第一次到访的游客</li><li>动作：轻量化分步引导弹窗，左右布局展示流程 + 动态效果</li><li>价值：降低学习成本，快速理解功能能力</li></ul></div>
       <div class="ppt-guide">
-        <button type="button" class="ppt-side-preview" data-ppt-step="1" aria-label="预览第二步，选数字人形象"><img src="assets/chanjing-ppt/guide-avatars.webp" width="590" height="356" alt="" loading="lazy"></button>
-        <div class="ppt-guide-center">
-          <img class="ppt-guide-context" src="assets/chanjing-ppt/guide-context.webp" width="512" height="324" alt="" loading="lazy">
-          <div class="ppt-guide-modal">
-            <div class="ppt-guide-menu">
-              <strong role="heading" aria-level="3">PPT/PDF转视频 <small>新手指引</small></strong>
-              <p><b>3</b>步，极速制作课程视频</p>
-              <div class="ppt-guide-steps" role="group" aria-label="新手指引步骤">
-                <button type="button" data-ppt-step="0" aria-pressed="true"><img src="assets/chanjing-ppt/guide-file.svg" alt=""><span>第1步<small>上传课件（PPT/PDF）</small></span></button>
-                <button type="button" data-ppt-step="1" aria-pressed="false"><img src="assets/chanjing-ppt/guide-person.svg" alt=""><span>选数字人形象</span></button>
-                <button type="button" data-ppt-step="2" aria-pressed="false"><img src="assets/chanjing-ppt/guide-text.svg" alt=""><span>编辑文案</span></button>
-              </div>
-              <button type="button" class="ppt-guide-start" aria-label="立即上传PPT，预览示例课件的上传过程">立即上传PPT</button>
+        <div class="ppt-guide-card" data-card-step="0" data-position="center">
+          <div class="ppt-guide-menu">
+            <strong role="heading" aria-level="3">PPT/PDF转视频 <small>新手指引</small></strong>
+            <p><b>3</b>步，极速制作课程视频</p>
+            <div class="ppt-guide-steps" role="group" aria-label="新手指引步骤">
+              <button type="button" data-ppt-step="0" aria-pressed="true"><img src="assets/chanjing-ppt/guide-file.svg" alt=""><span><span class="ppt-step-number">第1步</span><small>上传课件（PPT/PDF）</small></span></button>
+              <button type="button" data-ppt-step="1" aria-pressed="false"><img src="assets/chanjing-ppt/guide-person.svg" alt=""><span><span class="ppt-step-number">第2步</span><small>选数字人形象</small></span></button>
+              <button type="button" data-ppt-step="2" aria-pressed="false"><img src="assets/chanjing-ppt/guide-text.svg" alt=""><span><span class="ppt-step-number">第3步</span><small>编辑文案</small></span></button>
             </div>
-            <div class="ppt-guide-art" aria-live="polite">
-              <img class="ppt-guide-illustration" src="assets/chanjing-ppt/guide-upload.webp" width="205" height="146" alt="将 PPT 或 PDF 拖入上传区" loading="lazy">
-              <img class="ppt-guide-crop" src="assets/chanjing-ppt/guide-avatars.webp" width="590" height="356" alt="在数字人素材中选择讲解形象" loading="lazy" hidden>
-              <img class="ppt-guide-crop" src="assets/chanjing-ppt/guide-script.webp" width="590" height="356" alt="编辑每页课件的口播文案" loading="lazy" hidden>
-            </div>
+            <button type="button" class="ppt-guide-start" aria-label="立即上传PPT，预览示例课件的上传过程">立即上传PPT</button>
           </div>
+          <div class="ppt-guide-art">
+            <video src="assets/chanjing-ppt/guide-motion-upload.mp4" poster="assets/chanjing-ppt/guide-motion-upload.webp" preload="none" muted loop playsinline aria-label="将课件拖入上传区"></video>
+          </div>
+          <button type="button" class="ppt-side-preview" data-ppt-step="0" aria-label="预览第一步，上传课件" hidden></button>
         </div>
-        <button type="button" class="ppt-side-preview" data-ppt-step="2" aria-label="预览第三步，编辑文案"><img src="assets/chanjing-ppt/guide-script.webp" width="590" height="356" alt="" loading="lazy"></button>
+        <div class="ppt-guide-card" data-card-step="1" data-position="left">
+          <div class="ppt-guide-art">
+            <video src="assets/chanjing-ppt/guide-motion-avatars.mp4" poster="assets/chanjing-ppt/guide-motion-avatars.webp" preload="none" muted loop playsinline aria-label="选取数字人并预览讲解形象"></video>
+          </div>
+          <button type="button" class="ppt-side-preview" data-ppt-step="1" aria-label="预览第二步，选数字人形象"></button>
+        </div>
+        <div class="ppt-guide-card" data-card-step="2" data-position="right">
+          <div class="ppt-guide-art">
+            <video src="assets/chanjing-ppt/guide-motion-script.mp4" poster="assets/chanjing-ppt/guide-motion-script.webp" preload="none" muted loop playsinline aria-label="编辑口播文案并生成课程视频"></video>
+          </div>
+          <button type="button" class="ppt-side-preview" data-ppt-step="2" aria-label="预览第三步，编辑文案"></button>
+        </div>
       </div>
     </section>
 
@@ -252,6 +258,6 @@
     </section>
   </article>
 </main>
-<script src="chanjing-ppt.js?v=upload-file-hover"></script>
+<script src="chanjing-ppt.js?v=guide-carousel"></script>
 </body>
 </html>
