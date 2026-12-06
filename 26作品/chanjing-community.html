@@ -327,7 +327,7 @@
               <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img src="assets/chanjing-community/agent-scenes.webp" width="1200" height="660" alt="Agent 技能列表" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
             </div>
           </section>
-          <section class="cc-mode cc-mode-avatar" aria-labelledby="community-mode-avatar">
+          <section class="cc-mode cc-mode-avatar" data-scroll-branches aria-labelledby="community-mode-avatar">
             <div class="cc-mode-heading"><h2 class="cc-subtitle" id="community-mode-avatar">数字人模式入口</h2><div class="cc-mode-intro"><strong>💡  设计做法：</strong><ul><li>支持性别、年龄、职业、风格多维度筛选；首卡片为「智能匹配」；选择完成后，头像缩略回填至主创作输入区。</li></ul></div></div>
             <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-avatar-character"><img src="assets/chanjing-community/avatar-character.webp" width="337" height="450" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>直接展示产出人物本身，让用户一眼看懂这个功能是生成真人质感人像；偏博主风格，直观传递「可用于口播带货」，给用户预期参考</span></button>
             <div class="cc-mode-diagram" role="group" aria-label="数字人模式的入口与设置">
@@ -347,7 +347,7 @@
               <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img src="assets/chanjing-community/avatar-voices.webp" width="1100" height="789" alt="数字人人物细节设置" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
             </div>
           </section>
-          <section class="cc-mode cc-mode-image" aria-labelledby="community-mode-image">
+          <section class="cc-mode cc-mode-image" data-scroll-branches aria-labelledby="community-mode-image">
             <div class="cc-mode-heading"><h2 class="cc-subtitle" id="community-mode-image">生图模式入口</h2><div class="cc-mode-intro"><strong>💡  设计做法：</strong><ul><li>在创作框内选择生图模型，再选用蝉豆或魔力生成图片。</li></ul></div></div>
             <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-image-character"><img src="assets/chanjing-community/image-character.webp" width="366" height="470" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>偏向视觉创作、构图修图的创作者气质；灵动有镜头感（手持相机），贴合「作图、修图、图片创意」，和静态图像创作的心智匹配</span></button>
             <div class="cc-mode-diagram" role="group" aria-label="生图模式的入口与设置">
@@ -371,18 +371,19 @@
       </div>
     </div>
 
-    <section class="cc-section cc-closing" aria-labelledby="community-results">
-      <h2 class="cc-title" id="community-results">上线结果 &amp; 假设闭环验证</h2>
-      <div class="cc-closing-copy">
-        <p>回到 Page4 的 H1–H4 逐条校验。✅ H1：部分成立。创作框置顶后，视频生成入口点击率显著上涨；视频类型功能获得可观点击，但仍有部分用户习惯从作品卡片点击「做同款」进入创作。✅ H2：成立。公共数字人选择功能被大量使用，提升了视频生成时人物形象配置的使用率。✅ H3：成立。旧模板移入其他 Tab 降权后，AI创作页的整体创作转化率没有明显下跌，存量用户体验得到保护。⚠️ H4：待持续观测。视频类型模板蝉豆消耗高于部分旧模板，但需要更长周期样本确认增量效果。</p>
-        <ol>
-          <li>📊 核心观测指标
-            <ol type="a"><li>AI创作页的创作用户渗透率（UV）</li><li>视频类型功能选择使用率</li><li>数字人选择功能使用率（公共数字人 vs 用户自有数字人占比）</li><li>视频类型模板与历史旧模板的生成复用率、蝉豆消耗对比</li></ol>
-          </li>
-          <li>⚠️ 改版后暴露的新问题 &amp; 遗留风险
-            <ol type="a"><li>视频类型的效果高度依赖样片案例质量，需要运营持续迭代案例素材；</li><li>部分用户对「视频类型」和自由 Prompt 的边界理解模糊，需要优化微文案提示；</li><li>AI 读图解析商品素材、自动提取卖点能力 P1 未上线，用户仍需要手动填写大量信息。</li></ol>
-          </li>
-        </ol>
+    <section class="cc-section cc-results" aria-labelledby="community-results">
+      <div class="cc-results-main">
+        <h2 class="cc-title" id="community-results">上线数据</h2>
+        <dl class="cc-results-metrics">
+          <div><dt>视频生成数<span>（9 月较 8 月）</span></dt><dd>+60.88<small>%</small></dd></div>
+          <div><dt>Q3 蝉豆消耗<span>（对比跟创模板）</span></dt><dd><small>近</small>2<small>倍</small></dd></div>
+        </dl>
+        <img class="cc-results-laptop" src="assets/chanjing-community/results-laptop.webp" width="1236" height="1271" alt="笔记本电脑上展示新版蝉镜 AI 创作首页" loading="lazy" decoding="async">
+      </div>
+      <div class="cc-results-review">
+        <h3 class="cc-subtitle">数据反馈</h3>
+        <p><strong>视频类型自 6 月上线，使用量逐月上升。9 月视频生成数较 8 月增长 60.88%。Q3 累计消耗 477 万蝉豆，接近跟创模板蝉豆消耗的 2 倍。</strong></p>
+        <p>✅ 已验证：创作入口前置后，视频生成入口的点击量和视频生成数均有上升，缓解了用户找不到创作入口的问题。视频类型搭配样片预览，帮助新手理解不同营销视频的做法。</p>
       </div>
     </section>
     <section class="cc-section cc-closing" aria-labelledby="community-next">

@@ -114,6 +114,10 @@ body:not([data-reading-ai]) #theater {
 .case-next-notice {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 16px;
+  text-align: center;
   min-height: clamp(72px, 8vw, 118px);
   margin: 0;
   background: #ffda33;
@@ -122,6 +126,20 @@ body:not([data-reading-ai]) #theater {
   color: #161616;
   font-size: clamp(20px, 2vw, 28px);
   font-weight: 700;
+}
+
+.case-live-address {
+  color: #666;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.case-live-address a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 #recapReader .case-detail-image {
@@ -300,22 +318,6 @@ body:not([data-reading-ai]) #theater {
 .case-comparison-notes dt { font-weight: 700; }
 .case-comparison-notes dd { margin: 0; }
 
-.case-comparison-sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.case-comparison-sources a {
-  color: var(--case-link);
-  text-underline-offset: 3px;
-}
-
 .case-points {
   grid-column: 2;
   margin-top: 13px;
@@ -493,68 +495,6 @@ body:not([data-reading-ai]) #theater {
   padding-bottom: 0;
 }
 
-/* Match the marked cases to the typography, fine rules and editorial rhythm of
-   the Chanjing Web PPT case, while keeping each project's own content. */
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) {
-  --case-gutter: clamp(28px, 6.2vw, 80px);
-  --case-accent: #f2bd8b;
-  --case-link: #80551d;
-  --case-leader-color: #80551d;
-  --case-flow-line: #d8cbb8;
-  --case-pin-color: #98733f;
-  font-family: "PPT MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
-  letter-spacing: normal;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline,
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision h3,
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-evidence h3,
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen h4 {
-  font-family: "PPT Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-  letter-spacing: 0;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline {
-  font-size: clamp(32px, 4vw, 52px);
-  line-height: 1.23;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-intro, .case-scope, .case-paragraph, .case-points, .case-screen-focus, .case-screen-end, .case-demo-note p) {
-  font-size: clamp(16px, 1.4vw, 20px);
-  line-height: 1.6;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-label {
-  font-size: 14px;
-  letter-spacing: .04em;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision {
-  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
-  column-gap: clamp(24px, 5vw, 72px);
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision + .case-decision {
-  border-top: 1px dashed #b9aa95;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen {
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr);
-  gap: clamp(24px, 5vw, 72px);
-  border-top: 1px dashed #b9aa95;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame, .case-flow-image, .case-demo-media) {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-image-frame img {
-  border-radius: 0;
-}
-
 .case-image-frame {
   position: relative;
   display: grid;
@@ -579,58 +519,25 @@ body:not([data-reading-ai]) #theater {
   border-radius: clamp(4px, .7vw, 9px);
 }
 
-.case-screen-leader,
-.case-route-wire {
+.case-connectors {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
+  color: var(--case-accent);
+  fill: currentColor;
 }
 
-.case-leader-segment,
-.case-screen-pin {
-  position: absolute;
-  background: var(--case-pin-color);
+.case-connectors path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
-.case-leader-segment {
-  box-shadow: 0 0 0 0.5px #18152380;
-}
-
-.case-screen-pin {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px #181523b0, 0 0 0 4px color-mix(in srgb, var(--case-leader-color) 30%, transparent);
-}
-
-.case-route-wire {
-  opacity: .66;
-}
-
-.case-route-port,
-.case-route-arrow {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-}
-
-.case-route-port {
-  border-radius: 50%;
-  background: var(--case-leader-color);
-  box-shadow: 0 0 0 2px var(--case-dark);
-  transform: translate(-50%, -50%);
-}
-
-.case-route-arrow {
-  border: solid var(--case-leader-color);
-  border-width: 1.5px 1.5px 0 0;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.case-route-wire.from-right .case-route-arrow {
-  transform: translate(-50%, -50%) rotate(-135deg);
-}
+.case-connector-line { stroke-dasharray: 2.5 3; }
 
 .case-screen-note {
   position: relative;
@@ -781,93 +688,132 @@ body:not([data-reading-ai]) #theater {
   .case-paragraph { margin-top: 11px; }
 
   .case-screen, .case-demo { grid-template-columns: minmax(0, 1fr); }
-  .case-image-frame { margin-inline-end: 14px; }
-
-  .case-screen-paths { margin-inline-end: 14px; }
+  .case-image-frame, .case-screen-note { margin-inline-end: 14px; }
   .case-screen-next { grid-template-columns: minmax(0, 1fr) minmax(0, .96fr); }
   .case-route-image { grid-column: 2; grid-row: 1; }
   .case-route-caption { grid-column: 1; grid-row: 1; }
 }
 
-/* Final PPT case tokens for all five marked cartridges. */
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) {
+/* The four shared case studies follow the Chanjing AI creation Web reader. */
+.case-study--standard {
+  --case-gutter: clamp(20px, 6.2vw, 80px);
+  --recap-ink: #222;
+  --recap-muted: #666;
+  --recap-line: #ddd;
   --case-accent: #f28c4e;
-  --case-link: #ae4b1f;
-  --case-dark: #222;
-  --case-flow-line: #b8b8b8;
-  --case-pin-color: #98733f;
-  color: #222;
-  background: #fff;
-  font-family: "PPT MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --case-link: #666;
+  color: var(--recap-ink);
+  font-family: "Community MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-hero {
+.case-study--standard .case-hero {
   border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(170deg, #ffecd7 1.9%, #fff4e9 11%, #fffbf7 22%, #fff 33%);
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-kicker, .case-label, .case-screen-label, .case-route-label) {
-  color: #80551d;
+.case-study--standard :is(.case-headline, .case-decision h3, .case-evidence h3, .case-comparison h3) {
+  color: var(--recap-ink);
+  font-family: "Chanjing Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: normal;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-intro, .case-scope, .case-paragraph, .case-points, .case-screen-focus, .case-screen-end, .case-demo-note p, .case-comparison-task) {
-  color: #666;
-  font-size: clamp(16px, 1.4vw, 20px);
-  line-height: 1.6;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline {
-  color: #222;
+.case-study--standard .case-headline {
   font-size: clamp(32px, 4vw, 52px);
   line-height: 1.23;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-decision h3, .case-evidence h3, .case-comparison h3) {
-  color: #222;
+.case-study--standard :is(.case-decision h3, .case-evidence h3, .case-comparison h3) {
   font-size: clamp(24px, 2.4vw, 36px);
   line-height: 1.4;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen h4 {
-  color: #80551d;
-  font-size: clamp(21px, 2vw, 28px);
-  line-height: 1.4;
+.case-study--standard :is(.case-intro, .case-scope, .case-paragraph, .case-points, .case-comparison-task) {
+  color: var(--recap-muted);
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.6;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-decision + .case-decision, .case-screen, .case-demo) {
-  border-color: #999;
-  border-top-style: dashed;
-  border-top-width: 1px;
+.case-study--standard .case-decision {
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  column-gap: clamp(24px, 5vw, 72px);
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-scope {
-  border-color: #f28c4e;
+.case-study--standard :is(.case-decision + .case-decision, .case-screen, .case-demo) {
+  border-top: 1px dashed var(--recap-line);
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame, .case-demo-media) {
+.case-study--standard :is(.case-screen h4, .case-demo h4) {
+  color: var(--recap-ink);
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 700;
+  line-height: 1.42;
+  text-wrap: initial;
+}
+
+.case-study--standard :is(.case-screen-focus, .case-screen-end, .case-demo-note p) {
+  color: var(--recap-muted);
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.55;
+}
+
+.case-study--standard .case-screen-label {
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--recap-muted);
+  font-size: 12px;
+}
+
+.case-study--standard .case-screen-paths {
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.case-study--standard .case-screen-next {
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.case-study--standard .case-route-label {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.case-study--standard .case-route-image {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+#recapReader .case-study--standard .case-route-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: contain;
+}
+
+.case-study--standard :is(.case-image-frame, .case-demo-media) {
   padding: 4px;
-  border: 4px solid #fff;
+  border: 4px solid white;
   border-radius: 16px;
   box-shadow: 0 0 26px #0000000a;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame img, .case-demo-media video) {
-  border-radius: 10px;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-flow-image, .case-route-image) {
-  border: 1px solid #d8d0c5;
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-route-image, .case-route-image img) {
+.case-study--standard :is(.case-flow-image, .case-route-image) {
+  border: 1px solid #e6e6e6;
   border-radius: 8px;
 }
 
-:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-next-notice {
-  background: #f8f8f8;
-  color: #80551d;
-  box-shadow: none;
+@media (min-width: 621px) {
+  .case-study--standard .case-screen {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr);
+    gap: clamp(24px, 5vw, 72px);
+  }
+}
+
+@media (max-width: 620px) {
+  .case-study--standard .case-screen-next {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  }
 }

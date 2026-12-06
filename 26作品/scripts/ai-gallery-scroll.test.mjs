@@ -53,6 +53,7 @@ function sameBounds(a, b) {
 test('gathered gallery cards fit the artwork at desktop, square and phone sizes', async t => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 838, height: 845 }, { width: 390, height: 844 }]) {
     const page = await open(t, { viewport, reducedMotion: 'reduce' }, '#ai-gallery');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.ai-gallery-pin')).getPropertyValue('--gather').trim() === '1');
     const cards = await page.locator('.ai-wall-plane img').evaluateAll(async images => {
       await Promise.all(images.map(img => img.decode()));
       const stage = images[0].closest('.ai-gallery-pin').getBoundingClientRect();
@@ -80,6 +81,54 @@ test('gathered gallery cards fit the artwork at desktop, square and phone sizes'
   }
 });
 
+test('each wall tile opens its own artwork and returns to the same point in the scroll sequence', async t => {
+  const page = await open(t, { viewport: { width: 1440, height: 900 } });
+  const wall = page.getByRole('group', { name: 'AIGC 作品墙' });
+  const preview = page.locator('#ai-preview');
+  assert.ok(await wall.evaluate(el => el.inert));
+  await scrollEntry(page, 2.06);
+  const tiles = wall.getByRole('button');
+  assert.equal(await tiles.count(), 9);
+  const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
+  const position = await scrollTop();
+  for (const tile of await tiles.all()) {
+    const src = await tile.locator('img').getAttribute('src');
+    const title = await tile.getAttribute('aria-label');
+    const project = await tile.getAttribute('data-copy-of');
+    await tile.click();
+    assert.equal(await preview.locator('.ai-preview-cover').getAttribute('src'), src);
+    assert.equal(await preview.locator('h2').textContent(), title);
+    assert.equal(await preview.locator('.ai-preview-down').isVisible(), !!project);
+    if (project) {
+      const expected = await page.locator('#' + project + ' template').evaluate(t => t.content.querySelector('img').getAttribute('src'));
+      assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), expected);
+    }
+    await preview.locator('.ai-preview-dismiss').click();
+    await page.waitForFunction(label => history.state?.aiTicket == null &&
+      document.activeElement.getAttribute('aria-label') === label, title);
+    assert.ok(Math.abs(await scrollTop() - position) < 1);
+  }
+  const firstTitle = await tiles.first().getAttribute('aria-label');
+  await tiles.first().press('Enter');
+  await page.goBack();
+  await preview.waitFor({ state: 'hidden' });
+  await page.goForward();
+  await preview.waitFor();
+  assert.equal(await preview.locator('h2').textContent(), firstTitle);
+  await page.keyboard.press('Escape');
+  await preview.waitFor({ state: 'hidden' });
+});
+
+test('touching a wall tile on a phone opens the tapped image', async t => {
+  const page = await open(t, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }, '#ai-gallery');
+  const tile = page.getByRole('button', { name: '麦麦路 · 灯会' });
+  await tile.tap();
+  assert.equal(await page.locator('#ai-preview:modal .ai-preview-cover').getAttribute('src'), 'assets/aigc/maimai-deer-lantern.webp');
+  await page.locator('.ai-preview-dismiss').tap();
+  await page.waitForFunction(() => history.state?.aiTicket == null);
+  assert.ok(await tile.evaluate(el => document.activeElement === el));
+});
+
 test('gallery links, project switches and dismissal take effect on click', async t => {
   const page = await open(t, { reducedMotion: 'no-preference' });
   const hashAfterClick = element => {
@@ -87,7 +136,8 @@ test('gallery links, project switches and dismissal take effect on click', async
     return location.hash;
   };
   assert.equal(await page.locator('.ai-wall-link').evaluate(hashAfterClick), '#ai-gallery');
-  assert.equal(await page.locator('#nav-ai').evaluate(hashAfterClick), '#ai');
+  await page.locator('#nav-ai').click();
+  await page.waitForURL(/#ai$/);
 
   const cards = page.locator('button.ai-showcase-card');
   await cards.first().press('Enter');
@@ -161,8 +211,8 @@ test('the repeated deer print opens the same work and returns focus to the print
       ['蝉镜APP-双旦H5', '蝉镜APP-新春活动']);
     assert.equal(await preview.locator('.ai-preview-next strong').textContent(), '蝉镜APP-双旦H5');
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => history.state?.aiTicket == null && !document.getElementById('ai-preview').open);
-    assert.ok(await print.evaluate(card => document.activeElement === card));
+    await page.waitForFunction(card => history.state?.aiTicket == null &&
+      !document.getElementById('ai-preview').open && document.activeElement === card, await print.elementHandle());
   }
 });
 

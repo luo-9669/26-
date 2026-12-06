@@ -67,7 +67,8 @@ test('cartridges keep their exposed covers, legible labels and hit areas below t
           const underPointer = document.elementFromPoint(hit.x + hit.width / 2, hit.y + hit.height / 2);
           return { width: art.width, height: art.height, top: art.top, hitHeight: hit.height, reachable: card.contains(underPointer) };
         });
-        return { labelHeight: face.height, labelTop: face.top, cards };
+        const fontSize = getComputedStyle(rack.querySelector('.rack-category')).fontSize;
+        return { labelHeight: face.height, labelTop: face.top, fontSize, cards };
       });
       return { frame, headerBottom, racks };
     });
@@ -75,11 +76,13 @@ test('cartridges keep their exposed covers, legible labels and hit areas below t
     assert.ok(frame.left <= .51 && frame.top <= .51 && frame.right >= width - .51 && frame.bottom >= height - .51,
       `${size} has an uncovered edge: ${JSON.stringify(frame)}`);
     assert.ok(Math.abs(frame.width / frame.height - 16 / 9) < .0001);
-    for (const { labelHeight, labelTop, cards } of racks) {
+    for (const { labelHeight, labelTop, fontSize, cards } of racks) {
       const front = cards[0];
-      // The label may cover the lower cartridge shell, but the artwork above it must stay visible and clickable.
-      assert.ok(labelTop - front.top > front.height * .60 && front.hitHeight > front.height * .60,
-        `${size} exposes only ${front.hitHeight.toFixed(1)}px of the ${front.height.toFixed(1)}px front cartridge`);
+      const exposed = labelTop - front.top;
+      assert.equal(fontSize, '14px');
+      assert.ok(Math.abs(labelTop + labelHeight - frame.top - frame.height * .165) < 1, `${size} misses the shelf ledge`);
+      assert.ok(exposed >= front.height * .20 && exposed <= front.height * .47, `${size} exposes ${exposed}px of the cover`);
+      assert.ok(Math.abs(front.hitHeight - exposed) < 1, `${size} exposes an unclickable strip`);
       assert.ok(labelHeight >= front.width * .20 && labelHeight >= 22, `${size} compresses the rack label to ${labelHeight}px`);
       for (const card of cards) {
         assert.ok(card.top >= headerBottom - .51 && card.reachable, `${size} puts a cartridge under the header`);
@@ -89,12 +92,22 @@ test('cartridges keep their exposed covers, legible labels and hit areas below t
   }
 });
 
-test('the deeper touch stack keeps a tappable strip on each cartridge in a short desktop window', async t => {
+test('all category and project names fit on one line as the rack resizes', async t => {
   const page = await openRoom(t, { hasTouch: true });
-  for (const [width, height] of [[1920, 918], [1280, 720], [960, 540]]) {
+  for (const [width, height] of [[1920, 918], [1440, 786], [1280, 720], [960, 540], [740, 375], [390, 844], [320, 568], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
+    await page.locator('#shelf').evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const blocked = await page.locator('.rack-cards .cart').evaluateAll(cards => cards.filter(card => {
+    const clipped = await page.locator('.rack-name > span').evaluateAll(labels => labels.filter(label => {
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const available = label.parentElement.getBoundingClientRect();
+      const bounds = text.getBoundingClientRect();
+      return text.getClientRects().length !== 1 || bounds.width > available.width + .5 ||
+        bounds.height > available.height + .5 || parseFloat(getComputedStyle(label).fontSize) > 14;
+    }).map(label => label.textContent));
+    assert.deepEqual(clipped, [], `${width} × ${height} clips a rack label`);
+    const blocked = await page.locator('.rack-cards .cart, .rack-directory-toggle').evaluateAll(cards => cards.filter(card => {
       const { x, y, width, height } = card.getBoundingClientRect();
       return !card.contains(document.elementFromPoint(x + width / 2, y + height / 2));
     }).map(card => card.getAttribute('aria-label')));

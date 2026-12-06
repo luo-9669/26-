@@ -45,36 +45,56 @@ async function expectContact(page) {
   assert.equal(await page.locator('#finale-resume').getAttribute('aria-expanded'), 'true');
 }
 
-test('a cinema wheel movement takes about 600 ms and can reverse mid-scroll', async t => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  t.after(() => page.close());
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
-  await page.goto(new URL('#cinema', portfolio).href);
-  await page.clock.runFor(32);
+for (const touch of [false, true]) {
+  test('arriving from the workflow by ' + (touch ? 'swipe' : 'wheel') + ' plays until the QR closes', async t => {
+    const page = await openReader(t, '#ai-prototype', touch
+      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+      : { viewport: { width: 653, height: 672 } });
+    const { top, wide } = await cinemaStops(page);
+    await scrollReaderTo(page, top - 240);
+    if (touch) {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 440 }] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 120, y: 230 }] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else {
+      await page.mouse.move(130, 450);
+      await page.mouse.wheel(0, 200);
+    }
+    await page.waitForFunction(([top, wide]) => {
+      const y = document.querySelector('#theater').scrollTop;
+      return y > top + 50 && y < wide;
+    }, [top, wide]);
+    await page.waitForFunction(() => {
+      const film = document.querySelector('.cinema-curtain');
+      return film.currentTime > .1 && film.currentTime < film.duration - .1;
+    });
+    await expectContact(page);
+    await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open);
+    assert.equal(await page.locator('.cinema-stage').getAttribute('data-cast-view'), 'poster');
+    assert.equal(await page.locator('#finale-resume').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('.invite-finale-copy').evaluate(el => getComputedStyle(el).opacity), '1');
+  });
+}
+
+test('opening the cinema title link also plays through without input', async t => {
+  const page = await openReader(t, '#cinema');
+  await expectContact(page);
+});
+
+test('reversing the wheel interrupts the automatic pullback', async t => {
+  const page = await openReader(t, '#cinema', { viewport: { width: 1280, height: 800 } });
+  const { top } = await cinemaStops(page);
   await page.mouse.move(640, 480);
-  const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
-  const start = await scrollTop();
-
-  await page.mouse.wheel(0, 160);
-  await page.clock.runFor(300);
-  const middle = await scrollTop();
-  assert.ok(middle > start && middle < start + 160, 'the camera is moving at 300 ms');
-  await page.clock.runFor(212);
-  const late = await scrollTop();
-  assert.ok(late > middle && late < start + 160, 'the movement continues past 500 ms');
-  await page.clock.runFor(112);
-  assert.equal(await scrollTop(), start + 160);
-
-  await page.mouse.wheel(0, 96);
-  await page.clock.runFor(160);
-  const turningPoint = await scrollTop();
-  assert.ok(turningPoint > start + 160 && turningPoint < start + 256);
-  await page.mouse.wheel(0, -32);
-  await page.clock.runFor(160);
-  assert.ok(await scrollTop() < turningPoint, 'reversing the wheel interrupts the forward movement');
-  await page.clock.runFor(464);
-  assert.equal(await scrollTop(), turningPoint - 32);
+  await page.mouse.wheel(0, 48);
+  await page.waitForFunction(top => document.querySelector('#theater').scrollTop > top + 140, top);
+  const position = await page.locator('#theater').evaluate(el => el.scrollTop);
+  await page.mouse.wheel(0, -100);
+  await page.waitForFunction(at => document.querySelector('#theater').scrollTop < at - 35, position);
+  await page.waitForTimeout(650);
+  assert.equal(await page.locator('#theater').evaluate(el => el.scrollTop), top);
+  await page.mouse.wheel(0, -180);
+  await page.waitForFunction(top => document.querySelector('#theater').scrollTop < top - 100, top);
 });
 
 test('the native curtain footage lights a single image of all five dolls', async t => {
@@ -140,37 +160,19 @@ test('closing the curtain starts the credits and cast together, and scrolling te
   }), ['rgb(63, 30, 124)', 'soft-light']);
   assert.equal(await lights(), 1, 'enter with the house lights on');
   await page.mouse.move(640, 480);
-  await page.mouse.wheel(0, 72);
-  await page.waitForFunction(start => {
-    const v = document.querySelector('#cinema .cinema-curtain');
-    return document.getElementById('theater').scrollTop === start + 72 &&
-      v.paused && !v.seeking && v.currentTime > .05 && v.currentTime < v.duration - .05;
-  }, start, { timeout: 4000 });
+  await page.mouse.wheel(0, 24);
+  await page.waitForFunction(() => {
+    const v = document.querySelector('.cinema-curtain');
+    return v.currentTime > .2 && v.currentTime < .8;
+  });
   const middle = await film.evaluate(v => v.currentTime);
   const duration = await film.evaluate(v => v.duration);
-  const lightAt72 = await lights();
-  assert.ok(Math.abs(lightAt72 - (1 - middle / duration)) < .04, 'lighting follows the curtain film');
-  assert.ok(middle < duration / 3, 'a 72px scroll advances less than a third of the film');
-  await page.waitForTimeout(300);
-  assert.equal(await film.evaluate(v => v.currentTime), middle);
-  assert.equal(await lights(), lightAt72, 'stopping the wheel holds the illumination');
-  assert.deepEqual(await backdrop.evaluate(v => [v.paused, v.currentTime]), [true, 0], 'the audience waits throughout the curtain movement');
+  const midLight = await lights();
+  assert.ok(Math.abs(midLight - (1 - middle / duration)) < .12, 'lighting follows the curtain film');
+  assert.deepEqual(await backdrop.evaluate(v => [v.paused, v.currentTime]), [true, 0]);
   assert.equal(await page.locator('#finale-contact-card').isVisible(), false);
   await expectProjectionAligned();
-  await page.mouse.wheel(0, 155);
-  await page.waitForFunction(middle => {
-    const v = document.querySelector('#cinema .cinema-curtain');
-    return !v.seeking && v.currentTime > middle;
-  }, middle);
-  await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + 227);
-  assert.ok(await page.locator('#contact').evaluate(el => el.inert), 'the curtain is still closing after 227px');
-  const wheelTo = async offset => {
-    const scroll = page.locator('#theater');
-    const actual = await scroll.evaluate(e => e.scrollTop);
-    await page.mouse.wheel(0, start + offset - actual);
-    await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + offset);
-  };
-  await wheelTo(320);
+  await page.waitForFunction(y => document.getElementById('theater').scrollTop === y, start + 320);
   assert.equal(await lights(), 0, 'the house lights are out as the curtain finishes closing');
   const copy = page.locator('.invite-finale-copy');
   assert.equal(await copy.evaluate(el => getComputedStyle(el).opacity), '0', 'the credits wait with the cast if the film loads late');
@@ -249,17 +251,20 @@ test('closing the curtain starts the credits and cast together, and scrolling te
   assert.equal(await page.locator('.cinema-stage').getAttribute('data-cast-view'), 'opening');
   assert.equal(await copy.evaluate(el => getComputedStyle(el).opacity), '0', 'credits disappear with the rewound cast');
   assert.ok(await page.locator('#contact').evaluate(el => el.inert), 'the invisible interview button cannot receive focus');
-  assert.equal(await shade.evaluate(el => getComputedStyle(el).opacity), '0', 'the rewound pose meets the dark, closed curtain');
-  await wheelTo(168);
+  const { top } = await cinemaStops(page);
+  await page.waitForFunction(wide => {
+    const y = document.querySelector('#theater').scrollTop;
+    return y > wide && y < wide + 180;
+  }, start);
   await page.waitForFunction(() => !document.querySelector('#finale-contact-card').open && document.querySelector('.finale-video').currentTime === 0);
-  await wheelTo(24);
-  assert.ok(await lights() > lightAt72, 'reopening the curtain brings up the lights');
   await page.waitForFunction(middle => {
     const v = document.querySelector('#cinema .cinema-curtain');
     return !v.seeking && v.currentTime < middle && v.paused;
   }, middle);
+  await page.waitForFunction(top => document.querySelector('#theater').scrollTop === top, top);
+  assert.equal(await lights(), 1, 'the lights come back on before the camera reaches the title');
   assert.equal(await copy.evaluate(el => getComputedStyle(el).opacity), '0');
-  await wheelTo(320);
+  await page.mouse.wheel(0, 40);
   await page.waitForFunction(() => {
     const v = document.querySelector('.finale-video');
     return document.querySelector('.cinema-stage').dataset.castView === 'forward' &&
@@ -269,7 +274,7 @@ test('closing the curtain starts the credits and cast together, and scrolling te
   // A previous rewind can still report ended until the new reverse seek lands.
   await page.waitForFunction(() => document.querySelector('.finale-reverse-video').ended &&
     document.querySelector('.cinema-stage').dataset.castView === 'opening');
-  await wheelTo(100);
+  await page.waitForFunction(top => document.querySelector('#theater').scrollTop === top, top);
   await page.waitForFunction(() => {
     const v = document.querySelector('.finale-video');
     return v.paused && v.currentTime === 0 && document.querySelector('#contact').inert;
@@ -340,6 +345,10 @@ test('a backward swipe on a direct contact link rewinds from the final pose', as
   assert.equal(await page.locator('#theater').evaluate(el => el.scrollTop), bottom);
   assert.equal(await page.locator('.finale-video').evaluate(v => v.paused), true);
   assert.equal(await page.locator('#finale-contact-card').isVisible(), false);
+  const { top } = await cinemaStops(page);
+  await page.waitForFunction(top => document.querySelector('#theater').scrollTop === top, top, { timeout: 10000 });
+  assert.equal(new URL(page.url()).hash, '#cinema');
+  assert.equal(await stage.getAttribute('data-cast-view'), 'opening');
 });
 
 test('the credits QR closes after two seconds and stays open when reopened by hand', async t => {

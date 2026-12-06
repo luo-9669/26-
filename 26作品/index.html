@@ -9,7 +9,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=room-tab-touch"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=room-tab-skip"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=original-type"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=gallery-artwork-fit"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+</script><link rel="stylesheet" href="style.css?v=recap-cartridges"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=recap-cartridges"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=original-type"><link rel="stylesheet" href="chanjing-ppt.css?v=original-type"><link rel="stylesheet" href="ai-showcase.css?v=wall-card-preview"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="#home" aria-label="黄清文，回到首页"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></a>
@@ -59,15 +59,24 @@
   </div>
 </dialog>
 <div class="radio-return-shot" aria-hidden="true">
-  <video id="radio-return" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-exit-web.mp4?v=77798a11bebf"></video>
+  <video id="radio-return" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-exit-web.mp4?v=bb2aea12f62a"></video>
 </div>
 <div id="pages" tabindex="-1">
 <section id="intro" aria-label="关于我" tabindex="-1">
   <div class="story-viewport">
     <div class="radio-door-poster" aria-hidden="true"></div>
-    <video id="radio-door" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-entry-web.mp4?v=570650af13f4"></video>
+    <video id="radio-door" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-entry-web.mp4?v=9c0fda28692f"></video>
     <div class="story-scene">
       <button id="story-next" type="button" aria-label="切换到下一句介绍">
+        <span class="door-wall-art" aria-hidden="true">
+          <span class="door-wall-plane">
+            <img class="door-wall-ip wall-maimailu" src="assets/story/wall-ip/maimailu.webp" alt="" draggable="false">
+            <img class="door-wall-ip wall-beibeilong" src="assets/story/wall-ip/beibeilong.webp" alt="" draggable="false">
+            <img class="door-wall-ip wall-cicada" src="assets/story/wall-ip/cicada.webp" alt="" draggable="false">
+            <img class="door-wall-ip wall-jiujiu" src="assets/story/wall-ip/jiujiu.webp" alt="" draggable="false">
+            <img class="door-wall-ip wall-chanquanquan" src="assets/story/wall-ip/chanquanquan.webp" alt="" draggable="false">
+          </span>
+        </span>
         <span id="radio-cursor" aria-hidden="true">
           <img class="group-keyring" src="assets/story/props/ip-keyring.webp" alt="" draggable="false">
           <img src="assets/story/cursors/beibeilong-keychain.webp" alt="" draggable="false" hidden>
@@ -160,7 +169,6 @@
   <nav id="projectSwitch" aria-label="切换项目"></nav>
   <figure id="projectPreview" aria-hidden="true" hidden>
     <img alt="" draggable="false">
-    <figcaption></figcaption>
   </figure>
   <div id="recapReader" role="region" aria-label="复盘正文" tabindex="-1"></div>
   </div>
@@ -178,7 +186,7 @@
             </div>
             <ul class="ai-showcase-cards" aria-label="AIGC 作品">
               <li class="ai-gallery-origin">
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" data-focal="50%" data-summary="做双旦写真，赢蝉豆好礼。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" id="ai-double-holiday-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" data-focal="50%" data-summary="做双旦写真，赢蝉豆好礼。" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
                     <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
                     <span class="ai-photo-caption">蝉镜APP-双旦H5</span>
@@ -223,22 +231,41 @@
             </ul>
           </div>
         </div>
-        <div class="ai-wall-plane" aria-hidden="true">
+        <div class="ai-wall-plane" role="group" aria-label="AIGC 作品墙" inert>
           <div class="ai-wall-column ai-wall-left">
-            <img src="assets/aigc/paipai-cover.webp" width="1296" height="723" alt="">
-            <img src="assets/aigc/maimai-deer-cover.webp" width="1728" height="958" alt="">
-            <img src="assets/aigc/sunny-bear-diner.webp" width="960" height="430" alt="">
+            <button type="button" class="ai-wall-card" aria-label="PAIPAI · 冲浪" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 1296/723">
+              <img src="assets/aigc/paipai-cover.webp" width="1296" height="723" alt="">
+            </button>
+            <button type="button" class="ai-wall-card" aria-label="麦麦路 · 唱歌" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-maimai-card" style="aspect-ratio: 1728/958">
+              <img src="assets/aigc/maimai-deer-cover.webp" width="1728" height="958" alt="">
+            </button>
+            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 炸鸡店" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/430">
+              <img src="assets/aigc/sunny-bear-diner.webp" width="960" height="430" alt="">
+            </button>
           </div>
           <div class="ai-wall-column ai-wall-middle">
-            <img src="assets/aigc/paipai-outdoors.webp" width="960" height="533" alt=""><span></span>
-            <img src="assets/aigc/maimai-deer-lantern.webp" width="765" height="800" alt="">
+            <button type="button" class="ai-wall-card" aria-label="PAIPAI · 户外" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/533">
+              <img src="assets/aigc/paipai-outdoors.webp" width="960" height="533" alt="">
+            </button>
+            <span></span>
+            <button type="button" class="ai-wall-card" aria-label="麦麦路 · 灯会" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-maimai-card" style="aspect-ratio: 765/800">
+              <img src="assets/aigc/maimai-deer-lantern.webp" width="765" height="800" alt="">
+            </button>
           </div>
           <div class="ai-wall-column ai-wall-right">
-            <img src="assets/aigc/sunny-bear-cast.webp" width="960" height="395" alt="">
-            <img src="assets/aigc/sunny-bear-cover.webp" width="1417" height="756" alt="">
-            <img src="assets/aigc/rich-yaya-game.webp" width="960" height="585" alt="">
+            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 角色合集" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/395">
+              <img src="assets/aigc/sunny-bear-cast.webp" width="960" height="395" alt="">
+            </button>
+            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 橄榄球员" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 1417/756">
+              <img src="assets/aigc/sunny-bear-cover.webp" width="1417" height="756" alt="">
+            </button>
+            <button type="button" class="ai-wall-card" aria-label="招财鸭 · 游戏界面" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/585">
+              <img src="assets/aigc/rich-yaya-game.webp" width="960" height="585" alt="">
+            </button>
           </div>
-          <div class="ai-wall-focus"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt=""></div>
+          <button type="button" class="ai-wall-card ai-wall-focus" aria-label="蝉镜APP-双旦H5" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-double-holiday-card">
+            <img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="">
+          </button>
         </div>
       </div>
     </section>
@@ -1349,7 +1376,7 @@
       </div>
     </div>
   </section>
-  <section id="cinema" class="cinema-finale" aria-label="黄清文，2026 作品复盘。向下滚动，镜头从全屏标题拉远，露出影院和五个娃娃。继续滚动，幕布合拢、灯光渐暗。合幕后，「感谢观看」与五个娃娃的告别动作同时出现。向下滚动可加速，向上滚动可倒放、打开幕布，再回到全屏标题。" tabindex="-1">
+  <section id="cinema" class="cinema-finale" aria-label="黄清文，2026 作品复盘。从上一屏滚到标题时，镜头会自动拉远，幕布合拢，五个娃娃转身告别。面试二维码显示两秒后收起，画面停在「感谢观看」。向上滚动一次，娃娃会转回去，幕布打开，镜头自动推回全屏标题。" tabindex="-1">
     <div class="cinema-stage">
       <section id="contact" class="invite-finale" aria-labelledby="contact-title" tabindex="-1" inert>
         <div class="finale-picture">
@@ -1461,5 +1488,5 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=room-tab-skip"></script><script src="dist/portfolio-cases.js?v=project-art"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=static-portraits"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=podcastor-home"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=gallery-banners-tilt"></script><script src="app.js?v=room-tab-skip"></script>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=recap-cartridges"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=upload-file-hover"></script><script src="project-directory.js?v=podcastor-home"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=wall-card-preview"></script><script src="app.js?v=cinema-arrival"></script>
 </body></html>

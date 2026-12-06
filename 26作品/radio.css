@@ -11,8 +11,13 @@
   --scene-top: var(--scene-center-top);
   --scene-matte: #140d1d;
   --shelf-height-fraction: .165;
-  --stack-width: clamp(66px, var(--scene-width) * .059, 132px);
+  --stack-width: clamp(52px, var(--scene-width) * .058, 102px);
   --stack-step: clamp(6px, var(--scene-width) * .005, 10px);
+  --rack-lip: clamp(23px, var(--scene-height) * .031, 31px);
+  --front-fraction: .46;
+  --shelf-in-frame: calc(var(--scene-height) * var(--shelf-height-fraction));
+  --stack-height: calc(var(--rack-lip) + var(--stack-width) * 168 / 261 * var(--front-fraction) + 3 * var(--stack-step));
+  --shelf-clearance: calc(var(--site-header-height) + 2px + var(--stack-height) - var(--shelf-in-frame));
   --radio-amber: #ffcb65;
   --display: Impact, 'Arial Narrow', 'Arial Black', sans-serif;
   --ui: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -21,18 +26,14 @@
 @media (850px < width <= 1920px), (orientation: landscape) and (width <= 850px) {
   :root { --scene-width: max(100vw, 100dvh * 16 / 9); }
 }
-@media (min-width: 851px) {
-  :root {
-    /* The deepest rack has one full cartridge and three exposed back edges. */
-    --stack-height: calc(var(--stack-width) * 168 / 261 + 5px + 3 * var(--stack-step));
-    --shelf-in-frame: calc(var(--scene-height) * var(--shelf-height-fraction));
-    --shelf-front: calc(var(--scene-height) * .026);
-    --shelf-clearance: calc(var(--site-header-height) + 2px + var(--stack-height) - var(--shelf-in-frame));
-  }
-}
 @media (850px < width <= 1920px) and (aspect-ratio > 16/9) {
-  /* Let the cases sit forward on the photographed ledge before changing the common film crop. */
-  :root { --scene-top: clamp(var(--scene-center-top), var(--shelf-clearance) - var(--shelf-front), 0px); }
+  :root { --scene-top: clamp(var(--scene-center-top), var(--shelf-clearance), 0px); }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  :root {
+    --site-header-height: 42px;
+    --scene-top: max(var(--scene-center-top), var(--shelf-clearance));
+  }
 }
 @media (orientation: portrait) and (max-width: 850px) {
   :root { --scene-width: min(135vw, 100dvh * 16 / 9); }
@@ -70,6 +71,48 @@
   position: absolute; inset: 0; z-index: 4;
   width: 100%; height: 100%; padding: 0; border: 0;
   background: transparent; touch-action: manipulation;
+}
+.door-wall-art {
+  perspective: var(--scene-width);
+  perspective-origin: 50% 0;
+  pointer-events: none;
+}
+.door-wall-plane {
+  position: absolute; inset: 0;
+  /* The upright jambs converge below the frame, while the skirting stays level. */
+  transform-origin: 50% 0;
+  transform: rotateX(-50deg) scaleY(1.6);
+}
+.door-wall-ip {
+  position: absolute; left: var(--wall-x); top: var(--wall-y); width: var(--wall-width); height: auto;
+  transform: translate(-50%, -50%);
+  opacity: .1;
+  filter: brightness(var(--wall-ink, .80)) saturate(.85);
+  pointer-events: auto;
+}
+.wall-maimailu     { --wall-x: -.3%;   --wall-y: 33.2%; --wall-width: 8%; }
+.wall-beibeilong   { --wall-x: 16.8%;  --wall-y: 17.1%; --wall-width: 9.05%; }
+.wall-cicada       { --wall-x: 83.8%;  --wall-y: 38.2%; --wall-width: 9.05%; }
+.wall-jiujiu       { --wall-x: 85.5%;  --wall-y: 14.2%; --wall-width: 4.9%; }
+.wall-chanquanquan { --wall-x: 100%;   --wall-y: 27.7%; --wall-width: 7.9%; }
+:root[data-site-mode="overtime"] .door-wall-art { --wall-ink: .64; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .door-wall-ip:hover { filter: brightness(1.18) saturate(1); }
+  #story-next:has(.door-wall-ip:hover) { cursor: pointer; }
+  #story-next:has(.door-wall-ip:hover) #radio-cursor { visibility: hidden; }
+}
+@media (max-aspect-ratio: 3/2) {
+  /* Place the prints in the visible strips of wall when the film is cropped at the sides. */
+  .door-wall-art { --visible-wall: min(100vw, var(--scene-width)); }
+  .wall-maimailu     { --wall-x: calc(50% - .522 * var(--visible-wall)); --wall-width: min(5.8%, 6.4vw); }
+  .wall-beibeilong   { --wall-x: calc(50% - .418 * var(--visible-wall)); --wall-width: min(6.15%, 6.8vw); }
+  .wall-cicada       { --wall-x: calc(50% + .451 * var(--visible-wall)); --wall-width: min(7.6%, 8.5vw); }
+  .wall-jiujiu       { --wall-x: calc(50% + .432 * var(--visible-wall)); --wall-width: min(4.2%, 5vw); }
+  .wall-chanquanquan { --wall-x: calc(50% + .512 * var(--visible-wall)); --wall-width: min(5.75%, 6.2vw); }
+}
+@media (min-width: 851px) and (max-aspect-ratio: 1/1) {
+  .wall-beibeilong { --wall-x: calc(50% - .459 * var(--visible-wall)); }
+  .wall-cicada     { --wall-x: calc(50% + .495 * var(--visible-wall)); }
 }
 :is(.radio-title, .radio-wordmark, .story-copy) {
   position: absolute; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
@@ -135,7 +178,7 @@
 
 #stage { position: absolute; inset: 0; overflow: hidden; background: var(--scene-matte); }
 /* The film, its stills and the interactive desk share one 16:9 crop. */
-#camera, .radio-door-poster, #radio-door, body[data-radio-return] #radio-return {
+#camera, .radio-door-poster, .door-wall-art, #radio-door, body[data-radio-return] #radio-return {
   position: absolute;
   left: calc((100% - var(--scene-width)) / 2);
   top: var(--scene-top);
@@ -327,7 +370,6 @@
 }
 
 #radio-wall-shelf {
-  --rack-lip: clamp(22px, 3.3dvh, 31px);
   position: absolute;
   z-index: 2;
   display: grid;
@@ -345,8 +387,12 @@
   --rack-edge: #b3869e;
   --rack-ink: #fff1f5;
   --rack-inset: max(4px, calc((100% - var(--stack-width) - 12px) / 2));
+  --card-width: min(var(--stack-width), calc(100cqw - 14px));
+  --card-height: calc(var(--card-width) * 168 / 261);
+  --exposed-height: min(calc(var(--rack-lip) - 5px + var(--card-height) * var(--front-fraction)), var(--card-clearance, 100%));
   position: relative;
   min-width: 0;
+  container-type: inline-size;
   isolation: isolate;
 }
 .cartridge-rack::before {
@@ -377,7 +423,7 @@
   border-radius: 5px 5px 7px 7px;
   background: linear-gradient(180deg, #fff1 0%, transparent 38%), var(--rack-body);
   box-shadow: inset 0 2px #e9bbcf55, inset 0 -3px #1f112e42, 0 3px 4px #10091499;
-  font: 650 clamp(10px, 1vw, 14px)/1 var(--ui);
+  font: 650 14px/1 var(--ui);
   white-space: nowrap;
 }
 .cartridge-rack[data-case-theme="app"] { --rack-body: #795366; --rack-edge: #b78299; }
@@ -387,10 +433,9 @@
   flex: 1; min-width: 0; height: 100%; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 100%; align-items: center;
 }
-.rack-name > span { grid-area: 1 / 1; }
+.rack-name > span { grid-area: 1 / 1; white-space: nowrap; line-height: 1; }
 .rack-work-name {
   opacity: 0; translate: 0 .32em;
-  font-size: .94em; line-height: 1.08; white-space: normal; overflow-wrap: anywhere;
 }
 .rack-name:has(.is-current) .rack-category { opacity: 0; translate: 0 -.32em; }
 .rack-work-name.is-current { opacity: 1; translate: 0 0; }
@@ -415,14 +460,11 @@ body:not([data-phase="shelf"], [data-phase="ready"]) .rack-directory-toggle { vi
   position: absolute;
   z-index: 1;
   inset: 0;
-  container-type: inline-size;
+  clip-path: inset(-100% -8px 0);
   pointer-events: none;
 }
 
 #radio-wall-shelf .cart {
-  --card-width: min(var(--stack-width), calc(100cqw - 14px));
-  --card-height: calc(var(--card-width) * 168 / 261);
-  --exposed-height: min(var(--card-height), var(--card-clearance, var(--card-height)));
   --card-bottom: calc(5px + var(--stack-depth) * var(--stack-step));
   --card-hit-height: var(--stack-step);
   position: absolute;
@@ -443,31 +485,17 @@ body:not([data-phase="shelf"], [data-phase="ready"]) .rack-directory-toggle { vi
 }
 #radio-wall-shelf .cart:disabled { pointer-events: none; }
 #radio-wall-shelf .cart:nth-child(1 of .cart:not(:disabled)) {
-  --card-hit-height: max(var(--stack-step), min(var(--card-height), calc(var(--exposed-height) + 5px - var(--rack-lip))));
+  --card-hit-height: max(1px, min(var(--card-height), calc(var(--exposed-height) + 5px - var(--rack-lip))));
 }
 
 @media (min-width: 851px) {
   #radio-wall-shelf {
-    --shelf-drop: clamp(0px, var(--shelf-clearance) - var(--scene-top), var(--shelf-front));
-    --shelf-y: calc(var(--scene-top) + var(--shelf-in-frame) + var(--shelf-drop));
-    --rack-lip: clamp(22px, var(--scene-height) * .031, 31px);
+    --shelf-y: calc(var(--scene-top) + var(--shelf-in-frame));
     --card-clearance: calc(var(--shelf-y) - var(--site-header-height) - 2px - 5px - 3 * var(--stack-step));
-    translate: 0 var(--shelf-drop);
   }
-  .rack-cards { clip-path: inset(-100% -8px 0); }
   #radio-wall-shelf .cart {
     /* Keep a lifted back cartridge below the navigation pill. */
     --card-lift: clamp(4px, var(--shelf-y) - var(--card-bottom) - var(--exposed-height) - var(--site-header-height) + 8px, 20px);
-  }
-}
-@media (min-width: 1500px) {
-  :root {
-  }
-  #radio-wall-shelf {
-    /* Scale the cards with the 16:9 room art, then keep them inside the rack face on large displays. */
-    --stack-width: clamp(48px, min(var(--scene-width) * .048, 5.8vw, 10dvh), 84px);
-    --stack-step: var(--touch-stack-step, clamp(6px, var(--stack-width) * .075, 10px));
-    --rack-lip: clamp(22px, var(--stack-width) * .235, 30px);
   }
 }
 #radio-wall-shelf .cart:focus-visible { outline: none; }
@@ -499,6 +527,9 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
     --stack-step: var(--touch-stack-step);
   }
 }
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 620px) {
+  :root { --touch-stack-step: clamp(6px, 1.35dvh, 9px); }
+}
 @media (min-width: 851px) and (hover: none) and (pointer: coarse) {
   #radio-wall-shelf {
     /* Share tight headroom between all four tap targets above the label. */
@@ -519,10 +550,19 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
 
 @media (max-width: 850px) and (orientation: portrait), (max-width: 530px) {
   #radio-wall-shelf {
-    --shelf-width: max(29%, 174px);
+    --shelf-width: max(27.4%, 144px);
     --stack-width: clamp(44px, 12.9vw, 100px);
-    --rack-lip: clamp(21px, 6.4vw, 28px);
+    --stack-step: clamp(5px, var(--scene-width) * .012, 10px);
   }
+}
+@container (max-width: 125px) {
+  .rack-face { inset-inline: max(1px, var(--rack-inset) - 4px); padding-inline: 1px; gap: 0; }
+  .rack-directory-toggle { width: 18px; }
+}
+@container (max-width: 68px) {
+  .rack-face { inset-inline: 1px; padding: 1px 0 7px; text-align: center; }
+  .rack-directory-toggle { position: absolute; inset: 0; width: 100%; align-items: end; padding-bottom: 2px; }
+  .rack-directory-toggle::after { width: 5px; height: 5px; transform: translateY(-1px) rotate(45deg); }
 }
 #radio-door { display: block; opacity: 0; object-fit: cover; object-position: center; pointer-events: none; }
 #radio-door[data-ready] { opacity: 1; }
@@ -530,6 +570,7 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
   position: fixed; inset: 0; z-index: 5; pointer-events: none; will-change: opacity;
 }
 #intro[data-exiting] .story-scene { opacity: 0; }
+#intro[data-exiting] .door-wall-ip { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   #intro .story-scene { transition: opacity 160ms ease-in-out; }
 }
@@ -548,13 +589,14 @@ body[data-radio-return] .radio-return-shot {
 #radio-return { display: block; object-fit: cover; pointer-events: none; }
 body[data-radio-return] #pages { overflow: hidden; }
 
-/* Demonstrate the tap directly on the exposed face of the first cartridge. */
+/* Point at the first cover from above the rack face and its clipping boundary. */
 body[data-phase="shelf"] #radio-wall-shelf:not([inert]) .show-click-guide::after {
   content: '';
   position: absolute;
-  top: 15%;
-  left: 53%;
-  width: clamp(25px, 3vw, 42px);
+  z-index: 3;
+  top: calc(100% - 5px - var(--exposed-height) - 2px);
+  left: 50%;
+  width: clamp(19px, var(--card-width) * .4, 38px);
   aspect-ratio: 480 / 395;
   background: url(assets/cartridge-hand.png) center / contain no-repeat;
   filter: drop-shadow(0 2px 2px #23102a88);

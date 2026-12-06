@@ -445,7 +445,7 @@ function mountCommunityCurrentDemo(preview, typeStrip) {
   });
 }
 
-function roundedModePath(points) {
+function roundedConnectorPath(points) {
   let path = 'M' + points[0].join(' ');
   for (let i = 1; i < points.length - 1; i++) {
     const [x, y] = points[i];
@@ -497,7 +497,7 @@ function layoutModeConnectors(mode) {
         : [[x, below], [endX, below]];
     }
     const points = [[x, y], ...bends, [endX, endY]].map(([px, py]) => [px - bounds.left, py - bounds.top]);
-    const path = roundedModePath(points);
+    const path = roundedConnectorPath(points);
     for (const stroke of line.querySelectorAll('path')) stroke.setAttribute('d', path);
     const dot = line.querySelector('circle');
     dot.setAttribute('cx', endX - bounds.left);

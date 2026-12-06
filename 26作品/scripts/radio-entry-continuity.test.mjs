@@ -94,12 +94,16 @@ test('a slow first load, a second visit and navigation from the intro all play t
     if (viaNav) await page.locator('#nav-projects').click();
     await page.waitForFunction(() => {
       const intro = document.querySelector('#intro'), film = document.querySelector('#radio-door');
-      return intro.hasAttribute('data-exiting') && !film.paused && film.currentTime > .6 && film.currentTime < 2;
+      return intro.hasAttribute('data-exiting') && !film.paused && !film.muted && film.webkitAudioDecodedByteCount > 0
+        && film.currentTime > .6 && film.currentTime < 2;
     });
     await page.waitForFunction(() => location.hash === '#projects' && !document.querySelector('#shelf').inert);
     await page.locator('#nav-about').click();
-    await page.waitForFunction(() => document.querySelector('#radio-return').currentTime > .8 &&
-      Number(getComputedStyle(document.querySelector('.radio-return-shot')).opacity) > .99);
+    await page.waitForFunction(() => {
+      const film = document.querySelector('#radio-return');
+      return film.currentTime > .8 && !film.muted && film.webkitAudioDecodedByteCount > 0 &&
+        Number(getComputedStyle(document.querySelector('.radio-return-shot')).opacity) > .99;
+    });
     await page.waitForFunction(() => !document.body.hasAttribute('data-radio-return'));
     const home = await page.evaluate(() => ({
       scroll: document.querySelector('#pages').scrollTop,
@@ -110,6 +114,36 @@ test('a slow first load, a second visit and navigation from the intro all play t
     assert.ok(home.time < 1 / 24);
     assert.equal(home.locked, false);
   }
+});
+
+test('a blocked audible return keeps playing and regains sound on an ordinary page click', async t => {
+  const page = await openPortfolio(t, { hash: 'projects' });
+  const film = page.locator('#radio-return');
+  await film.evaluate(clip => {
+    const play = clip.play.bind(clip);
+    let first = true;
+    clip.play = () => {
+      if (first && !clip.muted) {
+        first = false;
+        return Promise.reject(new DOMException('User activation required', 'NotAllowedError'));
+      }
+      return play();
+    };
+  });
+  await page.locator('#nav-about').click();
+  await page.waitForFunction(() => {
+    const clip = document.querySelector('#radio-return');
+    return clip.muted && !clip.paused && clip.currentTime > .25;
+  });
+  const before = await film.evaluate(clip => clip.currentTime);
+  assert.equal(await page.getByRole('button', { name: '开启原声', includeHidden: true }).count(), 0);
+  await page.mouse.click(15, 300);
+  await page.waitForFunction(time => {
+    const clip = document.querySelector('#radio-return');
+    return !clip.muted && !clip.paused && clip.currentTime > time && clip.webkitAudioDecodedByteCount > 0;
+  }, before);
+  await page.locator('#nav-about').click();
+  assert.ok(await film.evaluate(clip => clip.paused));
 });
 
 test('reduced motion lands immediately on the same desk and home stills', async t => {

@@ -19,6 +19,22 @@ const wordSegments = new Intl.Segmenter('zh-CN', { granularity: 'word' });
 const cartridgeButtons = [];
 const readerButtons = [];
 const rackTitles = new Map();
+const rackTextMetrics = document.createElement('canvas').getContext('2d');
+const rackLabelResize = new ResizeObserver(entries => {
+  for (const { target, contentRect } of entries) {
+    const { width, height } = contentRect;
+    if (!width || !height) continue;
+    const { fontSize, fontWeight, fontFamily } = getComputedStyle(target);
+    const maxSize = parseFloat(fontSize);
+    rackTextMetrics.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+    for (const title of target.children) {
+      const metrics = rackTextMetrics.measureText(title.textContent);
+      const lineHeight = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent || maxSize;
+      const size = maxSize * Math.min(1, width / metrics.width, height / lineHeight);
+      title.style.fontSize = `${Math.floor(size * 4) / 4}px`;
+    }
+  }
+});
 const shelfHover = matchMedia('(hover: hover)');
 const rackThemes = [
   { name: '蝉镜', themes: ['app', 'studio'] },
@@ -98,7 +114,6 @@ function showPreview(work, anchor) {
   projectPreview.removeAttribute('data-unavailable');
   image.onerror = () => projectPreview.setAttribute('data-unavailable', '');
   image.src = cover;
-  projectPreview.querySelector('figcaption').textContent = workName(work);
   projectPreview.hidden = false;
   positionPreview();
 }
@@ -156,14 +171,11 @@ for (const [index, work] of works.entries()) {
   mini.setAttribute('aria-pressed', 'false');
   mini.append(cartridgeImage(work.front));
   mini.onpointerenter = event => {
-    if (event.pointerType === 'touch') return;
-    if (mini.getAttribute('aria-pressed') === 'true') hidePreview();
-    else showPreview(work, mini);
+    if (event.pointerType !== 'touch') showPreview(work, mini);
   };
   mini.onpointerleave = mini.onblur = () => { if (previewAnchor === mini) hidePreview(); };
   mini.onfocus = () => { if (mini.matches(':focus-visible')) showPreview(work, mini); };
   mini.onclick = () => {
-    hidePreview();
     if (phase === 'viewing') jumpToRecap(index);
   };
   projectSwitch.append(mini);
@@ -191,6 +203,7 @@ for (const { name, themes } of rackThemes) {
   cards.append(...buttons);
   rack.append(face, cards);
   wallShelf.append(rack);
+  rackLabelResize.observe(label);
 
   buttons.forEach((button, position) => {
     button.style.setProperty('--stack-depth', position);
@@ -198,7 +211,7 @@ for (const { name, themes } of rackThemes) {
   });
 }
 
-const guideTarget = wallShelf.querySelector('.cart');
+const guideTarget = wallShelf.querySelector('.cartridge-rack');
 if (guideTarget) {
   guideTarget.classList.add('show-click-guide');
   wallShelf.addEventListener('click', () => guideTarget.classList.remove('show-click-guide'), {
@@ -265,18 +278,7 @@ function caseComparison(workId, { task, competitors, observation, hypothesis, de
     notes.append(caseElement('dt', '', label), caseElement('dd', '', copy));
   }
 
-  const sources = caseElement('ul', 'case-comparison-sources');
-  sources.setAttribute('aria-label', '竞品来源');
-  for (const { label, url } of competitors.flatMap(competitor => competitor.sources)) {
-    const item = caseElement('li');
-    const link = caseElement('a', '', label);
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    item.append(link);
-    sources.append(item);
-  }
-  section.append(heading, taskLine, table, method, notes, sources);
+  section.append(heading, taskLine, table, method, notes);
   return section;
 }
 
@@ -358,45 +360,39 @@ const caseLeaderObserver = new ResizeObserver(entries => {
   for (const layout of layouts) layout();
 });
 
-function caseLeaderPath(className) {
-  const layer = caseElement('div', className);
-  layer.setAttribute('aria-hidden', 'true');
-  const segments = Array.from({ length: 3 }, () => caseElement('span', 'case-leader-segment'));
-  layer.append(...segments);
-  return { layer, segments };
-}
-
-function positionCaseLine(segments, startX, startY, bendX, endX, endY) {
-  const points = [[startX, startY], [bendX, startY], [bendX, endY], [endX, endY]];
-  for (const [index, segment] of segments.entries()) {
-    const [x, y] = points[index];
-    const [nextX, nextY] = points[index + 1];
-    segment.style.left = `${Math.min(x, nextX)}px`;
-    segment.style.top = `${Math.min(y, nextY)}px`;
-    segment.style.width = `${Math.abs(nextX - x) + 1.4}px`;
-    segment.style.height = `${Math.abs(nextY - y) + 1.4}px`;
-  }
-}
-
-function positionCasePoint(element, x, y) {
-  element.style.left = `${x}px`;
-  element.style.top = `${y}px`;
+function connectorElement(tag, className) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  if (className) element.setAttribute('class', className);
+  return element;
 }
 
 function caseScreenLeaders(screen, frame, shot, note, heading, label, pin, routes) {
-  const focusPath = pin && caseLeaderPath('case-screen-leader');
-  const dot = pin && caseElement('span', 'case-screen-pin');
-  if (focusPath) {
-    focusPath.layer.append(dot);
-    screen.append(focusPath.layer);
+  const layer = connectorElement('svg', 'case-connectors');
+  layer.setAttribute('aria-hidden', 'true');
+  screen.append(layer);
+  function addLine() {
+    const path = connectorElement('path', 'case-connector-line');
+    layer.append(path);
+    return (x, y, bend, endX, endY) => {
+      path.setAttribute('d', roundedConnectorPath([[x, y], [bend, y], [bend, endY], [endX, endY]]));
+    };
   }
+  function addDot() {
+    const dot = connectorElement('circle');
+    dot.setAttribute('r', '3');
+    layer.append(dot);
+    return (x, y) => {
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', y);
+    };
+  }
+  const focusLine = pin && addLine();
+  const focusDot = pin && addDot();
+  const routeDot = routes.length && addDot();
   const wires = routes.map(({ preview }) => {
-    const path = caseLeaderPath('case-route-wire');
-    const start = caseElement('span', 'case-route-port');
-    const arrow = caseElement('span', 'case-route-arrow');
-    path.layer.append(start, arrow);
-    screen.append(path.layer);
-    return { ...path, start, arrow, preview };
+    const arrow = connectorElement('path', 'case-connector-arrow');
+    layer.append(arrow);
+    return { line: addLine(), arrow, preview };
   });
 
   function positionLeaders() {
@@ -414,13 +410,13 @@ function caseScreenLeaders(screen, frame, shot, note, heading, label, pin, route
       : Math.max(contentTop, Math.min(pinY - headingCenter, contentBottom - note.offsetHeight));
     note.style.setProperty('--case-note-shift', `${alignedTop - noteTop}px`);
 
-    if (focusPath) {
+    if (focusLine) {
       const pinX = shotX + shot.offsetWidth * pin[0] / 100;
       const bend = stacked ? frameRight + 5 : (frameRight + note.offsetLeft) / 2;
       const endX = stacked ? Math.min(bend - 5, label.offsetLeft + label.offsetWidth + 9) : note.offsetLeft - 10;
       const endY = stacked ? noteTop + label.offsetTop + label.offsetHeight / 2 : alignedTop + headingCenter;
-      positionCaseLine(focusPath.segments, pinX, pinY, bend, endX, endY);
-      positionCasePoint(dot, pinX, pinY);
+      focusLine(pinX, pinY, bend, endX, endY);
+      focusDot(pinX, pinY);
     }
 
     if (!wires.length) return;
@@ -429,14 +425,13 @@ function caseScreenLeaders(screen, frame, shot, note, heading, label, pin, route
     const last = wires.at(-1).preview;
     const originY = alignedTop + last.offsetTop + last.offsetHeight / 2;
     const sourceY = Math.min(shotY + shot.offsetHeight - 10, Math.max(shotY + 10, originY));
-    for (const wire of wires) {
-      const { preview, start, arrow } = wire;
+    routeDot(sourceX, sourceY);
+    for (const { line, arrow, preview } of wires) {
       const targetX = note.offsetLeft + preview.offsetLeft + (stacked ? preview.offsetWidth + 6 : -6);
       const targetY = alignedTop + preview.offsetTop + preview.offsetHeight / 2;
-      wire.layer.classList.toggle('from-right', stacked);
-      positionCaseLine(wire.segments, sourceX, sourceY, routeBend, targetX, targetY);
-      positionCasePoint(start, sourceX, sourceY);
-      positionCasePoint(arrow, targetX, targetY);
+      line(sourceX, sourceY, routeBend, targetX, targetY);
+      const tailX = targetX + (stacked ? 4 : -4);
+      arrow.setAttribute('d', `M${tailX} ${targetY - 4} L${targetX} ${targetY} L${tailX} ${targetY + 4}`);
     }
   }
 
@@ -567,6 +562,7 @@ function caseArticle(work) {
     if (index && isWordLike) title.append(document.createElement('wbr'));
     title.append(segment);
   }
+  article.classList.add('case-study--standard');
   const { cover: showCover = true, evidence: showEvidence = true, closing: showClosing = true } = work.reader ?? {};
   const hero = caseElement('div', 'case-hero');
   hero.dataset.caseCover = '';
@@ -601,7 +597,18 @@ function prepareReader() {
   works.forEach((work, index) => {
     const article = caseArticle(work);
     if (index < works.length - 1) {
-      article.append(caseElement('p', 'case-next-notice', '即将进入下一个项目'));
+      const notice = caseElement('p', 'case-next-notice');
+      notice.append(caseElement('span', '', '即将进入下一个项目'));
+      if (work.liveUrl) {
+        const address = caseElement('span', 'case-live-address', '线上地址：');
+        const link = caseElement('a', '', work.liveUrl);
+        link.href = work.liveUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        address.append(link);
+        notice.append(address);
+      }
+      article.append(notice);
     }
     reader.append(article);
   });
@@ -692,7 +699,6 @@ function selectWork(work, button) {
   readerButtons.forEach((mini, i) => {
     const isCurrent = works[i] === work;
     mini.setAttribute('aria-pressed', String(isCurrent));
-    if (isCurrent && previewAnchor === mini) hidePreview();
   });
 }
 function setDirectoryTakeoff(takeoff) {
@@ -1309,6 +1315,10 @@ function alignReaderScreen() {
   const nearby = Math.min(96, theater.clientHeight * .14);
   for (const screen of readerScreens) {
     const top = screen.offsetTop;
+    // A native swipe, wheel or scrollbar drag can reach the title from the workflow.
+    // Hand off after the scroll settles so touch momentum and playback do not compete.
+    if (screen === cinema && previousStop < top && currentStop > previousStop && currentStop >= top - nearby &&
+        cinemaControls.playOnArrival()) return;
     if (currentStop > top) continue;
     const distance = Math.abs(top - currentStop);
     // Align on approach so another small scroll can move away from the screen.
@@ -1342,6 +1352,7 @@ function mountCinema() {
   const farewellFps = 30;
   const lastFarewellFrame = Number(farewell.dataset.frames) - 1;
   const wheelDurationMs = 600;
+  const pullbackDurationMs = 1600;
   let wheelMotion = null;
   let nearby = false;
   let pendingFrame = 0;
@@ -1422,6 +1433,9 @@ function mountCinema() {
   function switchCastWhenReady() {
     const clip = requestedClip;
     if (clip.error) {
+      castClip.pause();
+      castClip = clip;
+      castState = clip === reverse ? 'rewound' : 'finished';
       requestedClip = null;
       switchFrame = null;
       return;
@@ -1576,7 +1590,12 @@ function mountCinema() {
       // Rotating the device reflows the preceding chapters. Keep the visible film position.
       const target = Math.round(previousScroll.pullback * pullbackTravel + previousScroll.shutter * curtainTravel);
       theater.scrollTop += target - distance;
-      wheelMotion = null;
+      if (wheelMotion?.direction) wheelMotion.position = wheelMotion.lastTop = theater.scrollTop;
+      else wheelMotion = null;
+      distance = Math.round(theater.scrollTop - top);
+    }
+    if (wheelMotion?.direction) {
+      advanceOpening(top, travel, curtainTravel);
       distance = Math.round(theater.scrollTop - top);
     }
     const visible = reading && distance > -room.height && distance < scene.height;
@@ -1592,13 +1611,14 @@ function mountCinema() {
     }
     stage.style.setProperty('--house-light', 1 - shutter);
     if (onStage && !reduced.matches) {
-      if (!closed || castState === 'rewound' || castClip === reverse) loadTrack(film);
+      if (!closed || castState === 'rewound' || castClip === reverse || requestedClip === reverse) loadTrack(film);
       if (!closed || castState !== 'finished') loadTrack(farewell);
       seekTrack(film, shutter, 30);
     }
 
     const focusedCredits = inviteFinale.contains(document.activeElement);
     syncCast(closed);
+    if (castState === 'rewound' && !requestedClip && !theater.inert && !document.hidden) playOpening(-1);
     const finished = castState === 'finished' && !requestedClip;
     const wasFinished = stage.hasAttribute('data-turned');
     stage.toggleAttribute('data-turned', finished);
@@ -1645,8 +1665,20 @@ function mountCinema() {
     }
     return true;
   }
-  function scrollByWheel(distance) {
-    if (reduced.matches || theater.inert) return false;
+  function playOpening(direction) {
+    if (wheelMotion?.direction === direction) return;
+    const position = theater.scrollTop;
+    wheelMotion = { direction, position, lastTop: position, time: performance.now() };
+    schedule();
+  }
+  function playOnArrival() {
+    if (reduced.matches || theater.inert || readerModalIsOpen() || wheelMotion?.direction === -1 ||
+        theater.scrollTop >= cinemaEnd(cinemaTop()) - .5) return false;
+    playOpening(1);
+    return true;
+  }
+  function scrollCinema(distance, smoothApproach = true) {
+    if (!distance || reduced.matches || theater.inert || aiPage.hidden) return false;
     const position = theater.scrollTop;
     const top = cinemaTop();
     const end = cinemaEnd(top);
@@ -1654,6 +1686,13 @@ function mountCinema() {
       wheelMotion = null;
       return true;
     }
+    const nearTitle = position >= top - Math.min(96, theater.clientHeight * .14);
+    if (distance > 0 ? nearTitle && position < end - .5 : position > top + .5) {
+      playOpening(Math.sign(distance));
+      return true;
+    }
+    if (wheelMotion?.direction) wheelMotion = null;
+    if (!smoothApproach) return false;
     if ((position <= top && position + distance <= top) || (position >= end - .5 && distance > 0)) {
       wheelMotion = null;
       return false;
@@ -1671,14 +1710,39 @@ function mountCinema() {
     }
     return true;
   }
+  function advanceOpening(top, travel, curtainTravel) {
+    const motion = wheelMotion;
+    const now = performance.now();
+    const elapsed = Math.min(64, now - motion.time);
+    motion.time = now;
+    const end = top + travel;
+    const wide = end - curtainTravel;
+    const forward = motion.direction > 0;
+    const movingCurtain = forward ? motion.position >= wide : motion.position > wide;
+    let target = forward ? wide : top;
+    let speed = (travel - curtainTravel) / pullbackDurationMs;
+    if (movingCurtain) {
+      // Media events resume either direction once the curtain can seek.
+      if (!film.error && (!Number.isFinite(film.duration) || !film.seekable.length)) return;
+      target = forward ? end : wide;
+      speed = curtainTravel / (film.error ? wheelDurationMs : film.duration * 1000);
+    }
+    const step = motion.direction * elapsed * speed;
+    motion.position = forward ? Math.min(target, motion.position + step) : Math.max(target, motion.position + step);
+    theater.scrollTop = motion.position;
+    motion.lastTop = theater.scrollTop;
+    if (motion.position !== (forward ? end : top)) schedule();
+    else wheelMotion = null;
+  }
   function advanceWheel(now) {
     if (!wheelMotion) return;
     const { from, to, started, lastTop } = wheelMotion;
     // Keyboard scrolling, a dragged scrollbar or navigation takes over immediately.
-    if (reduced.matches || theater.inert || theater.hidden || theater.scrollTop !== lastTop) {
+    if (phase !== 'viewing' || reduced.matches || theater.inert || theater.hidden || aiPage.hidden || theater.scrollTop !== lastTop) {
       wheelMotion = null;
       return;
     }
+    if (wheelMotion.direction) return;
     const t = Math.min(1, Math.max(0, (now - started) / wheelDurationMs));
     theater.scrollTop = interpolate(from, to, t * (2 - t));
     wheelMotion.lastTop = theater.scrollTop;
@@ -1705,7 +1769,16 @@ function mountCinema() {
     castState = end ? 'finished' : 'idle';
     theater.scrollTo({ top: end ? cinemaEnd(top) : top, behavior: 'instant' });
     render(end && openCard);
+    lastReaderStop = theater.scrollTop;
     (end ? inviteFinale : cinema).focus({ preventScroll: true });
+    if (end) return;
+    if (document.readyState === 'complete') playOnArrival();
+    else {
+      // The browser restores the initial fragment while the page is loading.
+      window.addEventListener('load', () => requestAnimationFrame(() => {
+        if (location.hash === '#cinema' && Math.abs(theater.scrollTop - cinemaTop()) <= 1) playOnArrival();
+      }), { once: true });
+    }
   }
 
   new IntersectionObserver(([entry]) => {
@@ -1730,7 +1803,7 @@ function mountCinema() {
   for (const video of [film, farewell, reverse]) {
     for (const event of ['loadeddata', 'canplay', 'seeked', 'error']) video.addEventListener(event, schedule);
   }
-  return { enter, scrollByWheel, scrollCast };
+  return { enter, scrollCinema, playOnArrival };
 }
 const cinemaControls = mountCinema();
 
@@ -2046,7 +2119,7 @@ window.addEventListener('wheel', event => {
   if (phase === 'viewing') {
     const overReader = theater.contains(event.target);
     const overCinema = !overReader || event.target === theater || cinema.contains(event.target);
-    if (event.cancelable && overCinema && cinemaControls.scrollByWheel(distance)) {
+    if (event.cancelable && overCinema && cinemaControls.scrollCinema(distance)) {
       event.preventDefault();
       return;
     }
@@ -2132,7 +2205,7 @@ window.addEventListener('touchmove', event => {
   const vertical = Math.abs(distance) > Math.abs(lastTouchX - touch.clientX);
   lastTouchX = touch.clientX;
   lastTouchY = touch.clientY;
-  if (phase === 'viewing' && cinema.contains(event.target) && event.cancelable && vertical && cinemaControls.scrollCast(distance)) {
+  if (phase === 'viewing' && cinema.contains(event.target) && event.cancelable && vertical && cinemaControls.scrollCinema(distance, false)) {
     event.preventDefault();
     return;
   }
@@ -2179,6 +2252,15 @@ window.addEventListener('touchend', finishTouch, { passive: true });
 window.addEventListener('touchcancel', finishTouch, { passive: true });
 window.addEventListener('keydown',e=>{
   if (e.defaultPrevented || projectDirectory.isOpen || readerModalIsOpen()) return;
+  if (phase === 'viewing' && document.body.hasAttribute('data-cinema-view') &&
+      !e.ctrlKey && !e.altKey && !e.metaKey && (!e.shiftKey || e.key === ' ') &&
+      (e.target === document.body || e.target === theater || e.target === cinema || e.target === inviteFinale)) {
+    const direction = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (direction && cinemaControls.scrollCinema(direction, false)) {
+      e.preventDefault();
+      return;
+    }
+  }
   if (e.key === 'Escape') {
     if (previewAnchor) hidePreview();
     else reset();
