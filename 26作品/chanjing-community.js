@@ -509,24 +509,30 @@ function mountCommunityModes(story) {
   const stage = story.querySelector('.cc-mode-stage');
   const canvas = story.querySelector('.cc-mode-canvas');
   const modes = [...canvas.querySelectorAll('.cc-mode')];
+  const steps = modes.flatMap(mode => {
+    const cards = mode.hasAttribute('data-scroll-branches')
+      ? mode.querySelectorAll('button[data-branch]')
+      : [mode.querySelector('.cc-mode-note')];
+    return Array.from(cards, card => ({ mode, card }));
+  });
   const theater = story.closest('#theater');
   const switcher = theater?.querySelector('#projectSwitch');
   const scroller = theater ?? window;
-  let activeMode = -1;
+  let activeStep;
+  let hoveredCard = null;
   let frame;
 
   function cardFor(target) {
     const part = target?.closest?.('[data-branch]');
-    if (part?.closest('.cc-mode') !== modes[activeMode]) return null;
+    if (part?.closest('.cc-mode') !== activeStep?.mode) return null;
     if (!part || part.matches('button')) return part;
     return part.closest('.cc-mode').querySelector('button[data-branch="' + part.dataset.branch + '"]');
   }
 
   function highlight(card) {
-    const mode = modes[activeMode];
-    if (!mode) return;
-    const next = card ?? mode.querySelector('.cc-mode-note');
-    const previous = mode.querySelector('button[aria-pressed="true"]');
+    if (!activeStep) return;
+    const next = card ?? activeStep.card;
+    const previous = activeStep.mode.querySelector('button[aria-pressed="true"]');
     if (previous === next) return;
     previous?.setAttribute('aria-pressed', 'false');
     next.setAttribute('aria-pressed', 'true');
@@ -536,16 +542,20 @@ function mountCommunityModes(story) {
     return document.activeElement?.matches(':focus-visible') ? cardFor(document.activeElement) : null;
   }
   canvas.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'touch') highlight(cardFor(event.target) ?? keyboardCard());
+    if (event.pointerType === 'touch') return;
+    hoveredCard = cardFor(event.target);
+    highlight(hoveredCard ?? keyboardCard());
   });
   canvas.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'touch') highlight(keyboardCard());
+    if (event.pointerType === 'touch') return;
+    hoveredCard = null;
+    highlight(keyboardCard());
   });
   canvas.addEventListener('focusin', event => {
     if (event.target.matches(':focus-visible')) highlight(cardFor(event.target));
   });
   canvas.addEventListener('focusout', event => {
-    if (!cardFor(event.relatedTarget)) highlight(null);
+    if (!cardFor(event.relatedTarget)) highlight(hoveredCard);
   });
   stage.addEventListener('click', event => {
     const card = cardFor(event.target);
@@ -557,14 +567,18 @@ function mountCommunityModes(story) {
     frame = undefined;
     const track = story.getBoundingClientRect();
     const screen = stage.getBoundingClientRect();
-    const step = (track.height - screen.height) / modes.length;
+    const step = (track.height - screen.height) / steps.length;
     if (step <= 0) return;
-    const next = Math.min(modes.length - 1, Math.max(0, Math.floor((screen.top - track.top) / step)));
-    if (next === activeMode) return;
-    highlight(null);
-    activeMode = next;
-    modes.forEach((mode, index) => { mode.inert = index !== next; });
-    highlight(null);
+    const index = Math.floor((screen.top - track.top) / step);
+    const next = steps[Math.max(0, Math.min(steps.length - 1, index))];
+    if (next === activeStep) return;
+    const modeChanged = activeStep?.mode !== next.mode;
+    activeStep = next;
+    if (modeChanged) {
+      hoveredCard = null;
+      modes.forEach(mode => { mode.inert = mode !== next.mode; });
+    }
+    highlight(hoveredCard ?? keyboardCard());
   }
 
   function queueUpdate() {
@@ -580,7 +594,7 @@ function mountCommunityModes(story) {
     queueUpdate();
   }
 
-  story.style.setProperty('--mode-count', modes.length);
+  story.style.setProperty('--mode-step-count', steps.length);
   story.setAttribute('data-pinned', '');
   fitStage();
   updateMode();
@@ -594,9 +608,9 @@ function mountCommunityModes(story) {
   // Existing links to individual headings should open their position in the pinned sequence.
   if (!theater) {
     function followHeading() {
-      const index = modes.findIndex(mode => '#' + mode.getAttribute('aria-labelledby') === location.hash);
+      const index = steps.findIndex(({ mode }) => '#' + mode.getAttribute('aria-labelledby') === location.hash);
       if (index < 0) return;
-      const step = (story.offsetHeight - stage.offsetHeight) / modes.length;
+      const step = (story.offsetHeight - stage.offsetHeight) / steps.length;
       window.scrollBy({ top: story.getBoundingClientRect().top + (index + .25) * step, behavior: 'instant' });
       queueUpdate();
     }
