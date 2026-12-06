@@ -493,6 +493,68 @@ body:not([data-reading-ai]) #theater {
   padding-bottom: 0;
 }
 
+/* Match the marked cases to the typography, fine rules and editorial rhythm of
+   the Chanjing Web PPT case, while keeping each project's own content. */
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) {
+  --case-gutter: clamp(28px, 6.2vw, 80px);
+  --case-accent: #f2bd8b;
+  --case-link: #80551d;
+  --case-leader-color: #80551d;
+  --case-flow-line: #d8cbb8;
+  --case-pin-color: #98733f;
+  font-family: "PPT MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: normal;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline,
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision h3,
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-evidence h3,
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen h4 {
+  font-family: "PPT Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.23;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-intro, .case-scope, .case-paragraph, .case-points, .case-screen-focus, .case-screen-end, .case-demo-note p) {
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.6;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-label {
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision {
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  column-gap: clamp(24px, 5vw, 72px);
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-decision + .case-decision {
+  border-top: 1px dashed #b9aa95;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr);
+  gap: clamp(24px, 5vw, 72px);
+  border-top: 1px dashed #b9aa95;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame, .case-flow-image, .case-demo-media) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-image-frame img {
+  border-radius: 0;
+}
+
 .case-image-frame {
   position: relative;
   display: grid;
@@ -725,4 +787,87 @@ body:not([data-reading-ai]) #theater {
   .case-screen-next { grid-template-columns: minmax(0, 1fr) minmax(0, .96fr); }
   .case-route-image { grid-column: 2; grid-row: 1; }
   .case-route-caption { grid-column: 1; grid-row: 1; }
+}
+
+/* Final PPT case tokens for all five marked cartridges. */
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) {
+  --case-accent: #f28c4e;
+  --case-link: #ae4b1f;
+  --case-dark: #222;
+  --case-flow-line: #b8b8b8;
+  --case-pin-color: #98733f;
+  color: #222;
+  background: #fff;
+  font-family: "PPT MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-hero {
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(170deg, #ffecd7 1.9%, #fff4e9 11%, #fffbf7 22%, #fff 33%);
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-kicker, .case-label, .case-screen-label, .case-route-label) {
+  color: #80551d;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-intro, .case-scope, .case-paragraph, .case-points, .case-screen-focus, .case-screen-end, .case-demo-note p, .case-comparison-task) {
+  color: #666;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.6;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-headline {
+  color: #222;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.23;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-decision h3, .case-evidence h3, .case-comparison h3) {
+  color: #222;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.4;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-screen h4 {
+  color: #80551d;
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.4;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-decision + .case-decision, .case-screen, .case-demo) {
+  border-color: #999;
+  border-top-style: dashed;
+  border-top-width: 1px;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-scope {
+  border-color: #f28c4e;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame, .case-demo-media) {
+  padding: 4px;
+  border: 4px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 26px #0000000a;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-image-frame img, .case-demo-media video) {
+  border-radius: 10px;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-flow-image, .case-route-image) {
+  border: 1px solid #d8d0c5;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) :is(.case-route-image, .case-route-image img) {
+  border-radius: 8px;
+}
+
+:is(#chanjing-app-talk, #jogg-home, #jogg-mobile, #jogg-avatar, #chanquanquan-landing) .case-next-notice {
+  background: #f8f8f8;
+  color: #80551d;
+  box-shadow: none;
 }

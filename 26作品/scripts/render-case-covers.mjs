@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-chromium';
@@ -73,7 +73,17 @@ async function printCartridge({ shell, cover }) {
 
 export async function renderCaseCovers(works) {
   await mkdir(output, { recursive: true });
-  const browser = await chromium.launch();
+  const activeFiles = new Set();
+  let executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (!executablePath) {
+    for (const candidate of [
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    ]) {
+      try { await access(candidate); executablePath = candidate; break; } catch {}
+    }
+  }
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1200 }, reducedMotion: 'reduce' });
     // Use the real reader and styles, including on a clean build with no previous catalog.
@@ -107,6 +117,15 @@ export async function renderCaseCovers(works) {
       });
       work.cover = await saveImage(work.id, 'jpg', cover);
       work.front = await saveImage(work.id + '-front', 'webp', Buffer.from(front, 'base64'));
+      activeFiles.add(work.cover);
+      activeFiles.add(work.front);
+    }
+    const managedIds = works.map(work => work.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const managedFile = new RegExp(`^(?:${managedIds})(?:-front)?-[a-f0-9]{12}\\.(?:jpg|webp)$`);
+    for (const name of await readdir(output)) {
+      if (managedFile.test(name) && !activeFiles.has(`${output}/${name}`)) {
+        await unlink(`${output}/${name}`);
+      }
     }
   } finally {
     await browser.close();

@@ -1,6 +1,5 @@
 function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onArrive }) {
   const video = document.getElementById('radio-door');
-  const passage = document.getElementById('radio-passage');
   const returnClip = document.getElementById('radio-return');
   const returnShot = returnClip.parentElement;
   const cover = intro.querySelector('.story-viewport');
@@ -13,13 +12,12 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   const stage = document.getElementById('stage');
   const resumeAnchor = document.querySelector('#site-header .resume-anchor');
   const travel = () => Math.max(1, intro.offsetHeight - pages.clientHeight);
-  const doorFrameRate = 60;
-  const doorFrameCount = 76;
-  const grippedFrame = 51;
-  // The initial scroll scrubs the door. The following five seconds play at native speed.
-  const passageStart = 1.25, roomStart = 6.25, returnStart = 7;
-  const deskRevealStart = (75 + 282) / doorFrameRate;
-  const homeHoldStart = 725 / doorFrameRate;
+  const doorFrameRate = 24;
+  const grippedFrame = 9;
+  const ajarFrame = 14;
+  const previewHoldTime = ajarFrame / doorFrameRate;
+  // Each web clip ends on the destination still for six frames.
+  const blendTime = 5 / doorFrameRate;
   let frame = 0, lastTick = 0, cursor = 0, target = null, wantedTime = 0;
   let manual = false, armed = true, exit = null, waiting = false;
   let guardUntil = 0, guardDirection = 0, resumeTimer = 0, touching = false;
@@ -33,7 +31,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
 
   let displayedFrame = 0;
   function showDoorFrame(index) {
-    const nextFrame = Math.max(0, Math.min(doorFrameCount - 1, index));
+    const nextFrame = Math.max(0, Math.min(ajarFrame, index));
     if (nextFrame === displayedFrame) return;
     const x = nextFrame % matteColumns * matteWidth;
     const y = Math.floor(nextFrame / matteColumns) * matteHeight;
@@ -42,7 +40,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   }
   function syncDoorPoster() {
     if (video.hasAttribute('data-ready')) return;
-    if (intro.matches('[data-awaiting-scroll], [data-exiting]')) showDoorFrame(doorFrameCount - 1);
+    if (intro.hasAttribute('data-awaiting-scroll')) showDoorFrame(ajarFrame);
     else showDoorFrame(intro.hasAttribute('data-door-gripped') ? grippedFrame : 0);
   }
   function fitWordmarkMatte() {
@@ -77,39 +75,33 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     guardDirection = direction;
     guardUntil = performance.now() + 300;
   }
-  let filmSource;
-  async function loadFilm() {
-    const source = video.dataset.src;
-    if (location.protocol === 'file:' && !source.startsWith('data:')) return source;
-    // Share one seekable copy, including in the standalone HTML and on hosts without range requests.
-    try {
-      const response = await fetch(source);
-      if (response.ok) return URL.createObjectURL(await response.blob());
-    } catch { /* The native loader can still open the source directly. */ }
-    return source;
-  }
   function prepareClip(clip) {
     if (clip.dataset.loading) return;
     clip.dataset.loading = 'true';
     clip.preload = 'auto';
-    const start = clip === passage ? passageStart : clip === returnClip ? returnStart : 0;
-    if (start) clip.addEventListener('loadedmetadata', () => { clip.currentTime = start; }, { once: true });
-    (filmSource ??= loadFilm()).then(source => {
+    const source = clip.dataset.src;
+    if (location.protocol === 'file:' || source.startsWith('data:')) {
       clip.src = source;
-      clip.playbackRate = clip.defaultPlaybackRate;
-    });
+      return;
+    }
+    // A blob remains seekable when a static host ignores Range requests.
+    fetch(source).then(response => {
+      if (!response.ok) throw Error(response.statusText);
+      return response.blob();
+    }).then(blob => { clip.src = URL.createObjectURL(blob); })
+      .catch(() => { clip.src = source; });
   }
   function clearReturn() {
     if (!returnFlight) return;
     returnFlight = null;
     returnClip.pause();
-    returnClip.style.removeProperty('opacity');
     returnShot.style.removeProperty('opacity');
     delete document.body.dataset.radioReturn;
     setControlsLocked(false);
   }
   function returnHome(done) {
-    if (reduced.matches || exit || returnFlight) return false;
+    if (returnFlight) return true;
+    if (reduced.matches || exit) return false;
     reset();
     armed = false;
     wantedTime = 0;
@@ -119,7 +111,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     returnFlight = { ...newFlight(), done };
     document.body.dataset.radioReturn = 'loading';
     setControlsLocked(true);
-    if (returnClip.readyState && returnClip.currentTime !== returnStart) returnClip.currentTime = returnStart;
+    if (returnClip.readyState && returnClip.currentTime !== 0) returnClip.currentTime = 0;
     lastTick = performance.now();
     wake();
     return true;
@@ -138,11 +130,11 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     clearReturn();
     positionChanged();
     guardWheel(-1);
+    if (!reduced.matches) {
+      cover.querySelector('.story-scene').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+    }
     done();
   }
-  returnClip.addEventListener('playing', () => {
-    if (returnFlight && !returnFlight.homeReady) document.body.dataset.radioReturn = 'playing';
-  });
   function setWaiting(value) {
     waiting = value;
     intro.toggleAttribute('data-awaiting-scroll', value);
@@ -162,20 +154,19 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   }
   let lastWheel = -Infinity;
   function seek() {
-    if (exit || video.seeking || !Number.isFinite(video.duration)) return;
-    if (Math.abs(video.currentTime - wantedTime) >= (waiting ? .001 : 1 / 36)) {
-      video.currentTime = Math.min(passageStart, wantedTime);
-    } else if (video.readyState >= 2 && !video.hasAttribute('data-ready')) {
-      // Keep the matching still visible until the opening clip has reached the requested pose.
+    if (exit?.started || video.seeking || !Number.isFinite(video.duration)) return;
+    const pose = Math.round(wantedTime * doorFrameRate) / doorFrameRate;
+    // Seek inside the sample, including when rewinding after a previous visit.
+    const seekTime = pose ? pose + .001 : 0;
+    if (Math.abs(video.currentTime - seekTime) > .002) {
+      video.currentTime = seekTime;
+    } else if (video.readyState >= 2) {
       showDoorFrame(Math.round(video.currentTime * doorFrameRate));
       video.setAttribute('data-ready', '');
     }
   }
   video.addEventListener('loadeddata', seek);
-  video.addEventListener('seeked', () => {
-    if (!hasVideoFrameCallback && video.hasAttribute('data-ready')) showDoorFrame(Math.floor(video.currentTime * doorFrameRate));
-    seek();
-  });
+  video.addEventListener('seeked', seek);
   function wake() {
     if (!frame && !document.hidden && (exit || returnFlight || (armed && !waiting && (target !== null || (!manual && canAdvance()))))) {
       frame = requestAnimationFrame(tick);
@@ -188,52 +179,34 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     guardWheel(1);
     pages.scrollTop = shelf.offsetTop;
     intro.removeAttribute('data-exiting');
+    setWaiting(false);
     setControlsLocked(false);
-    clearPassage();
+    cover.style.removeProperty('opacity');
     onArrive();
   }
-  function clearPassage() {
-    passage.pause();
-    if (passage.readyState && passage.currentTime !== passageStart) passage.currentTime = passageStart;
-    intro.removeAttribute('data-passage');
-    intro.removeAttribute('data-passage-handoff');
-    intro.removeAttribute('data-desk-reveal');
-    shelf.style.removeProperty('--desk-reveal');
+  function paintFlight(clip, time) {
+    if (!Number.isFinite(clip.duration)) return;
+    const end = clip.duration - 1 / doorFrameRate;
+    if (clip === video && exit?.started) {
+      cover.style.opacity = String(1 - easeBetween(time, end - blendTime, end));
+    } else if (clip === returnClip && returnFlight?.started) {
+      // Once the camera is back outside, the home navigation can switch beneath the opaque film.
+      if (time >= 124 / doorFrameRate) stageHome();
+      // Keep the closing hand opaque. Only the copy fades in after the matched-frame cut.
+      returnShot.style.opacity = String(easeBetween(time, 0, blendTime));
+    }
   }
-  passage.addEventListener('playing', () => {
-    if (exit) intro.setAttribute('data-passage', '');
-  });
-  function paintEntry(mediaTime) {
-    if (mediaTime >= passageStart + .3) intro.setAttribute('data-passage-handoff', '');
-    if (mediaTime < deskRevealStart) return;
-    // Once the shoulder clears, the live desk owns the picture and only its controls and lighting develop.
-    intro.setAttribute('data-desk-reveal', '');
-    const reveal = easeBetween(mediaTime, deskRevealStart, roomStart - 1 / doorFrameRate);
-    shelf.style.setProperty('--desk-reveal', String(reveal));
-  }
-  function followFrames(clip, isActive, paint) {
-    if (!clip.requestVideoFrameCallback) return false;
+  for (const clip of [video, returnClip]) {
+    if (!clip.requestVideoFrameCallback) continue;
     function follow(_, { mediaTime }) {
-      if (isActive()) paint(mediaTime);
+      paintFlight(clip, mediaTime);
       clip.requestVideoFrameCallback(follow);
     }
     clip.requestVideoFrameCallback(follow);
-    return true;
-  }
-  const entryFrameCallback = followFrames(passage, () => exit, paintEntry);
-  const returnFrameCallback = followFrames(returnClip, () => returnFlight, paintReturn);
-  function paintReturn(mediaTime) {
-    // Let the live labels fade out over the same desk before the CRT shuts down.
-    returnClip.style.opacity = String(easeBetween(mediaTime, returnStart, returnStart + .24));
-    if (mediaTime < homeHoldStart) return;
-    stageHome();
-    document.body.dataset.radioReturn = 'settling';
-    // Both layers now show the exact homepage pose and door light.
-    returnShot.style.opacity = String(1 - easeBetween(mediaTime, homeHoldStart, homeHoldStart + .18));
   }
   function tickFlight(elapsed) {
     const flight = returnFlight ?? exit;
-    const clip = returnFlight ? returnClip : passage;
+    const clip = returnFlight ? returnClip : video;
     const finish = returnFlight ? finishReturn : arrive;
     if (clip.currentTime === flight.mediaTime) flight.idle += elapsed;
     else {
@@ -241,44 +214,43 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       flight.idle = 0;
     }
     const grace = flight.started ? stallGraceMs : startGraceMs;
-    if (clip.error || clip.ended || (exit && clip.currentTime >= roomStart) || reduced.matches || flight.idle >= grace) {
+    if (clip.error || (flight.started && clip.ended) || reduced.matches || flight.idle >= grace) {
       finish();
       return;
     }
-    if (!flight.started && (clip.readyState < 3 || clip.seeking ||
-        clip.currentTime < (returnFlight ? returnStart : passageStart) - 1 / doorFrameRate)) return;
+    if (clip.readyState < 2 || clip.seeking) return;
+    if (!flight.started && clip === video) {
+      seek();
+      if (clip.seeking || !clip.hasAttribute('data-ready')) return;
+    }
     if (clip.paused) {
       flight.started = true;
       clip.play().catch(error => {
         if ((returnFlight ?? exit) === flight && error.name !== 'AbortError') finish();
       });
     }
-    if (returnFlight) {
-      if (!returnFrameCallback) paintReturn(clip.currentTime);
-    } else if (!entryFrameCallback) paintEntry(clip.currentTime);
+    if (!clip.requestVideoFrameCallback) paintFlight(clip, clip.currentTime);
   }
   function pauseFlight() {
     if ((exit || returnFlight) && (document.hidden || document.querySelector('#resume-dialog').open)) {
       lastTick = 0;
       video.pause();
-      passage.pause();
       returnClip.pause();
     }
   }
   document.addEventListener('visibilitychange', pauseFlight);
   function beginExit() {
     if (!armed || exit) return;
-    setWaiting(false);
+    if (!video.hasAttribute('data-ready')) wantedTime = displayedFrame / doorFrameRate;
     target = null;
     exit = newFlight();
     intro.setAttribute('data-exiting', '');
-    syncDoorPoster();
     setControlsLocked(true);
     // Stage the live room behind the shot before the camera moves.
     pages.scrollTop = shelf.offsetTop;
     if (reduced.matches) { arrive(); return; }
-    prepareClip(passage);
-    video.pause();
+    // Continue on the same decoder and preview frame the reader just saw.
+    prepareClip(video);
     lastTick = performance.now();
     wake();
   }
@@ -311,7 +283,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       pages.scrollTop = Math.min(limit, cursor);
       if (cursor >= limit) {
         setWaiting(true);
-        wantedTime = passageStart;
+        wantedTime = previewHoldTime;
         seek();
       }
     }
@@ -321,10 +293,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     const atRoom = pages.scrollTop >= shelf.offsetTop - 1;
     if (!reduced.matches) {
       if (atRoom) prepareClip(returnClip);
-      else {
-        prepareClip(video);
-        prepareClip(passage);
-      }
+      else prepareClip(video);
     }
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
     syncReveal(lines.find(item => !item.hidden), playbackSpeed(performance.now()));
@@ -341,7 +310,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     // Give the reach a brisk start, then keep advancing through every line.
     // The same curve runs backwards when the reader scrolls up.
     const progress = .48 * fraction + .52 * (1 - (1 - fraction) ** 4);
-    wantedTime = passageStart * progress;
+    wantedTime = previewHoldTime * progress;
     if (!reduced.matches) seek();
 
   }
@@ -363,7 +332,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     resumeAfterIdle();
   }
   pages.addEventListener('scroll', () => { if (manual) resumeAfterIdle(); }, { passive: true });
-  const inIntro = () => armed && !pages.inert && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
+  const inIntro = () => !returnFlight && armed && !pages.inert && document.body.dataset.phase === 'shelf' && !document.querySelector('#resume-dialog').open;
   function forward(fresh) {
     if (fresh && (waiting || !lines[lines.length - 1].hidden)) beginExit();
     else if (reduced.matches && fresh) next(lines.findIndex(line => !line.hidden));
@@ -433,6 +402,18 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     }
     takeControl(); return false;
   }
+  function enterFromNav() {
+    if (exit) return true;
+    if (!inIntro() || reduced.matches || pages.scrollTop >= shelf.offsetTop - 1) return false;
+    beginExit();
+    return true;
+  }
+  function finishTravelTo(hash) {
+    if (hash === '#projects' && exit) arrive();
+    else if (hash === '#about' && returnFlight) finishReturn();
+    else return false;
+    return true;
+  }
   function next(line) {
     if (exit || waiting || (!reduced.matches && line >= lines.length - 1)) return;
     const limit = travel();
@@ -452,13 +433,14 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     clearReturn();
     clearTimeout(resumeTimer); touching = false;
     cancelAnimationFrame(frame); frame = 0; lastTick = 0;
-    clearPassage();
+    cover.style.removeProperty('opacity');
     if (exit) setControlsLocked(false);
     intro.removeAttribute('data-exiting'); exit = null; manual = false; target = null;
     video.pause();
+    if (video.currentTime > previewHoldTime + .01) video.removeAttribute('data-ready');
     boostUntil = -Infinity;
     syncReveal(visibleLine, 1);
     lastWheel = -Infinity; guardUntil = guardDirection = 0; positionChanged();
   }
-  return { render, wake, next, reset, returnHome, positionChanged, consumeWheel };
+  return { render, wake, next, reset, enterFromNav, returnHome, finishTravelTo, positionChanged, consumeWheel };
 }

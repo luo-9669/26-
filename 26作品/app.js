@@ -1783,7 +1783,8 @@ function setDirectoryExpanded(expanded) {
 
 function openRackDirectory(button, category) {
   clearTimeout(directoryTimer);
-  if (phase !== 'shelf' || readerModalIsOpen() || projectDirectory.isOpen) return;
+  const deskAvailable = phase === 'shelf' || (phase === 'ready' && progress === 0 && target === 0);
+  if (!deskAvailable || readerModalIsOpen() || projectDirectory.isOpen) return;
   focusBeforeDirectory = button;
   transientDirectory = true;
   hidePreview();
@@ -1806,7 +1807,7 @@ function dismissNavDirectory(restoreFocus = false) {
   else if (document.activeElement === document.body) focusBeforeDirectory?.focus({ preventScroll: true });
 }
 
-function syncSection({ directoryFromComputer = false } = {}) {
+function syncSection({ directoryFromComputer = false, playEntry = false } = {}) {
   activeContact?.close();
   clearTimeout(directoryTimer);
   aiGallery.closePreview();
@@ -1832,7 +1833,10 @@ function syncSection({ directoryFromComputer = false } = {}) {
     hideDirectory(transientDirectory ? 'none' : 'dropdown');
     navProjects.focus({ preventScroll: true });
   }
-  if (!returningToNav && hash === '#about' && phase === 'shelf' && shelfIsOpen() && doorStory.returnHome(() => {
+  const homeDestination = hash === '#about' || hash === '#home';
+  if (homeDestination && !returningToNav && phase !== 'shelf') closeRecap();
+  if (playEntry && !directoryWasOpen && phase === 'shelf' && doorStory.enterFromNav()) return;
+  if (!returningToNav && homeDestination && shelfIsOpen() && doorStory.returnHome(() => {
     renderStory();
     intro.focus({ preventScroll: true });
   })) return;
@@ -1889,7 +1893,7 @@ function syncSection({ directoryFromComputer = false } = {}) {
 function goToSection(hash, state = null) {
   if (location.hash !== hash) history.pushState(state, '', hash);
   else if (state) history.replaceState(state, '', hash);
-  syncSection();
+  syncSection({ playEntry: hash === '#projects' });
 }
 function openDirectoryProject(item, card, categoryHash) {
   if (!projectDirectory.isOpen) return;
@@ -1974,8 +1978,12 @@ document.addEventListener('focusin', event => {
   if (transientDirectory && !directoryPanel.contains(event.target) && !directoryPreview.contains(event.target)) dismissNavDirectory(false);
 });
 window.addEventListener('hashchange', syncSection);
-byId('nav-about').onclick = () => goToSection('#about');
-navProjects.onclick = () => goToSection('#projects');
+function selectRoomTab(hash) {
+  // Activating the destination again also works while its film is still loading.
+  if (!doorStory.finishTravelTo(hash)) goToSection(hash);
+}
+byId('nav-about').onclick = () => selectRoomTab('#about');
+navProjects.onclick = () => selectRoomTab('#projects');
 async function playAiShutter(onClosed) {
   if (document.querySelector('.ai-shutter')) return;
   if (reduced.matches) return onClosed();

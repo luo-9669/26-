@@ -150,6 +150,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
 #site-header nav button {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   padding: 6px var(--tab-padding); border-radius: 100px; font-weight: 500;
+  touch-action: manipulation;
 }
 #site-header nav button:not([aria-current]) { color: color-mix(in srgb, currentColor 70%, transparent); }
 #site-header nav button[aria-current] { font-weight: 700; }

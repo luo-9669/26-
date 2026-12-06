@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "reference_image": "character-turnaround.png",
+  "status": "reference approved; generation pending",
+  "character": {
+    "id": "home-intro-character-v1",
+    "description": "Use the supplied front/side/back turnaround as the sole identity reference: stylized 3D young character, bright blue spiked hair, yellow headband with the small black cat emblem and no lettering, purple eyes, small dangling 2-shaped earring, lavender and deep-purple jacket with dark chest panel and lime accents, dark lower clothing, white-and-purple high-top sneakers.",
+    "identity_locks": [
+      "same face, eye shape, hair silhouette and blue color in every shot",
+      "same yellow headband, cat emblem, earrings, jacket, lime accents, pants and shoes in every shot",
+      "no backpack, bag, shoulder straps or extra headwear",
+      "no text or lettering on the headband; keep the small cat emblem",
+      "front, side and rear views must match the supplied turnaround"
+    ]
+  }
+}

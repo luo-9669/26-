@@ -1,0 +1,41 @@
+{
+  "project": "Homepage doorway-to-desk film",
+  "source_video_duration_s": 13,
+  "output_spec": {
+    "aspect_ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "style": "cinematic stylized 3D, purple-lit retro computer room",
+    "audio": "mute"
+  },
+  "character_reference": "character-turnaround.png",
+  "shots": [
+    {
+      "id": "ENTRY",
+      "time_s": [
+        0,
+        6.89
+      ],
+      "action": "Use the latest separate entry video. While story text is playing, scrub from 0 to 0.6 seconds and hold there; after all copy is complete, continue from 0.6 seconds. Keep the entry video’s final frame as the computer-room background; no separate desk image is required."
+    },
+    {
+      "id": "EXIT",
+      "time_s": [
+        0,
+        6.208
+      ],
+      "action": "Use the latest separate exit video. Play from its first frame when returning from project recap, then blend its final closed-door frames into the homepage opening frame."
+    }
+  ],
+  "status": "Latest entry and exit clips wired into the homepage runtime",
+  "source_videos": {
+    "entry": "../../assets/story/radio-room-entry.mp4",
+    "exit": "../../assets/story/radio-room-exit.mp4"
+  },
+  "input_preview_hold_s": 0.6,
+  "video_durations_s": {
+    "entry": 6.89,
+    "exit": 6.208
+  }
+}

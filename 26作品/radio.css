@@ -10,8 +10,8 @@
   --scene-center-top: calc((100dvh - var(--scene-height)) / 2);
   --scene-top: var(--scene-center-top);
   --scene-matte: #140d1d;
-  --shelf-height-fraction: .196;
-  --stack-width: clamp(66px, var(--scene-width) * .07, 132px);
+  --shelf-height-fraction: .165;
+  --stack-width: clamp(66px, var(--scene-width) * .059, 132px);
   --stack-step: clamp(6px, var(--scene-width) * .005, 10px);
   --radio-amber: #ffcb65;
   --display: Impact, 'Arial Narrow', 'Arial Black', sans-serif;
@@ -25,8 +25,8 @@
   :root {
     /* The deepest rack has one full cartridge and three exposed back edges. */
     --stack-height: calc(var(--stack-width) * 168 / 261 + 5px + 3 * var(--stack-step));
-    --shelf-in-frame: calc(var(--scene-height) / 2 - var(--scene-width) * (.5 - var(--shelf-height-fraction)) * 932 / 1592);
-    --shelf-front: calc(var(--scene-width) * 24 / 1592);
+    --shelf-in-frame: calc(var(--scene-height) * var(--shelf-height-fraction));
+    --shelf-front: calc(var(--scene-height) * .026);
     --shelf-clearance: calc(var(--site-header-height) + 2px + var(--stack-height) - var(--shelf-in-frame));
   }
 }
@@ -36,6 +36,7 @@
 }
 @media (orientation: portrait) and (max-width: 850px) {
   :root { --scene-width: min(135vw, 100dvh * 16 / 9); }
+  #stage #camera { overflow: visible; }
 }
 #intro { position: relative; height: calc(100dvh + var(--beats, 9) * 41svh); }
 #intro:focus { outline: none; }
@@ -51,12 +52,12 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
-.radio-door-poster { background-image: url(assets/story/radio-room-closed-reference.webp?v=ffeb6916); }
+.radio-door-poster { background-image: url(assets/story/radio-door-start.webp); }
 .radio-door-poster::before, .radio-door-poster::after { content: ''; position: absolute; inset: 0; opacity: 0; }
-.radio-door-poster::before { background-image: url(assets/story/radio-room-gripped-reference.webp?v=4cfa8260); }
-.radio-door-poster::after { background-image: url(assets/story/radio-room-half-open-reference.webp?v=a22a9e97); }
+.radio-door-poster::before { background-image: url(assets/story/radio-door-grip.webp); }
+.radio-door-poster::after { background-image: url(assets/story/radio-door-ajar.webp); }
 #intro[data-door-gripped] .radio-door-poster::before,
-#intro:is([data-awaiting-scroll], [data-exiting]) .radio-door-poster::after { opacity: 1; }
+#intro[data-awaiting-scroll] .radio-door-poster::after { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .radio-door-poster::before, .radio-door-poster::after, #radio-door { transition: opacity 160ms ease-out; }
 }
@@ -69,20 +70,6 @@
   position: absolute; inset: 0; z-index: 4;
   width: 100%; height: 100%; padding: 0; border: 0;
   background: transparent; touch-action: manipulation;
-}
-.radio-wall-prints {
-  pointer-events: none; user-select: none;
-}
-/* A shared tilted plane puts the verticals on the same vanishing point as the door jambs. */
-.radio-wall-plane {
-  position: absolute; inset: 0;
-  transform-origin: 50% 23%;
-  transform: perspective(max(66vw, calc(100svh * 1920 / 1072 * .66))) rotateX(-46deg);
-}
-.radio-wall-prints img {
-  position: absolute; left: var(--x); top: var(--y); width: var(--size); height: auto;
-  transform: translate(-50%, -50%);
-  filter: grayscale(1) sepia(1) hue-rotate(225deg) saturate(1.4); opacity: .06;
 }
 :is(.radio-title, .radio-wordmark, .story-copy) {
   position: absolute; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
@@ -148,7 +135,7 @@
 
 #stage { position: absolute; inset: 0; overflow: hidden; background: var(--scene-matte); }
 /* The film, its stills and the interactive desk share one 16:9 crop. */
-#camera, .radio-door-poster, .radio-wall-prints, #radio-door, #intro[data-exiting] #radio-passage, body[data-radio-return] #radio-return {
+#camera, .radio-door-poster, #radio-door, body[data-radio-return] #radio-return {
   position: absolute;
   left: calc((100% - var(--scene-width)) / 2);
   top: var(--scene-top);
@@ -157,34 +144,25 @@
 }
 #camera { overflow: clip; }
 #room {
-  --room-day-art: url(assets/radio-desk-day.webp?v=74271ba4);
-  --room-art: var(--room-day-art);
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: linear-gradient(180deg, #21112d 0%, #241238 64%, #241629 82%, #21131f 100%);
+}
+#room::before {
+  content: ''; position: absolute; inset: 0;
+  background: url(assets/story/radio-desk-still.webp) center / cover no-repeat;
 }
 .radio-player {
   position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  left: calc(100% * 76 / 1592);
-  width: calc(100% * 1440 / 1592);
-  aspect-ratio: 1440 / 932;
-  isolation: isolate;
-  /* The glass overlaps the edge of the screen cutout in the 1440 × 932 room. */
-  --glass-left: 37.35%; --glass-top: 35%; --glass-width: 25.4%; --glass-height: 32.8%;
-  --slot-left: 45.5%; --slot-top: 29.55%; --slot-width: 9%; --slot-height: .75%;
-  --shelf-width: 29%;
-}
-/* The Figma photograph includes all four framed prints and 76 units of wall beyond each side. */
-.radio-player::after {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-100% * 76 / 1440);
   z-index: 1;
-  background: var(--room-art) center / cover no-repeat;
-  pointer-events: none;
+  inset: 0;
+  isolation: isolate;
+  /* Screen, slot and ledge measured on the 960 × 540 desk frame. */
+  --glass-left: 37.85%; --glass-top: 32.2%; --glass-width: 22.9%; --glass-height: 33.25%;
+  --slot-left: 44.6%; --slot-top: 27.1%; --slot-width: 9%; --slot-height: .65%;
+  --shelf-width: 27.4%;
 }
 #slot {
   --case-width: 92%;
@@ -357,6 +335,7 @@
   inset-inline: 0;
   width: var(--shelf-width);
   margin-inline: auto;
+  left: -.7%;
   bottom: calc(100% * (1 - var(--shelf-height-fraction)));
   height: 100px;
   pointer-events: none;
@@ -424,11 +403,12 @@
   color: inherit; background: transparent; cursor: pointer; pointer-events: auto;
 }
 .rack-directory-toggle::after {
-  content: ''; width: 12px; height: 12px; background: currentColor;
-  mask: url(assets/nav-projects-chevron.svg) center / contain no-repeat;
+  content: ''; width: 7px; height: 7px;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
 .rack-directory-toggle:is(:hover, :focus-visible) { background: #ffffff26; }
-body:not([data-phase="shelf"]) .rack-directory-toggle { visibility: hidden; }
+body:not([data-phase="shelf"], [data-phase="ready"]) .rack-directory-toggle { visibility: hidden; }
 
 
 .rack-cards {
@@ -470,7 +450,7 @@ body:not([data-phase="shelf"]) .rack-directory-toggle { visibility: hidden; }
   #radio-wall-shelf {
     --shelf-drop: clamp(0px, var(--shelf-clearance) - var(--scene-top), var(--shelf-front));
     --shelf-y: calc(var(--scene-top) + var(--shelf-in-frame) + var(--shelf-drop));
-    --rack-lip: clamp(22px, var(--scene-height) * .033, 31px);
+    --rack-lip: clamp(22px, var(--scene-height) * .031, 31px);
     --card-clearance: calc(var(--shelf-y) - var(--site-header-height) - 2px - 5px - 3 * var(--stack-step));
     translate: 0 var(--shelf-drop);
   }
@@ -480,14 +460,12 @@ body:not([data-phase="shelf"]) .rack-directory-toggle { visibility: hidden; }
     --card-lift: clamp(4px, var(--shelf-y) - var(--card-bottom) - var(--exposed-height) - var(--site-header-height) + 8px, 20px);
   }
 }
-@media (1500px <= width <= 1920px) {
+@media (min-width: 1500px) {
   :root {
-    /* Contact line on the upper surface of the 1592 × 932 desk photograph. */
-    --shelf-height-fraction: calc(181 / 932);
-    --shelf-front: 0px;
   }
   #radio-wall-shelf {
-    --stack-width: clamp(66px, min(6.6vw, 11.6dvh), 124px);
+    /* Scale the cards with the 16:9 room art, then keep them inside the rack face on large displays. */
+    --stack-width: clamp(48px, min(var(--scene-width) * .048, 5.8vw, 10dvh), 84px);
     --stack-step: var(--touch-stack-step, clamp(6px, var(--stack-width) * .075, 10px));
     --rack-lip: clamp(22px, var(--stack-width) * .235, 30px);
   }
@@ -546,15 +524,14 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
     --rack-lip: clamp(21px, 6.4vw, 28px);
   }
 }
-
 #radio-door { display: block; opacity: 0; object-fit: cover; object-position: center; pointer-events: none; }
 #radio-door[data-ready] { opacity: 1; }
 #intro[data-exiting] .story-viewport {
   position: fixed; inset: 0; z-index: 5; pointer-events: none; will-change: opacity;
 }
-#intro[data-exiting] :is(.story-scene, .radio-wall-prints) { opacity: 0; }
+#intro[data-exiting] .story-scene { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  #intro :is(.story-scene, .radio-wall-prints) { transition: opacity 160ms ease-in-out; }
+  #intro .story-scene { transition: opacity 160ms ease-in-out; }
 }
 @media (max-aspect-ratio: 1/1) {
   .story-scene {
@@ -562,53 +539,13 @@ body[data-phase="returning"] #radio-wall-shelf .cart .cart-art { transition: non
   }
 }
 
-#radio-passage { display: none; }
-#radio-return { opacity: 0; }
-#intro[data-exiting] #radio-passage,
-body[data-radio-return] #radio-return {
-  display: block;
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-}
-#intro[data-exiting] #radio-passage {
-  opacity: 0;
-  transition: opacity 90ms linear;
-  will-change: transform, opacity;
-}
-#intro[data-passage] #radio-passage { opacity: 1; }
-#intro[data-passage-handoff] .story-viewport { background: transparent; }
-#intro[data-passage-handoff] :is(#radio-door, .radio-door-poster) { visibility: hidden; }
-#intro[data-passage-handoff] #radio-passage {
-  opacity: 1;
-  transition: none;
-}
-#intro[data-desk-reveal] #radio-passage { opacity: 0; }
-#intro[data-exiting] + #shelf :is(#radio-wall-shelf, .radio-idle-copy) { opacity: var(--desk-reveal, 0); }
-/* Match the dimmed film with the day photograph, then develop the night lighting in the same bounds. */
-:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf .radio-player::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-100% * 76 / 1440);
-  z-index: 1;
-  background: var(--room-day-art) center / cover no-repeat;
-  filter: brightness(var(--night-room-light));
-  pointer-events: none;
-}
-:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf .radio-player::after {
-  opacity: var(--desk-reveal, 0);
-}
-:root[data-site-mode="overtime"] #intro[data-exiting] + #shelf #glass {
-  filter: brightness(calc(var(--night-room-light) + (100% - var(--night-room-light)) * var(--desk-reveal, 0)));
-}
 #pages:has(#intro[data-exiting]) #shelf { pointer-events: none; }
 .radio-return-shot { display: none; }
 body[data-radio-return] .radio-return-shot {
   display: block; position: fixed; inset: 0; z-index: 10; width: 100%; height: 100dvh;
-  overflow: hidden; touch-action: none; opacity: 0; transition: opacity 170ms ease;
+  overflow: hidden; touch-action: none; opacity: 0; background: var(--scene-matte);
 }
-body[data-radio-return="playing"] .radio-return-shot { opacity: 1; }
-body[data-radio-return="settling"] .radio-return-shot { transition: none; }
+#radio-return { display: block; object-fit: cover; pointer-events: none; }
 body[data-radio-return] #pages { overflow: hidden; }
 
 /* Demonstrate the tap directly on the exposed face of the first cartridge. */

@@ -16,12 +16,9 @@
   color: var(--night-ink);
 }
 
-:root[data-site-mode="overtime"] #room {
-  --room-art: url(assets/radio-desk-night.webp?v=3da2b1c3);
-}
-
-/* The room still includes the Figma lighting. Dim the transition shots separately. */
-:root[data-site-mode="overtime"] :is(.radio-door-poster, #radio-door, #radio-passage, #radio-return) {
+/* Keep the live entry film in the room on the same nighttime palette. */
+:root[data-site-mode="overtime"] :is(.radio-door-poster, #radio-door, #radio-return),
+:root[data-site-mode="overtime"] #room::before {
   filter: brightness(var(--night-room-light));
 }
 :root[data-site-mode="overtime"] #shelf { background: var(--night-background); }
