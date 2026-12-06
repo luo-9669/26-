@@ -64,11 +64,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: min(2.7778cqw, 4.292cqh);
+  font-size: max(14px, min(2.7778cqw, 4.292cqh));
 }
 #directory-title {
   margin: 0;
-  font: 900 1em/1.4 'Alibaba PuHuiTi 3.0', var(--ui);
+  font: 900 1em/1.4 var(--portfolio-font);
 }
 #directory-back {
   display: grid;
@@ -107,7 +107,7 @@
   border-radius: 2px;
   background: transparent;
   color: var(--directory-muted);
-  font: 700 min(3.3333cqw, 5.1502cqh)/1.22 'Directory Rounded', 'Poppins', var(--ui);
+  font: 700 max(14px, min(3.3333cqw, 5.1502cqh))/1.22 var(--portfolio-font);
   font-variation-settings: 'BEVL' 100;
   text-align: left;
   transition: color 200ms ease;
@@ -337,7 +337,7 @@
   gap: 20px;
   padding: 6px 12px;
 }
-.directory-preview-header h2 { margin: 0; font: 700 16px/1.4 var(--ui); }
+.directory-preview-header h2 { margin: 0; font: 700 16px/1.4 var(--portfolio-font); }
 .directory-preview-header button {
   width: 38px;
   height: 38px;

@@ -22,13 +22,13 @@
   color: #191c1f;
   box-shadow: 0 12px 36px #17171926;
   color-scheme: light;
-  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font: 15px/1.55 var(--portfolio-font);
 }
 #wf-access-dialog::backdrop { background: #17171966; cursor: pointer; }
 #wf-access-dialog p { margin: 0 0 16px; font-weight: 600; }
 #wf-access-dialog figure { margin: 0 0 16px; text-align: center; }
 #wf-access-dialog figure img { display: block; width: min(152px, 100%); height: auto; margin: 0 auto 10px; }
-#wf-access-dialog figcaption { color: #4e5969; font-size: 13px; }
+#wf-access-dialog figcaption { color: #4e5969; font-size: 14px; }
 #wf-access-dialog .finale-contact-phone { white-space: nowrap; user-select: all; }
 #wf-access-dialog form { margin: 0; text-align: right; }
 #wf-access-dialog button {

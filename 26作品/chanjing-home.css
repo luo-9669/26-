@@ -16,6 +16,8 @@
   font-weight: 100 900;
 }
 
+.chanjing-home > :not(.chanjing-hero) { font-family: var(--portfolio-font); }
+
 .chanjing-page {
   margin: 0;
   background: #fff;
@@ -199,7 +201,7 @@
 .chanjing-section-title {
   position: relative;
   width: fit-content;
-  font: 900 calc(40 * var(--design-unit)) / 1.4 var(--display-font);
+  font: 900 max(14px, 40 * var(--design-unit)) / 1.4 var(--portfolio-font);
 }
 
 .chanjing-section-title::before,
@@ -235,7 +237,7 @@
 .chanjing-section-description {
   margin-top: calc(18 * var(--design-unit));
   color: var(--muted);
-  font-size: max(1rem, calc(20 * var(--design-unit)));
+  font-size: max(1rem, 20 * var(--design-unit));
   line-height: 1.55;
 }
 
@@ -305,7 +307,7 @@
   margin-top: calc(22 * var(--design-unit));
   color: #777;
   text-align: center;
-  font-size: max(11px, calc(14 * var(--design-unit)));
+  font-size: max(14px, calc(14 * var(--design-unit)));
 }
 
 .chanjing-phone {
@@ -332,7 +334,7 @@
   border-radius: calc(48 * var(--badge-unit));
   background: white;
   color: #111;
-  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--portfolio-font);
   line-height: 1.2;
 }
 
@@ -346,8 +348,8 @@
 
 .chanjing-progress-card strong,
 .chanjing-progress-card small { display: block; white-space: nowrap; }
-.chanjing-progress-card strong { font-size: calc(13 * var(--badge-unit)); font-weight: 600; }
-.chanjing-progress-card small { margin-top: 2px; color: #647181; font-size: calc(11 * var(--badge-unit)); }
+.chanjing-progress-card strong { font-size: max(14px, 13 * var(--badge-unit)); font-weight: 600; }
+.chanjing-progress-card small { margin-top: 2px; color: #647181; font-size: max(14px, 11 * var(--badge-unit)); }
 
 .chanjing-progress-preview {
   --thumbnail: url(assets/chanjing-home/task-thumbnail.webp);
@@ -374,7 +376,7 @@
   background: url(assets/chanjing-home/task-gradient.svg) center / 100% 100%,
     linear-gradient(#0008, #0008), var(--thumbnail) center / cover;
   color: white;
-  font-size: calc(12 * var(--badge-unit));
+  font-size: max(14px, 12 * var(--badge-unit));
 }
 
 .chanjing-progress-preview--stacked::before,
@@ -456,8 +458,8 @@
 
 .chanjing-step-label strong,
 .chanjing-step-label span { width: 1em; overflow-wrap: anywhere; }
-.chanjing-step-label strong { font-size: calc(24 * var(--design-unit)); font-weight: 900; line-height: 1.2; color: #333; }
-.chanjing-step-label span { font-size: calc(16 * var(--design-unit)); line-height: 1.2; }
+.chanjing-step-label strong { font-size: max(14px, 24 * var(--design-unit)); font-weight: 900; line-height: 1.2; color: #333; }
+.chanjing-step-label span { font-size: max(14px, 16 * var(--design-unit)); line-height: 1.2; }
 .chanjing-step-detail { grid-area: 1 / 3; min-width: 0; }
 .chanjing-step--avatar .chanjing-step-detail { padding-top: calc(138 * var(--design-unit)); }
 .chanjing-step--script .chanjing-step-detail { padding: calc(74 * var(--design-unit)) 0 0 calc(19 * var(--design-unit)); }
@@ -530,7 +532,7 @@
   display: flex;
   align-items: flex-start;
   gap: calc(8 * var(--design-unit));
-  font-size: max(1.25rem, calc(24 * var(--design-unit)));
+  font-size: max(1.25rem, 24 * var(--design-unit));
   font-weight: 650;
   line-height: 1.4;
 }
@@ -642,7 +644,7 @@
   display: block;
   margin-top: calc(6 * var(--design-unit));
   color: #333;
-  font-size: .8125rem;
+  font-size: max(14px, .8125rem);
   line-height: 1.33;
 }
 
@@ -747,7 +749,7 @@
   background: radial-gradient(ellipse at top left, #263e4a, transparent 42%),
     radial-gradient(ellipse at top right, #302d48, transparent 46%), #171b22;
   color: #c9cbd2;
-  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--portfolio-font);
   line-height: 1.3;
 }
 .chanjing-task-heading {
@@ -756,7 +758,7 @@
   text-align: center;
 }
 .chanjing-task-heading h3 { color: #f4f5f7; font-size: max(16px, 4.8cqw); font-weight: 650; }
-.chanjing-task-heading p { margin-top: 1.5cqw; color: #a1a4af; font-size: max(11px, 3.2cqw); }
+.chanjing-task-heading p { margin-top: 1.5cqw; color: #a1a4af; font-size: max(14px, 3.2cqw); }
 .chanjing-task-close {
   position: absolute;
   inset: 5px 6px auto auto;
@@ -767,7 +769,7 @@
   border-radius: 10px;
   background: none;
   color: #bcc1cf;
-  font: 400 23px / 1 system-ui, sans-serif;
+  font: 400 23px / 1 var(--portfolio-font);
   cursor: pointer;
 }
 .chanjing-task-close:hover { background: #fff1; color: white; }
@@ -812,7 +814,7 @@
   gap: 4px;
   background: linear-gradient(150deg, #3d2d58, #302c34);
   color: #f3f1f3;
-  font-size: max(9px, 2.6cqw);
+  font-size: max(14px, 2.6cqw);
 }
 .chanjing-task-thumb--failed b {
   display: grid;
@@ -821,17 +823,17 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: #d74443;
-  font: 400 14px / 1 system-ui, sans-serif;
+  font: 400 14px / 1 var(--portfolio-font);
 }
 .chanjing-task-info { flex: 1; min-width: 0; }
-.chanjing-task-name { font-size: max(12px, 3.7cqw); }
+.chanjing-task-name { font-size: max(14px, 3.7cqw); }
 .chanjing-task-name span {
   display: inline-block;
   padding: 2px 7px;
   border-radius: 12px;
   background: #ffffff14;
   color: #e9eaf1;
-  font-size: max(10px, 2.9cqw);
+  font-size: max(14px, 2.9cqw);
 }
 .chanjing-task-info progress {
   display: block;
@@ -846,7 +848,7 @@
 .chanjing-task-info progress::-webkit-progress-bar { border-radius: 3px; background: #ffffff16; }
 .chanjing-task-info progress::-webkit-progress-value { border-radius: 3px; background: linear-gradient(90deg, #ff633d, #ff1464); }
 .chanjing-task-info progress::-moz-progress-bar { border-radius: 3px; background: linear-gradient(90deg, #ff633d, #ff1464); }
-.chanjing-task-status { margin-top: 4px; color: #b1b4be; font-size: max(11px, 3.2cqw); }
+.chanjing-task-status { margin-top: 4px; color: #b1b4be; font-size: max(14px, 3.2cqw); }
 .chanjing-task-status--complete { color: #40c6a0; }
 .chanjing-task-status--failed { color: #ff817d; }
 .chanjing-task-view {
@@ -859,7 +861,7 @@
   background: #ffffff16;
   color: #f2f3f5;
   font: inherit;
-  font-size: max(11px, 3.2cqw);
+  font-size: max(14px, 3.2cqw);
   cursor: pointer;
 }
 .chanjing-task-view:hover { background: #ffffff29; }
@@ -867,7 +869,7 @@
   padding: 3cqw 10px 2.1cqw;
   color: #a1a4af;
   text-align: center;
-  font-size: max(11px, 3.2cqw);
+  font-size: max(14px, 3.2cqw);
 }
 .chanjing-task-footer::after {
   content: "";

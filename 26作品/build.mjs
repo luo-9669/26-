@@ -110,6 +110,9 @@ await publish(caseScript, caseData);
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
+const portfolioType = await embeddedCss('typography.css');
+const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
+html = embedType(html);
 for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);

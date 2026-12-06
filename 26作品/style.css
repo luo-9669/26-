@@ -11,7 +11,7 @@ body {
   overflow: hidden;
   background: var(--ink);
   color: var(--paper);
-  font-family: Arial, 'PingFang SC', sans-serif;
+  font-family: var(--portfolio-font);
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
@@ -104,7 +104,7 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   height: var(--site-header-height); padding-inline: var(--header-inset);
   background: transparent; color: var(--header-ink);
-  font: 500 14px/20px 'Playroom FangYuan', 'PingFang SC', sans-serif;
+  font: 500 14px/20px var(--portfolio-font);
   letter-spacing: .04em;
 }
 body:is([data-phase="viewing"], [data-phase="leaving-reader"], [data-reading-ai]):has(> #project-directory[hidden]) #site-header {
@@ -160,7 +160,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
 }
 #site-header #nav-resume {
   padding: 8px 16px; border-radius: 100px;
-  font-family: 'Playroom MiSans', 'PingFang SC', sans-serif; font-weight: 600;
+  font-family: var(--portfolio-font); font-weight: 600;
   text-decoration: none; white-space: nowrap;
 }
 #site-header #nav-resume:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
@@ -198,7 +198,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
   position: absolute; z-index: 3; right: calc(50% + 16px);
   top: calc(50% + var(--cassette-height) / 2 + var(--hint-offset));
   padding: 5px 10px; border-radius: 7px; background: #242128; color: #fff;
-  box-shadow: 0 2px 9px #0003; font: 500 12px/18px 'Playroom FangYuan', 'PingFang SC', sans-serif;
+  box-shadow: 0 2px 9px #0003; font: 500 14px/18px var(--portfolio-font);
   letter-spacing: .02em; white-space: nowrap; pointer-events: none;
 }
 #nav-mode-tip::before {
@@ -259,7 +259,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
   :root { --site-header-height: 56px; }
   #site-header {
     --header-inset: clamp(8px, 2.5vw, 16px);
-    grid-template-columns: auto 1fr auto; column-gap: 6px; font-size: 13px;
+    grid-template-columns: auto 1fr auto; column-gap: 6px; font-size: 14px;
   }
   #site-header .brand-status { display: none; }
   #site-header nav { justify-self: center; --tab-padding: clamp(6px, 1.7vw, 11px); }
@@ -267,7 +267,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
   .header-actions { gap: 2px; }
 }
 @media (max-width: 370px) {
-  #site-header { grid-template-columns: 1fr auto; column-gap: 4px; font-size: 12px; }
+  #site-header { grid-template-columns: 1fr auto; column-gap: 4px; font-size: 14px; }
   #site-header .brand { display: none; }
   #site-header nav { justify-self: start; }
 }
@@ -333,7 +333,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
 .lanyard-hint {
   position: absolute; top: var(--hint-offset); right: calc(50% + 16px);
   padding: 4px 8px; border: 1px solid #ffffff36; border-radius: 6px;
-  background: #201c28ed; color: #fff; font: 500 11px/16px 'PingFang SC', sans-serif;
+  background: #201c28ed; color: #fff; font: 500 14px/16px var(--portfolio-font);
   white-space: nowrap; pointer-events: none;
 }
 #lanyard[data-pulled] .lanyard-hint, #nav-mode-tip:not([hidden]) ~ #lanyard .lanyard-hint { visibility: hidden; }
@@ -590,13 +590,13 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
 }
 .invite-finale h2 {
   margin: 0;
-  font: 700 calc(100 * var(--unit))/1.2 'Finale FangYuan', 'PingFang SC', sans-serif;
+  font: 700 max(14px, 100 * var(--unit))/1.2 var(--portfolio-font);
   letter-spacing: .04em;
 }
 .invite-finale-copy > p {
   margin: calc(4 * var(--unit)) 0 0;
   color: rgb(255 255 255 / 60%);
-  font: 500 calc(28 * var(--unit))/1.32143 'Finale MiSans', 'PingFang SC', sans-serif;
+  font: 500 max(14px, 28 * var(--unit))/1.32143 var(--portfolio-font);
   letter-spacing: .04em;
 }
 .invite-finale-actions {
@@ -616,7 +616,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   border: 0;
   border-radius: 999px;
   rotate: -2deg;
-  font: 600 20px/1.25 'Finale MiSans', 'PingFang SC', sans-serif;
+  font: 600 20px/1.25 var(--portfolio-font);
   letter-spacing: .04em;
 }
 #finale-resume::after {
@@ -650,7 +650,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   color-scheme: light;
   text-align: center;
   letter-spacing: normal;
-  font: 400 14px/22px 'PingFang SC', Arial, sans-serif;
+  font: 400 14px/22px var(--portfolio-font);
 }
 /* Include the gap in the open card's hover area so the QR stays visible on approach. */
 #finale-contact-card::before {
@@ -661,7 +661,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
 }
 .finale-contact-title {
   margin: 0 0 7px;
-  font: 600 18px/22px 'PingFang SC', Arial, sans-serif;
+  font: 600 18px/22px var(--portfolio-font);
   text-wrap: balance;
 }
 .finale-contact-detail { color: color-mix(in srgb, var(--contact-accent) 46%, var(--radio-room)); white-space: nowrap; }
@@ -752,7 +752,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
     padding: 0;
   }
   .invite-finale h2 { font-size: clamp(28px, 8cqw, 50px); }
-  .invite-finale-copy > p { font-size: clamp(12px, 2.6cqw, 17px); }
+  .invite-finale-copy > p { font-size: clamp(14px, 2.6cqw, 17px); }
   .invite-finale-actions { margin-top: 7px; }
   #finale-resume { width: max(100px, 18cqw); }
 }
@@ -799,7 +799,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   }
   #finale-contact-card .finale-contact-title { margin: 0; font-size: 14px; line-height: 1.4; }
   #finale-contact-card .finale-contact-detail { display: block; white-space: normal; }
-  #finale-contact-card .finale-contact-phone { font-size: 13px; }
+  #finale-contact-card .finale-contact-phone { font-size: 14px; }
   #finale-contact-card .finale-contact-copy { max-width: 100%; }
 }
 body #theater[data-recap-entry="cover"][inert] {

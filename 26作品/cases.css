@@ -108,7 +108,7 @@ body:not([data-reading-ai]) #theater {
   margin-inline: auto;
   color: var(--recap-ink);
   background: var(--recap-background);
-  font-family: Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--portfolio-font);
 }
 
 .case-next-notice {
@@ -238,7 +238,7 @@ body:not([data-reading-ai]) #theater {
   grid-column: 1 / -1;
   margin: 0 0 10px;
   color: var(--case-link);
-  font-size: clamp(12px, 1.25vw, 14px);
+  font-size: 14px;
   font-weight: 750;
   letter-spacing: .08em;
 }
@@ -279,7 +279,7 @@ body:not([data-reading-ai]) #theater {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: clamp(13px, 1.4vw, 16px);
+  font-size: clamp(14px, 1.4vw, 16px);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -302,7 +302,7 @@ body:not([data-reading-ai]) #theater {
 .case-comparison-method {
   margin: 9px 0 20px;
   color: var(--recap-muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -350,7 +350,7 @@ body:not([data-reading-ai]) #theater {
 .case-flow-hint,
 .case-flow-touch-hint {
   color: var(--case-flow-muted);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -430,7 +430,7 @@ body:not([data-reading-ai]) #theater {
 .case-route-action {
   margin: 6px 0 0;
   color: var(--case-flow-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -551,7 +551,7 @@ body:not([data-reading-ai]) #theater {
   gap: 10px;
   margin-bottom: 10px;
   color: var(--case-link);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -579,7 +579,7 @@ body:not([data-reading-ai]) #theater {
 
 .case-screen-end {
   color: var(--case-link);
-  font-size: clamp(13px, 1.2vw, 15px);
+  font-size: clamp(14px, 1.2vw, 15px);
 }
 
 .case-screen-paths {
@@ -712,13 +712,15 @@ body:not([data-reading-ai]) #theater {
   background: linear-gradient(170deg, #ffecd7 1.9%, #fff4e9 11%, #fffbf7 22%, #fff 33%);
 }
 
+.case-study--standard > :not(.case-hero) { font-family: var(--portfolio-font); }
+
 .case-study--standard :is(.case-headline, .case-decision h3, .case-evidence h3, .case-comparison h3) {
   color: var(--recap-ink);
-  font-family: "Chanjing Display", "PingFang SC", "Microsoft YaHei", sans-serif;
   letter-spacing: normal;
 }
 
 .case-study--standard .case-headline {
+  font-family: "Chanjing Display", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: clamp(32px, 4vw, 52px);
   line-height: 1.23;
 }
@@ -761,7 +763,7 @@ body:not([data-reading-ai]) #theater {
   gap: 8px;
   margin-bottom: 6px;
   color: var(--recap-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .case-study--standard .case-screen-paths {
