@@ -76,15 +76,15 @@ export function close() {
 function beginPull(event) {
   if (!event.isPrimary || event.button !== 0 || pull) return;
   suppressModeClick = false;
-  const fromButton = button.contains(event.target);
-  const target = fromButton ? button : event.target.closest('.lanyard-hit, .lanyard-band-hit, .lanyard-fallback-grip, .lanyard-fallback-strap');
+  const fromTrigger = button.contains(event.target) || event.target.matches('.mode-cord');
+  const target = fromTrigger ? button : event.target.closest('.lanyard-hit, .lanyard-band-hit, .lanyard-fallback-grip, .lanyard-fallback-strap');
   if (!target) return;
   const physical = target.matches('.lanyard-hit, .lanyard-band-hit');
   if (physical && !target.hasPointerCapture(event.pointerId)) return;
-  if (fromButton) open(event.pointerType === 'touch');
+  if (fromTrigger) open(event.pointerType === 'touch');
   clearTimeout(closeTimer);
   target.setPointerCapture(event.pointerId);
-  pull = { id: event.pointerId, x: event.clientX, y: event.clientY, target, fromButton, physical, fired: false };
+  pull = { id: event.pointerId, x: event.clientX, y: event.clientY, target, fromTrigger, physical, fired: false };
   host.setAttribute('data-dragging', '');
 }
 
@@ -92,7 +92,7 @@ function movePull(event) {
   if (pull?.id !== event.pointerId) return;
   const dx = event.clientX - pull.x;
   const dy = event.clientY - pull.y;
-  if (pull.fromButton && Math.hypot(dx, dy) > 8) {
+  if (pull.fromTrigger && Math.hypot(dx, dy) > 8) {
     suppressModeClick = true;
     if (dy > 8 && !flatPreview) open(true);
   }

@@ -131,12 +131,15 @@ function mountChanjingResult(root = document) {
   }
 }
 
-function mountChanjingWall(root = document) {
-  const wall = root.querySelector('.chanjing-wall');
-  if (!wall || wall.hasAttribute('data-interactive')) return;
+function mountShowcaseWalls(root = document) {
+  root.querySelectorAll('.showcase-wall:not([data-interactive])').forEach(enableShowcaseWall);
+}
+
+function enableShowcaseWall(wall) {
   wall.setAttribute('data-interactive', '');
 
-  const plane = wall.querySelector('.chanjing-wall-plane');
+  const plane = wall.firstElementChild;
+  const hasExtendedPhoneArt = wall.classList.contains('chanjing-wall');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pinned = false;
   let x = 0;
@@ -145,13 +148,13 @@ function mountChanjingWall(root = document) {
 
   function render() {
     frame = 0;
-    const scale = plane.offsetWidth / 1440;
-    const cropX = (plane.offsetWidth - wall.clientWidth) / 2;
-    const cropY = (plane.offsetHeight - wall.clientHeight) / 2;
-    // At the lower-right limit the whole tilted phone fits inside the window.
-    const dx = -x * ((x > 0 ? 378 : 80) * scale + cropX);
-    const dy = -y * ((y > 0 ? 418 : 80) * scale + cropY);
-    const tilt = reducedMotion.matches ? 0 : 2.4;
+    const cropX = Math.max(0, (plane.offsetWidth - wall.clientWidth) / 2);
+    const cropY = Math.max(0, (plane.offsetHeight - wall.clientHeight) / 2);
+    // The Chanjing phone collage extends beyond its plane, including a featured lower-right card.
+    const phoneScale = hasExtendedPhoneArt ? plane.offsetWidth / 1440 : 0;
+    const dx = -x * (cropX + (x > 0 ? 378 : 80) * phoneScale);
+    const dy = -y * (cropY + (y > 0 ? 418 : 80) * phoneScale);
+    const tilt = hasExtendedPhoneArt && !reducedMotion.matches ? 2.4 : 0;
     plane.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotateX(${-y * tilt}deg) rotateY(${x * tilt}deg)`;
   }
 
@@ -171,7 +174,7 @@ function mountChanjingWall(root = document) {
     const bounds = wall.getBoundingClientRect();
     const horizontal = pointerAxis(event.clientX, bounds.left, bounds.width);
     const vertical = pointerAxis(event.clientY, bounds.top, bounds.height);
-    if (reducedMotion.matches) {
+    if (hasExtendedPhoneArt && reducedMotion.matches) {
       const corner = horizontal > .6 && vertical > .6 ? 1 : 0;
       setView(corner, corner);
     } else {
@@ -197,6 +200,6 @@ function mountChanjingWall(root = document) {
   reducedMotion.addEventListener('change', () => pinCorner(false));
 }
 
-mountChanjingWall();
+mountShowcaseWalls();
 mountChanjingSteps();
 mountChanjingResult();

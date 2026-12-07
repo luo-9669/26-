@@ -1,0 +1,20 @@
+.ai-preview-dismiss {
+  position: fixed;
+  z-index: 3;
+  top: max(16px, env(safe-area-inset-top));
+  right: var(--site-header-gutter, clamp(16px, 4.4vw, 82px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--ai-card-line, #dedcd5);
+  border-radius: 99px;
+  color: var(--ai-foreground, #161616);
+  background: var(--ai-control, #f3f2ef);
+  font: 650 14px/1 var(--portfolio-font);
+  cursor: pointer;
+}
+.ai-preview-dismiss span { font-size: 22px; }
+.ai-preview-dismiss:hover { background: var(--ai-control-hover, #eae9e3); }
+.ai-preview-dismiss:focus-visible { outline: 3px solid var(--ai-focus, #625006); outline-offset: 3px; }

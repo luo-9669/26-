@@ -16,12 +16,6 @@
   font-weight: 900;
   font-display: swap;
 }
-@font-face {
-  font-family: "PPT Shuhei";
-  src: local("Alimama ShuHeiTi Bold"), local("AlimamaShuHeiTi-Bold"), url(assets/chanjing-ppt/cover-type.woff2) format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
 
 .chanjing-ppt {
   container: ppt / inline-size;
@@ -32,7 +26,6 @@
   --ink: #222;
   --subtle: #666;
   --display: "PPT Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --warm: linear-gradient(170deg, #ffecd7 1.9%, #fff4e9 11%, #fffbf7 22%, white 33%);
   margin-inline: auto;
   overflow: clip;
   color-scheme: light;
@@ -49,23 +42,9 @@
 .chanjing-ppt button { font: inherit; color: inherit; cursor: pointer; }
 .chanjing-ppt :is(button,summary,[tabindex]):focus-visible { outline: 2px solid #ae4b1f; outline-offset: 3px; }
 .ppt-section { position: relative; padding: var(--gutter); }
-.ppt-hero { position: relative; min-height: calc(932 * var(--u)); padding-inline: var(--gutter); background: var(--warm); }
-.ppt-hero .chanjing-topbar { color: #000b; margin-inline-end: calc(-30 * var(--u)); }
-.ppt-hero .chanjing-portfolio-topics { color: #0009; }
-.ppt-hero h1 {
-  position: absolute;
-  left: calc(94 * var(--u)); top: calc(388 * var(--u));
-  width: max-content;
-  color: #111;
-  background: radial-gradient(ellipse at 7% 25%, #ffd3a8, black 24%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-align: center;
-  font: 700 calc(52 * var(--u))/1.23 "PPT Shuhei", var(--display);
-}
-.ppt-deck { position: absolute; left: calc(102 * var(--u)); top: calc(562 * var(--u)); color: #777; font-size: calc(24 * var(--u)); }
+.ppt-hero img { width: 100%; height: auto; }
 
-.ppt-overview { min-height: calc(971 * var(--u)); background: var(--warm); }
+.ppt-overview { min-height: calc(971 * var(--u)); }
 .ppt-overline, .ppt-topics { display: flex; align-items: center; }
 .ppt-overline { gap: calc(12 * var(--u)); min-height: calc(32 * var(--u)); color: #666; font-size: max(14px, 20 * var(--u)); }
 .ppt-year { border: 1px solid #888; border-radius: 2em; padding: .24em .85em; font: 900 max(14px, 14 * var(--u))/1.5 var(--portfolio-font); }
@@ -421,10 +400,6 @@
 
 @container ppt (max-width: 860px) {
   .ppt-section { --u: 1px; padding: 44px clamp(20px,5cqw,40px); min-height: auto; }
-  .ppt-hero { --design-unit: max(.77px, calc(100cqw / 1440)); min-height: clamp(390px,65cqw,520px); padding-inline: 6%; }
-  .ppt-hero .chanjing-topbar { margin: 0; padding-top: 20px; }
-  .ppt-hero h1 { top: 41%; left: 7%; font-size: clamp(32px,6cqw,48px); }
-  .ppt-deck { top: auto; bottom: 19%; left: 7%; right: 7%; font-size: clamp(15px,2.6cqw,20px); }
   .ppt-overline { gap: 8px; min-height: 0; font-size: 14px; }
   .ppt-year { font-size: 14px; }
   .ppt-topics { display: none; }
@@ -497,8 +472,6 @@
   .ppt-review p, .ppt-review ol { font-size: 15px; }
 }
 @container ppt (max-width: 540px) {
-  .ppt-hero .chanjing-topbar { flex-wrap: wrap; gap: 8px; }
-  .ppt-hero .chanjing-portfolio-topics { font-size: 9px; }
   .ppt-background { padding-right: 16px; margin-top: 48px; }
   .ppt-mascot { bottom: auto; top: -45px; right: 8px; width: 55px; height: 69px; }
   .ppt-mascot span { font-size: 14px; padding-top: 0; }

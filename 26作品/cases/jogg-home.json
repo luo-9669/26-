@@ -1,6 +1,6 @@
 {
   "headline": "JOGGAI WEB & APP DESIGN",
-  "reader": { "evidence": true },
+  "reader": { "evidence": false },
   "intro": "创作者登录 Jogg Web 后，需要知道这次从哪个入口开始，并把已有的脚本、文件或链接带进制作流程。",
   "role": "参与 Jogg 首页与移动端项目，本案例聚焦登录后的桌面首页。",
   "sections": [

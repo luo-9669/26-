@@ -170,7 +170,9 @@ for (const work of works) {
 for (const [name, chapters] of Map.groupBy(works, readerProjectName)) {
   const [work] = chapters;
   const index = works.indexOf(work);
-  const startsGroup = index > 0 && works[index - 1].group !== work.group;
+  const previous = works[index - 1];
+  const startsGroup = previous && !rackThemes.some(({ themes }) =>
+    themes.includes(previous.theme) && themes.includes(work.theme));
   const mini = caseElement('button', startsGroup ? 'project-group-start' : '');
   mini.type = 'button';
   mini.setAttribute('aria-label', `查看${name}`);
@@ -724,7 +726,7 @@ function prepareReader() {
   });
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
-  mountChanjingWall(reader);
+  mountShowcaseWalls(reader);
   mountChanjingCommunity(reader);
   mountChanjingPpt(reader);
 }
@@ -1123,6 +1125,9 @@ crtScreen.onclick = () => zoom(1);
 const pages = byId('pages');
 const intro = byId('intro');
 const aiPage = byId('ai');
+const aiSectionLinks = [...aiPage.querySelectorAll('.ai-section-nav a')];
+const aiGalleryFilm = byId('ai-gallery');
+const aiWorkflowSection = byId('ai-prototype');
 const aiMotionNotes = byId('ai-motion-notes');
 const lines = [...intro.querySelectorAll('.story-line')];
 intro.style.setProperty('--beats', lines.length);
@@ -1295,7 +1300,10 @@ siteModeSwitch.addEventListener('keydown', event => {
 });
 
 const aiShowcase = byId('ai-showcase');
-const aiGallery = createAiGallery({ showcase: aiShowcase, preview: aiPreview, theater, reduced });
+const aiGallery = createAiGallery({
+  showcase: aiShowcase, preview: aiPreview, theater, reduced,
+  enterWall: () => goToSection('#ai-wall', {}),
+});
 
 const inviteFinale = byId('contact');
 const cinema = byId('cinema');
@@ -1409,7 +1417,7 @@ bindContactCard(byId('nav-resume'), event => {
   goToSection(event.currentTarget.hash, { showContactCard: false });
 });
 const previewFinaleContact = bindContactCard(byId('finale-resume'));
-const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
+const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-wall', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
   ['#ai-cover', '#ai-prototype'],
   ['#ai-vue', '#ai'],
@@ -1906,6 +1914,19 @@ function openRecapReader(index) {
 }
 function updateReadingChapter() {
   const inAI = theater.scrollTop >= aiPage.offsetTop - 1;
+  if (inAI) {
+    const room = theater.getBoundingClientRect();
+    const midpoint = room.top + room.height / 2;
+    // The pinned wall takes over when its anchor reaches the top of the reader.
+    let current = 0;
+    if (cinema.getBoundingClientRect().top <= midpoint) current = 3;
+    else if (aiWorkflowSection.getBoundingClientRect().top <= midpoint) current = 2;
+    else if (aiGalleryFilm.getBoundingClientRect().top <= room.top + 1) current = 1;
+    if (!aiSectionLinks[current].hasAttribute('aria-current')) {
+      for (const link of aiSectionLinks) link.removeAttribute('aria-current');
+      aiSectionLinks[current].setAttribute('aria-current', 'location');
+    }
+  }
   if (inAI === document.body.hasAttribute('data-reading-ai')) return;
   document.body.toggleAttribute('data-reading-ai', inAI);
   siteHeader.classList.toggle('over-ai', inAI);
@@ -1917,6 +1938,9 @@ function updateReadingChapter() {
   }
   renderStory();
 }
+new ResizeObserver(() => {
+  if (phase === 'viewing' && !aiPage.hidden) updateReadingChapter();
+}).observe(aiPage);
 function positionComputer() {
   pages.scrollTop = shelf.offsetTop;
   doorStory.positionChanged();
@@ -2008,7 +2032,7 @@ function syncSection({ directoryFromComputer = false, playEntry = false } = {}) 
       reader.focus({ preventScroll: true });
       announce('正在查看' + workName(works[recapIndex]));
     } else if (hash === '#recap-end') {
-      theater.scrollTop = aiPage.offsetTop - theater.clientHeight;
+      byId('recapChapter').scrollIntoView({ block: 'end', behavior: 'instant' });
       if (openingReader) {
         reader.focus({ preventScroll: true });
         announce('已回到' + works.at(-1).title + '末尾');
@@ -2033,7 +2057,7 @@ function syncSection({ directoryFromComputer = false, playEntry = false } = {}) 
       destination.focus({ preventScroll: true });
     }
     if (returningToNav && directoryNavOrigin.readerTop != null) theater.scrollTop = directoryNavOrigin.readerTop;
-    if (hash === '#ai' || hash === '#ai-gallery') aiGallery.renderFilm();
+    if (hash === '#ai' || hash === '#ai-gallery' || hash === '#ai-wall') aiGallery.renderFilm();
     updateReadingChapter();
     aiGallery.restoreHistory();
   } else if (returningToNav) {

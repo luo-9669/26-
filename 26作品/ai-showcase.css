@@ -61,6 +61,41 @@
 :root[data-site-mode] #ai .workflow { background: var(--ai-background); }
 :root[data-site-mode] #ai .ai-notes h2 { color: var(--ai-foreground); }
 
+.ai-section-nav {
+  position: fixed;
+  z-index: 6;
+  inset-inline-end: max(env(safe-area-inset-right), clamp(0px, 2vw - 8px, 26px));
+  top: calc(50% + var(--site-header-height) / 2);
+  translate: 0 -50%;
+  display: none;
+}
+body[data-reading-ai] #theater:not([inert]) .ai-section-nav { display: grid; }
+body[data-cinema-view] .ai-section-nav {
+  --ai-foreground: #fff;
+  --ai-background: #141627;
+  --ai-focus: #fff;
+}
+.ai-section-nav a {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 24px;
+  border-radius: 50%;
+}
+.ai-section-nav a::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ai-foreground) 46%, var(--ai-background));
+}
+.ai-section-nav a[aria-current]::before {
+  width: 9px;
+  height: 9px;
+  background: var(--ai-foreground);
+}
+.ai-section-nav a:focus-visible { outline: 2px solid var(--ai-focus); outline-offset: -2px; }
+
 .ai-showcase {
   --photo-shadow: rgb(0 0 0 / 8%);
   --photo-focus: var(--ai-focus);
@@ -252,13 +287,13 @@
   .ai-photo-card { scale: 1; transition: none; }
 }
 
-.ai-preview-dismiss:hover, .ai-preview-thumbs button:hover { background: var(--ai-control-hover); }
+.ai-preview-thumbs button:hover { background: var(--ai-control-hover); }
 #ai-preview :focus-visible { outline: 3px solid var(--ai-focus); outline-offset: 3px; }
 
-/* Keep #ai-gallery at the full-frame photograph. Both scenes share the pin
-   from one screen before this anchor until the picture wall has finished. */
+/* Keep the card stack pinned throughout the opening scroll. The photograph
+   fills the frame at #ai-gallery, where the wall choreography begins. */
 .ai-gallery-sequence {
-  --ai-entry-scroll: var(--reader-screen-height);
+  --ai-entry-scroll: calc(var(--reader-screen-height) * 2);
   padding-block-start: var(--ai-entry-scroll);
 }
 .ai-gallery-film {
@@ -269,6 +304,8 @@
   background: var(--ai-background);
 }
 .ai-gallery-film:focus { outline: none; }
+/* Land between the end of the gather (.46) and the start of the tilt (.48). */
+#ai-wall { top: calc(var(--reader-screen-height) * 2.25 * .47); margin: 0; }
 .ai-gallery-pin {
   --gather: 0;
   container: ai-gallery / size;
@@ -351,14 +388,6 @@
   overflow: auto; overscroll-behavior: contain;
 }
 #ai-preview::backdrop { background: transparent; }
-.ai-preview-dismiss {
-  position: fixed; z-index: 3; top: max(16px, env(safe-area-inset-top)); right: var(--site-header-gutter);
-  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px;
-  border: 1px solid var(--ai-card-line); border-radius: 99px;
-  color: var(--ai-foreground); background: var(--ai-control);
-  font: 650 14px/1 var(--portfolio-font);
-}
-.ai-preview-dismiss span { font-size: 22px; }
 /* Closing a wall tile should leave the pointer clear of the header's hover controls. */
 .is-wall-preview .ai-preview-dismiss { top: calc(var(--site-header-height) + 8px); }
 .ai-preview-pages {
@@ -381,6 +410,7 @@
   .ai-showcase { transition-property: none; }
   .ai-showcase-spotlight { transition: none; }
   .ai-gallery-film { height: var(--reader-screen-height); }
+  #ai-wall { top: 0; }
 }
 
 .ai-shutter { position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; }

@@ -186,6 +186,10 @@
   transform-origin: top left;
 }
 .directory-device-screen img { object-fit: cover; object-position: left top; }
+#directory-chanquanquan .directory-device-screen img {
+  object-fit: contain;
+  background-color: #f6f8fa;
+}
 #directory-ip-design .directory-device-screen img {
   width: 100%;
   height: auto;

@@ -38,6 +38,7 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
   overscroll-behavior-y: contain;
 }
 #recapChapter { display: flow-root; background: var(--header-page-bg); }
+#recapChapter + #ai { margin-block-start: 15px; }
 #projectSwitch {
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -164,7 +165,42 @@ body:has(> #project-directory:not([hidden])) #site-header {
   text-decoration: none; white-space: nowrap;
 }
 #site-header #nav-resume:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
-.mode-anchor { position: relative; --cassette-height: 14px; --hint-offset: clamp(10px, 3svh, 28px); }
+.mode-anchor {
+  position: relative;
+  --cassette-height: 14px;
+  --lanyard-top: calc(50% + var(--cassette-height) / 2);
+  --hint-offset: clamp(10px, 3svh, 28px);
+}
+.mode-cord {
+  position: absolute; z-index: 0; top: var(--lanyard-top); left: 50%; translate: -50% 0;
+  width: 16px; height: clamp(24px, 4svh, 32px);
+  filter: drop-shadow(0 0 .65px rgb(255 255 255 / 90%));
+  cursor: grab; touch-action: none;
+}
+.mode-cord::before,
+.mode-cord::after {
+  content: ''; position: absolute; left: 50%; translate: -50% 0;
+}
+.mode-cord::before {
+  top: 0; bottom: 9px; width: 2px;
+  background: repeating-linear-gradient(145deg, #121212 0 2px, #383838 2px 3px);
+}
+.mode-cord::after {
+  bottom: 0; width: 7px; height: 11px;
+  border-radius: 50% 50% 46% 46% / 74% 74% 26% 26%;
+  background: linear-gradient(100deg, #151515 12%, #404040 36%, #171717 70%, #0c0c0c);
+}
+:root[data-site-mode="overtime"] .mode-cord {
+  filter: drop-shadow(0 0 .65px rgb(0 0 0 / 80%));
+}
+:root[data-site-mode="overtime"] .mode-cord::before {
+  background: repeating-linear-gradient(145deg, #fafafa 0 2px, #ccc 2px 3px);
+}
+:root[data-site-mode="overtime"] .mode-cord::after {
+  background: linear-gradient(100deg, #d6d6d6 12%, #fff 36%, #eee 70%, #c4c4c4);
+}
+/* Keep the hover target in place behind the moving strap. */
+#lanyard:not([hidden]) + .mode-cord { opacity: 0; }
 #site-header #nav-ai-mode {
   display: grid; place-items: center; width: 44px; height: 44px;
   border-radius: 50%; perspective: 90px;
@@ -267,9 +303,9 @@ body:has(> #project-directory:not([hidden])) #site-header {
   .header-actions { gap: 2px; }
 }
 @media (max-width: 370px) {
-  #site-header { grid-template-columns: 1fr auto; column-gap: 4px; font-size: 14px; }
-  #site-header .brand { display: none; }
-  #site-header nav { justify-self: start; }
+  #site-header { --header-inset: 5px; column-gap: 2px; font-size: 13px; }
+  #site-header .brand-avatar { width: 28px; height: 28px; }
+  #site-header #nav-resume { padding-inline: 8px; }
 }
 @media (max-width: 390px) {
   #site-header nav { --tab-padding: 3px; gap: 2px; }
@@ -279,7 +315,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
 .resume-anchor > #nav-resume { z-index: 2; }
 #lanyard {
   position: absolute;
-  inset: calc(50% + var(--cassette-height) / 2) 0 auto;
+  inset: var(--lanyard-top) 0 auto;
   z-index: 1;
   height: min(100px, 16svh);
   pointer-events: none;

@@ -27,7 +27,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
 
   const entries = [
     { name: '蝉镜AI', slug: 'chanjing', items: forThemes('app', 'studio') },
-    { name: 'JOGGAI', slug: 'jogg', items: forThemes('jogg').filter(work => work.id !== 'jogg-avatar') },
+    { name: 'JOGGAI', slug: 'jogg', items: forThemes('jogg') },
     { name: '蝉圈圈', slug: 'chanquanquan', items: forThemes('circle') },
     { name: 'Podcastor', slug: 'podcastor', device: 'laptop', items: [
       { title: 'Podcastor 视频播客首页', cover: art + 'podcastor-home.webp' },

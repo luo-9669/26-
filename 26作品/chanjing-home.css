@@ -671,7 +671,7 @@
   height: auto;
 }
 
-.chanjing-wall {
+.showcase-wall {
   display: block;
   position: relative;
   width: 100%;
@@ -680,24 +680,27 @@
   isolation: isolate;
   padding: 0;
   border: 0;
-  border-radius: max(20px, 60 * var(--design-unit));
+  border-radius: max(20px, 4.167cqw);
   background: #000;
-  perspective: 1300px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.chanjing-wall:focus-visible { outline: 3px solid #e86e34; outline-offset: -3px; }
+.showcase-wall:focus-visible { outline: 3px solid #e86e34; outline-offset: -3px; }
+.chanjing-wall { perspective: 1300px; }
 
-.chanjing-wall-plane {
+.showcase-wall > :first-child {
   position: absolute;
-  width: max(100%, 680px);
-  aspect-ratio: 1440 / 932;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
   pointer-events: none;
   transition: transform 360ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.chanjing-wall-plane {
+  width: max(100%, 680px);
+  aspect-ratio: 1440 / 932;
 }
 
 /* The 1440 × 932 resting crop starts at (130, 130) in the extended artwork. */
@@ -710,13 +713,13 @@
   top: -13.9485%;
 }
 
-@container chanjing-home (width <= 680px) {
-  .chanjing-wall { aspect-ratio: 1; }
+@container (width <= 680px) {
+  .showcase-wall { aspect-ratio: 1; }
   .chanjing-wall-plane { width: max(680px, 154.51%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chanjing-wall-plane { transition: none; }
+  .showcase-wall > :first-child { transition: none; }
 }
 
 .chanjing-result-backdrop,

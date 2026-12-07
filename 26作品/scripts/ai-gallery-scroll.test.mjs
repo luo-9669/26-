@@ -21,7 +21,9 @@ async function scrollEntry(page, fraction) {
     const theater = document.getElementById('theater');
     const first = document.getElementById('ai').getBoundingClientRect().top;
     const full = document.getElementById('ai-gallery').getBoundingClientRect().top;
-    theater.scrollBy({ top: first - theater.getBoundingClientRect().top + (full - first) * amount, behavior: 'instant' });
+    const opening = (full - first) * Math.min(amount, 1);
+    const wall = theater.clientHeight * Math.max(0, amount - 1);
+    theater.scrollBy({ top: first - theater.getBoundingClientRect().top + opening + wall, behavior: 'instant' });
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }, fraction);
 }
@@ -50,10 +52,80 @@ function sameBounds(a, b) {
   a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1, `bounds differ: ${a} and ${b}`));
 }
 
+test('the last project leaves fifteen scrollable pixels before the AIGC opening', async t => {
+  const page = await open(t, {}, '#recap-end');
+  const boundary = await page.evaluate(() => {
+    const projectEnd = document.getElementById('recapChapter').getBoundingClientRect().bottom;
+    return {
+      gap: document.getElementById('ai').getBoundingClientRect().top - projectEnd,
+      alignment: projectEnd - document.getElementById('theater').getBoundingClientRect().bottom,
+    };
+  });
+  assert.equal(boundary.gap, 15);
+  assert.ok(Math.abs(boundary.alignment) < 1);
+  const theater = page.locator('#theater');
+  await theater.evaluate(async el => {
+    const scrolled = new Promise(resolve => el.addEventListener('scroll', resolve, { once: true }));
+    el.scrollBy(0, 14);
+    await scrolled;
+  });
+  assert.equal(await page.locator('.ai-shutter').count(), 0);
+  assert.equal(new URL(page.url()).hash, '#recap-end');
+  await theater.evaluate(el => el.scrollBy(0, 12));
+  await page.waitForURL(url => url.hash === '#ai');
+  assert.ok(await theater.evaluate(el =>
+    Math.abs(document.getElementById('ai').getBoundingClientRect().top - el.getBoundingClientRect().top) < 1));
+});
+
+test('AIGC dots follow the gallery, workflow and finale in both scroll directions', async t => {
+  for (const options of [
+    { viewport: { width: 1440, height: 900 } },
+    { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' },
+  ]) {
+    const page = await open(t, options);
+    const nav = page.getByRole('navigation', { name: 'AIGC 板块导航' });
+    const active = nav.locator('[aria-current="location"]');
+    async function checkCurrent(hash) {
+      await nav.locator(`[href="${hash}"][aria-current="location"]`).waitFor();
+      assert.equal(await active.count(), 1);
+    }
+    assert.equal(await nav.getByRole('link').count(), 4);
+    await checkCurrent('#ai');
+    await scrollEntry(page, 1);
+    await checkCurrent('#ai-wall');
+    await page.locator('#ai-prototype').evaluate(el => el.scrollIntoView());
+    await checkCurrent('#ai-prototype');
+    await page.locator('#cinema').evaluate(el => el.scrollIntoView());
+    await checkCurrent('#cinema');
+    await page.locator('#ai-prototype').evaluate(el => el.scrollIntoView());
+    await checkCurrent('#ai-prototype');
+    await scrollEntry(page, 1);
+    await checkCurrent('#ai-wall');
+    await scrollEntry(page, 0);
+    await checkCurrent('#ai');
+    for (const hash of ['#ai-wall', '#ai-prototype', '#ai']) {
+      await nav.locator(`[href="${hash}"]`).click();
+      await checkCurrent(hash);
+      assert.equal(new URL(page.url()).hash, hash);
+    }
+    await page.locator('#nav-resume').click();
+    await checkCurrent('#cinema');
+    assert.ok(await nav.locator('a').evaluateAll(links => links.every(link =>
+      getComputedStyle(link, '::before').boxShadow === 'none')));
+    await nav.locator('[href="#ai-wall"]').click();
+    await checkCurrent('#ai-wall');
+    await nav.locator('[href="#cinema"]').click();
+    await checkCurrent('#cinema');
+    await page.locator('#nav-about').click();
+    await nav.waitFor({ state: 'hidden' });
+  }
+});
+
 test('gathered gallery cards fit the artwork at desktop, square and phone sizes', async t => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 838, height: 845 }, { width: 390, height: 844 }]) {
     const page = await open(t, { viewport, reducedMotion: 'reduce' }, '#ai-gallery');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.ai-gallery-pin')).getPropertyValue('--gather').trim() === '1');
+    await page.waitForFunction(() => !document.querySelector('.ai-wall-plane').inert &&
+      getComputedStyle(document.querySelector('.ai-gallery-pin')).getPropertyValue('--gather').trim() === '1');
     const cards = await page.locator('.ai-wall-plane img').evaluateAll(async images => {
       await Promise.all(images.map(img => img.decode()));
       const stage = images[0].closest('.ai-gallery-pin').getBoundingClientRect();
@@ -69,7 +141,8 @@ test('gathered gallery cards fit the artwork at desktop, square and phone sizes'
     });
     const covers = await page.locator('.ai-showcase-cards .ai-showcase-art img')
       .evaluateAll(images => images.map(img => img.getAttribute('src')));
-    assert.deepEqual(cards.map(card => card.file), covers);
+    assert.equal(covers.length, 5);
+    assert.deepEqual(cards.map(card => card.file), [...covers, 'assets/aigc/beibeilong-surf-cover.webp']);
     for (const [i, { file, width, height, expected, x, y, inside }] of cards.entries()) {
       assert.ok(width > 0 && Math.abs(height - expected) < 1,
         `${file} at ${viewport.width}px is ${height}px high, expected ${expected}px`);
@@ -97,6 +170,7 @@ test('each wall tile opens its own artwork and returns to the same point in the 
       details: Array.from(work.querySelector('template').content.querySelectorAll('img'), img => img.getAttribute('src')),
     };
   }));
+  expected.push({ title: '贝贝龙 - IP', details: ['assets/aigc/beibeilong-full.webp'] });
   assert.equal(await tiles.count(), expected.length);
   const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
   const position = await scrollTop();
@@ -107,6 +181,9 @@ test('each wall tile opens its own artwork and returns to the same point in the 
     assert.equal(await preview.locator('h2').textContent(), title);
     const artwork = preview.locator('.ai-preview-art img');
     assert.deepEqual(await artwork.evaluateAll(images => images.map(img => img.getAttribute('src'))), details);
+    if (title === '贝贝龙 - IP') {
+      assert.equal(await preview.locator('.ai-preview-art a').count(), 0);
+    }
     assert.ok(Math.abs((await artwork.first().boundingBox()).y) < 1, 'the full artwork starts at the top');
     await preview.locator('.ai-preview-dismiss').click();
     await page.waitForFunction(label => history.state?.aiTicket == null &&
@@ -115,6 +192,8 @@ test('each wall tile opens its own artwork and returns to the same point in the 
   }
   const firstTitle = await tiles.first().getAttribute('aria-label');
   await tiles.first().press('Enter');
+  await preview.waitFor();
+  assert.equal(await preview.locator('h2').textContent(), firstTitle);
   await page.goBack();
   await preview.waitFor({ state: 'hidden' });
   await page.goForward();
@@ -126,12 +205,12 @@ test('each wall tile opens its own artwork and returns to the same point in the 
 
 test('touching a wall tile on a phone opens the tapped image', async t => {
   const page = await open(t, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }, '#ai-gallery');
-  const tile = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button', { name: '麦麦鹿' }).last();
+  const tile = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button', { name: '麦麦鹿 - IP', exact: true });
   await tile.tap();
   assert.equal(await page.locator('#ai-preview:modal .ai-preview-art img').getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
   await page.locator('.ai-preview-dismiss').tap();
-  await page.waitForFunction(() => history.state?.aiTicket == null);
-  assert.ok(await tile.evaluate(el => document.activeElement === el));
+  await page.waitForFunction(el => history.state?.aiTicket == null && document.activeElement === el,
+    await tile.elementHandle());
 });
 
 test('opening a print shows the full artwork directly and preserves project switching and dismissal', async t => {
@@ -206,8 +285,8 @@ test('the header switches the AIGC artwork between night and day and remembers t
   await checkPalette(night);
 });
 
-test('the fifth print opens the digital human homepage in sections and switches back to a single image', async t => {
-  const page = await open(t, { reducedMotion: 'reduce' });
+test('the fifth print ends at the interactive wall after switching between works', async t => {
+  const page = await open(t, { viewport: { width: 1440, height: 900 } });
   const prints = page.getByRole('list', { name: 'AIGC 作品' }).getByRole('button');
   const fifth = prints.nth(4);
   assert.equal(await fifth.getAttribute('aria-label'), '蝉镜交互数字人');
@@ -217,11 +296,27 @@ test('the fifth print opens the digital human homepage in sections and switches 
   const sections = ['hero', 'employees', 'features', 'solutions', 'platform', 'deployment', 'teams', 'contact'];
   assert.deepEqual(await images.evaluateAll(nodes => nodes.map(img => img.getAttribute('src'))),
     sections.map(section => 'assets/aigc/chanjing-interactive-' + section + '.webp'));
-  assert.equal(await preview.locator('.ai-preview-next strong').textContent(), '蝉镜APP-双旦H5');
-  await preview.getByRole('button', { name: '麦麦鹿', exact: true }).click();
+  const enterWall = preview.getByRole('button', { name: /进入作品墙/ });
+  assert.ok(await enterWall.isVisible());
+  await preview.getByRole('button', { name: '麦麦鹿 - IP', exact: true }).click();
   assert.equal(await images.getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
   await preview.locator('.ai-preview-next').click();
   assert.equal(await images.count(), sections.length);
+  await enterWall.click();
+  await preview.waitFor({ state: 'hidden' });
+  assert.equal(new URL(page.url()).hash, '#ai-wall');
+  const tiles = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button');
+  assert.equal(await tiles.count(), 6);
+  assert.ok(await tiles.evaluateAll(buttons => buttons.every(button => {
+    const box = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })), 'all six covers can be clicked immediately on arrival');
+  await tiles.last().click();
+  assert.equal(await preview.locator('h2').textContent(), '贝贝龙 - IP');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => history.state?.aiTicket == null);
+  await page.goBack();
+  await enterWall.waitFor();
   await page.keyboard.press('Escape');
   await page.waitForFunction(card => history.state?.aiTicket == null && document.activeElement === card,
     await fifth.elementHandle());
@@ -461,6 +556,13 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const page = await open(t, { viewport });
     const start = await snapshot(page);
     assert.ok(start.interactive && start.visible);
+    const openingLength = await page.locator('#ai-gallery').evaluate(film =>
+      film.getBoundingClientRect().top - document.getElementById('ai').getBoundingClientRect().top);
+    assert.ok(Math.abs(openingLength - 2 * start.room[3]) < 2);
+    await scrollEntry(page, .10);
+    const held = await snapshot(page);
+    sameBounds(held.print, start.print);
+    assert.ok(held.interactive && held.visible);
     await scrollEntry(page, .48);
     const halfway = await snapshot(page);
     sameBounds(halfway.stage, halfway.room);

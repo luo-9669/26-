@@ -1,5 +1,5 @@
-const avatar = document.querySelector('.brand-avatar');
-const pose = avatar.querySelector('.brand-avatar-pose');
+const avatar = document.querySelector('[data-gaze-avatar]');
+const pose = avatar.querySelector('[data-gaze-pose]');
 const tracking = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
 const sectorAngle = Math.PI / 4;
 let frame = 0;
@@ -10,6 +10,7 @@ function rest() {
   cancelAnimationFrame(frame);
   frame = 0;
   facing = null;
+  pose.removeAttribute('data-turned');
   pose.style.removeProperty('background-position');
 }
 
@@ -28,6 +29,7 @@ function lookAtPointer() {
   const column = 1 + Math.round(Math.cos(facing));
   const row = 1 + Math.round(Math.sin(facing));
   pose.style.backgroundPosition = `${column * 50}% ${row * 50}%`;
+  pose.setAttribute('data-turned', '');
 }
 
 function follow(event) {

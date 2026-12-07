@@ -10,10 +10,11 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=recap-cartridges"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=single-scroll-video"><link rel="stylesheet" href="chanjing-home.css?v=screen-wall-dark"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=guide-carousel"><link rel="stylesheet" href="ai-showcase.css?v=multi-image-details"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+</script><link rel="stylesheet" href="style.css?v=shorter-mode-cord"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=jogg-showcase-spacing"><link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=white-overview"><link rel="stylesheet" href="ai-showcase.css?v=slower-card-opening"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=chanquanquan-screen-fit"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+<link rel="stylesheet" href="preview-dismiss.css">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
 <header id="site-header">
-  <a class="brand" href="#home" aria-label="黄清文，回到首页"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></a>
+  <a class="brand" href="resume.html" target="_blank" rel="noopener" aria-label="查看黄清文的简历（在新标签页打开）"><span class="brand-avatar" data-gaze-avatar aria-hidden="true"><span class="brand-avatar-pose" data-gaze-pose></span></span><span class="brand-status">求职中...</span></a>
   <nav aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
     <button id="nav-projects" type="button">项目复盘</button>
@@ -29,6 +30,7 @@
       <span id="nav-mode-tip" role="tooltip" hidden></span>
       <span class="sr" id="nav-pull-help">向下拉娃娃或按向下方向键切换日夜。</span>
       <div id="lanyard" aria-hidden="true" hidden></div>
+      <span class="mode-cord" aria-hidden="true"></span>
     </div>
     <div class="resume-anchor">
       <a id="nav-resume" href="#contact" aria-controls="resume-dialog" aria-expanded="false">邀我面试</a>
@@ -163,8 +165,15 @@
   <div id="recapReader" role="region" aria-label="复盘正文" tabindex="-1"></div>
   </div>
 <section id="ai" aria-labelledby="ai-title" tabindex="-1" hidden>
+  <nav class="ai-section-nav" aria-label="AIGC 板块导航">
+    <a href="#ai" aria-label="AIGC 设计卡片" aria-current="location"></a>
+    <a href="#ai-wall" aria-label="作品墙"></a>
+    <a href="#ai-prototype" aria-label="AIGC 辅助产品分析"></a>
+    <a href="#cinema" aria-label="片尾舞台"></a>
+  </nav>
   <div class="ai-gallery-sequence">
     <section class="ai-gallery-film" id="ai-gallery" aria-label="AIGC 作品图集" tabindex="-1">
+      <h2 class="sr" id="ai-wall" tabindex="-1">AIGC 作品墙</h2>
       <div class="ai-gallery-pin">
         <div id="ai-showcase" class="ai-showcase">
           <div class="ai-showcase-spotlight" aria-hidden="true"></div>
@@ -203,10 +212,10 @@
                 </button>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦鹿" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦鹿 - IP" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
                     <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="1600" height="1000" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">麦麦鹿</span>
+                    <span class="ai-photo-caption">麦麦鹿 - IP</span>
                   </span>
                   <template><img src="assets/aigc/maimai-deer-full.webp" width="2880" height="6542" alt="麦麦鹿戴着耳机在草地上唱歌，下方展示吉他、小提琴、笛子、竖琴和 DJ 打碟五种造型。场景延展从左到右为溪边露营、海滩度假和提灯看烟花。"></template>
                 </button>
@@ -233,7 +242,14 @@
           </div>
         </div>
         <div class="ai-wall-plane" role="group" aria-label="AIGC 作品墙" inert>
-          <div class="ai-wall-tiles"></div>
+          <div class="ai-wall-tiles">
+            <button type="button" class="ai-wall-card" aria-label="贝贝龙 - IP" aria-haspopup="dialog" aria-controls="ai-preview">
+              <img src="assets/aigc/beibeilong-surf-cover.webp" width="1440" height="426" alt="" decoding="async" draggable="false">
+              <template>
+                <img src="assets/aigc/beibeilong-full.webp" width="2880" height="4262" alt="贝贝龙生活系列手办，依次展示冲浪、探索、茶憩、运动和娱乐五款造型。">
+              </template>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1456,5 +1472,5 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=screen-wall-dark"></script><script src="chanjing-home.js?v=screen-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=multi-image-details"></script><script src="app.js?v=artwork-detail"></script>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=mode-cord"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=flat-showcase-wall"></script><script src="chanjing-home.js?v=flat-showcase-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=slower-card-opening"></script><script src="app.js?v=flat-showcase-wall"></script>
 </body></html>

@@ -61,8 +61,6 @@ const caseGroups = [
   ] },
   { name: 'Jogg Web', theme: 'jogg', device: 'laptop', liveUrl: 'https://app.jogg.ai', cases: [
     ['jogg-home', '首页改版'],
-    ['jogg-mobile', '首页移动适配', 'phone'],
-    ['jogg-avatar', '造人流程改版'],
   ] },
   { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', liveUrl: 'https://ai.kolkoc.com/#/', cases: [
     ['chanquanquan-landing', '落地页'],
@@ -115,11 +113,34 @@ let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js
 const portfolioType = await embeddedCss('typography.css');
 const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
 html = embedType(html);
-for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css']) {
+for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
 html = await embedPageAssets(html);
+// Give the offline portfolio the same native new-tab résumé link as the site.
+let resumePage = embedType(await embedPageAssets(await read('resume.html')));
+for (const file of ['resume.css', 'preview-dismiss.css']) {
+  const css = await embeddedCss(file);
+  resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
+}
+for (const file of ['src/lanyard/avatar-gaze.js', 'resume.js']) {
+  const js = await read(file);
+  resumePage = resumePage.replace(`<script src="${file}"></script>`, () => `<script>${js}</script>`);
+}
+// Keep both views on the original file so a browser that prevents tab closing
+// can still navigate back to the portfolio (a blob cannot navigate to file:).
+const resumeSource = JSON.stringify(resumePage.replace('rel="up" href="index.html"', 'rel="up" href="?"')).replaceAll('<', '\\u003c');
+html = html.replace('class="brand" href="resume.html"', 'class="brand" href="?resume"');
+html = html.replace('<head>', () => `<head><script>
+  if (new URLSearchParams(location.search).has('resume')) {
+    setTimeout(() => {
+      document.open();
+      document.write(${resumeSource});
+      document.close();
+    }, 0);
+  }
+</script>`);
 const campaignFile = 'jogg-black-friday.html';
 const campaignBundle = 'dist/jogg-black-friday.js';
 await build({ entryPoints: ['jogg-black-friday.js'], outfile: campaignBundle, bundle: true, minify: true, format: 'iife' });
