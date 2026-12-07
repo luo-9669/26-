@@ -10,7 +10,7 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=recap-cartridges"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=single-scroll-video"><link rel="stylesheet" href="chanjing-home.css?v=original-type"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=guide-carousel"><link rel="stylesheet" href="ai-showcase.css?v=wall-card-preview"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+</script><link rel="stylesheet" href="style.css?v=recap-cartridges"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=single-scroll-video"><link rel="stylesheet" href="chanjing-home.css?v=screen-wall-dark"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=guide-carousel"><link rel="stylesheet" href="ai-showcase.css?v=multi-image-details"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=podcastor-home"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="#home" aria-label="黄清文，回到首页"><span class="brand-avatar" aria-hidden="true"><span class="brand-avatar-pose"></span></span><span class="brand-status">求职中...</span></a>
@@ -43,20 +43,9 @@
   <h2 id="ai-preview-title" class="sr"></h2>
   <button type="button" class="ai-preview-dismiss" autofocus aria-label="返回 AIGC 作品"><span aria-hidden="true">×</span> 返回作品</button>
   <div class="ai-preview-pages">
-    <div class="ai-preview-hero">
-      <div class="ai-preview-front" aria-hidden="true"></div>
-      <div class="ai-preview-back">
-        <img class="ai-preview-cover" alt="" draggable="false">
-        <button class="ai-preview-down" type="button" aria-label="向下查看完整作品">↓</button>
-      </div>
-    </div>
-    <div class="ai-preview-copy" tabindex="-1">
-      <p id="ai-preview-description"></p>
-      <figure class="ai-preview-art"><img alt="" decoding="async"></figure>
-      <div class="ai-preview-thumbs" role="group" aria-label="切换至其他作品"></div>
-      <a class="ai-preview-link" href="#ai">查看实践 ↗</a>
-      <button class="ai-preview-next" type="button"><small>下一件作品</small><strong></strong><span aria-hidden="true"> →</span></button>
-    </div>
+    <figure class="ai-preview-art"></figure>
+    <div class="ai-preview-thumbs" role="group" aria-label="切换至其他作品"></div>
+    <button class="ai-preview-next" type="button"><small>下一件作品</small><strong></strong><span aria-hidden="true"> →</span></button>
   </div>
 </dialog>
 <div class="radio-return-shot" aria-hidden="true">
@@ -187,7 +176,7 @@
             </div>
             <ul class="ai-showcase-cards" aria-label="AIGC 作品">
               <li class="ai-gallery-origin">
-                <button class="ai-photo-card ai-showcase-card" id="ai-double-holiday-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" data-focal="50%" data-summary="做双旦写真，赢蝉豆好礼。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" id="ai-double-holiday-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
                     <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
                     <span class="ai-photo-caption">蝉镜APP-双旦H5</span>
@@ -196,7 +185,7 @@
                 </button>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-新春活动" data-directory-category="aigc-h5" data-focal="50%" data-summary="AI拜年，马上如意。" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-新春活动" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
                     <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/chanjing-new-year-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
                     <span class="ai-photo-caption">蝉镜APP-新春活动</span>
@@ -205,68 +194,46 @@
                 </button>
               </li>
               <li>
-                <a class="ai-photo-card ai-wall-link" href="#ai-gallery" aria-label="麦麦路，查看作品图集">
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="啾啾不同造型" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">麦麦路</span>
+                    <span class="ai-showcase-art"><img class="ai-banner-cover" src="assets/aigc/jiujiu-outfits-cover.webp" width="1500" height="1000" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">啾啾不同造型</span>
                   </span>
-                </a>
-              </li>
-              <li>
-                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦路" data-directory-category="ip-design" data-focal="50%" data-summary="麦麦路戴上耳机唱歌，也去草原探险、海边度假，在灯会看烟花。" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">麦麦路</span>
-                  </span>
-                  <template><img src="assets/aigc/maimai-deer-full.webp" width="2880" height="4922" alt="麦麦路唱歌的主视觉，以及露营、草原、未来城市、海边、录音和灯会六幅场景"></template>
+                  <template><img src="assets/aigc/jiujiu-outfits-full.webp" width="2880" height="5896" alt="啾啾的形象生成舱，以及医护、工程、消防、厨师、科研和安保六种职业造型"></template>
                 </button>
               </li>
               <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="麦麦路" data-copy-of="ai-maimai-card" aria-haspopup="dialog" aria-controls="ai-preview">
+                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦鹿" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
                   <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="510" height="340" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">麦麦路</span>
+                    <span class="ai-showcase-art"><img src="assets/aigc/maimai-design-cover.webp" width="1600" height="1000" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">麦麦鹿</span>
                   </span>
+                  <template><img src="assets/aigc/maimai-deer-full.webp" width="2880" height="6542" alt="麦麦鹿戴着耳机在草地上唱歌，下方展示吉他、小提琴、笛子、竖琴和 DJ 打碟五种造型。场景延展从左到右为溪边露营、海滩度假和提灯看烟花。"></template>
+                </button>
+              </li>
+              <li>
+                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜交互数字人" aria-haspopup="dialog" aria-controls="ai-preview">
+                  <span class="ai-photo-face">
+                    <span class="ai-showcase-art"><img class="ai-homepage-cover" src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="" decoding="async" draggable="false"></span>
+                    <span class="ai-photo-caption">蝉镜交互数字人</span>
+                  </span>
+                  <template>
+                    <img src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="蝉镜交互数字人官网首屏，展示智能虚拟员工和实时对话界面">
+                    <img src="assets/aigc/chanjing-interactive-employees.webp" width="1440" height="1504" alt="新一代数字员工，展示数字人技术、实时交互和个性化成长">
+                    <img src="assets/aigc/chanjing-interactive-features.webp" width="1440" height="728" alt="核心功能，包括对话抗干扰、形象定制和热词修正">
+                    <img src="assets/aigc/chanjing-interactive-solutions.webp" width="1440" height="872" alt="行业场景化解决方案，以政企服务为例">
+                    <img src="assets/aigc/chanjing-interactive-platform.webp" width="1440" height="792" alt="轻量化云管理平台，从选择形象及音色到配置和发布">
+                    <img src="assets/aigc/chanjing-interactive-deployment.webp" width="1440" height="856" alt="SDK、一体机和私有化部署三种方式">
+                    <img src="assets/aigc/chanjing-interactive-teams.webp" width="1440" height="424" alt="使用蝉镜的客户与合作团队标志">
+                    <img src="assets/aigc/chanjing-interactive-contact.webp" width="1440" height="1054" alt="企业专属交互数字人预约演示和官网页脚">
+                  </template>
                 </button>
               </li>
             </ul>
           </div>
         </div>
         <div class="ai-wall-plane" role="group" aria-label="AIGC 作品墙" inert>
-          <div class="ai-wall-column ai-wall-left">
-            <button type="button" class="ai-wall-card" aria-label="PAIPAI · 冲浪" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 1296/723">
-              <img src="assets/aigc/paipai-cover.webp" width="1296" height="723" alt="">
-            </button>
-            <button type="button" class="ai-wall-card" aria-label="麦麦路 · 唱歌" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-maimai-card" style="aspect-ratio: 1728/958">
-              <img src="assets/aigc/maimai-deer-cover.webp" width="1728" height="958" alt="">
-            </button>
-            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 炸鸡店" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/430">
-              <img src="assets/aigc/sunny-bear-diner.webp" width="960" height="430" alt="">
-            </button>
-          </div>
-          <div class="ai-wall-column ai-wall-middle">
-            <button type="button" class="ai-wall-card" aria-label="PAIPAI · 户外" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/533">
-              <img src="assets/aigc/paipai-outdoors.webp" width="960" height="533" alt="">
-            </button>
-            <span></span>
-            <button type="button" class="ai-wall-card" aria-label="麦麦路 · 灯会" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-maimai-card" style="aspect-ratio: 765/800">
-              <img src="assets/aigc/maimai-deer-lantern.webp" width="765" height="800" alt="">
-            </button>
-          </div>
-          <div class="ai-wall-column ai-wall-right">
-            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 角色合集" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/395">
-              <img src="assets/aigc/sunny-bear-cast.webp" width="960" height="395" alt="">
-            </button>
-            <button type="button" class="ai-wall-card" aria-label="晴晴熊 · 橄榄球员" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 1417/756">
-              <img src="assets/aigc/sunny-bear-cover.webp" width="1417" height="756" alt="">
-            </button>
-            <button type="button" class="ai-wall-card" aria-label="招财鸭 · 游戏界面" aria-haspopup="dialog" aria-controls="ai-preview" style="aspect-ratio: 960/585">
-              <img src="assets/aigc/rich-yaya-game.webp" width="960" height="585" alt="">
-            </button>
-          </div>
-          <button type="button" class="ai-wall-card ai-wall-focus" aria-label="蝉镜APP-双旦H5" aria-haspopup="dialog" aria-controls="ai-preview" data-copy-of="ai-double-holiday-card">
-            <img class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="">
-          </button>
+          <div class="ai-wall-tiles"></div>
         </div>
       </div>
     </section>
@@ -1489,5 +1456,5 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=guide-carousel"></script><script src="chanjing-home.js"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=wall-card-preview"></script><script src="app.js?v=single-scroll-video"></script>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=white-strap-print"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=screen-wall-dark"></script><script src="chanjing-home.js?v=screen-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=multi-image-details"></script><script src="app.js?v=artwork-detail"></script>
 </body></html>

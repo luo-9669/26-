@@ -67,7 +67,9 @@ test('gathered gallery cards fit the artwork at desktop, square and phone sizes'
         };
       });
     });
-    assert.equal(cards.length, 9);
+    const covers = await page.locator('.ai-showcase-cards .ai-showcase-art img')
+      .evaluateAll(images => images.map(img => img.getAttribute('src')));
+    assert.deepEqual(cards.map(card => card.file), covers);
     for (const [i, { file, width, height, expected, x, y, inside }] of cards.entries()) {
       assert.ok(width > 0 && Math.abs(height - expected) < 1,
         `${file} at ${viewport.width}px is ${height}px high, expected ${expected}px`);
@@ -88,21 +90,24 @@ test('each wall tile opens its own artwork and returns to the same point in the 
   assert.ok(await wall.evaluate(el => el.inert));
   await scrollEntry(page, 2.06);
   const tiles = wall.getByRole('button');
-  assert.equal(await tiles.count(), 9);
+  const expected = await page.locator('.ai-showcase-card').evaluateAll(prints => prints.map(print => {
+    const work = print.dataset.copyOf ? document.getElementById(print.dataset.copyOf) : print;
+    return {
+      title: print.getAttribute('aria-label'),
+      details: Array.from(work.querySelector('template').content.querySelectorAll('img'), img => img.getAttribute('src')),
+    };
+  }));
+  assert.equal(await tiles.count(), expected.length);
   const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
   const position = await scrollTop();
-  for (const tile of await tiles.all()) {
-    const src = await tile.locator('img').getAttribute('src');
-    const title = await tile.getAttribute('aria-label');
-    const project = await tile.getAttribute('data-copy-of');
+  for (const [index, tile] of (await tiles.all()).entries()) {
+    const { title, details } = expected[index];
+    assert.equal(await tile.getAttribute('aria-label'), title);
     await tile.click();
-    assert.equal(await preview.locator('.ai-preview-cover').getAttribute('src'), src);
     assert.equal(await preview.locator('h2').textContent(), title);
-    assert.equal(await preview.locator('.ai-preview-down').isVisible(), !!project);
-    if (project) {
-      const expected = await page.locator('#' + project + ' template').evaluate(t => t.content.querySelector('img').getAttribute('src'));
-      assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), expected);
-    }
+    const artwork = preview.locator('.ai-preview-art img');
+    assert.deepEqual(await artwork.evaluateAll(images => images.map(img => img.getAttribute('src'))), details);
+    assert.ok(Math.abs((await artwork.first().boundingBox()).y) < 1, 'the full artwork starts at the top');
     await preview.locator('.ai-preview-dismiss').click();
     await page.waitForFunction(label => history.state?.aiTicket == null &&
       document.activeElement.getAttribute('aria-label') === label, title);
@@ -121,27 +126,30 @@ test('each wall tile opens its own artwork and returns to the same point in the 
 
 test('touching a wall tile on a phone opens the tapped image', async t => {
   const page = await open(t, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }, '#ai-gallery');
-  const tile = page.getByRole('button', { name: '麦麦路 · 灯会' });
+  const tile = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button', { name: '麦麦鹿' }).last();
   await tile.tap();
-  assert.equal(await page.locator('#ai-preview:modal .ai-preview-cover').getAttribute('src'), 'assets/aigc/maimai-deer-lantern.webp');
+  assert.equal(await page.locator('#ai-preview:modal .ai-preview-art img').getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
   await page.locator('.ai-preview-dismiss').tap();
   await page.waitForFunction(() => history.state?.aiTicket == null);
   assert.ok(await tile.evaluate(el => document.activeElement === el));
 });
 
-test('gallery links, project switches and dismissal take effect on click', async t => {
+test('opening a print shows the full artwork directly and preserves project switching and dismissal', async t => {
   const page = await open(t, { reducedMotion: 'no-preference' });
-  const hashAfterClick = element => {
-    element.click();
-    return location.hash;
-  };
-  assert.equal(await page.locator('.ai-wall-link').evaluate(hashAfterClick), '#ai-gallery');
-  await page.locator('#nav-ai').click();
-  await page.waitForURL(/#ai$/);
+  const third = page.locator('.ai-showcase-cards > li').nth(2).getByRole('button', { name: '啾啾不同造型' });
+  await third.press('Enter');
+  const preview = page.locator('#ai-preview:modal');
+  assert.equal(await preview.locator('h2').textContent(), '啾啾不同造型');
+  assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), 'assets/aigc/jiujiu-outfits-full.webp');
+  assert.equal(await preview.getByRole('link', { name: '查看作品墙' }).count(), 0);
+  assert.equal(await preview.locator('.ai-preview-cover, #ai-preview-description, .ai-preview-down').count(), 0);
+  assert.ok(Math.abs((await preview.locator('.ai-preview-art img').boundingBox()).y) < 1);
+  await preview.locator('.ai-preview-dismiss').click();
+  await preview.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => history.state?.aiTicket == null);
 
   const cards = page.locator('button.ai-showcase-card');
   await cards.first().press('Enter');
-  const preview = page.locator('#ai-preview');
   const nextTitle = await cards.nth(1).getAttribute('aria-label');
   assert.equal(await preview.locator('.ai-preview-next').evaluate(button => {
     button.click();
@@ -198,22 +206,25 @@ test('the header switches the AIGC artwork between night and day and remembers t
   await checkPalette(night);
 });
 
-test('the repeated deer print opens the same work and returns focus to the print that opened it', async t => {
+test('the fifth print opens the digital human homepage in sections and switches back to a single image', async t => {
   const page = await open(t, { reducedMotion: 'reduce' });
-  const prints = page.getByRole('button', { name: '麦麦路', exact: true });
-  const preview = page.locator('#ai-preview');
-  assert.equal(await prints.count(), 2);
-  for (const print of await prints.all()) {
-    await print.press('Enter');
-    assert.equal(await preview.locator('h2').textContent(), '麦麦路');
-    assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
-    assert.deepEqual(await preview.locator('.ai-preview-thumbs button:visible').allTextContents(),
-      ['蝉镜APP-双旦H5', '蝉镜APP-新春活动']);
-    assert.equal(await preview.locator('.ai-preview-next strong').textContent(), '蝉镜APP-双旦H5');
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(card => history.state?.aiTicket == null &&
-      !document.getElementById('ai-preview').open && document.activeElement === card, await print.elementHandle());
-  }
+  const prints = page.getByRole('list', { name: 'AIGC 作品' }).getByRole('button');
+  const fifth = prints.nth(4);
+  assert.equal(await fifth.getAttribute('aria-label'), '蝉镜交互数字人');
+  await fifth.press('Enter');
+  const preview = page.locator('#ai-preview:modal');
+  const images = preview.locator('.ai-preview-art img');
+  const sections = ['hero', 'employees', 'features', 'solutions', 'platform', 'deployment', 'teams', 'contact'];
+  assert.deepEqual(await images.evaluateAll(nodes => nodes.map(img => img.getAttribute('src'))),
+    sections.map(section => 'assets/aigc/chanjing-interactive-' + section + '.webp'));
+  assert.equal(await preview.locator('.ai-preview-next strong').textContent(), '蝉镜APP-双旦H5');
+  await preview.getByRole('button', { name: '麦麦鹿', exact: true }).click();
+  assert.equal(await images.getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
+  await preview.locator('.ai-preview-next').click();
+  assert.equal(await images.count(), sections.length);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(card => history.state?.aiTicket == null && document.activeElement === card,
+    await fifth.elementHandle());
 });
 
 test('chat resources open the contact dialog and the Black Friday preview stays interactive', async t => {

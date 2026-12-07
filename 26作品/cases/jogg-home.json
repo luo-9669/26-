@@ -1,5 +1,6 @@
 {
-  "headline": "把创作任务和手头材料放到首屏",
+  "headline": "JOGGAI WEB & APP DESIGN",
+  "reader": { "evidence": true },
   "intro": "创作者登录 Jogg Web 后，需要知道这次从哪个入口开始，并把已有的脚本、文件或链接带进制作流程。",
   "role": "参与 Jogg 首页与移动端项目，本案例聚焦登录后的桌面首页。",
   "sections": [
@@ -44,6 +45,10 @@
   ],
   "takeaway": "2026 年 11 月 11–17 日全设备的 16,345 次去重首页访问中，按同页到达后 10 分钟归因，有 1,454 次访问出现提交尝试、1,054 次出现任务受理。",
   "evidence": [
+    {
+      "label": "Jogg 作品集开篇｜Web 与 App 封面、项目背景和首页交互层级",
+      "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/Jogg-Web?node-id=128910-81549"
+    },
     {
       "label": "Figma 新版本 126286:105092｜五类模式、输入与关联内容，官方 MCP 层级和总览",
       "href": "https://www.figma.com/design/dXrb64bjW0AVZCR7MbIC1T/file?node-id=126286-105092"

@@ -38,6 +38,7 @@ async function embeddedCss(file) {
 }
 
 const detailPages = {
+  'jogg-home': 'cases/jogg-home-opening.html',
   'chanjing-app-home': 'chanjing-home.html',
   'chanjing-web-create': 'chanjing-community.html',
   'chanjing-web-ppt': 'chanjing-ppt.html',

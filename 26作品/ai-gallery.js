@@ -97,8 +97,7 @@ function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
   const sequence = film.closest('.ai-gallery-sequence');
   const pin = film.querySelector('.ai-gallery-pin');
   const plane = film.querySelector('.ai-wall-plane');
-  const columns = plane.querySelectorAll('.ai-wall-column');
-  const [left, middle, right] = columns;
+  const origin = plane.querySelector('.ai-wall-origin');
   let active = false, frame = 0;
   let pinnedProgress = null;
   function renderOpening(entry, projected) {
@@ -150,12 +149,10 @@ function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
     const gather = reduced.matches ? 1 : recapEase(wallProgress, .08, .46);
     const tip = reduced.matches ? 0 : recapEase(wallProgress, .48, .82);
     plane.inert = traveled < -1;
-    for (const column of columns) column.inert = gather === 0;
+    plane.classList.toggle('is-full-frame', gather === 0);
+    plane.style.setProperty('--origin-x', origin.offsetLeft + 'px');
+    plane.style.setProperty('--origin-y', origin.offsetTop + 'px');
     pin.style.setProperty('--gather', gather);
-    const spread = 1 - gather;
-    left.style.transform = `translate(${-spread * 66}%, ${spread * 38}%)`;
-    right.style.transform = `translate(${spread * 66}%, ${-spread * 38}%)`;
-    middle.style.transform = `scale(${1 + spread * .45})`;
     plane.style.transform = reduced.matches ? '' : `perspective(1100px) rotateX(${tip * 16}deg) translateY(${-tip * 8}%) scale(${1 + tip * .18})`;
     plane.style.opacity = 1 - recapEase((traveled - wallLength) / height, 0, 1);
   }
@@ -175,23 +172,44 @@ function mountAiFilm(theater, reduced, showcase, list, hideSpotlight) {
   return render;
 }
 
-function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
+function createAiGallery({ showcase, preview, theater, reduced }) {
   const film = showcase.closest('.ai-gallery-film');
   const list = showcase.querySelector('.ai-showcase-cards');
   const items = [...list.querySelectorAll('.ai-photo-card')];
   const showcaseCards = items.filter(item => item.matches('button'));
   const projects = showcaseCards.filter(card => !card.dataset.copyOf);
-  const cards = [...showcaseCards, ...film.querySelectorAll('.ai-wall-card')];
-  const projectFor = card => card.dataset.copyOf ? document.getElementById(card.dataset.copyOf) : card;
-  const hero = preview.querySelector('.ai-preview-hero');
-  const front = hero.querySelector('.ai-preview-front');
-  const cover = preview.querySelector('.ai-preview-cover');
-  const art = preview.querySelector('.ai-preview-art img');
+  const wall = film.querySelector('.ai-wall-tiles');
+  const wallSources = new Map();
+  for (const card of showcaseCards) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'ai-wall-card';
+    for (const attribute of ['aria-label', 'aria-haspopup', 'aria-controls']) {
+      tile.setAttribute(attribute, card.getAttribute(attribute));
+    }
+    const image = card.querySelector('.ai-showcase-art img').cloneNode();
+    tile.append(image);
+    wallSources.set(tile, card);
+    if (card.closest('.ai-gallery-origin')) {
+      // Reserve the first print's place while its button shrinks from the full stage.
+      const slot = document.createElement('div');
+      slot.className = 'ai-wall-origin';
+      slot.style.aspectRatio = image.width + ' / ' + image.height;
+      tile.classList.add('ai-wall-focus');
+      slot.append(tile);
+      wall.append(slot);
+    } else {
+      wall.append(tile);
+    }
+  }
+  const cards = [...showcaseCards, ...wallSources.keys()];
+  const projectFor = trigger => {
+    const card = wallSources.get(trigger) ?? trigger;
+    return card.dataset.copyOf ? document.getElementById(card.dataset.copyOf) : card;
+  };
+  const art = preview.querySelector('.ai-preview-art');
   const thumbs = preview.querySelector('.ai-preview-thumbs');
-  const copy = preview.querySelector('.ai-preview-copy');
-  const down = preview.querySelector('.ai-preview-down');
   const dismiss = preview.querySelector('.ai-preview-dismiss');
-  const practiceLink = preview.querySelector('.ai-preview-link');
   const next = preview.querySelector('.ai-preview-next');
   const title = index => cards[index].getAttribute('aria-label');
   const nextIndex = () => {
@@ -199,7 +217,6 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     return cards.indexOf(projects[(position + 1) % projects.length]);
   };
   const hideSpotlight = mountCardSpotlight(showcase, list, items, theater, reduced, preview);
-  const entryAnimations = [];
   let current = 0, originHash = null, wallProgress = null;
 
   let undoingPreview = false;
@@ -221,25 +238,11 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     const fromWall = trigger.matches('.ai-wall-card');
     preview.classList.toggle('is-wall-preview', fromWall);
     const card = projectFor(trigger);
-    const source = (fromWall ? trigger : card).querySelector('img');
-    const evidence = card.querySelector('template')?.content.querySelector('img') || source;
-    const practice = card.dataset.practice && document.getElementById(card.dataset.practice);
-    cover.src = source.getAttribute('src');
-    cover.classList.toggle('ai-banner-cover', fromWall || source.classList.contains('ai-banner-cover'));
-    preview.style.setProperty('--ai-focal-x', card.dataset.focal || '50%');
-    down.hidden = copy.hidden = fromWall && evidence === source;
+    const artwork = card.querySelector('template')?.content || card.querySelector('.ai-showcase-art img');
     thumbs.hidden = next.hidden = fromWall;
-    art.parentElement.hidden = evidence === source;
     for (const [i, button] of [...thumbs.children].entries()) button.hidden = projects[i] === card;
-    art.width = evidence.width;
-    art.height = evidence.height;
-    art.src = evidence.getAttribute('src');
-    art.alt = evidence.alt || title(index) + '作品图';
+    art.replaceChildren(artwork.cloneNode(true));
     document.getElementById('ai-preview-title').textContent = title(index);
-    document.getElementById('ai-preview-description').textContent = card.dataset.summary || practice?.querySelector(':scope > p')?.textContent || '';
-    practiceLink.hidden = !practice;
-    if (practice) practiceLink.href = '#' + practice.id;
-    else practiceLink.removeAttribute('href');
     if (!fromWall) next.querySelector('strong').textContent = title(nextIndex());
     preview.scrollTop = 0;
   }
@@ -251,67 +254,9 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
     const direction = event.key === 'ArrowRight' ? 1 : -1;
     items[Math.max(0, Math.min(items.length - 1, index + direction))].focus();
   });
-  function finishEntry() {
-    for (const motion of entryAnimations.splice(0)) motion.cancel();
-    preview.classList.remove('is-opening');
-    cards[current].classList.remove('is-expanding');
-    front.replaceChildren();
-  }
-  function cardOrigin(card) {
-    const bounds = card.getBoundingClientRect();
-    const style = getComputedStyle(card);
-    const scale = parseFloat(style.scale) || 1;
-    const width = parseFloat(style.width) * scale;
-    const height = parseFloat(style.height) * scale;
-    return {
-      frame: {
-        left: (bounds.left + (bounds.width - width) / 2) + 'px',
-        top: (bounds.top + (bounds.height - height) / 2) + 'px',
-        width: width + 'px', height: height + 'px',
-        rotate: style.rotate,
-        borderRadius: style.borderRadius,
-      },
-      shadow: style.boxShadow,
-      filter: getComputedStyle(card.querySelector('.ai-showcase-art img')).filter,
-    };
-  }
-  function flipCardOpen(card, origin) {
-    const bounds = hero.getBoundingClientRect();
-    const zoom = Math.min(bounds.width * .84 / card.offsetWidth, bounds.height * .76 / card.offsetHeight);
-    const width = card.offsetWidth * zoom;
-    const height = card.offsetHeight * zoom;
-    const perspective = 'perspective(' + Math.max(900, bounds.width * 1.5) + 'px)';
-    const timing = { duration: 820, fill: 'both' };
-    front.replaceChildren(card.querySelector('.ai-photo-face').cloneNode(true));
-    front.style.boxShadow = origin.shadow;
-    card.classList.add('is-expanding');
-    // Keep the paper and its photograph in proportion until the card turns edge-on.
-    const frame = hero.animate([
-      { ...origin.frame, easing: 'cubic-bezier(.25,.64,.34,1)' },
-      {
-        left: (bounds.left + (bounds.width - width) / 2) + 'px',
-        top: (bounds.top + (bounds.height - height) / 2) + 'px',
-        width: width + 'px', height: height + 'px', rotate: '0deg', borderRadius: origin.frame.borderRadius,
-        offset: .5, easing: 'cubic-bezier(.32,.05,.25,1)',
-      },
-      { left: '0px', top: '0px', width: '100%', height: '100%', rotate: '0deg', borderRadius: '0%' },
-    ], timing);
-    const turn = hero.animate([
-      { transform: perspective + ' rotateY(0deg)' },
-      { transform: perspective + ' rotateY(180deg)' },
-    ], { ...timing, easing: 'cubic-bezier(.43,.04,.57,.96)' });
-    const liftLight = front.querySelector('img').animate([{ filter: origin.filter }, { filter: 'none' }],
-      { duration: timing.duration / 3, easing: 'ease-out', fill: 'both' });
-    entryAnimations.push(frame, turn, liftLight);
-    frame.finished.then(() => {
-      if (entryAnimations.includes(frame)) finishEntry();
-    }, () => {});
-  }
   function openProject(index, restore = false) {
     if (preview.open || undoingPreview) return;
     const card = cards[index];
-    const animatePrint = !restore && !reduced.matches && card.matches('.ai-photo-card') && card.offsetWidth;
-    const origin = animatePrint ? cardOrigin(card) : null;
     hideSpotlight();
     originHash = location.hash;
     wallProgress = card.matches('.ai-wall-card')
@@ -319,14 +264,11 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
       : null;
     setProject(index);
     if (!restore) history.pushState({ ...history.state, aiTicket: index, aiWallProgress: wallProgress }, '', location.href);
-    preview.classList.toggle('is-opening', !!origin);
     preview.showModal();
     preview.scrollTop = 0;
-    if (origin) flipCardOpen(card, origin);
   }
   function closePreview(restoreFocus = false) {
     if (!preview.open) return;
-    finishEntry();
     preview.close();
     if (restoreFocus) cards[current].focus({ preventScroll: true });
   }
@@ -358,24 +300,12 @@ function createAiGallery({ showcase, preview, theater, reduced, navigate }) {
   }
   dismiss.onclick = returnToGallery;
   preview.addEventListener('cancel', event => { event.preventDefault(); returnToGallery(); });
-  reduced.addEventListener('change', () => { if (reduced.matches) finishEntry(); });
   function changeProject(index) {
-    finishEntry();
     setProject(index);
     history.replaceState({ ...history.state, aiTicket: index }, '', location.href);
     dismiss.focus({ preventScroll: true });
   }
   next.onclick = () => changeProject(nextIndex());
-  down.onclick = () => {
-    copy.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
-    copy.focus({ preventScroll: true });
-  };
-  function follow(event) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(event.currentTarget.hash);
-  }
-  document.querySelectorAll('.ai-wall-link, .ai-preview-link').forEach(link => link.addEventListener('click', follow));
   function restoreHistory() {
     const index = history.state?.aiTicket;
     if (Number.isInteger(index) && cards[index] && !preview.open && document.body.hasAttribute('data-reading-ai')) {

@@ -635,6 +635,10 @@ function caseArticle(work) {
     article.classList.add('case-study--' + content.classList[0]);
     article.setAttribute('aria-labelledby', content.getAttribute('aria-labelledby'));
     article.append(content);
+    if (work.reader?.evidence) {
+      article.classList.add('case-study--standard');
+      article.append(caseEvidence(work));
+    }
     return article;
   }
 
@@ -720,6 +724,7 @@ function prepareReader() {
   });
   mountChanjingSteps(reader);
   mountChanjingResult(reader);
+  mountChanjingWall(reader);
   mountChanjingCommunity(reader);
   mountChanjingPpt(reader);
 }
@@ -1290,7 +1295,7 @@ siteModeSwitch.addEventListener('keydown', event => {
 });
 
 const aiShowcase = byId('ai-showcase');
-const aiGallery = createAiGallery({ showcase: aiShowcase, preview: aiPreview, theater, reduced, navigate: goToSection });
+const aiGallery = createAiGallery({ showcase: aiShowcase, preview: aiPreview, theater, reduced });
 
 const inviteFinale = byId('contact');
 const cinema = byId('cinema');

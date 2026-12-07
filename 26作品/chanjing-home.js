@@ -131,5 +131,72 @@ function mountChanjingResult(root = document) {
   }
 }
 
+function mountChanjingWall(root = document) {
+  const wall = root.querySelector('.chanjing-wall');
+  if (!wall || wall.hasAttribute('data-interactive')) return;
+  wall.setAttribute('data-interactive', '');
+
+  const plane = wall.querySelector('.chanjing-wall-plane');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pinned = false;
+  let x = 0;
+  let y = 0;
+  let frame = 0;
+
+  function render() {
+    frame = 0;
+    const scale = plane.offsetWidth / 1440;
+    const cropX = (plane.offsetWidth - wall.clientWidth) / 2;
+    const cropY = (plane.offsetHeight - wall.clientHeight) / 2;
+    // At the lower-right limit the whole tilted phone fits inside the window.
+    const dx = -x * ((x > 0 ? 378 : 80) * scale + cropX);
+    const dy = -y * ((y > 0 ? 418 : 80) * scale + cropY);
+    const tilt = reducedMotion.matches ? 0 : 2.4;
+    plane.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotateX(${-y * tilt}deg) rotateY(${x * tilt}deg)`;
+  }
+
+  function setView(nextX, nextY) {
+    x = nextX;
+    y = nextY;
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  function pointerAxis(position, start, size) {
+    // Reach the outer cards before the pointer hits the rounded edge.
+    return Math.max(-1, Math.min(1, ((position - start) / size - .5) / .42));
+  }
+
+  wall.addEventListener('pointermove', event => {
+    if (pinned || event.pointerType === 'touch') return;
+    const bounds = wall.getBoundingClientRect();
+    const horizontal = pointerAxis(event.clientX, bounds.left, bounds.width);
+    const vertical = pointerAxis(event.clientY, bounds.top, bounds.height);
+    if (reducedMotion.matches) {
+      const corner = horizontal > .6 && vertical > .6 ? 1 : 0;
+      setView(corner, corner);
+    } else {
+      setView(horizontal, vertical);
+    }
+  });
+  wall.addEventListener('pointerleave', () => { if (!pinned) setView(0, 0); });
+
+  function pinCorner(value) {
+    pinned = value;
+    wall.setAttribute('aria-pressed', String(value));
+    setView(value ? 1 : 0, value ? 1 : 0);
+  }
+  wall.addEventListener('click', () => pinCorner(!pinned));
+  wall.addEventListener('blur', () => pinCorner(false));
+  wall.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && pinned) {
+      event.stopPropagation();
+      pinCorner(false);
+    }
+  });
+  new ResizeObserver(() => setView(x, y)).observe(wall);
+  reducedMotion.addEventListener('change', () => pinCorner(false));
+}
+
+mountChanjingWall();
 mountChanjingSteps();
 mountChanjingResult();
