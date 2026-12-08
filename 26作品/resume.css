@@ -4,6 +4,7 @@
   --resume-paper: white;
   --resume-text: #666;
   --resume-ink: #222;
+  --resume-card-back: #f3f3f3;
   --resume-focus: #2b3151;
 }
 :root[data-site-mode="overtime"] {
@@ -11,6 +12,7 @@
   --resume-paper: var(--night-background);
   --resume-text: var(--night-muted);
   --resume-ink: var(--night-ink);
+  --resume-card-back: var(--night-line);
   --resume-focus: var(--night-accent);
   --ai-foreground: var(--night-ink);
   --ai-card-line: var(--night-line);
@@ -29,16 +31,57 @@
 :root[data-site-mode="overtime"] .details::before { filter: grayscale(1) invert(1); opacity: .62; }
 .resume {
   --unit: min(calc(100vw / 1440), 1.125px);
-  max-width: 1080px;
+  display: grid;
+  grid-template-columns: calc(316 * var(--unit)) minmax(0, 1fr);
+  column-gap: calc(134 * var(--unit));
+  max-width: 1620px;
   margin: auto;
-  padding: 0 clamp(24px, 6vw, 80px) 64px;
+  padding: 0 calc(80 * var(--unit)) calc(28 * var(--unit)) calc(99 * var(--unit));
   font-size: max(16px, calc(20 * var(--unit)));
   font-weight: 400;
   line-height: 1.5;
 }
+.identity { text-align: center; }
+.badge {
+  --strap-length: calc(105 * var(--unit));
+  position: relative;
+  padding-top: var(--strap-length);
+}
+.strap {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: auto;
+  height: calc(var(--strap-length) * 1.06);
+  transform: translateX(-50%);
+}
+.portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 1348;
+  border-radius: calc(20 * var(--unit));
+}
+.portrait::before,
+.portrait-photo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.portrait::before {
+  content: "";
+  background: var(--resume-card-back);
+  transform: rotate(7.125deg);
+}
+.portrait-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 2px 0 14px 8px rgb(0 0 0 / 8%);
+}
 h1, h2, p { margin: 0; }
 h1 { margin: calc(60 * var(--unit)) 0 0; }
-h1 img { display: block; width: clamp(150px, 17vw, 244px); height: auto; }
+h1 img { display: block; width: 77.2%; height: auto; margin: auto; }
 strong, .award { color: var(--resume-ink); font-weight: 700; }
 .details {
   position: relative;
@@ -100,7 +143,9 @@ address a span, .divider, .experience li span:first-child { color: var(--resume-
     font-size: 16px;
     line-height: 1.65;
   }
-  .identity { max-width: 560px; margin: auto; }
+  .identity { max-width: 220px; margin: auto; }
+  .badge { --strap-length: 60px; }
+  .portrait { border-radius: 15px; }
   h1 { margin: 26px 0 6px; }
   .details { margin: 24px auto 0; padding-top: 32px; max-width: 560px; }
   .details::before { width: min(100%, 430px); }
