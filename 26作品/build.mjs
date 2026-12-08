@@ -125,13 +125,13 @@ html = html.replace('<script src="dist/badge.js">', () => '<script>' + sceneSour
 const portfolioType = await embeddedCss('typography.css');
 const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
 html = embedType(html);
-for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
+for (const file of ['skeleton.css','style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
 html = await embedPageAssets(html);
 let resumePage = embedType(await embedPageAssets(await read('resume.html')));
-for (const file of ['site-mode.css', 'resume.css', 'preview-dismiss.css']) {
+for (const file of ['skeleton.css', 'site-mode.css', 'resume.css', 'preview-dismiss.css']) {
   const css = await embeddedCss(file);
   resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
@@ -147,7 +147,9 @@ await build({ entryPoints: ['jogg-black-friday.js'], outfile: campaignBundle, bu
 const [campaignMarkup, campaignCss, campaignJs] = await Promise.all([
   read(campaignFile).then(embedPageAssets), embeddedCss('jogg-black-friday.css'), read(campaignBundle),
 ]);
+const skeletonCss = await read('skeleton.css');
 const campaignPage = campaignMarkup
+  .replace('<link rel="stylesheet" href="skeleton.css">', () => `<style>${skeletonCss}</style>`)
   .replace('<link rel="stylesheet" href="jogg-black-friday.css">', () => `<style>${campaignCss}</style>`)
   .replace(`<script src="${campaignBundle}"></script>`, () => `<script>${campaignJs}</script>`);
 html = html.replace(`data-page-src="${campaignFile}"`, () => `data-page-src="data:text/html;charset=utf-8;base64,${Buffer.from(campaignPage).toString('base64')}"`);

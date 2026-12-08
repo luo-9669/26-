@@ -129,6 +129,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     image.alt = '';
     image.decoding = 'async';
     image.loading = 'lazy';
+    image.setAttribute('data-placeholder', '');
     image.draggable = false;
     image.src = assetUrl(file);
     return image;

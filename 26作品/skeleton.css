@@ -1,0 +1,26 @@
+img[data-placeholder],
+.door-placeholder[data-placeholder]::after {
+  background-color: rgb(132 132 140 / 22%);
+}
+
+.door-placeholder[data-placeholder]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img[data-placeholder],
+  .door-placeholder[data-placeholder]::after {
+    background-image: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 54%) 50%, transparent 62%);
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+
+  @keyframes skeleton-sweep {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+}
