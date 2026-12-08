@@ -93,12 +93,16 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       clip.src = source;
       return;
     }
-    // A blob remains seekable when a static host ignores Range requests.
-    fetch(source).then(response => {
-      if (!response.ok) throw Error(response.statusText);
-      return response.blob();
-    }).then(blob => { clip.src = URL.createObjectURL(blob); })
-      .catch(() => { clip.src = source; });
+    // The door scrubs both ways. Some static hosts ignore Range and cannot seek natively.
+    fetch(source, { headers: { Range: 'bytes=0-0' } }).then(async response => {
+      if (response.status === 206) {
+        clip.src = source;
+      } else if (response.ok) {
+        clip.src = URL.createObjectURL(await response.blob());
+      } else {
+        clip.src = source;
+      }
+    }).catch(() => { clip.src = source; });
   }
   function clearReturn() {
     if (!returnFlight) return;
