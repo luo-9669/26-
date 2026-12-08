@@ -66,14 +66,42 @@
   </div>
 </dialog>
 <div class="radio-return-shot" aria-hidden="true">
-  <video id="radio-return" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-exit-web.mp4?v=6e5c91b322c3"></video>
+  <video id="radio-return" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-mobile-src="assets/story/radio-exit-mobile.mp4?v=63b64b6a22b6" data-src="assets/story/radio-exit-web.mp4?v=6e5c91b322c3"></video>
 </div>
 <div id="pages" tabindex="-1">
 <section id="intro" aria-label="关于我" tabindex="-1">
   <div class="story-viewport">
     <div class="door-placeholder" data-placeholder aria-hidden="true"></div>
     <div class="radio-door-poster" aria-hidden="true"></div>
-    <video id="radio-door" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-src="assets/story/radio-entry-web.mp4?v=d492c1e243cc"></video>
+    <video id="radio-door" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-mobile-src="assets/story/radio-entry-mobile.mp4?v=2da210b2823d" data-src="assets/story/radio-entry-web.mp4?v=d492c1e243cc"></video>
+    <script>
+  function prepareRadioClip(clip) {
+    if (clip.dataset.loading) return;
+    clip.dataset.loading = 'true';
+    clip.preload = 'auto';
+    const compact = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
+    const source = (compact && clip.dataset.mobileSrc) || clip.dataset.src;
+    if (location.protocol === 'file:' || source.startsWith('data:')) {
+      clip.src = source;
+      return;
+    }
+    // The door scrubs both ways. Some static hosts ignore Range and cannot seek natively.
+    fetch(source, { headers: { Range: 'bytes=0-0' } }).then(async response => {
+      if (response.status === 206) {
+        clip.src = source;
+      } else if (response.ok) {
+        clip.src = URL.createObjectURL(await response.blob());
+      } else {
+        clip.src = source;
+      }
+    }).catch(() => { clip.src = source; });
+  }
+  if (['', '#about', '#home'].includes(location.hash) &&
+      !location.search && !navigator.connection?.saveData &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    prepareRadioClip(document.getElementById('radio-door'));
+  }
+    </script>
     <div class="story-scene">
       <button id="story-next" type="button" aria-label="切换到下一句介绍">
         <span class="door-wall-art" aria-hidden="true">

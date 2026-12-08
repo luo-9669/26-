@@ -129,6 +129,8 @@ for (const file of ['skeleton.css','style.css','cinema-wide.css','workflow.css',
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
+// The offline file already contains the full-size films.
+html = html.replace(/ data-mobile-src="[^"]+"/g, '');
 html = await embedPageAssets(html);
 let resumePage = embedType(await embedPageAssets(await read('resume.html')));
 for (const file of ['skeleton.css', 'site-mode.css', 'resume.css', 'preview-dismiss.css']) {

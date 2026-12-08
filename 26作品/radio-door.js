@@ -84,26 +84,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     guardDirection = direction;
     guardUntil = performance.now() + 300;
   }
-  function prepareClip(clip) {
-    if (clip.dataset.loading) return;
-    clip.dataset.loading = 'true';
-    clip.preload = 'auto';
-    const source = clip.dataset.src;
-    if (location.protocol === 'file:' || source.startsWith('data:')) {
-      clip.src = source;
-      return;
-    }
-    // The door scrubs both ways. Some static hosts ignore Range and cannot seek natively.
-    fetch(source, { headers: { Range: 'bytes=0-0' } }).then(async response => {
-      if (response.status === 206) {
-        clip.src = source;
-      } else if (response.ok) {
-        clip.src = URL.createObjectURL(await response.blob());
-      } else {
-        clip.src = source;
-      }
-    }).catch(() => { clip.src = source; });
-  }
   function clearReturn() {
     if (!returnFlight) return;
     returnFlight = null;
@@ -118,9 +98,9 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     reset();
     armed = false;
     wantedTime = 0;
-    prepareClip(video);
+    prepareRadioClip(video);
     seek();
-    prepareClip(returnClip);
+    prepareRadioClip(returnClip);
     returnFlight = { ...newFlight(), done };
     returnClip.muted = false;
     document.body.dataset.radioReturn = 'loading';
@@ -296,7 +276,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     pages.scrollTop = shelf.offsetTop;
     if (reduced.matches) { arrive(); return; }
     // Continue on the same decoder and preview frame the reader just saw.
-    prepareClip(video);
+    prepareRadioClip(video);
     lastTick = performance.now();
     tickFlight(0);
     wake();
@@ -340,8 +320,8 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   function render(line) {
     const atRoom = pages.scrollTop >= shelf.offsetTop - 1;
     if (!reduced.matches) {
-      if (atRoom) prepareClip(returnClip);
-      else prepareClip(video);
+      if (atRoom) prepareRadioClip(returnClip);
+      else prepareRadioClip(video);
     }
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
     syncReveal(lines.find(item => !item.hidden), playbackSpeed(performance.now()));
