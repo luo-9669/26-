@@ -17,21 +17,61 @@ const grip = host.querySelector('.lanyard-fallback-grip');
 const hint = host.querySelector('.lanyard-hint');
 const sceneUrl = document.currentScript.dataset.scene;
 let scene, sceneRequest, pull, closeTimer;
+let pendingDoll;
+const decoded = new Map();
+function prepareImage(url) {
+  if (!decoded.has(url)) {
+    const img = new Image();
+    img.src = url;
+    decoded.set(url, img.decode().then(() => img).catch(error => {
+      decoded.delete(url);
+      throw error;
+    }));
+  }
+  return decoded.get(url);
+}
 let opened = false;
 let flatPreview = false;
 let suppressModeClick = false;
 let releasedAt = -Infinity;
+
+// Warm only the active outfit after the page has loaded.
+function warmCurrentDoll() {
+  const url = document.documentElement.dataset.siteMode === 'overtime' ? grip.dataset.rest : grip.dataset.work;
+  prepareImage(url).catch(() => {});
+}
+function scheduleWarmup() {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warmCurrentDoll);
+  else setTimeout(warmCurrentDoll, 0);
+}
+if (document.readyState === 'complete') scheduleWarmup();
+else window.addEventListener('load', scheduleWarmup, { once: true });
 
 function scheduleClose() {
   clearTimeout(closeTimer);
   if (!pull) closeTimer = setTimeout(close, Math.max(160, 1600 - (performance.now() - releasedAt)));
 }
 
-function renderBadge() {
+async function renderBadge() {
   if (!opened) return;
   const night = document.documentElement.dataset.siteMode === 'overtime';
   const doll = night ? grip.dataset.rest : grip.dataset.work;
-  grip.src = doll;
+  if (pendingDoll !== doll) {
+    pendingDoll = doll;
+    host.hidden = true;
+    scene?.unmount();
+    scene = null;
+  }
+  try {
+    await Promise.all([prepareImage(doll), prepareImage(strapStencil)]);
+    if (!opened || pendingDoll !== doll) return;
+    if (grip.getAttribute('src') !== doll) grip.src = doll;
+    await grip.decode();
+  } catch {
+    return;
+  }
+  if (!opened || pendingDoll !== doll) return;
+  host.hidden = false;
   hint.textContent = night ? '下拉上班' : '下拉下班';
   if (flatPreview || reduced.matches) {
     scene?.unmount();
@@ -65,7 +105,6 @@ function open(useFallback = false) {
   }
   opened = true;
   flatPreview = useFallback;
-  host.hidden = false;
   strap.style.backgroundImage = 'url(' + strapStencil + ')';
   strap.style.backgroundColor = strapInk;
   modeObserver.observe(document.documentElement, { attributeFilter: ['data-site-mode'] });
@@ -87,6 +126,7 @@ export function close() {
   releasePull();
   host.hidden = true;
   opened = false;
+  pendingDoll = undefined;
   scene?.unmount();
   scene = null;
 }

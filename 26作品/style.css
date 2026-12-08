@@ -380,7 +380,8 @@ body:has(> #project-directory:not([hidden])) #site-header {
   touch-action: none; user-select: none; -webkit-user-drag: none;
 }
 #lanyard[data-dragging] :is(.lanyard-fallback-grip, .lanyard-fallback-strap, .lanyard-band-hit) { cursor: grabbing; }
-.lanyard-scene:has(canvas) + .lanyard-fallback { display: none; }
+.lanyard-scene > .lanyard:not([data-painted]) { visibility: hidden; }
+.lanyard-scene:has(.lanyard[data-painted]) + .lanyard-fallback { display: none; }
 .lanyard-hint {
   position: absolute; top: var(--hint-offset); right: calc(50% + 16px);
   padding: 4px 8px; border: 1px solid #ffffff36; border-radius: 6px;

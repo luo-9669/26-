@@ -915,6 +915,7 @@ const Lanyard = ({
     let hovering = false;
     let press = null;
     let imageToken = 0;
+    let texturesReady = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const paintFaces = () => {
@@ -1022,12 +1023,15 @@ const Lanyard = ({
       const imageKey = `${s.frontImage}|${s.backImage}|${s.strapImage}`;
       if (imageKey !== applied.imageKey) {
         const token = ++imageToken;
+        texturesReady = false;
+        delete container.dataset.painted;
         Promise.all([
           loadImage(imageCache, s.frontImage),
           loadImage(imageCache, s.backImage),
           loadImage(imageCache, s.strapImage)
         ]).then(([front, back, strap]) => {
           if (!alive || token !== imageToken) return;
+          texturesReady = (!s.frontImage || !!front) && (!s.strapImage || !!strap) && (!s.backImage || !!back);
           images.front = front;
           images.back = back;
           images.strap = strap;
@@ -1166,6 +1170,7 @@ const Lanyard = ({
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       renderer.render(scene, camera);
+      if (texturesReady && !container.hasAttribute('data-painted')) container.dataset.painted = '';
       if (anchorElement) {
         // Limit the drag surface to the projected pendant bounds.
         const polygon = corners.map((point, i) => {
