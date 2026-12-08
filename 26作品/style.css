@@ -872,3 +872,53 @@ body #theater[data-recap-entry="cover"][inert] {
   transform-origin: top left;
 }
 .chanjing-hero.recap-entry-cover { background-color: white; }
+
+#mobile-nav-toggle { display: none; }
+@media (max-width: 760px) {
+  #site-header {
+    grid-template-columns: 1fr auto;
+    padding-inline: 24px;
+  }
+  #site-header .brand-status { display: none; }
+  #site-header #mobile-nav-toggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    justify-items: end;
+    align-content: center;
+    gap: 4px;
+  }
+  #mobile-nav-toggle::before, #mobile-nav-toggle span, #mobile-nav-toggle::after {
+    content: '';
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  #site-header #primary-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 24px;
+    width: min(216px, calc(100vw - 48px));
+    padding: 8px;
+    border: 1px solid #ffffff30;
+    border-radius: 16px;
+    background: #25212e;
+    color: white;
+    box-shadow: 0 8px 24px #0003;
+  }
+  #site-header[data-menu-open] #primary-nav { display: grid; }
+  #site-header #primary-nav button { justify-content: start; min-height: 44px; padding-inline: 14px; }
+  #site-header #primary-nav #nav-resume { width: 100%; text-align: center; margin-top: 4px; }
+  #contact > .invite-finale-actions {
+    position: absolute;
+    inset: auto 24px 24px;
+    width: auto;
+    margin: 0;
+    opacity: var(--credits);
+    z-index: 3;
+  }
+  #contact #finale-resume { width: 100%; height: 48px; rotate: none; }
+  #contact #finale-contact-card { inset: auto auto calc(100% + 12px) 50%; }
+}

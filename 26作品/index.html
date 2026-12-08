@@ -12,13 +12,13 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=shorter-mode-cord"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=jogg-showcase-spacing"><link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=white-overview"><link rel="stylesheet" href="ai-showcase.css?v=slower-card-opening"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=chanquanquan-screen-fit"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+</script><link rel="stylesheet" href="style.css?v=shorter-mode-cord"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=jogg-showcase-spacing"><link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=white-overview"><link rel="stylesheet" href="ai-showcase.css?v=rounded-gallery"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=chanquanquan-screen-fit"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
 <link rel="stylesheet" href="preview-dismiss.css">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave">
-</head><body data-phase="shelf">
+<link rel="stylesheet" href="jogg-gallery.css"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="resume.html" aria-haspopup="dialog" aria-controls="resume-sheet" aria-label="查看黄清文的简历"><span class="brand-avatar" data-gaze-avatar aria-hidden="true"><span class="brand-avatar-pose" data-gaze-pose></span></span><span class="brand-status">求职中...</span></a>
-  <nav aria-label="主导航">
+  <nav id="primary-nav" aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
     <button id="nav-projects" type="button">项目复盘</button>
     <button id="nav-ai">AIGC</button>
@@ -39,6 +39,7 @@
       </div>
       <span class="mode-cord" aria-hidden="true"></span>
     </div>
+    <button id="mobile-nav-toggle" type="button" aria-label="导航菜单" aria-controls="primary-nav" aria-expanded="false"><span aria-hidden="true"></span></button>
     <div class="resume-anchor">
       <a id="nav-resume" href="#contact" aria-controls="resume-dialog" aria-expanded="false">邀我面试</a>
       <dialog id="resume-dialog" aria-labelledby="resume-title">
@@ -215,9 +216,10 @@
           <div class="ai-showcase-spotlight" aria-hidden="true"></div>
           <div class="ai-showcase-layout">
             <div class="ai-showcase-heading">
-              <p class="ai-showcase-hint">点击卡片看看～</p>
-              <span class="ai-showcase-year">2026</span>
+              <span class="ai-showcase-year">—2026</span>
               <h1 class="ai-showcase-title" id="ai-title" lang="en">AIGC DESIGN</h1>
+              <p class="ai-showcase-subtitle"><span class="ai-showcase-star" aria-hidden="true"></span> 创意作品集 <span lang="en">· {design}</span></p>
+              <p class="ai-showcase-hint">点击卡片看看 ↗</p>
             </div>
             <ul class="ai-showcase-cards" aria-label="AIGC 作品">
               <li class="ai-gallery-origin">
@@ -1509,4 +1511,4 @@
 </section>
 </section>
 <p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=lazy-scene" data-scene="dist/badge-scene.js"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=flat-showcase-wall"></script><script src="chanjing-home.js?v=flat-showcase-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=slower-card-opening"></script><script src="app.js?v=flat-showcase-wall"></script>
-</body></html>
+<script src="jogg-gallery.js"></script></body></html>

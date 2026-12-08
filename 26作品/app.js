@@ -1160,7 +1160,14 @@ const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines,
 
 const storyNext = byId('story-next');
 const syncStoryKeyring = createStoryKeyring(storyNext);
-storyNext.addEventListener('click', () => doorStory.next(currentLine));
+const mobileLayout = matchMedia('(max-width: 760px)');
+storyNext.addEventListener('click', () => {
+  if (mobileLayout.matches) {
+    if (!intro.hasAttribute('data-exiting')) goToSection('#projects');
+  } else {
+    doorStory.next(currentLine);
+  }
+});
 
 function setAutoplay(enabled) {
   autoplay = enabled;
@@ -1424,6 +1431,44 @@ bindContactCard(byId('nav-resume'), event => {
   goToSection(event.currentTarget.hash, { showContactCard: false });
 });
 const previewFinaleContact = bindContactCard(byId('finale-resume'));
+
+const menuButton = byId('mobile-nav-toggle');
+const primaryNav = byId('primary-nav');
+const headerActions = menuButton.parentElement;
+const interviewLink = byId('nav-resume').parentElement;
+const finaleActions = document.querySelector('.invite-finale-actions');
+const finaleCopy = finaleActions.parentElement;
+const scrollCue = document.querySelector('.radio-scroll-cue').lastChild;
+function setMobileMenu(open) {
+  menuButton.setAttribute('aria-expanded', String(open));
+  siteHeader.toggleAttribute('data-menu-open', open);
+}
+function layoutMobileControls() {
+  const mobile = mobileLayout.matches;
+  setMobileMenu(false);
+  (mobile ? primaryNav : headerActions).append(interviewLink);
+  (mobile ? byId('contact') : finaleCopy).append(finaleActions);
+  storyNext.setAttribute('aria-label', mobile ? '点击进入开门动画' : '切换到下一句介绍');
+  scrollCue.textContent = mobile ? '点击进入，或向下滑动' : '向下滚动继续观看';
+}
+layoutMobileControls();
+mobileLayout.addEventListener('change', layoutMobileControls);
+menuButton.addEventListener('click', () => setMobileMenu(!siteHeader.hasAttribute('data-menu-open')));
+primaryNav.addEventListener('click', event => {
+  if (mobileLayout.matches && event.target.closest('button, a')) setMobileMenu(false);
+});
+document.addEventListener('pointerdown', event => {
+  if (!primaryNav.contains(event.target) && !menuButton.contains(event.target)) setMobileMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && siteHeader.hasAttribute('data-menu-open')) {
+    setMobileMenu(false);
+    menuButton.focus();
+  }
+});
+siteHeader.addEventListener('focusout', event => {
+  if (!siteHeader.contains(event.relatedTarget)) setMobileMenu(false);
+});
 const resumeLink = siteHeader.querySelector('.brand');
 let sheetClosing = false;
 function openResumeSheet() {
