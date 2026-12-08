@@ -5,12 +5,9 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   const cover = intro.querySelector('.story-viewport');
   const doorPoster = cover.querySelector('.radio-door-poster');
   const firstFrame = new Image();
-  const placeholder = cover.querySelector('.door-placeholder');
   firstFrame.onload = () => {
     intro.dataset.doorWarm = '';
-    placeholder.removeAttribute('data-placeholder');
   };
-  firstFrame.onerror = () => placeholder.removeAttribute('data-placeholder');
   // Reuse the preloaded image, including its embedded URL in the offline edition.
   firstFrame.src = document.querySelector('link[rel="preload"][as="image"]').href;
   const wordmark = cover.querySelector('.radio-wordmark');

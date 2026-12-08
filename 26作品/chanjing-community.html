@@ -10,20 +10,13 @@
   <link rel="stylesheet" href="chanjing-home.css?v=original-type">
   <link rel="stylesheet" href="chanjing-community.css?v=remix-detail">
   <script defer src="chanjing-community.js?v=static-portraits"></script>
-<link rel="stylesheet" href="skeleton.css">
-  <script>
-    for (const type of ['load', 'error']) {
-      document.addEventListener(type, event => {
-        if (event.target instanceof HTMLImageElement) event.target.removeAttribute('data-placeholder');
-      }, true);
-    }
-  </script>
+
 </head>
 <body class="chanjing-page">
 <main>
   <article class="chanjing-community" aria-labelledby="community-title">
     <header class="cc-hero" data-case-cover>
-      <img data-placeholder class="cc-hero-landscape" srcset="assets/chanjing-community/hero-landscape-mobile.webp 880w, assets/chanjing-community/hero-landscape.webp 2700w" sizes="100vw" src="assets/chanjing-community/hero-landscape.webp" width="2700" height="1787" alt="笔记本电脑上的蝉镜 AI创作首页" fetchpriority="high" decoding="async">
+      <img class="cc-hero-landscape" srcset="assets/chanjing-community/hero-landscape-mobile.webp 880w, assets/chanjing-community/hero-landscape.webp 2700w" sizes="100vw" src="assets/chanjing-community/hero-landscape.webp" width="2700" height="1787" alt="笔记本电脑上的蝉镜 AI创作首页" fetchpriority="high" decoding="async">
       <img class="cc-hero-watermark" src="assets/chanjing-community/brand-light.svg" width="963" height="344" alt="" decoding="async">
       <div class="cc-topbar">
         <p class="cc-signature"><span><img src="assets/chanjing-community/portfolio-symbol.svg" width="13" height="17" alt="" decoding="async"> UI 设计求职中</span><span lang="en">2026 Design Portfolio <img src="assets/chanjing-home/portfolio-mark.svg" width="36" height="9" alt="" decoding="async"></span></p>
@@ -36,9 +29,9 @@
     </header>
 
     <div class="cc-intro">
-      <img data-placeholder class="cc-intro-symbol" src="assets/chanjing-community/intro-symbol.svg" width="361" height="392" alt="" loading="lazy" decoding="async">
-      <img data-placeholder class="cc-intro-watermark" src="assets/chanjing-community/brand-ghost.svg" width="459" height="164" alt="" loading="lazy" decoding="async">
-      <img data-placeholder class="cc-intro-logo" src="assets/chanjing-community/brand.svg" width="219" height="70" alt="蝉镜 AI" loading="lazy" decoding="async">
+      <img class="cc-intro-symbol" src="assets/chanjing-community/intro-symbol.svg" width="361" height="392" alt="" loading="lazy" decoding="async">
+      <img class="cc-intro-watermark" src="assets/chanjing-community/brand-ghost.svg" width="459" height="164" alt="" loading="lazy" decoding="async">
+      <img class="cc-intro-logo" src="assets/chanjing-community/brand.svg" width="219" height="70" alt="蝉镜 AI" loading="lazy" decoding="async">
       <div class="cc-intro-copy">
         <div class="cc-lead"><p>蝉镜 AI 面向中小商家、带货达人，提供数字人短视频一站式生成能力。</p><p>旧版AI创作以「浏览样例→点击跟创」为核心模式，依托 UGC 样例模板驱动用户生成视频。</p></div>
         <div><p>随着视频生成能力上线，用户自主创作需求快速增长；但原有链路存在创作入口深、Prompt 修改门槛高、样例复用局限等问题，新增访问难以转化为视频生成任务。</p><p>本次改版目标：重构从浏览样片到生成视频的链路，在兼容存量资产的前提下，打造面向中小商家的低门槛创作范式。</p></div>
@@ -48,16 +41,16 @@
     <section class="cc-section cc-discovery" aria-labelledby="community-research">
       <header class="cc-research-heading">
         <div class="cc-meta"><p><b>2026</b> 基于Q3 基线诊断数据 + 借助 AI 辅助 UX 分析与方案推演</p>
-          <p class="cc-topics">拆解业务 <img data-placeholder src="assets/chanjing-community/nav-divider.svg" width="3" height="6" alt="" loading="lazy" decoding="async"> AI UX分析 <img data-placeholder src="assets/chanjing-community/nav-divider.svg" width="3" height="6" alt="" loading="lazy" decoding="async"> 项目复盘 <img data-placeholder src="assets/chanjing-community/nav-mark.svg" width="13" height="9" alt="" loading="lazy" decoding="async"></p>
+          <p class="cc-topics">拆解业务 <img src="assets/chanjing-community/nav-divider.svg" width="3" height="6" alt="" loading="lazy" decoding="async"> AI UX分析 <img src="assets/chanjing-community/nav-divider.svg" width="3" height="6" alt="" loading="lazy" decoding="async"> 项目复盘 <img src="assets/chanjing-community/nav-mark.svg" width="13" height="9" alt="" loading="lazy" decoding="async"></p>
         </div>
         <h2 id="community-research" class="cc-research-title"><em>重构AI创作</em>从浏览到创作的完整链路</h2>
       </header>
       <div class="cc-background">
         <div class="cc-brief cc-paper">
-          <img data-placeholder class="cc-brief-pin" src="assets/chanjing-community/brief-pin.svg" width="18" height="18" alt="" loading="lazy" decoding="async"> <img data-placeholder class="cc-brief-arrow" src="assets/chanjing-community/brief-arrow.svg" width="38" height="42" alt="" loading="lazy" decoding="async">
+          <img class="cc-brief-pin" src="assets/chanjing-community/brief-pin.svg" width="18" height="18" alt="" loading="lazy" decoding="async"> <img class="cc-brief-arrow" src="assets/chanjing-community/brief-arrow.svg" width="38" height="42" alt="" loading="lazy" decoding="async">
           <h3>🎭 项目背景</h3><p>大量中小商家不会写脚本、不会设计镜头，想要快速产出数字人带货短视频；希望沉淀平台优质作品，提供「跟创同款」能力，用户复用别人的镜头 / 脚本，替换商品、人物、文案，直接生成属于自己的营销视频，提升平台 AI 视频的使用率与留存</p>
         </div>
-        <div class="cc-branches" aria-hidden="true"><img data-placeholder src="assets/chanjing-community/branch-left.svg" width="194" height="70" alt="" loading="lazy" decoding="async"><img data-placeholder src="assets/chanjing-community/branch-right.svg" width="194" height="70" alt="" loading="lazy" decoding="async"></div>
+        <div class="cc-branches" aria-hidden="true"><img src="assets/chanjing-community/branch-left.svg" width="194" height="70" alt="" loading="lazy" decoding="async"><img src="assets/chanjing-community/branch-right.svg" width="194" height="70" alt="" loading="lazy" decoding="async"></div>
         <div class="cc-evidence-cards">
           <div class="cc-paper">
             <h3>💼 业务现状</h3>
@@ -72,13 +65,13 @@
         </div>
       </div>
       <div class="cc-analysis">
-        <img data-placeholder class="cc-down" src="assets/chanjing-community/link-down.svg" width="5" height="78" alt="" loading="lazy" decoding="async">
+        <img class="cc-down" src="assets/chanjing-community/link-down.svg" width="5" height="78" alt="" loading="lazy" decoding="async">
         <h3>给AI提供材料</h3>
-        <div class="cc-ai-icons"><img data-placeholder src="assets/chanjing-community/gemini.webp" width="128" height="128" alt="Gemini" loading="lazy" decoding="async"><img data-placeholder src="assets/chanjing-community/openai.webp" width="128" height="128" alt="OpenAI" loading="lazy" decoding="async"><img data-placeholder src="assets/chanjing-community/doubao.webp" width="128" height="128" alt="豆包" loading="lazy" decoding="async"></div>
+        <div class="cc-ai-icons"><img src="assets/chanjing-community/gemini.webp" width="128" height="128" alt="Gemini" loading="lazy" decoding="async"><img src="assets/chanjing-community/openai.webp" width="128" height="128" alt="OpenAI" loading="lazy" decoding="async"><img src="assets/chanjing-community/doubao.webp" width="128" height="128" alt="豆包" loading="lazy" decoding="async"></div>
         <div class="cc-analysis-copy"><p>AI 在本项目中的角色：辅助 UX 分析与方案推演，最终判断与设计决策由我负责。 我将埋点数据表、历史 PRD、竞品（Higgsfield / DesignKit / 开拍）截图与链接、运营口语化反馈投喂 Gemini / Codex / 豆包 / Deepseek，完成 4 项辅助工作：</p> <ol><li>数据归类提炼：从大段 PRD 表格、原始埋点文档中，剥离噪音，提炼核心业务矛盾，区分「高优先级问题 / 次要问题」；</li><li>用户痛点自动聚类：把运营收集的碎片化商家反馈，聚类归纳成 3 类核心用户痛点，过滤重复无效信息；</li><li>竞品模式拆解：输入 3 个竞品页面截图与链接，拆解竞品模板驱动创作的优缺点，输出可借鉴点与避坑点；</li><li>约束条件梳理：帮我梳理技术、运营、存量资产、成本层面的客观限制，避免设计方案脱离落地现实。</li></ol></div>
       </div>
       <div class="cc-insights">
-        <img data-placeholder class="cc-down" src="assets/chanjing-community/link-down-long.svg" width="5" height="87" alt="" loading="lazy" decoding="async">
+        <img class="cc-down" src="assets/chanjing-community/link-down-long.svg" width="5" height="87" alt="" loading="lazy" decoding="async">
         <h3>用户洞察</h3>
         <div class="cc-sticky-wall">
           <ul class="cc-stickies">
@@ -121,7 +114,7 @@
         </div>
       </div>
       <p class="cc-ai-note"><b>🤖 AI 辅助：</b>将碎片化反馈自动聚类为三类痛点、过滤重复信息；用户分层与机会点映射由我完成。</p>
-      <p class="cc-insight-summary"><img data-placeholder src="assets/chanjing-community/thinking.webp" width="96" height="96" alt="" loading="lazy" decoding="async"> <strong>痛点总结：创作入口弱、强依赖 UGC 样片、原始 Prompt 修改门槛高，是三类用户共同的核心障碍。</strong></p>
+      <p class="cc-insight-summary"><img src="assets/chanjing-community/thinking.webp" width="96" height="96" alt="" loading="lazy" decoding="async"> <strong>痛点总结：创作入口弱、强依赖 UGC 样片、原始 Prompt 修改门槛高，是三类用户共同的核心障碍。</strong></p>
     </section>
 
     <section class="cc-section cc-old-flow" aria-labelledby="community-old-flow">
@@ -131,10 +124,10 @@
         <li>进入AI创作页</li><li>浏览作品卡片流</li><li>找到合适样片</li><li>进入详情页 / 点击做同款</li><li>带入原始 Prompt</li><li>生成视频</li>
       </ol>
       <div class="cc-flow-gallery">
-        <figure><figcaption>旧版AI创作页</figcaption><img data-placeholder src="assets/chanjing-community/legacy-feed.webp" width="1650" height="1068" alt="旧版AI创作页首屏展示用户作品流" loading="lazy" decoding="async"></figure>
-        <figure><figcaption>点击创作</figcaption><img data-placeholder src="assets/chanjing-community/legacy-create.webp" width="1150" height="744" alt="点击创作后在下方展开输入框" loading="lazy" decoding="async"></figure>
-        <figure><figcaption>UGC详情</figcaption><img data-placeholder src="assets/chanjing-community/legacy-detail.webp" width="1150" height="744" alt="样片详情与原始提示词" loading="lazy" decoding="async"></figure>
-        <figure><figcaption>创作记录</figcaption><img data-placeholder src="assets/chanjing-community/legacy-history.webp" width="1150" height="744" alt="创作记录中的生成结果" loading="lazy" decoding="async"></figure>
+        <figure><figcaption>旧版AI创作页</figcaption><img src="assets/chanjing-community/legacy-feed.webp" width="1650" height="1068" alt="旧版AI创作页首屏展示用户作品流" loading="lazy" decoding="async"></figure>
+        <figure><figcaption>点击创作</figcaption><img src="assets/chanjing-community/legacy-create.webp" width="1150" height="744" alt="点击创作后在下方展开输入框" loading="lazy" decoding="async"></figure>
+        <figure><figcaption>UGC详情</figcaption><img src="assets/chanjing-community/legacy-detail.webp" width="1150" height="744" alt="样片详情与原始提示词" loading="lazy" decoding="async"></figure>
+        <figure><figcaption>创作记录</figcaption><img src="assets/chanjing-community/legacy-history.webp" width="1150" height="744" alt="创作记录中的生成结果" loading="lazy" decoding="async"></figure>
       </div>
       <p class="cc-ai-note"><b>🤖 AI 辅助：</b>协助完成假设推演，模拟不同改动带来的正向、负向副作用；帮我区分「可验证假设」和主观猜想，保证每一条假设都有对应的埋点指标可以校验。</p>
       <p class="cc-key-point">核心卡点：创作入口弱；跟创强依赖 UGC 样片；拿到原始 Prompt，普通用户修改门槛极高。</p>
@@ -167,25 +160,25 @@
       <div class="cc-launch-copy"><h2 id="community-new">新版AI创作</h2><p>将旧的「浏览作品‑跟创同款」模式，升级为「视频类型驱动创作」，降低中小商家制作营销短视频的脚本门槛，提升浏览到生成任务的转化与蝉豆消耗</p></div>
       <div class="cc-launch-art">
         <div class="cc-portrait cc-image-character">
-          <img data-placeholder src="assets/chanjing-community/image-character.webp" width="366" height="470" alt="拿相机的女孩" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/image-character.webp" width="366" height="470" alt="拿相机的女孩" loading="lazy" decoding="async">
         </div>
         <div class="cc-portrait cc-agent-character">
-          <img data-placeholder src="assets/chanjing-community/agent-character.webp" width="320" height="480" alt="银发角色" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/agent-character.webp" width="320" height="480" alt="银发角色" loading="lazy" decoding="async">
         </div>
         <div class="cc-portrait cc-video-character">
-          <img data-placeholder src="assets/chanjing-community/video-character.webp" width="440" height="440" alt="橙发角色" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/video-character.webp" width="440" height="440" alt="橙发角色" loading="lazy" decoding="async">
         </div>
         <div class="cc-portrait cc-avatar-character">
-          <img data-placeholder src="assets/chanjing-community/avatar-character.webp" width="337" height="450" alt="长发女孩" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/avatar-character.webp" width="337" height="450" alt="长发女孩" loading="lazy" decoding="async">
         </div>
-        <div class="cc-laptop"><img data-placeholder class="cc-device-screen" data-directory-screen src="assets/chanjing-community/creation-home.webp" width="1920" height="1243" alt="新版创作区位于灵感作品流上方" loading="lazy" decoding="async"><img data-placeholder class="cc-device-frame" src="assets/chanjing-community/laptop-frame.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></div>
-        <img data-placeholder class="cc-launch-flourish" src="assets/chanjing-community/launch-flourish.svg" width="439" height="478" alt="" loading="lazy" decoding="async">
+        <div class="cc-laptop"><img class="cc-device-screen" data-directory-screen src="assets/chanjing-community/creation-home.webp" width="1920" height="1243" alt="新版创作区位于灵感作品流上方" loading="lazy" decoding="async"><img class="cc-device-frame" src="assets/chanjing-community/laptop-frame.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></div>
+        <img class="cc-launch-flourish" src="assets/chanjing-community/launch-flourish.svg" width="439" height="478" alt="" loading="lazy" decoding="async">
       </div>
     </section>
 
     <section class="cc-section cc-decisions" aria-labelledby="community-decisions">
       <h2 class="cc-title" id="community-decisions">核心界面设计 + 设计决策</h2>
-      <div class="cc-mascot"><span class="cc-bubble">转化再高点</span><img data-placeholder src="assets/chanjing-community/conversion-mascot.webp" width="200" height="197" alt="" loading="lazy" decoding="async"></div>
+      <div class="cc-mascot"><span class="cc-bubble">转化再高点</span><img src="assets/chanjing-community/conversion-mascot.webp" width="200" height="197" alt="" loading="lazy" decoding="async"></div>
       <p class="cc-decision"><strong>💼　目标O：降低创作体验门槛，打通价值前置链路，提升AI创作页从浏览到生成视频的转化率与积分消耗。</strong></p>
       <dl class="cc-objectives">
         <div><dt>KR1</dt><dd>创作入口点击率与生成任务量提升；</dd></div>
@@ -197,9 +190,9 @@
         <figure>
           <div class="cc-version">旧版本</div>
           <button type="button" class="cc-legacy-demo" aria-label="旧版创作输入框" aria-expanded="false">
-            <img data-placeholder class="cc-legacy-feed" src="assets/chanjing-community/legacy-feed.webp" width="1650" height="1068" alt="旧版AI创作首页，作品流占据首屏" loading="lazy" decoding="async">
+            <img class="cc-legacy-feed" src="assets/chanjing-community/legacy-feed.webp" width="1650" height="1068" alt="旧版AI创作首页，作品流占据首屏" loading="lazy" decoding="async">
             <span class="cc-legacy-blur" aria-hidden="true"></span>
-            <img data-placeholder class="cc-legacy-panel" src="assets/chanjing-community/legacy-composer.webp" width="771" height="218" alt="" loading="lazy" decoding="async">
+            <img class="cc-legacy-panel" src="assets/chanjing-community/legacy-composer.webp" width="771" height="218" alt="" loading="lazy" decoding="async">
             <span class="cc-legacy-input-spot" aria-hidden="true"></span>
             <span class="cc-demo-cursor" aria-hidden="true"><span class="cc-cursor-point"></span><span class="cc-cursor-ripple"></span></span>
           </button>
@@ -208,21 +201,21 @@
         <figure>
           <div class="cc-version">新版本</div>
           <div class="cc-current-demo" data-mode="video" role="group" aria-label="新版AI创作演示">
-            <img data-placeholder class="cc-current-still" src="assets/chanjing-community/new-feed.webp" width="1650" height="1068" alt="新版AI创作首页，创作区置顶，作品流在下方" loading="lazy" decoding="async">
+            <img class="cc-current-still" src="assets/chanjing-community/new-feed.webp" width="1650" height="1068" alt="新版AI创作首页，创作区置顶，作品流在下方" loading="lazy" decoding="async">
             <div class="cc-current-live" hidden>
               <div class="cc-current-scroll" role="region" aria-label="灵感作品流" tabindex="0">
                 <div class="cc-current-content">
-                  <div class="cc-current-heading" aria-hidden="true"><img data-placeholder src="assets/chanjing-community/compare-video.webp" width="1130" height="371" alt="" loading="lazy"></div>
-                  <img data-placeholder class="cc-current-gallery" src="assets/chanjing-community/compare-gallery.webp" width="1378" height="1160" alt="AI创作页的灵感作品流" loading="lazy">
+                  <div class="cc-current-heading" aria-hidden="true"><img src="assets/chanjing-community/compare-video.webp" width="1130" height="371" alt="" loading="lazy"></div>
+                  <img class="cc-current-gallery" src="assets/chanjing-community/compare-gallery.webp" width="1378" height="1160" alt="AI创作页的灵感作品流" loading="lazy">
                 </div>
                 <div class="cc-current-overlay">
                   <div class="cc-current-composer">
                     <div class="cc-current-expanded">
                       <div class="cc-current-forms" aria-hidden="true">
-                        <img data-placeholder data-form="agent" src="assets/chanjing-community/compare-agent.webp" width="1130" height="371" alt="" loading="lazy">
-                        <img data-placeholder data-form="avatar" src="assets/chanjing-community/compare-avatar.webp" width="1130" height="371" alt="" loading="lazy">
-                        <img data-placeholder data-form="video" src="assets/chanjing-community/compare-video.webp" width="1130" height="371" alt="" loading="lazy">
-                        <img data-placeholder data-form="image" src="assets/chanjing-community/compare-image.webp" width="1130" height="371" alt="" loading="lazy">
+                        <img data-form="agent" src="assets/chanjing-community/compare-agent.webp" width="1130" height="371" alt="" loading="lazy">
+                        <img data-form="avatar" src="assets/chanjing-community/compare-avatar.webp" width="1130" height="371" alt="" loading="lazy">
+                        <img data-form="video" src="assets/chanjing-community/compare-video.webp" width="1130" height="371" alt="" loading="lazy">
+                        <img data-form="image" src="assets/chanjing-community/compare-image.webp" width="1130" height="371" alt="" loading="lazy">
                       </div>
                       <div class="cc-current-tabs" role="tablist" aria-label="创作模式">
                         <button type="button" role="tab" id="cc-tab-agent" aria-label="Agent模式" aria-controls="cc-current-panel" aria-selected="false" tabindex="-1" data-tab="agent"></button>
@@ -234,20 +227,20 @@
                         <textarea class="cc-current-prompt" aria-label="创作描述" rows="2" spellcheck="false" placeholder="输入想法或上传参考"></textarea>
                         <span class="cc-current-selection" hidden></span>
                         <div class="cc-current-shortcuts" role="group" aria-label="视频类型">
-                          <button type="button" class="cc-current-more" aria-expanded="false" aria-controls="cc-current-options">更多 <img data-placeholder src="assets/chanjing-community/more-chevron.svg" width="14" height="14" alt="" loading="lazy"></button>
+                          <button type="button" class="cc-current-more" aria-expanded="false" aria-controls="cc-current-options">更多 <img src="assets/chanjing-community/more-chevron.svg" width="14" height="14" alt="" loading="lazy"></button>
                         </div>
                         <div class="cc-current-options" id="cc-current-options" role="group" aria-label="全部视频类型" hidden></div>
-                        <img data-placeholder class="cc-current-presets" src="assets/chanjing-community/compare-presets.webp" width="610" height="54" alt="数字人人物推荐" loading="lazy">
+                        <img class="cc-current-presets" src="assets/chanjing-community/compare-presets.webp" width="610" height="54" alt="数字人人物推荐" loading="lazy">
                         <div class="cc-current-sample" aria-hidden="true">
-                          <div class="cc-current-materials"><span>上传人物/产品图</span><div><img data-placeholder width="173" height="180" src="assets/chanjing-community/sample-person.webp" alt="" loading="lazy"><img src="assets/chanjing-community/sample-plus.svg" alt="" loading="lazy"><img data-placeholder width="184" height="400" src="assets/chanjing-community/sample-product.webp" alt="" loading="lazy"></div></div>
+                          <div class="cc-current-materials"><span>上传人物/产品图</span><div><img width="173" height="180" src="assets/chanjing-community/sample-person.webp" alt="" loading="lazy"><img src="assets/chanjing-community/sample-plus.svg" alt="" loading="lazy"><img width="184" height="400" src="assets/chanjing-community/sample-product.webp" alt="" loading="lazy"></div></div>
                           <img class="cc-current-arrow" src="assets/chanjing-community/sample-arrow.svg" alt="" loading="lazy">
-                          <img data-placeholder width="309" height="550" class="cc-current-result" src="assets/chanjing-community/sample-result.webp" alt="" loading="lazy">
+                          <img width="309" height="550" class="cc-current-result" src="assets/chanjing-community/sample-result.webp" alt="" loading="lazy">
                           <span class="cc-current-sample-label"></span>
                         </div>
                       </div>
                     </div>
                     <button class="cc-current-dock" type="button" aria-label="展开创作输入框" aria-controls="cc-current-panel" inert>
-                      <img data-placeholder src="assets/chanjing-community/compare-compact.webp" width="1248" height="128" alt="" loading="lazy">
+                      <img src="assets/chanjing-community/compare-compact.webp" width="1248" height="128" alt="" loading="lazy">
                     </button>
                   </div>
                 </div>
@@ -262,8 +255,8 @@
 
     <section class="cc-entry" aria-labelledby="community-entry">
       <div class="cc-entry-overview">
-        <div class="cc-laptop"><img data-placeholder class="cc-device-screen" src="assets/chanjing-community/creation-home.webp" width="1920" height="1243" alt="AI创作首页的视频输入区、类型快捷入口与作品流的位置" loading="lazy" decoding="async"><img data-placeholder class="cc-device-frame" src="assets/chanjing-community/laptop-frame.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></div>
-        <img data-placeholder class="cc-feature-line" src="assets/chanjing-community/feature-line.svg" width="62" height="252" alt="" loading="lazy" decoding="async">
+        <div class="cc-laptop"><img class="cc-device-screen" src="assets/chanjing-community/creation-home.webp" width="1920" height="1243" alt="AI创作首页的视频输入区、类型快捷入口与作品流的位置" loading="lazy" decoding="async"><img class="cc-device-frame" src="assets/chanjing-community/laptop-frame.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></div>
+        <img class="cc-feature-line" src="assets/chanjing-community/feature-line.svg" width="62" height="252" alt="" loading="lazy" decoding="async">
         <div class="cc-entry-copy">
           <h2 class="cc-subtitle" id="community-entry">AI创作首页（总入口页面）</h2>
           <h3>💡　设计做法：</h3><ul><li>用户进入后默认选中<strong>视频生成Tab</strong>；</li><li>左侧视频类型选项卡片（默认第一项「自由生成」），卡片附带简短业务说明；同步预览对应案例样片；点击确定回填到创作框，不跳转新页面。</li></ul>
@@ -275,7 +268,7 @@
             </div>
           </div>
           <div class="cc-visual"><h3>视觉。</h3><div class="cc-visual-note">
-            <div class="cc-portrait cc-video-character"><img data-placeholder src="assets/chanjing-community/video-character.webp" width="440" height="440" alt="" loading="lazy" decoding="async"></div>
+            <div class="cc-portrait cc-video-character"><img src="assets/chanjing-community/video-character.webp" width="440" height="440" alt="" loading="lazy" decoding="async"></div>
             <div class="cc-visual-description"><ul><li>视频 Tab 专属 IP，作为视觉锚点区分模块；</li><li>创意感造型呼应 “想法生成视频”，潮玩风格适配短视频多样营销场景，同时和其他 Tab 形象形成系列化识别。</li></ul></div>
             <div class="cc-visual-footer"><span>使用Nano Banana 2 / Seedream 5.0 生成创意图</span><button class="cc-copy" type="button" aria-live="polite">复制视觉说明</button></div>
           </div></div>
@@ -284,8 +277,8 @@
       <div class="cc-layout-options">
         <h3 class="cc-subtitle">输入框布局备选</h3>
         <div class="cc-layout-grid">
-          <figure><img data-placeholder src="assets/chanjing-community/input-tabs.webp" width="1280" height="386" alt="探索 A，并列展示所有创作模式" loading="lazy" decoding="async"><figcaption><b>探索 A</b><p><strong>并列标签</strong>　数字人生成、视频生成、图片生成同时可见。商家能直接比较和切换，代价是输入框上方需要一行固定空间。</p></figcaption></figure>
-          <figure><img data-placeholder src="assets/chanjing-community/input-dropdown.webp" width="1280" height="312" alt="探索 B，在标题下拉选择创作类型" loading="lazy" decoding="async"><figcaption><b>探索 B</b><p><strong>标题下拉</strong>　标题显示当前类型，点击后再选择其他方式。输入区域更简洁，其他类型要展开后才能看到。</p></figcaption></figure>
+          <figure><img src="assets/chanjing-community/input-tabs.webp" width="1280" height="386" alt="探索 A，并列展示所有创作模式" loading="lazy" decoding="async"><figcaption><b>探索 A</b><p><strong>并列标签</strong>　数字人生成、视频生成、图片生成同时可见。商家能直接比较和切换，代价是输入框上方需要一行固定空间。</p></figcaption></figure>
+          <figure><img src="assets/chanjing-community/input-dropdown.webp" width="1280" height="312" alt="探索 B，在标题下拉选择创作类型" loading="lazy" decoding="async"><figcaption><b>探索 B</b><p><strong>标题下拉</strong>　标题显示当前类型，点击后再选择其他方式。输入区域更简洁，其他类型要展开后才能看到。</p></figcaption></figure>
         </div>
         <div class="cc-layout-choice"><p>评估维度：入口可见性、配置外露程度、新手理解成本、高阶自由度；</p><p>选型结论：选用方案 B 的配置组织方式，方案 A 的标签外露作为视频 Tab 下的胶囊层保留。</p></div>
       </div>
@@ -293,12 +286,12 @@
         <h3 id="community-types-title">选视频类型前，先看需要什么素材</h3>
         <div class="cc-types-demo" role="group" aria-roledescription="轮播" aria-labelledby="community-types-title">
           <div class="cc-type-strip" role="group" aria-label="视频类型示例">
-            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-dialogue"><img data-placeholder src="assets/chanjing-community/chip-dialogue.webp" width="66" height="80" alt="" loading="lazy" decoding="async">双人对话</button>
-            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-creator"><img data-placeholder src="assets/chanjing-community/chip-creator.webp" width="60" height="80" alt="" loading="lazy" decoding="async">达人带货</button>
-            <button type="button" class="cc-chip" data-default aria-expanded="false" aria-controls="cc-preview-story"><img data-placeholder src="assets/chanjing-community/chip-story.webp" width="65" height="80" alt="" loading="lazy" decoding="async">剧情植入</button>
-            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-product"><img data-placeholder src="assets/chanjing-community/chip-product.webp" width="45" height="80" alt="" loading="lazy" decoding="async">商品展示</button>
-            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-ip"><img data-placeholder src="assets/chanjing-community/chip-ip.webp" width="70" height="80" alt="" loading="lazy" decoding="async">IP获客</button>
-            <button type="button" class="cc-more" aria-expanded="false" aria-controls="community-type-list">更多 <img data-placeholder src="assets/chanjing-community/more-chevron.svg" width="14" height="14" alt="" loading="lazy" decoding="async"></button>
+            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-dialogue"><img src="assets/chanjing-community/chip-dialogue.webp" width="66" height="80" alt="" loading="lazy" decoding="async">双人对话</button>
+            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-creator"><img src="assets/chanjing-community/chip-creator.webp" width="60" height="80" alt="" loading="lazy" decoding="async">达人带货</button>
+            <button type="button" class="cc-chip" data-default aria-expanded="false" aria-controls="cc-preview-story"><img src="assets/chanjing-community/chip-story.webp" width="65" height="80" alt="" loading="lazy" decoding="async">剧情植入</button>
+            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-product"><img src="assets/chanjing-community/chip-product.webp" width="45" height="80" alt="" loading="lazy" decoding="async">商品展示</button>
+            <button type="button" class="cc-chip" aria-expanded="false" aria-controls="cc-preview-ip"><img src="assets/chanjing-community/chip-ip.webp" width="70" height="80" alt="" loading="lazy" decoding="async">IP获客</button>
+            <button type="button" class="cc-more" aria-expanded="false" aria-controls="community-type-list">更多 <img src="assets/chanjing-community/more-chevron.svg" width="14" height="14" alt="" loading="lazy" decoding="async"></button>
           </div>
           <div class="cc-example-slot">
             <div class="cc-example" id="community-example" role="group" aria-label="视频类型样片" aria-hidden="true">
@@ -320,9 +313,9 @@
         <div class="cc-mode-canvas">
           <section class="cc-mode cc-mode-agent" data-scroll-branches aria-labelledby="community-mode-agent">
             <div class="cc-mode-heading"><h2 class="cc-subtitle" id="community-mode-agent">Agent模式入口</h2></div>
-            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-agent-character"><img data-placeholder src="assets/chanjing-community/agent-character.webp" width="320" height="480" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>梦幻精致的风格化人像，和普通带货博主做区分；传递剧本编排、多步骤串联、高自由度创意的高阶能力；高识别度发色作为视觉锚点，暗示更强的创意上限</span></button>
+            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-agent-character"><img src="assets/chanjing-community/agent-character.webp" width="320" height="480" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>梦幻精致的风格化人像，和普通带货博主做区分；传递剧本编排、多步骤串联、高自由度创意的高阶能力；高识别度发色作为视觉锚点，暗示更强的创意上限</span></button>
             <div class="cc-mode-diagram" role="group" aria-label="Agent模式的入口与设置">
-              <div class="cc-mode-screen"><img data-placeholder src="assets/chanjing-community/agent-screen.webp" width="2000" height="1294" alt="Agent模式的主创作输入框" loading="lazy" decoding="async"></div>
+              <div class="cc-mode-screen"><img src="assets/chanjing-community/agent-screen.webp" width="2000" height="1294" alt="Agent模式的主创作输入框" loading="lazy" decoding="async"></div>
               <svg class="cc-mode-links" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <g class="cc-mode-line cc-mode-top-line" data-branch="top" data-source="931 116">
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
@@ -334,15 +327,15 @@
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
                 </g>
               </svg>
-              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/agent-script.webp" width="900" height="564" alt="Agent 生成偏好" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
-              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/agent-scenes.webp" width="1200" height="660" alt="Agent 技能列表" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img src="assets/chanjing-community/agent-script.webp" width="900" height="564" alt="Agent 生成偏好" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img src="assets/chanjing-community/agent-scenes.webp" width="1200" height="660" alt="Agent 技能列表" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
             </div>
           </section>
           <section class="cc-mode cc-mode-avatar" data-scroll-branches aria-labelledby="community-mode-avatar">
             <div class="cc-mode-heading"><h2 class="cc-subtitle" id="community-mode-avatar">数字人模式入口</h2><div class="cc-mode-intro"><strong>💡  设计做法：</strong><ul><li>支持性别、年龄、职业、风格多维度筛选；首卡片为「智能匹配」；选择完成后，头像缩略回填至主创作输入区。</li></ul></div></div>
-            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-avatar-character"><img data-placeholder src="assets/chanjing-community/avatar-character.webp" width="337" height="450" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>直接展示产出人物本身，让用户一眼看懂这个功能是生成真人质感人像；偏博主风格，直观传递「可用于口播带货」，给用户预期参考</span></button>
+            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-avatar-character"><img src="assets/chanjing-community/avatar-character.webp" width="337" height="450" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>直接展示产出人物本身，让用户一眼看懂这个功能是生成真人质感人像；偏博主风格，直观传递「可用于口播带货」，给用户预期参考</span></button>
             <div class="cc-mode-diagram" role="group" aria-label="数字人模式的入口与设置">
-              <div class="cc-mode-screen"><img data-placeholder src="assets/chanjing-community/avatar-screen.webp" width="2000" height="1294" alt="数字人模式的主创作输入框" loading="lazy" decoding="async"></div>
+              <div class="cc-mode-screen"><img src="assets/chanjing-community/avatar-screen.webp" width="2000" height="1294" alt="数字人模式的主创作输入框" loading="lazy" decoding="async"></div>
               <svg class="cc-mode-links" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <g class="cc-mode-line cc-mode-top-line" data-branch="top" data-source="908 119">
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
@@ -354,15 +347,15 @@
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
                 </g>
               </svg>
-              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/avatar-model.webp" width="800" height="788" alt="数字人模型选择" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
-              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/avatar-voices.webp" width="1100" height="789" alt="数字人人物细节设置" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img src="assets/chanjing-community/avatar-model.webp" width="800" height="788" alt="数字人模型选择" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img src="assets/chanjing-community/avatar-voices.webp" width="1100" height="789" alt="数字人人物细节设置" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
             </div>
           </section>
           <section class="cc-mode cc-mode-image" data-scroll-branches aria-labelledby="community-mode-image">
             <div class="cc-mode-heading"><h2 class="cc-subtitle" id="community-mode-image">生图模式入口</h2><div class="cc-mode-intro"><strong>💡  设计做法：</strong><ul><li>在创作框内选择生图模型，再选用蝉豆或魔力生成图片。</li></ul></div></div>
-            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-image-character"><img data-placeholder src="assets/chanjing-community/image-character.webp" width="366" height="470" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>偏向视觉创作、构图修图的创作者气质；灵动有镜头感（手持相机），贴合「作图、修图、图片创意」，和静态图像创作的心智匹配</span></button>
+            <button type="button" class="cc-mode-note" data-branch="top" aria-pressed="true"><span class="cc-portrait cc-image-character"><img src="assets/chanjing-community/image-character.webp" width="366" height="470" alt="" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></span><span>偏向视觉创作、构图修图的创作者气质；灵动有镜头感（手持相机），贴合「作图、修图、图片创意」，和静态图像创作的心智匹配</span></button>
             <div class="cc-mode-diagram" role="group" aria-label="生图模式的入口与设置">
-              <div class="cc-mode-screen"><img data-placeholder src="assets/chanjing-community/image-screen.webp" width="2000" height="1294" alt="生图模式的主创作输入框" loading="lazy" decoding="async"></div>
+              <div class="cc-mode-screen"><img src="assets/chanjing-community/image-screen.webp" width="2000" height="1294" alt="生图模式的主创作输入框" loading="lazy" decoding="async"></div>
               <svg class="cc-mode-links" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <g class="cc-mode-line cc-mode-top-line" data-branch="top" data-source="938 127">
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
@@ -374,8 +367,8 @@
                   <path class="cc-mode-line-hit"/><path class="cc-mode-line-ink"/><circle class="cc-mode-line-dot" r="3"/>
                 </g>
               </svg>
-              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/image-model.webp" width="800" height="793" alt="生图模型选择" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
-              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img data-placeholder src="assets/chanjing-community/image-style.webp" width="418" height="272" alt="生图消耗方式" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-left" data-branch="left" aria-pressed="false"><img src="assets/chanjing-community/image-model.webp" width="800" height="793" alt="生图模型选择" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
+              <button type="button" class="cc-mode-detail cc-detail-right" data-branch="right" aria-pressed="false"><img src="assets/chanjing-community/image-style.webp" width="418" height="272" alt="生图消耗方式" loading="lazy" decoding="async"><i class="cc-mode-port" aria-hidden="true"></i></button>
             </div>
           </section>
         </div>
@@ -385,7 +378,7 @@
     <section class="cc-remix" id="community-remix" aria-label="做同款详情页改版对比">
       <figure class="cc-remix-row cc-remix-old">
         <div class="cc-remix-screen">
-          <img data-placeholder src="assets/chanjing-community/legacy-detail.webp" width="1150" height="744" alt="旧版详情页左侧播放样片，右侧展示整段提示词和复制按钮" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/legacy-detail.webp" width="1150" height="744" alt="旧版详情页左侧播放样片，右侧展示整段提示词和复制按钮" loading="lazy" decoding="async">
           <svg class="cc-remix-pointer" viewBox="0 0 144 64" fill="none" aria-hidden="true" focusable="false">
             <path d="M6 57h52q8 0 8-8V13q0-8 8-8h69" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>
             <circle cx="6" cy="57" r="5" fill="currentColor"/>
@@ -399,7 +392,7 @@
       </figure>
       <figure class="cc-remix-row cc-remix-new">
         <div class="cc-remix-screen">
-          <img data-placeholder src="assets/chanjing-community/remix-detail.webp" width="1508" height="990" alt="新版工厂爽剧模板左侧预览样片，右侧可上传产品图片、选择出镜人物并填写产品信息" loading="lazy" decoding="async">
+          <img src="assets/chanjing-community/remix-detail.webp" width="1508" height="990" alt="新版工厂爽剧模板左侧预览样片，右侧可上传产品图片、选择出镜人物并填写产品信息" loading="lazy" decoding="async">
         </div>
         <figcaption>
           <p class="cc-version">新版本</p>
@@ -419,7 +412,7 @@
           <div><dt>视频生成数<span>（9 月较 8 月）</span></dt><dd>+60.88<small>%</small></dd></div>
           <div><dt>Q3 蝉豆消耗<span>（对比跟创模板）</span></dt><dd><small>近</small>2<small>倍</small></dd></div>
         </dl>
-        <img data-placeholder class="cc-results-laptop" src="assets/chanjing-community/results-laptop.webp" width="1236" height="1271" alt="笔记本电脑上展示新版蝉镜 AI 创作首页" loading="lazy" decoding="async">
+        <img class="cc-results-laptop" src="assets/chanjing-community/results-laptop.webp" width="1236" height="1271" alt="笔记本电脑上展示新版蝉镜 AI 创作首页" loading="lazy" decoding="async">
       </div>
       <div class="cc-results-review">
         <h3 class="cc-subtitle">数据反馈</h3>

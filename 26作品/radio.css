@@ -54,7 +54,6 @@
   pointer-events: none;
 }
 .radio-door-poster { background-image: url(assets/story/radio-door-start.webp); }
-.story-viewport .door-placeholder { position: absolute; left: calc((100% - var(--scene-width)) / 2); top: var(--scene-top); width: var(--scene-width); height: var(--scene-height); background: center / cover url(data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASogABIAPyWEtlOuKKUisBgIAcAkiWMAxNgVW3ZtfN9OgAD+7I0HdWbPQfCRStmvsOR0rsfJntAVMPZbq9iyEXhIpXAAAA==); }
 .radio-door-poster::before, .radio-door-poster::after { content: ''; position: absolute; inset: 0; opacity: 0; }
 #intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::before { background-image: url(assets/story/radio-door-grip.webp); }
 #intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::after { background-image: url(assets/story/radio-door-ajar.webp); }

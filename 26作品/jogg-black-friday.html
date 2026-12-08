@@ -7,14 +7,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/huang-qingwen-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/huang-qingwen-touch.png">
   <link rel="stylesheet" href="jogg-black-friday.css">
-<link rel="stylesheet" href="skeleton.css">
-  <script>
-    for (const type of ['load', 'error']) {
-      document.addEventListener(type, event => {
-        if (event.target instanceof HTMLImageElement) event.target.removeAttribute('data-placeholder');
-      }, true);
-    }
-  </script>
+
 </head>
 <body data-screen="lottery">
   <main id="home" inert>
@@ -23,21 +16,21 @@
     </button>
     <div class="workspace">
       <aside class="home-rail" aria-label="Jogg workspace">
-        <img data-placeholder loading="lazy" class="rail-top" width="184" height="1040" src="assets/practice/jogg-black-friday/screens/home-navigation.webp" alt="JoggAI — Home, Create, Avatar, Apps, Projects, Library, Brand Kit">
+        <img loading="lazy" class="rail-top" width="184" height="1040" src="assets/practice/jogg-black-friday/screens/home-navigation.webp" alt="JoggAI — Home, Create, Avatar, Apps, Projects, Library, Brand Kit">
         <div class="rail-bottom">
-          <img data-placeholder loading="lazy" width="264" height="480" src="assets/practice/jogg-black-friday/screens/home-navigation-bottom.webp" alt="">
+          <img loading="lazy" width="264" height="480" src="assets/practice/jogg-black-friday/screens/home-navigation-bottom.webp" alt="">
           <button class="rail-offer" data-open-offer aria-label="Open Black Friday lucky wheel"></button>
         </div>
       </aside>
       <div class="home-main">
         <div class="account">
-          <img data-placeholder loading="lazy" src="assets/practice/jogg-black-friday/screens/home-account.webp" width="548" height="109" alt="Enterprise workspace">
+          <img loading="lazy" src="assets/practice/jogg-black-friday/screens/home-account.webp" width="548" height="109" alt="Enterprise workspace">
           <button data-open-offer aria-label="Upgrade"></button>
         </div>
         <h1 class="sr-only">Hey, what are we making today?</h1>
         <div class="home-creation">
           <div class="workspace-shot" role="img" aria-label="Talking Avatar workspace with the script editor, avatar picker and generation button"></div>
-          <img data-placeholder loading="lazy" class="quick-tools" src="assets/practice/jogg-black-friday/screens/home-tools.webp" width="2552" height="152" alt="Avatar Video, Create Avatar, Talking Photo, AvatarX">
+          <img loading="lazy" class="quick-tools" src="assets/practice/jogg-black-friday/screens/home-tools.webp" width="2552" height="152" alt="Avatar Video, Create Avatar, Talking Photo, AvatarX">
         </div>
         <section class="home-gallery"><h2>Start with Your Ideal Avatar</h2><div data-gallery="avatars"></div></section>
         <section class="home-gallery"><h2>See what you can create with JoggAI ✨</h2><div data-gallery="examples"></div></section>
@@ -56,7 +49,7 @@
     <h1 id="pricing-title">Limited-Time <span>50% Credit Boost!</span></h1>
     <div class="billing-switch" role="group" aria-label="Billing period">
       <button id="monthly" aria-pressed="false">Monthly</button>
-      <button id="yearly" aria-pressed="true">Yearly <img data-placeholder loading="lazy" class="yearly-badge" src="assets/practice/jogg-black-friday/screens/yearly-badge.webp" width="305" height="40" alt="17% off, 50% extra credits"></button>
+      <button id="yearly" aria-pressed="true">Yearly <img loading="lazy" class="yearly-badge" src="assets/practice/jogg-black-friday/screens/yearly-badge.webp" width="305" height="40" alt="17% off, 50% extra credits"></button>
     </div>
     <div id="plans" aria-label="Available plans"></div>
     <template id="plan-template">
@@ -79,31 +72,31 @@
     <section id="lottery" class="lottery-card" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
       <button class="art-close" data-dismiss aria-label="Close lottery"></button>
       <div class="intro">
-        <h2 id="lottery-title"><img data-placeholder loading="lazy" width="914" height="96" src="assets/practice/jogg-black-friday/campaign/home-title.webp" alt="Black Friday Lottery"></h2>
+        <h2 id="lottery-title"><img loading="lazy" width="914" height="96" src="assets/practice/jogg-black-friday/campaign/home-title.webp" alt="Black Friday Lottery"></h2>
         <p class="description">Upgrade now and grab bonus credits during our Black Friday sale.</p>
-        <img data-placeholder loading="lazy" width="857" height="173" class="boost-title" src="assets/practice/jogg-black-friday/campaign/home-credit-boost.webp" alt="Up to 100% Credits Boost">
+        <img loading="lazy" width="857" height="173" class="boost-title" src="assets/practice/jogg-black-friday/campaign/home-credit-boost.webp" alt="Up to 100% Credits Boost">
         <div class="countdown" aria-label="Campaign countdown"></div>
         <button id="spin" class="spin">Get Bonus</button>
       </div>
       <div class="wheel">
-        <img data-placeholder loading="lazy" width="835" height="960" class="wheel-base" src="assets/practice/jogg-black-friday/campaign/wheel.webp" alt="">
-        <img data-placeholder loading="lazy" width="707" height="707" id="sectors" src="assets/practice/jogg-black-friday/campaign/wheel-sectors.webp" alt="">
-        <button id="go" aria-label="Spin the wheel"><img data-placeholder loading="lazy" width="151" height="217" src="assets/practice/jogg-black-friday/campaign/wheel-pointer.webp" alt=""></button>
+        <img loading="lazy" width="835" height="960" class="wheel-base" src="assets/practice/jogg-black-friday/campaign/wheel.webp" alt="">
+        <img loading="lazy" width="707" height="707" id="sectors" src="assets/practice/jogg-black-friday/campaign/wheel-sectors.webp" alt="">
+        <button id="go" aria-label="Spin the wheel"><img loading="lazy" width="151" height="217" src="assets/practice/jogg-black-friday/campaign/wheel-pointer.webp" alt=""></button>
       </div>
       <p class="terms">Your boost stays active while you’re subscribed. <button data-open-rules>See rules.</button></p>
       <span id="spin-status" role="status"></span>
     </section>
     <section id="reward" class="reward-card" role="dialog" aria-modal="true" aria-labelledby="reward-title" hidden>
       <button class="art-close" data-dismiss aria-label="Close reward"></button>
-      <h2 id="reward-title"><img data-placeholder loading="lazy" width="750" height="96" src="assets/practice/jogg-black-friday/campaign/result-title.webp" alt="Congratulations"></h2>
+      <h2 id="reward-title"><img loading="lazy" width="750" height="96" src="assets/practice/jogg-black-friday/campaign/result-title.webp" alt="Congratulations"></h2>
       <p class="reward-copy">You’ve unlocked a 50% credit boost.</p>
       <div class="ticket">
-        <img data-placeholder loading="lazy" width="818" height="377" class="ticket-back" src="assets/practice/jogg-black-friday/campaign/ticket-back.webp" alt="">
-        <img data-placeholder loading="lazy" width="818" height="377" class="ticket-front" src="assets/practice/jogg-black-friday/campaign/ticket-background.webp" alt="">
+        <img loading="lazy" width="818" height="377" class="ticket-back" src="assets/practice/jogg-black-friday/campaign/ticket-back.webp" alt="">
+        <img loading="lazy" width="818" height="377" class="ticket-front" src="assets/practice/jogg-black-friday/campaign/ticket-background.webp" alt="">
         <div class="ticket-value"><strong>50<small>%</small></strong><b>Boost<br>Credits</b></div>
-        <img data-placeholder loading="lazy" width="12" height="251" class="ticket-divider" src="assets/practice/jogg-black-friday/campaign/ticket-divider.webp" alt=""><b class="ticket-label">Unlocked</b>
+        <img loading="lazy" width="12" height="251" class="ticket-divider" src="assets/practice/jogg-black-friday/campaign/ticket-divider.webp" alt=""><b class="ticket-label">Unlocked</b>
       </div>
-      <button id="claim"><img data-placeholder loading="lazy" width="928" height="144" src="assets/practice/jogg-black-friday/campaign/result-button.webp" alt="Upgrade to Claim Boost"></button>
+      <button id="claim"><img loading="lazy" width="928" height="144" src="assets/practice/jogg-black-friday/campaign/result-button.webp" alt="Upgrade to Claim Boost"></button>
       <p class="terms">Your boost stays active while you’re subscribed. <button data-open-rules>See rules.</button></p>
     </section>
     <section id="rules" class="info-card" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
