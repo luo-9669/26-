@@ -58,7 +58,7 @@
 .portrait {
   position: relative;
   width: 100%;
-  aspect-ratio: 632 / 852;
+  aspect-ratio: 1000 / 1348;
   border-radius: calc(20 * var(--unit));
 }
 .portrait::before,
@@ -80,10 +80,9 @@
 .portrait[data-tracking] .portrait-pose {
   position: absolute;
   inset: 0;
-  background: url(assets/resume/portrait-angles.webp) center / 300% 300% no-repeat;
-  opacity: 0;
+  background: url(assets/resume/portrait-studio-poses.webp) center / 300% 300% no-repeat;
 }
-.portrait-pose[data-turned] { opacity: 1; }
+.portrait-pose:not([data-turned]) { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .badge { animation: badge-drop 620ms cubic-bezier(.36, 0, .74, 1) both; }
   @keyframes badge-drop {
