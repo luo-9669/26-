@@ -3,6 +3,12 @@ import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { renderCaseCovers } from './scripts/render-case-covers.mjs';
 
 await build({
+  entryPoints: ['src/lanyard/scene.jsx'], outfile: 'dist/badge-scene.js', bundle: true,
+  minify: true, jsx: 'automatic', globalName: 'PlayroomScene',
+  define: { 'process.env.NODE_ENV': '"production"' },
+});
+
+await build({
   entryPoints: ['src/lanyard/header.jsx'],
   outfile: 'dist/badge.js',
   bundle: true,
@@ -12,6 +18,8 @@ await build({
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"production"' },
 });
+
+await rename('dist/badge-scene.css', 'dist/badge.css');
 
 const read = file => readFile(file,'utf8');
 async function publish(file, content) {
@@ -26,7 +34,8 @@ const asset = async file => {
 };
 
 async function embedPageAssets(markup) {
-  const paths = markup.matchAll(/\s(?:src|href|poster|data-src|data-cursor-src)="(assets\/[^" ]+)"/g);
+  markup = markup.replace(/ srcset="[^"]+ [0-9]+w,[^"]+"/g, '');
+  const paths = markup.matchAll(/\s(?:src|href|poster|data-poster|data-src|data-work|data-rest|data-cursor-src)="(assets\/[^" ]+)"/g);
   for (const [, path] of paths) markup = markup.replaceAll(path, await asset(path.split('?')[0]));
   return markup;
 }
@@ -110,6 +119,9 @@ await publish(caseScript, caseData);
 
 // Strip preview cache keys before replacing local links with embedded assets.
 let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
+const sceneSource = await read('dist/badge-scene.js');
+html = html.replace(' data-scene="dist/badge-scene.js"', '');
+html = html.replace('<script src="dist/badge.js">', () => '<script>' + sceneSource.replace(/<\/script/gi,'<\\/script') + '</script><script src="dist/badge.js">');
 const portfolioType = await embeddedCss('typography.css');
 const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
 html = embedType(html);
@@ -123,10 +135,8 @@ for (const file of ['site-mode.css', 'resume.css', 'preview-dismiss.css']) {
   const css = await embeddedCss(file);
   resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
-for (const file of ['src/lanyard/avatar-gaze.js', 'resume.js']) {
-  const js = await read(file);
-  resumePage = resumePage.replace(`<script src="${file}"></script>`, () => `<script>${js}</script>`);
-}
+const resumeScript = await read('resume.js');
+resumePage = resumePage.replace('<script src="resume.js"></script>', () => `<script>${resumeScript}</script>`);
 // Supply the same sheet document to the offline iframe without fetching any files.
 const resumeSource = JSON.stringify(resumePage.replace('rel="up" href="index.html"', 'rel="up" href="?"')).replaceAll('<', '\\u003c');
 html = html.replace('class="brand" href="resume.html"', 'class="brand" href="?resume"');
@@ -152,7 +162,7 @@ for (const { works } of groups) {
     if (work.readerImage) files.push(work.readerImage);
     if (work.deviceScreen) files.push(work.deviceScreen);
     if (work.detailMarkup) {
-      for (const [, path] of work.detailMarkup.matchAll(/(?:src|srcset|poster)="(assets\/[^" ]+)"/g)) files.push(path);
+      for (const [, path] of work.detailMarkup.replace(/ srcset="[^"]+ [0-9]+w,[^"]+"/g, '').matchAll(/(?:src|srcset|poster)="(assets\/[^" ]+)"/g)) files.push(path);
     }
     if (work.demo) files.push(work.demo.file, work.demo.poster);
     for (const file of files) {

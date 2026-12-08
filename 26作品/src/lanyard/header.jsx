@@ -1,7 +1,3 @@
-import { createRoot } from 'react-dom/client';
-import Lanyard from './Lanyard';
-import workDoll from '../../assets/story/invite-work.webp';
-import offDutyDoll from '../../assets/story/invite-off-duty.webp';
 import strapStencil from './band.png';
 import './avatar-gaze';
 
@@ -15,7 +11,13 @@ const modeObserver = new MutationObserver(renderBadge);
 // The black strap artwork has transparent lettering that reveals this ink.
 const strapInk = '#fff';
 const pullDistance = 48;
-let root, pull, closeTimer;
+const sceneSlot = host.querySelector('.lanyard-scene');
+const strap = host.querySelector('.lanyard-fallback-strap');
+const grip = host.querySelector('.lanyard-fallback-grip');
+const hint = host.querySelector('.lanyard-hint');
+const sceneUrl = document.currentScript.dataset.scene;
+let scene, sceneRequest, pull, closeTimer;
+let opened = false;
 let flatPreview = false;
 let suppressModeClick = false;
 let releasedAt = -Infinity;
@@ -26,31 +28,46 @@ function scheduleClose() {
 }
 
 function renderBadge() {
-  if (!root) return;
+  if (!opened) return;
   const night = document.documentElement.dataset.siteMode === 'overtime';
-  const doll = night ? offDutyDoll : workDoll;
-  root.render(<>
-    {!flatPreview && !reduced.matches && <Lanyard anchorElement={cassette} frontImage={doll} cutoutAspect={512 / 640} imageFit="contain"
-      strapImage={strapStencil} strapPrintColors={[strapInk, strapInk]} anchor="center" size={0.59}
-      strapLength={0.31} damping={0.84} breeze={0} />}
-    <div className="lanyard-fallback">
-      <span className="lanyard-fallback-strap" style={{ backgroundImage: 'url(' + strapStencil + ')', backgroundColor: strapInk }} />
-      <img className="lanyard-fallback-grip" src={doll} width="512" height="640" alt="" draggable="false" />
-    </div>
-    <span className="lanyard-hint">{night ? '下拉上班' : '下拉下班'}</span>
-  </>);
+  const doll = night ? grip.dataset.rest : grip.dataset.work;
+  grip.src = doll;
+  hint.textContent = night ? '下拉上班' : '下拉下班';
+  if (flatPreview || reduced.matches) {
+    scene?.unmount();
+    scene = null;
+    return;
+  }
+  if (!window.PlayroomScene) {
+    if (!sceneRequest) {
+      sceneRequest = document.createElement('script');
+      sceneRequest.src = sceneUrl;
+      sceneRequest.onload = renderBadge;
+      sceneRequest.onerror = () => { sceneRequest.remove(); sceneRequest = null; };
+      document.head.append(sceneRequest);
+    }
+    return;
+  }
+  scene ??= window.PlayroomScene.mount(sceneSlot);
+  scene.render({
+    anchorElement: cassette, frontImage: doll, cutoutAspect: 512 / 640, imageFit: 'contain',
+    strapImage: strapStencil, strapPrintColors: [strapInk], anchor: 'center', size: .59,
+    strapLength: .31, damping: .84, breeze: 0,
+  });
 }
 
 function open(useFallback = false) {
   clearTimeout(closeTimer);
   if (dialog.open) dialog.close();
-  if (root) {
+  if (opened) {
     if (useFallback && !flatPreview) { flatPreview = true; renderBadge(); }
     return;
   }
+  opened = true;
   flatPreview = useFallback;
   host.hidden = false;
-  root = createRoot(host);
+  strap.style.backgroundImage = 'url(' + strapStencil + ')';
+  strap.style.backgroundColor = strapInk;
   modeObserver.observe(document.documentElement, { attributeFilter: ['data-site-mode'] });
   renderBadge();
 }
@@ -69,8 +86,9 @@ export function close() {
   modeObserver.disconnect();
   releasePull();
   host.hidden = true;
-  root?.unmount();
-  root = null;
+  opened = false;
+  scene?.unmount();
+  scene = null;
 }
 
 function beginPull(event) {
@@ -134,7 +152,7 @@ button.addEventListener('keydown', event => {
   if (!event.repeat) { open(); host.dispatchEvent(new Event('playroom:mode-pull')); }
 });
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && root && !dialog.open) {
+  if (event.key === 'Escape' && opened && !dialog.open) {
     close();
     event.stopImmediatePropagation();
   }

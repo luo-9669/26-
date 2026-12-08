@@ -9,6 +9,16 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/huang-qingwen-touch.png">
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall">
+<style>
+    img[data-placeholder] { background-image: linear-gradient(110deg, #8882, #aaa3, #8882); }
+  </style>
+  <script>
+    for (const type of ['load', 'error']) {
+      document.addEventListener(type, event => {
+        if (event.target instanceof HTMLImageElement) event.target.removeAttribute('data-placeholder');
+      }, true);
+    }
+  </script>
 </head>
 <body class="chanjing-page">
   <main>
@@ -41,7 +51,7 @@
           <p class="chanjing-hero-intro">蝉镜服务需要持续做口播的商家和创作者。改版前，首页的 AI 工具越来越多，口播入口不够醒目。新用户进入制作后，操作步骤也偏多。</p>
           <p class="chanjing-hero-role">视觉优化 ｜ 交互优化 ｜ 动效设计</p>
         </div>
-        <img class="chanjing-hero-phone" src="assets/chanjing-home/hero-phone.webp" width="398" height="659" alt="蝉镜 AI 首页，顶部并列呈现做口播视频和我的 AI 分身入口" decoding="async" fetchpriority="high">
+        <img data-placeholder class="chanjing-hero-phone" srcset="assets/chanjing-home/hero-phone-mobile.webp 600w, assets/chanjing-home/hero-phone.webp 1282w" sizes="(max-width: 760px) 60vw, 398px" src="assets/chanjing-home/hero-phone.webp" width="398" height="659" alt="蝉镜 AI 首页，顶部并列呈现做口播视频和我的 AI 分身入口" decoding="async" fetchpriority="high">
       </section>
 
       <section class="chanjing-redesign" id="chanjing-home-redesign" aria-labelledby="chanjing-home-redesign-title" tabindex="-1">
@@ -51,19 +61,19 @@
         </div>
         <div class="chanjing-home-comparison">
           <img class="chanjing-comparison-glow" src="assets/chanjing-home/home-logo-glow.svg" alt="">
-          <img class="chanjing-avatar-card" src="assets/chanjing-home/avatar-card.webp" width="430" height="216" loading="lazy" decoding="async" alt="我的 AI 分身制作进度卡片">
+          <img data-placeholder class="chanjing-avatar-card" src="assets/chanjing-home/avatar-card.webp" width="430" height="216" loading="lazy" decoding="async" alt="我的 AI 分身制作进度卡片">
           <figure class="chanjing-compare-phone chanjing-compare-before">
             <div class="chanjing-compare-screen">
-              <img class="chanjing-phone" src="assets/chanjing-home/home-without-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="未拥有分身时，首页放大我的 AI 分身入口">
+              <img data-placeholder class="chanjing-phone" src="assets/chanjing-home/home-without-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="未拥有分身时，首页放大我的 AI 分身入口">
               <picture class="chanjing-avatar-motion">
                 <source media="(prefers-reduced-motion: no-preference)" srcset="assets/chanjing-home/avatar-motion.webp">
-                <img src="assets/chanjing-home/avatar-motion-still.webp" width="232" height="216" loading="lazy" decoding="async" alt="从真人照片创建 AI 分身形象的演示">
+                <img data-placeholder src="assets/chanjing-home/avatar-motion-still.webp" width="232" height="216" loading="lazy" decoding="async" alt="从真人照片创建 AI 分身形象的演示">
               </picture>
             </div>
             <figcaption>未拥有AI分身</figcaption>
           </figure>
           <figure class="chanjing-compare-phone chanjing-compare-after">
-            <img class="chanjing-phone" src="assets/chanjing-home/home-with-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="已有分身时，首页放大做口播视频入口">
+            <img data-placeholder class="chanjing-phone" src="assets/chanjing-home/home-with-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="已有分身时，首页放大做口播视频入口">
             <figcaption>已拥有AI分身</figcaption>
           </figure>
           <img class="chanjing-home-connector" src="assets/chanjing-home/home-connector.svg" alt="">
@@ -83,33 +93,33 @@
           <li class="chanjing-step chanjing-step--avatar">
             <div class="chanjing-step-visual">
               <div class="chanjing-step-label"><strong>第1步</strong><span>选择形象</span></div>
-              <img class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/choose-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="选择自己的数字人或公共形象">
+              <img data-placeholder class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/choose-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="选择自己的数字人或公共形象">
             </div>
             <div class="chanjing-step-detail">
               <h3 class="chanjing-note-title">调整声音和背景*</h3>
               <p class="chanjing-note-description">在编辑时保留预览，让用户更换声音或背景后能先确认出镜效果，再继续制作。</p>
               <div class="chanjing-avatar-details">
-                <div class="chanjing-voice"><img src="assets/chanjing-home/voice-settings.webp" width="750" height="1624" loading="lazy" decoding="async" alt="口播声音设置"></div>
-                <div class="chanjing-background"><img src="assets/chanjing-home/background-settings.webp" width="750" height="912" loading="lazy" decoding="async" alt="口播背景设置"></div>
+                <div class="chanjing-voice"><img data-placeholder src="assets/chanjing-home/voice-settings.webp" width="750" height="1624" loading="lazy" decoding="async" alt="口播声音设置"></div>
+                <div class="chanjing-background"><img data-placeholder src="assets/chanjing-home/background-settings.webp" width="750" height="912" loading="lazy" decoding="async" alt="口播背景设置"></div>
               </div>
             </div>
           </li>
           <li class="chanjing-step chanjing-step--script">
             <div class="chanjing-step-visual">
               <div class="chanjing-step-label"><strong>第2步</strong><span>编写脚本</span></div>
-              <img class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/edit-script.webp" width="750" height="1624" loading="lazy" decoding="async" alt="编辑数字人口播脚本">
+              <img data-placeholder class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/edit-script.webp" width="750" height="1624" loading="lazy" decoding="async" alt="编辑数字人口播脚本">
             </div>
             <img class="chanjing-script-connector" src="assets/chanjing-home/script-connector.svg" alt="">
             <div class="chanjing-step-detail">
               <h3 class="chanjing-note-title">有主题，没稿也能起步</h3>
               <p class="chanjing-note-description">有主题但缺台词时，可以用「AI写文案」生成初稿，应用到脚本后按自己的表达调整。</p>
-              <img class="chanjing-phone chanjing-script-phone" src="assets/chanjing-home/write-with-ai.webp" width="750" height="1624" loading="lazy" decoding="async" alt="给 AI 写文案工具输入主题并生成初稿">
+              <img data-placeholder class="chanjing-phone chanjing-script-phone" src="assets/chanjing-home/write-with-ai.webp" width="750" height="1624" loading="lazy" decoding="async" alt="给 AI 写文案工具输入主题并生成初稿">
             </div>
           </li>
           <li class="chanjing-step chanjing-step--style">
             <div class="chanjing-step-visual">
               <div class="chanjing-step-label"><strong>第3步</strong><span>添加包装</span></div>
-              <img class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/video-style.webp" width="750" height="1624" loading="lazy" decoding="async" alt="预览口播包装样式后提交生成">
+              <img data-placeholder class="chanjing-phone chanjing-step-phone" src="assets/chanjing-home/video-style.webp" width="750" height="1624" loading="lazy" decoding="async" alt="预览口播包装样式后提交生成">
             </div>
             <div class="chanjing-step-detail">
               <div class="chanjing-progress-notes">
@@ -155,14 +165,14 @@
                   </li>
                 </ul>
               </div>
-              <img class="chanjing-phone chanjing-progress-phone" src="assets/chanjing-home/home-with-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="首页屏幕右下角显示视频进度浮层">
+              <img data-placeholder class="chanjing-phone chanjing-progress-phone" src="assets/chanjing-home/home-with-avatar.webp" width="750" height="1624" loading="lazy" decoding="async" alt="首页屏幕右下角显示视频进度浮层">
             </div>
           </li>
         </ol>
       </section>
 
       <section class="chanjing-result" id="chanjing-home-result" aria-labelledby="chanjing-home-result-title" tabindex="-1">
-        <img class="chanjing-result-backdrop" src="assets/chanjing-home/result-backdrop.webp" width="1280" height="603" loading="lazy" alt="">
+        <img data-placeholder class="chanjing-result-backdrop" src="assets/chanjing-home/result-backdrop.webp" width="1280" height="603" loading="lazy" alt="">
         <img class="chanjing-result-connector" src="assets/chanjing-home/result-connector.svg" alt="">
         <div class="chanjing-result-copy">
           <h2 class="chanjing-note-title" id="chanjing-home-result-title">提交后还能随时看进度</h2>
@@ -171,7 +181,7 @@
         <div class="chanjing-result-phones">
           <div class="chanjing-phone chanjing-task-device">
             <div class="chanjing-task-home">
-              <img src="assets/chanjing-home/task-home.webp" width="750" height="1624" loading="lazy" decoding="async" alt="蝉镜 AI 首页">
+              <img data-placeholder src="assets/chanjing-home/task-home.webp" width="750" height="1624" loading="lazy" decoding="async" alt="蝉镜 AI 首页">
               <button class="chanjing-progress-card chanjing-task-trigger" type="button" aria-haspopup="dialog" aria-controls="chanjing-task-sheet" aria-expanded="false">
                 <span class="chanjing-progress-preview"><span class="chanjing-progress-thumb">12%</span></span>
                 <span><strong>视频制作中</strong><small>已完成0/1</small></span>
@@ -188,7 +198,7 @@
                 <div class="chanjing-task-list" role="region" aria-label="制作任务列表" tabindex="0">
                   <ul>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍 <span>单人口播</span></p>
                         <progress value="60" max="100" aria-label="制作进度"></progress>
@@ -196,7 +206,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍 <span>单人口播</span></p>
                         <progress value="60" max="100" aria-label="制作进度"></progress>
@@ -204,7 +214,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-complete.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-complete.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍</p>
                         <p class="chanjing-task-status chanjing-task-status--complete">已完成</p>
@@ -219,7 +229,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍 <span>单人口播</span></p>
                         <progress value="60" max="100" aria-label="制作进度"></progress>
@@ -227,7 +237,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍 <span>单人口播</span></p>
                         <progress value="60" max="100" aria-label="制作进度"></progress>
@@ -235,7 +245,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-complete.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-complete.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍</p>
                         <p class="chanjing-task-status chanjing-task-status--complete">已完成</p>
@@ -250,7 +260,7 @@
                       </div>
                     </li>
                     <li class="chanjing-task-row">
-                      <img class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
+                      <img data-placeholder loading="lazy" class="chanjing-task-thumb" src="assets/chanjing-home/task-in-progress.webp" width="108" height="144" alt="">
                       <div class="chanjing-task-info">
                         <p class="chanjing-task-name">广告宣传–课程介绍 <span>单人口播</span></p>
                         <progress value="60" max="100" aria-label="制作进度"></progress>
@@ -270,7 +280,7 @@
         <h2 id="chanjing-showcase-title"><img src="assets/chanjing-home/showcase-title.svg" width="320" height="70" alt="部分页面展示"></h2>
         <button class="showcase-wall chanjing-wall" type="button" aria-label="查看右下角的「选择喜欢的风格」卡片" aria-pressed="false">
           <span class="chanjing-wall-plane">
-            <img src="assets/chanjing-home/screen-wall-dark.webp" loading="lazy" decoding="async" draggable="false" alt="斜排的蝉镜 App 界面，包含首页、口播制作、热门榜单和节日活动">
+            <img data-placeholder width="3283" height="2487" src="assets/chanjing-home/screen-wall-dark.webp" loading="lazy" decoding="async" draggable="false" alt="斜排的蝉镜 App 界面，包含首页、口播制作、热门榜单和节日活动">
           </span>
         </button>
       </section>

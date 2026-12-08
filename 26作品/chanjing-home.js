@@ -11,7 +11,7 @@ function mountChanjingSteps(root = document) {
   const visuals = steps.map((step, index) => {
     const visual = step.querySelector('.chanjing-step-visual').cloneNode(true);
     visual.hidden = index !== 0;
-    visual.querySelector('img').loading = 'eager';
+    visual.querySelector('img').loading = 'lazy';
     return visual;
   });
   preview.append(...visuals);

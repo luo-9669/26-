@@ -627,6 +627,9 @@ function caseArticle(work) {
   if (work.detailMarkup) {
     const template = document.createElement('template');
     template.innerHTML = work.detailMarkup;
+    if (window.playroomAssets) {
+      for (const image of template.content.querySelectorAll('img[srcset*="w,"]')) image.removeAttribute('srcset');
+    }
     for (const attribute of ['src', 'srcset', 'poster']) {
       for (const media of template.content.querySelectorAll(`[${attribute}]`)) {
         media.setAttribute(attribute, assetUrl(media.getAttribute(attribute)));
@@ -1515,6 +1518,13 @@ else {
 }
 
 function mountCinema() {
+  const cinema = document.getElementById('cinema');
+  const posterObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    for (const film of cinema.querySelectorAll('video[data-poster]')) film.poster = film.dataset.poster;
+    posterObserver.disconnect();
+  }, { root: theater, rootMargin: '600px' });
+  posterObserver.observe(cinema);
   const stage = cinema.querySelector('.cinema-stage');
   const picture = stage.querySelector('.finale-picture');
   const projection = stage.querySelector('.cinema-shot');

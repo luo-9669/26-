@@ -10,12 +10,22 @@
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="chanjing-home.css?v=original-type">
   <link rel="stylesheet" href="chanjing-ppt.css?v=white-overview">
+<style>
+    img[data-placeholder] { background-image: linear-gradient(110deg, #8882, #aaa3, #8882); }
+  </style>
+  <script>
+    for (const type of ['load', 'error']) {
+      document.addEventListener(type, event => {
+        if (event.target instanceof HTMLImageElement) event.target.removeAttribute('data-placeholder');
+      }, true);
+    }
+  </script>
 </head>
 <body class="chanjing-page">
 <main>
   <article class="chanjing-ppt" aria-labelledby="ppt-case-title">
     <header class="ppt-hero" data-case-cover>
-      <h1 id="ppt-case-title"><img src="assets/chanjing-ppt/cover.webp" width="1440" height="932" alt="蝉镜 AI · PPT 转视频功能 &amp; 交互体验设计"></h1>
+      <h1 id="ppt-case-title"><img data-placeholder srcset="assets/chanjing-ppt/cover-mobile.webp 880w, assets/chanjing-ppt/cover.webp 2880w" sizes="100vw" src="assets/chanjing-ppt/cover.webp" width="1440" height="932" fetchpriority="high" alt="蝉镜 AI · PPT 转视频功能 &amp; 交互体验设计"></h1>
     </header>
 
     <section class="ppt-section ppt-overview" aria-labelledby="ppt-overview-title">
@@ -28,7 +38,7 @@
       <div class="ppt-background">
         <p>业务背景：</p>
         <p>产品正在推广 PPT 转视频核心能力，引流流量会落地到 PPT 功能主页；原有流程强制要求登录后才能体验，流量损耗高。</p>
-        <aside class="ppt-mascot"><span>转化再高点</span><img src="assets/chanjing-ppt/mascot.webp" width="468" height="460" alt=""></aside>
+        <aside class="ppt-mascot"><span>转化再高点</span><img data-placeholder loading="lazy" src="assets/chanjing-ppt/mascot.webp" width="468" height="460" alt=""></aside>
       </div>
       <div class="ppt-strategy">
         <ul class="ppt-pains" aria-label="现状痛点">
@@ -71,13 +81,13 @@
           </div>
         </div>
         <div class="ppt-shots">
-          <figure><figcaption>登录弹窗</figcaption><div><img src="assets/chanjing-ppt/login.webp" alt="游客上传前先出现的登录弹窗" loading="lazy"></div></figure>
-          <figure><figcaption>旧版- PPT转视频主页</figcaption><div class="ppt-crop-home"><img src="assets/chanjing-ppt/old-home.webp" alt="旧版主页右侧的上传入口" loading="lazy"></div></figure>
-          <figure><figcaption>上传解析</figcaption><div class="ppt-crop-parse"><img src="assets/chanjing-ppt/old-parse.webp" alt="上传后显示的课件解析状态" loading="lazy"></div></figure>
-          <figure><figcaption>编辑器</figcaption><div><img src="assets/chanjing-ppt/editor.webp" alt="课件、数字人与分页时间线的工作台" loading="lazy"></div></figure>
+          <figure><figcaption>登录弹窗</figcaption><div><img data-placeholder width="1610" height="1188" src="assets/chanjing-ppt/login.webp" alt="游客上传前先出现的登录弹窗" loading="lazy"></div></figure>
+          <figure><figcaption>旧版- PPT转视频主页</figcaption><div class="ppt-crop-home"><img data-placeholder width="1080" height="726" src="assets/chanjing-ppt/old-home.webp" alt="旧版主页右侧的上传入口" loading="lazy"></div></figure>
+          <figure><figcaption>上传解析</figcaption><div class="ppt-crop-parse"><img data-placeholder width="1652" height="466" src="assets/chanjing-ppt/old-parse.webp" alt="上传后显示的课件解析状态" loading="lazy"></div></figure>
+          <figure><figcaption>编辑器</figcaption><div><img data-placeholder width="3020" height="1646" src="assets/chanjing-ppt/editor.webp" alt="课件、数字人与分页时间线的工作台" loading="lazy"></div></figure>
         </div>
       </div>
-      <p class="ppt-callout"><img src="assets/chanjing-ppt/thinking.webp" alt="">问题：登录校验放在最前端，用户还没有看到产品价值就被拦截，转化漏斗在第一步就大幅流失。</p>
+      <p class="ppt-callout"><img data-placeholder loading="lazy" width="116" height="116" src="assets/chanjing-ppt/thinking.webp" alt="">问题：登录校验放在最前端，用户还没有看到产品价值就被拦截，转化漏斗在第一步就大幅流失。</p>
     </section>
 
     <section class="ppt-section ppt-journey" aria-labelledby="ppt-journey-title">
@@ -94,7 +104,7 @@
           </tbody>
         </table>
       </div>
-      <p class="ppt-callout"><img src="assets/chanjing-ppt/bulb.webp" alt="">决策：上传、解析、导出是用户判断价值的核心环节，这一段必须开放给游客</p>
+      <p class="ppt-callout"><img data-placeholder loading="lazy" width="56" height="56" src="assets/chanjing-ppt/bulb.webp" alt="">决策：上传、解析、导出是用户判断价值的核心环节，这一段必须开放给游客</p>
     </section>
 
     <section class="ppt-section ppt-remap" aria-labelledby="ppt-remap-title">
@@ -104,7 +114,7 @@
         <div><h3>方案二 · 游客试用限制（支持1页PPT转换）</h3><p>体验残缺，容易降低用户对产品能力的信任；</p></div>
         <div><h3>方案三 · 先上传→解析→编辑环节触发登录</h3><p>让用户先完成核心操作（上传 + 查看解析效果），验证功能价值后再引导注册，降低决策门槛；</p></div>
       </div>
-      <p class="ppt-conclusion"><img src="assets/chanjing-ppt/bulb.webp" alt="">结论：选择方案三，把登录校验后置到【解析完成、进入编辑器环节触发节点】</p>
+      <p class="ppt-conclusion"><img data-placeholder loading="lazy" width="56" height="56" src="assets/chanjing-ppt/bulb.webp" alt="">结论：选择方案三，把登录校验后置到【解析完成、进入编辑器环节触发节点】</p>
       <div class="ppt-scroll ppt-new-path" tabindex="0" role="region" aria-label="新版 PPT 主页流程，可横向浏览">
         <div class="ppt-board ppt-new-board">
           <span class="ppt-path-caption">新版&nbsp; PPT主页路径</span>
@@ -136,17 +146,17 @@
     </section>
 
     <section class="ppt-section ppt-redesign" aria-labelledby="ppt-redesign-title">
-      <h2 id="ppt-redesign-title" class="ppt-title"><span>视觉改版 - 建立清晰转化引导 <img src="assets/chanjing-ppt/bulb.webp" alt=""></span></h2>
+      <h2 id="ppt-redesign-title" class="ppt-title"><span>视觉改版 - 建立清晰转化引导 <img data-placeholder loading="lazy" width="56" height="56" src="assets/chanjing-ppt/bulb.webp" alt=""></span></h2>
       <p class="ppt-design-goals">交互目标：重构转化漏斗，游客可完整体验上传 + 解析预览，价值前置，降低注册阻力　视觉目标：页面信息层级清晰，突出核心上传入口，用案例素材建立信任，流程易懂　体验目标：缓解解析等待焦虑，新用户低门槛理解功能，减少困惑退出</p>
       <div class="ppt-storyboard">
         <div class="ppt-story-row ppt-before">
-          <figure class="ppt-home-shot"><img src="assets/chanjing-ppt/old-home.webp" alt="旧版 PPT 转视频主页，左侧列步骤，右侧上传课件" loading="lazy"></figure>
+          <figure class="ppt-home-shot"><img data-placeholder width="1080" height="726" src="assets/chanjing-ppt/old-home.webp" alt="旧版 PPT 转视频主页，左侧列步骤，右侧上传课件" loading="lazy"></figure>
           <div class="ppt-note"><h3>旧版本视觉问题</h3><ul><li>视觉重心偏移：上传入口偏居右侧，视觉权重弱，用户第一眼找不到核心动作</li><li>信息混杂：引导形象、步骤、上传区混排，没有明确模块边界，主次混乱</li><li>表达枯燥：纯文字罗列步骤，缺少案例佐证，用户无法预判最终效果</li></ul></div>
         </div>
         <div class="ppt-story-row ppt-after">
           <figure class="ppt-home-shot">
             <figcaption>新版本</figcaption>
-            <img src="assets/chanjing-ppt/new-home.webp" width="2880" height="1739" alt="新版主页把上传区居中，下方展示四个成品案例" loading="lazy">
+            <img data-placeholder src="assets/chanjing-ppt/new-home.webp" width="2880" height="1739" alt="新版主页把上传区居中，下方展示四个成品案例" loading="lazy">
             <span class="ppt-home-upload ppt-hover-upload" aria-hidden="true"><span class="ppt-file-pair"></span></span>
           </figure>
           <div class="ppt-note"><h3>功能页改版</h3><ul><li>重心强化：居中超大上传按钮，第一视觉聚焦核心动作</li><li>信息分层：【P2 步骤引导区 → P1 上传操作区 → P3 成品案例区】自上而下递进</li><li>信任建立：增加 PPT 转视频成品样例，直观展示产出效果，撬动用户行动</li><li>流程轻量化：简化步骤文案，短句串联，搭配卡片动效，1 秒读懂链路</li></ul></div>
@@ -158,17 +168,17 @@
               <p>支持格式：PPT、PDF，最大100MB</p>
               <div class="ppt-tools">
                 <div class="ppt-animation">
-                  <button type="button" aria-pressed="true" aria-describedby="ppt-animation-preview"><i></i><span>还原PPT自带动画</span><img src="assets/chanjing-ppt/crown.png" alt=""></button>
+                  <button type="button" aria-pressed="true" aria-describedby="ppt-animation-preview"><i></i><span>还原PPT自带动画</span><img data-placeholder loading="lazy" width="48" height="48" src="assets/chanjing-ppt/crown.png" alt=""></button>
                   <div class="ppt-tooltip" id="ppt-animation-preview" role="tooltip" hidden>
                     <div class="ppt-tooltip-pair">
                       <p>还原PPT自带动画，自动生成原始PPT动画效果</p>
-                      <figure class="ppt-preview-before"><figcaption>未开启动画</figcaption><img src="assets/chanjing-ppt/animated-example.webp" alt="关闭动画后的课件画面" loading="lazy"></figure>
+                      <figure class="ppt-preview-before"><figcaption>未开启动画</figcaption><img data-placeholder width="324" height="186" src="assets/chanjing-ppt/animated-example.webp" alt="关闭动画后的课件画面" loading="lazy"></figure>
                       <figure class="ppt-preview-after">
                         <figcaption><img src="assets/chanjing-ppt/preview-ai.svg" alt="">开启动画还原</figcaption>
                         <div class="ppt-preview-scene">
-                          <img class="ppt-scene-room" src="assets/chanjing-ppt/lecture-room.webp" alt="" loading="lazy">
-                          <img class="ppt-scene-slide" src="assets/chanjing-ppt/slide-example.webp" alt="开启还原后的讲解课件" loading="lazy">
-                          <img class="ppt-scene-presenter" src="assets/chanjing-ppt/lecture-presenter.webp" alt="" loading="lazy">
+                          <img data-placeholder width="1242" height="2208" class="ppt-scene-room" src="assets/chanjing-ppt/lecture-room.webp" alt="" loading="lazy">
+                          <img data-placeholder width="1150" height="640" class="ppt-scene-slide" src="assets/chanjing-ppt/slide-example.webp" alt="开启还原后的讲解课件" loading="lazy">
+                          <img data-placeholder width="1024" height="1024" class="ppt-scene-presenter" src="assets/chanjing-ppt/lecture-presenter.webp" alt="" loading="lazy">
                         </div>
                         <img class="ppt-preview-pointer" src="assets/chanjing-ppt/preview-pointer.svg" alt="">
                       </figure>
@@ -181,7 +191,7 @@
             <div class="ppt-example-state" hidden>
               <div class="ppt-inline-stage" data-ppt-stage="upload" hidden>
                 <div class="ppt-file-anchor"><strong class="ppt-filename"><img class="ppt-file" src="assets/chanjing-ppt/file.svg" alt=""><span>蝉妈妈公司和部门介绍.PPT</span></strong></div>
-                <span class="ppt-status"><span class="ppt-progress-icon" aria-hidden="true"><img class="ppt-ring" src="assets/chanjing-ppt/progress-ring.webp" alt=""></span><span><span class="ppt-progress-label" role="status">上传中…</span><span class="ppt-percent">0%</span></span></span>
+                <span class="ppt-status"><span class="ppt-progress-icon" aria-hidden="true"><img data-placeholder loading="lazy" width="42" height="42" class="ppt-ring" src="assets/chanjing-ppt/progress-ring.webp" alt=""></span><span><span class="ppt-progress-label" role="status">上传中…</span><span class="ppt-percent">0%</span></span></span>
               </div>
               <div class="ppt-demo-controls">
                 <button type="button" data-ppt-choose>重新选文件</button>
@@ -194,7 +204,7 @@
         </div>
         <div class="ppt-story-row ppt-parsing" id="ppt-parse-motion">
           <div class="ppt-upload" data-ppt-demo="parse">
-            <strong><span class="ppt-progress-icon" aria-hidden="true"><img class="ppt-ring" src="assets/chanjing-ppt/progress-ring.webp" alt=""></span><span><span class="ppt-progress-label" role="status">AI解析中…</span><span class="ppt-percent">26%</span></span></strong>
+            <strong><span class="ppt-progress-icon" aria-hidden="true"><img data-placeholder loading="lazy" width="42" height="42" class="ppt-ring" src="assets/chanjing-ppt/progress-ring.webp" alt=""></span><span><span class="ppt-progress-label" role="status">AI解析中…</span><span class="ppt-percent">26%</span></span></strong>
             <p>正在读取课件内容</p>
             <div class="ppt-slide-strip" aria-hidden="true"></div>
           </div>
@@ -238,7 +248,7 @@
     </section>
 
     <section class="ppt-section ppt-results" aria-labelledby="ppt-results-title">
-      <img class="ppt-laptop" src="assets/chanjing-ppt/results-laptop.webp" width="3262" height="3116" alt="笔记本电脑上展示新版 PPT 转视频主页" loading="lazy">
+      <img data-placeholder class="ppt-laptop" src="assets/chanjing-ppt/results-laptop.webp" width="3262" height="3116" alt="笔记本电脑上展示新版 PPT 转视频主页" loading="lazy">
       <dl class="ppt-metrics" aria-label="新主页上线首月数据变化">
         <div><dt>PPT 新主页 PV</dt><dd>+131<small>%</small></dd></div>
         <div><dt>PPT 新主页 UV</dt><dd>+52<small>%</small></dd></div>

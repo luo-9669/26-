@@ -31,6 +31,7 @@
     activeLink = link;
     anchorY = pointerY;
     link.setAttribute('aria-expanded', 'true');
+    if (!preview.hasAttribute('src')) preview.src = link.href;
     preview.hidden = false;
     positionPreview();
   }

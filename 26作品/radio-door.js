@@ -4,6 +4,10 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   const returnShot = returnClip.parentElement;
   const cover = intro.querySelector('.story-viewport');
   const doorPoster = cover.querySelector('.radio-door-poster');
+  const firstFrame = new Image();
+  firstFrame.onload = () => { intro.dataset.doorWarm = ''; };
+  // Reuse the preloaded image, including its embedded URL in the offline edition.
+  firstFrame.src = document.querySelector('link[rel="preload"][as="image"]').href;
   const wordmark = cover.querySelector('.radio-wordmark');
   const matte = wordmark.querySelector('.radio-wordmark-matte');
   const { width: matteWidth, height: matteHeight } = matte.viewBox.baseVal;
