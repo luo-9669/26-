@@ -16,38 +16,6 @@ async function open(t, options, fragment = '#ai') {
   return page;
 }
 
-async function scrollEntry(page, fraction) {
-  await page.evaluate(async amount => {
-    const theater = document.getElementById('theater');
-    const first = document.getElementById('ai').getBoundingClientRect().top;
-    const full = document.getElementById('ai-gallery').getBoundingClientRect().top;
-    const opening = (full - first) * Math.min(amount, 1);
-    const wall = theater.clientHeight * Math.max(0, amount - 1);
-    theater.scrollBy({ top: first - theater.getBoundingClientRect().top + opening + wall, behavior: 'instant' });
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }, fraction);
-}
-
-function snapshot(page) {
-  return page.evaluate(() => {
-    const stage = document.querySelector('.ai-gallery-pin');
-    const stack = document.getElementById('ai-showcase');
-    const photo = stack.querySelector('.ai-showcase-art img');
-    const wall = stage.querySelector('.ai-wall-focus img');
-    const bounds = node => {
-      const { x, y, width, height } = node.getBoundingClientRect();
-      return [x, y, width, height];
-    };
-    return {
-      stage: bounds(stage), room: bounds(document.getElementById('theater')),
-      print: bounds(photo), wall: bounds(wall), sameImage: photo.currentSrc === wall.currentSrc,
-      crop: getComputedStyle(photo).objectPosition, wallCrop: getComputedStyle(wall).objectPosition,
-      opacity: Number(getComputedStyle(stack).opacity), interactive: !stack.inert,
-      visible: getComputedStyle(stack).visibility === 'visible',
-    };
-  });
-}
-
 function sameBounds(a, b) {
   a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1, `bounds differ: ${a} and ${b}`));
 }
@@ -89,80 +57,41 @@ test('AIGC dots follow the gallery, workflow and finale in both scroll direction
       await nav.locator(`[href="${hash}"][aria-current="location"]`).waitFor();
       assert.equal(await active.count(), 1);
     }
-    assert.equal(await nav.getByRole('link').count(), 4);
+    assert.equal(await nav.getByRole('link').count(), 3);
     await checkCurrent('#ai');
-    await scrollEntry(page, 1);
-    await checkCurrent('#ai-wall');
     await page.locator('#ai-prototype').evaluate(el => el.scrollIntoView());
     await checkCurrent('#ai-prototype');
     await page.locator('#cinema').evaluate(el => el.scrollIntoView());
     await checkCurrent('#cinema');
     await page.locator('#ai-prototype').evaluate(el => el.scrollIntoView());
     await checkCurrent('#ai-prototype');
-    await scrollEntry(page, 1);
-    await checkCurrent('#ai-wall');
-    await scrollEntry(page, 0);
+    await page.locator('#ai').evaluate(el => el.scrollIntoView());
     await checkCurrent('#ai');
-    for (const hash of ['#ai-wall', '#ai-prototype', '#ai']) {
+    for (const hash of ['#ai-prototype', '#ai']) {
       await nav.locator(`[href="${hash}"]`).click();
       await checkCurrent(hash);
       assert.equal(new URL(page.url()).hash, hash);
     }
+    if (!await page.locator('#nav-resume').isVisible()) await page.locator('#mobile-nav-toggle').click();
     await page.locator('#nav-resume').click();
     await checkCurrent('#cinema');
     assert.ok(await nav.locator('a').evaluateAll(links => links.every(link =>
       getComputedStyle(link, '::before').boxShadow === 'none')));
-    await nav.locator('[href="#ai-wall"]').click();
-    await checkCurrent('#ai-wall');
+    await nav.locator('[href="#ai"]').click();
+    await checkCurrent('#ai');
     await nav.locator('[href="#cinema"]').click();
     await checkCurrent('#cinema');
+    if (!await page.locator('#nav-about').isVisible()) await page.locator('#mobile-nav-toggle').click();
     await page.locator('#nav-about').click();
     await nav.waitFor({ state: 'hidden' });
   }
 });
 
-test('gathered gallery cards fit the artwork at desktop, square and phone sizes', async t => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 838, height: 845 }, { width: 390, height: 844 }]) {
-    const page = await open(t, { viewport, reducedMotion: 'reduce' }, '#ai-gallery');
-    await page.waitForFunction(() => !document.querySelector('.ai-wall-plane').inert &&
-      getComputedStyle(document.querySelector('.ai-gallery-pin')).getPropertyValue('--gather').trim() === '1');
-    const cards = await page.locator('.ai-wall-plane img').evaluateAll(async images => {
-      await Promise.all(images.map(img => img.decode()));
-      const stage = images[0].closest('.ai-gallery-pin').getBoundingClientRect();
-      return images.map(img => {
-        const { width, height, x, y } = img.getBoundingClientRect();
-        return {
-          file: img.getAttribute('src'), width, height, x, y,
-          expected: width * img.naturalHeight / img.naturalWidth,
-          inside: x >= stage.left - 1 && y >= stage.top - 1 &&
-            x + width <= stage.right + 1 && y + height <= stage.bottom + 1,
-        };
-      });
-    });
-    const covers = await page.locator('.ai-showcase-cards .ai-showcase-art img')
-      .evaluateAll(images => images.map(img => img.getAttribute('src')));
-    assert.equal(covers.length, 5);
-    assert.deepEqual(cards.map(card => card.file), [...covers, 'assets/aigc/beibeilong-surf-cover.webp']);
-    for (const [i, { file, width, height, expected, x, y, inside }] of cards.entries()) {
-      assert.ok(width > 0 && Math.abs(height - expected) < 1,
-        `${file} at ${viewport.width}px is ${height}px high, expected ${expected}px`);
-      assert.ok(inside, `${file} extends outside the gallery at ${viewport.width}px`);
-      for (const other of cards.slice(i + 1)) {
-        assert.ok(x + width <= other.x || other.x + other.width <= x ||
-          y + height <= other.y || other.y + other.height <= y,
-          `${file} overlaps ${other.file} at ${viewport.width}px`);
-      }
-    }
-  }
-});
-
-test('each wall tile opens its own artwork and returns to the same point in the scroll sequence', async t => {
+test('each AIGC card opens its own artwork and returns focus to the card', async t => {
   const page = await open(t, { viewport: { width: 1440, height: 900 } });
-  const wall = page.getByRole('group', { name: 'AIGC 作品墙' });
+  const list = page.locator('.ai-showcase-cards');
   const preview = page.locator('#ai-preview');
-  assert.ok(await wall.evaluate(el => el.inert));
-  await scrollEntry(page, 2.06);
-  const tiles = wall.getByRole('button');
+  const tiles = list.getByRole('button');
   const expected = await page.locator('.ai-showcase-card').evaluateAll(prints => prints.map(print => {
     const work = print.dataset.copyOf ? document.getElementById(print.dataset.copyOf) : print;
     return {
@@ -170,7 +99,7 @@ test('each wall tile opens its own artwork and returns to the same point in the 
       details: Array.from(work.querySelector('template').content.querySelectorAll('img'), img => img.getAttribute('src')),
     };
   }));
-  expected.push({ title: '贝贝龙 - IP', details: ['assets/aigc/beibeilong-full.webp'] });
+  assert.deepEqual(expected[5], { title: '贝贝龙 - IP', details: ['assets/aigc/beibeilong-full.webp'] });
   assert.equal(await tiles.count(), expected.length);
   const scrollTop = () => page.locator('#theater').evaluate(el => el.scrollTop);
   const position = await scrollTop();
@@ -178,37 +107,39 @@ test('each wall tile opens its own artwork and returns to the same point in the 
     const { title, details } = expected[index];
     assert.equal(await tile.getAttribute('aria-label'), title);
     await tile.click();
-    assert.equal(await preview.locator('h2').textContent(), title);
-    const artwork = preview.locator('.ai-preview-art img');
-    assert.deepEqual(await artwork.evaluateAll(images => images.map(img => img.getAttribute('src'))), details);
-    if (title === '贝贝龙 - IP') {
-      assert.equal(await preview.locator('.ai-preview-art a').count(), 0);
+    const artwork = preview.locator('.jogg-stage img');
+    if (title === '蝉镜交互数字人') {
+      const reader = preview.locator('.image-long-read');
+      assert.deepEqual(await reader.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src'))), details);
+      await reader.locator('img').last().scrollIntoViewIfNeeded();
+      assert.ok(await reader.evaluate(el => el.scrollTop > el.clientHeight));
+    } else {
+      assert.ok((await artwork.getAttribute('src')).endsWith(details[0]));
     }
-    assert.ok(Math.abs((await artwork.first().boundingBox()).y) < 1, 'the full artwork starts at the top');
-    await preview.locator('.ai-preview-dismiss').click();
+    await preview.locator('.jogg-close').click();
     await page.waitForFunction(label => history.state?.aiTicket == null &&
       document.activeElement.getAttribute('aria-label') === label, title);
     assert.ok(Math.abs(await scrollTop() - position) < 1);
   }
-  const firstTitle = await tiles.first().getAttribute('aria-label');
+  const firstImage = expected[0].details[0];
   await tiles.first().press('Enter');
   await preview.waitFor();
-  assert.equal(await preview.locator('h2').textContent(), firstTitle);
+  assert.ok((await preview.locator('.jogg-stage img').getAttribute('src')).endsWith(firstImage));
   await page.goBack();
   await preview.waitFor({ state: 'hidden' });
   await page.goForward();
   await preview.waitFor();
-  assert.equal(await preview.locator('h2').textContent(), firstTitle);
+  assert.ok((await preview.locator('.jogg-stage img').getAttribute('src')).endsWith(firstImage));
   await page.keyboard.press('Escape');
   await preview.waitFor({ state: 'hidden' });
 });
 
-test('touching a wall tile on a phone opens the tapped image', async t => {
+test('tapping an AIGC card on a phone opens its artwork', async t => {
   const page = await open(t, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }, '#ai-gallery');
-  const tile = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button', { name: '麦麦鹿 - IP', exact: true });
+  const tile = page.locator('.ai-showcase-cards').getByRole('button', { name: '麦麦鹿 - IP', exact: true });
   await tile.tap();
-  assert.equal(await page.locator('#ai-preview:modal .ai-preview-art img').getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
-  await page.locator('.ai-preview-dismiss').tap();
+  assert.ok((await page.locator('#ai-preview:modal .jogg-stage img').getAttribute('src')).endsWith('maimai-deer-full.webp'));
+  await page.locator('#ai-preview .jogg-close').tap();
   await page.waitForFunction(el => history.state?.aiTicket == null && document.activeElement === el,
     await tile.elementHandle());
 });
@@ -218,62 +149,34 @@ test('opening a print shows the full artwork directly and preserves project swit
   const third = page.locator('.ai-showcase-cards > li').nth(2).getByRole('button', { name: '啾啾不同造型' });
   await third.press('Enter');
   const preview = page.locator('#ai-preview:modal');
-  assert.equal(await preview.locator('h2').textContent(), '啾啾不同造型');
-  assert.equal(await preview.locator('.ai-preview-art img').getAttribute('src'), 'assets/aigc/jiujiu-outfits-full.webp');
-  assert.equal(await preview.getByRole('link', { name: '查看作品墙' }).count(), 0);
-  assert.equal(await preview.locator('.ai-preview-cover, #ai-preview-description, .ai-preview-down').count(), 0);
-  assert.ok(Math.abs((await preview.locator('.ai-preview-art img').boundingBox()).y) < 1);
-  await preview.locator('.ai-preview-dismiss').click();
-  await preview.waitFor({ state: 'hidden' });
+  const artwork = preview.locator('.jogg-stage img');
+  assert.ok((await artwork.getAttribute('src')).endsWith('jiujiu-outfits-full.webp'));
+  await preview.getByRole('button', {name: '下一页'}).click();
+  assert.ok((await artwork.getAttribute('src')).endsWith('maimai-deer-full.webp'));
+  await preview.locator('.jogg-close').click();
   await page.waitForFunction(() => history.state?.aiTicket == null);
-
-  const cards = page.locator('button.ai-showcase-card');
-  await cards.first().press('Enter');
-  const nextTitle = await cards.nth(1).getAttribute('aria-label');
-  assert.equal(await preview.locator('.ai-preview-next').evaluate(button => {
-    button.click();
-    return document.getElementById('ai-preview-title').textContent;
-  }), nextTitle);
-  assert.equal(await preview.locator('.ai-preview-dismiss').evaluate(button => {
-    button.click();
-    return button.closest('dialog').open;
-  }), false);
-  await page.waitForFunction(title =>
-    history.state?.aiTicket == null && document.activeElement.getAttribute('aria-label') === title, nextTitle);
-
   await page.goForward();
   await preview.waitFor();
-  assert.equal(await page.locator('#ai-preview-title').textContent(), nextTitle);
+  assert.ok((await artwork.getAttribute('src')).endsWith('maimai-deer-full.webp'));
   await page.goBack();
-  await preview.waitFor({ state: 'hidden' });
+  await preview.waitFor({state:'hidden'});
 });
 
 test('the header switches the AIGC artwork between night and day and remembers the day palette', async t => {
   const page = await open(t, { reducedMotion: 'reduce' });
   const toggle = page.getByRole('switch', { name: '夜间模式' });
-  const ink = 'rgb(34, 34, 34)', white = 'rgb(255, 255, 255)';
-  const night = {
-    background: 'rgb(2, 0, 20)', title: white, year: 'rgba(255, 255, 255, 0.2)',
-    hint: 'linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02))',
-  };
-  const day = {
-    background: white, title: ink, year: 'rgba(0, 0, 0, 0.1)',
-    hint: 'linear-gradient(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1))',
-  };
+  const night = { background: 'rgb(2, 0, 20)', title: 'rgb(255, 255, 255)' };
+  const day = { background: 'rgb(255, 255, 255)', title: 'rgb(34, 34, 34)' };
   async function checkPalette(expected) {
-    await page.waitForFunction(({ background, title, year, hint }) => {
+    await page.waitForFunction(({ background, title }) => {
       const hero = document.getElementById('ai-showcase');
       return getComputedStyle(hero).backgroundColor === background
         && getComputedStyle(hero.querySelector('h1')).color === title
-        && getComputedStyle(hero.querySelector('.ai-showcase-year')).color === year
-        && getComputedStyle(hero.querySelector('.ai-showcase-hint')).backgroundImage === hint;
+        && getComputedStyle(hero.querySelector('.ai-hint-arrow')).backgroundImage.includes('rgb(255, 240, 88)');
     }, expected, { timeout: 3000 });
     const cards = page.locator('.ai-showcase-cards .ai-photo-card');
-    assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n =>
-      getComputedStyle(n).boxShadow.includes('rgba(255, 255, 255, 0.1)'))),
-    [expected === night, false, false, false, false]);
-    assert.ok(await cards.locator('.ai-photo-caption').evaluateAll((captions, color) =>
-      captions.every(n => getComputedStyle(n).color === color && getComputedStyle(n).fontWeight === '600'), ink));
+    assert.ok(await cards.locator('.ai-photo-caption').evaluateAll(captions =>
+      captions.every(n => getComputedStyle(n).color === 'rgb(34, 34, 34)' && getComputedStyle(n).fontWeight === '600')));
   }
   await checkPalette(night);
   await toggle.click();
@@ -285,41 +188,18 @@ test('the header switches the AIGC artwork between night and day and remembers t
   await checkPalette(night);
 });
 
-test('the fifth print ends at the interactive wall after switching between works', async t => {
-  const page = await open(t, { viewport: { width: 1440, height: 900 } });
-  const prints = page.getByRole('list', { name: 'AIGC 作品' }).getByRole('button');
-  const fifth = prints.nth(4);
-  assert.equal(await fifth.getAttribute('aria-label'), '蝉镜交互数字人');
-  await fifth.press('Enter');
-  const preview = page.locator('#ai-preview:modal');
-  const images = preview.locator('.ai-preview-art img');
-  const sections = ['hero', 'employees', 'features', 'solutions', 'platform', 'deployment', 'teams', 'contact'];
-  assert.deepEqual(await images.evaluateAll(nodes => nodes.map(img => img.getAttribute('src'))),
-    sections.map(section => 'assets/aigc/chanjing-interactive-' + section + '.webp'));
-  const enterWall = preview.getByRole('button', { name: /进入作品墙/ });
-  assert.ok(await enterWall.isVisible());
-  await preview.getByRole('button', { name: '麦麦鹿 - IP', exact: true }).click();
-  assert.equal(await images.getAttribute('src'), 'assets/aigc/maimai-deer-full.webp');
-  await preview.locator('.ai-preview-next').click();
-  assert.equal(await images.count(), sections.length);
-  await enterWall.click();
-  await preview.waitFor({ state: 'hidden' });
-  assert.equal(new URL(page.url()).hash, '#ai-wall');
-  const tiles = page.getByRole('group', { name: 'AIGC 作品墙' }).getByRole('button');
-  assert.equal(await tiles.count(), 6);
-  assert.ok(await tiles.evaluateAll(buttons => buttons.every(button => {
-    const box = button.getBoundingClientRect();
-    return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-  })), 'all six covers can be clicked immediately on arrival');
-  await tiles.last().click();
-  assert.equal(await preview.locator('h2').textContent(), '贝贝龙 - IP');
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => history.state?.aiTicket == null);
-  await page.goBack();
-  await enterWall.waitFor();
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(card => history.state?.aiTicket == null && document.activeElement === card,
-    await fifth.elementHandle());
+test('the final AIGC page shows the end tip and stays on the same image', async t => {
+  const page = await open(t, { reducedMotion: 'reduce' }, '#ai-wall');
+  await page.locator('.ai-showcase-card').last().click();
+  const viewer = page.locator('#ai-preview:modal');
+  const image = viewer.locator('.jogg-stage img');
+  const last = await image.getAttribute('src');
+  assert.ok(last.endsWith('beibeilong-full.webp'));
+  await viewer.getByRole('button', {name: '下一页'}).click();
+  assert.equal(await image.getAttribute('src'), last);
+  assert.equal(await viewer.getByRole('status').filter({hasText:'已是最后一页'}).innerText(), '已是最后一页');
+  await viewer.getByRole('button', {name: '上一页'}).click();
+  assert.ok((await viewer.locator('.image-long-read img').last().getAttribute('src')).endsWith('chanjing-interactive-contact.webp'));
 });
 
 test('chat resources open the contact dialog and the Black Friday preview stays interactive', async t => {
@@ -552,80 +432,32 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     }
   });
 
-  test(`the AIGC print fills the gallery, gathers into a tilting wall and scrolls back at ${viewport.width}px`, async t => {
-    const page = await open(t, { viewport });
-    const start = await snapshot(page);
-    assert.ok(start.interactive && start.visible);
-    const openingLength = await page.locator('#ai-gallery').evaluate(film =>
-      film.getBoundingClientRect().top - document.getElementById('ai').getBoundingClientRect().top);
-    assert.ok(Math.abs(openingLength - 2 * start.room[3]) < 2);
-    await scrollEntry(page, .10);
-    const held = await snapshot(page);
-    sameBounds(held.print, start.print);
-    assert.ok(held.interactive && held.visible);
-    await scrollEntry(page, .48);
-    const halfway = await snapshot(page);
-    sameBounds(halfway.stage, halfway.room);
-    assert.ok(halfway.print[2] > start.print[2] && halfway.print[2] < halfway.room[2]);
-
-    await scrollEntry(page, .985);
-    const edge = await snapshot(page);
-    assert.ok(edge.visible && edge.sameImage);
-    sameBounds(edge.print, edge.room);
-    assert.equal(edge.crop, edge.wallCrop);
-    await scrollEntry(page, 1);
-    const full = await snapshot(page);
-    assert.equal(full.visible, false);
-    sameBounds(full.wall, edge.print);
-
-    await scrollEntry(page, 2.1);
-    assert.ok((await snapshot(page)).wall[2] < full.wall[2]);
-    const wall = page.locator('.ai-wall-plane');
-    const wallAngle = () => wall.evaluate(el => {
-      const transform = getComputedStyle(el).transform;
-      const matrix = new DOMMatrix(transform === 'none' ? undefined : transform);
-      return Math.atan2(matrix.m23, matrix.m22) * 180 / Math.PI;
-    });
-    await scrollEntry(page, 2.47);
-    const midTilt = await wallAngle();
-    assert.ok(midTilt > 6 && midTilt < 10, 'the gathered wall tilts with the scroll');
-    await scrollEntry(page, 2.84);
-    assert.ok(Math.abs(await wallAngle() - 16) < .1);
-    sameBounds((await snapshot(page)).stage, full.room);
-    await scrollEntry(page, 3.35);
-    const workflow = await page.locator('#ai-prototype').boundingBox();
-    const opacity = await wall.evaluate(el => Number(getComputedStyle(el).opacity));
-    assert.ok(workflow.y > full.room[1] && workflow.y < full.room[1] + full.room[3]);
-    assert.ok(opacity > 0 && opacity < 1, 'the picture wall fades as the workflow enters');
-    await scrollEntry(page, 2.47);
-    assert.ok(Math.abs(await wallAngle() - midTilt) < .1);
-    await scrollEntry(page, .48);
-    sameBounds((await snapshot(page)).print, halfway.print);
-    await scrollEntry(page, 0);
-    const back = await snapshot(page);
-    sameBounds(back.print, start.print);
-    assert.ok(back.interactive && back.visible);
-
-    await scrollEntry(page, .48);
-    await page.setViewportSize({ width: viewport.width - 40, height: viewport.height - 28 });
+  test(`the AIGC rail reveals the sixth card and releases the mouse wheel at its end at ${viewport.width}px`, async t => {
+    const page = await open(t, { viewport }, '#ai-wall');
+    await page.waitForURL(url => url.hash === '#ai');
+    assert.equal(await page.locator('#ai-gallery').isVisible(), false);
+    const list = page.locator('.ai-showcase-cards');
+    const last = list.getByRole('button').nth(5);
+    const initial = await last.boundingBox();
+    const rail = await list.boundingBox();
+    assert.ok(initial.x + initial.width > rail.x + rail.width);
+    const overlaps = await list.locator('li').evaluateAll(items => items.slice(1).map((item, i) =>
+      items[i].getBoundingClientRect().right - item.getBoundingClientRect().left));
+    assert.ok(overlaps[0] > 0 && overlaps.every(value => Math.abs(value - overlaps[0]) < 1));
+    const theater = page.locator('#theater');
+    const top = await theater.evaluate(el => el.scrollTop);
+    await list.hover();
+    await page.mouse.wheel(0, 2500);
     await page.waitForFunction(() => {
-      const top = document.getElementById('theater').getBoundingClientRect().top;
-      const first = document.getElementById('ai').getBoundingClientRect().top;
-      const full = document.getElementById('ai-gallery').getBoundingClientRect().top;
-      return Math.abs((top - first) / (full - first) - .48) < .005;
-    }, null, { timeout: 3500 });
+      const el = document.querySelector('.ai-showcase-cards');
+      return el.scrollWidth - el.clientWidth - el.scrollLeft < 1;
+    });
+    assert.equal(await theater.evaluate(el => el.scrollTop), top);
+    const box = await last.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width);
+    await page.mouse.wheel(0, 200);
+    await page.waitForFunction(y => document.querySelector('#theater').scrollTop > y + 50, top);
+    assert.ok(await page.locator('#ai-prototype').evaluate(el =>
+      Math.abs(el.getBoundingClientRect().top - document.querySelector('#ai-showcase').getBoundingClientRect().bottom) < 1));
   });
 }
-
-test('reduced motion dissolves the stack in place, and the gallery fragment opens directly', async t => {
-  const page = await open(t, { reducedMotion: 'reduce' }, '#ai-gallery');
-  await page.waitForFunction(() => document.getElementById('ai-showcase').inert);
-  assert.equal((await snapshot(page)).visible, false);
-  await scrollEntry(page, 0);
-  const start = await snapshot(page);
-  await scrollEntry(page, .5);
-  const mid = await snapshot(page);
-  sameBounds(mid.print, start.print);
-  sameBounds(mid.stage, mid.room);
-  assert.ok(mid.opacity > .2 && mid.opacity < .8);
-});

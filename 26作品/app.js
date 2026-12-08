@@ -1132,7 +1132,6 @@ const pages = byId('pages');
 const intro = byId('intro');
 const aiPage = byId('ai');
 const aiSectionLinks = [...aiPage.querySelectorAll('.ai-section-nav a')];
-const aiGalleryFilm = byId('ai-gallery');
 const aiWorkflowSection = byId('ai-prototype');
 const aiMotionNotes = byId('ai-motion-notes');
 const lines = [...intro.querySelectorAll('.story-line')];
@@ -1147,7 +1146,7 @@ const resumeSheet = byId('resume-sheet');
 const aiPreview = byId('ai-preview');
 const directoryPreview = byId('directory-preview');
 const workflowAccess = byId('wf-access-dialog');
-const readerModalIsOpen = () => resumeSheet.open || resumeDialog.open || aiPreview.open || directoryPreview.open || workflowAccess?.open;
+const readerModalIsOpen = () => resumeSheet.open || resumeDialog.open || aiPreview.open || directoryPreview.open || !!document.querySelector('.jogg-preview[open]') || workflowAccess?.open;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines,
   canAdvance: () => autoplay && !resumeSheet.open && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
@@ -1316,7 +1315,6 @@ siteModeSwitch.addEventListener('keydown', event => {
 const aiShowcase = byId('ai-showcase');
 const aiGallery = createAiGallery({
   showcase: aiShowcase, preview: aiPreview, theater, reduced,
-  enterWall: () => goToSection('#ai-wall', {}),
 });
 
 const inviteFinale = byId('contact');
@@ -1524,8 +1522,10 @@ if (byId('embedded-resume') && new URLSearchParams(location.search).has('resume'
   history.replaceState(history.state, '', url);
   openResumeSheet();
 }
-const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-wall', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
+const aiAnchors = new Set(['#ai', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
+  ['#ai-gallery', '#ai'],
+  ['#ai-wall', '#ai'],
   ['#ai-cover', '#ai-prototype'],
   ['#ai-vue', '#ai'],
   ['#ai-skills', '#ai'],
@@ -1804,7 +1804,8 @@ function mountCinema() {
     }
     const visible = reading && distance > -room.height && distance < scene.height;
     const onStage = visible && distance > -room.height * .3;
-    const closed = onStage && (reduced.matches || distance >= travel - .5);
+    // The scroller and section bounds round independently at fractional viewport heights.
+    const closed = onStage && (reduced.matches || distance >= travel - 1);
     const pullback = Math.min(1, Math.max(0, distance / (pullbackTravel || 1)));
     const shutter = closed ? 1 : Math.min(1, Math.max(0, (distance - pullbackTravel) / (curtainTravel || 1)));
     document.body.toggleAttribute('data-cinema-view', onStage);
@@ -2031,11 +2032,9 @@ function updateReadingChapter() {
   if (inAI) {
     const room = theater.getBoundingClientRect();
     const midpoint = room.top + room.height / 2;
-    // The pinned wall takes over when its anchor reaches the top of the reader.
     let current = 0;
-    if (cinema.getBoundingClientRect().top <= midpoint) current = 3;
-    else if (aiWorkflowSection.getBoundingClientRect().top <= midpoint) current = 2;
-    else if (aiGalleryFilm.getBoundingClientRect().top <= room.top + 1) current = 1;
+    if (cinema.getBoundingClientRect().top <= midpoint) current = 2;
+    else if (aiWorkflowSection.getBoundingClientRect().top <= midpoint) current = 1;
     if (!aiSectionLinks[current].hasAttribute('aria-current')) {
       for (const link of aiSectionLinks) link.removeAttribute('aria-current');
       aiSectionLinks[current].setAttribute('aria-current', 'location');
@@ -2171,7 +2170,6 @@ function syncSection({ directoryFromComputer = false, playEntry = false } = {}) 
       destination.focus({ preventScroll: true });
     }
     if (returningToNav && directoryNavOrigin.readerTop != null) theater.scrollTop = directoryNavOrigin.readerTop;
-    if (hash === '#ai' || hash === '#ai-gallery' || hash === '#ai-wall') aiGallery.renderFilm();
     updateReadingChapter();
     aiGallery.restoreHistory();
   } else if (returningToNav) {
@@ -2291,7 +2289,7 @@ async function playAiShutter(onClosed) {
     const outside = index === 0 ? 'translateY(-100%)' : 'translateY(100%)';
     const positions = opening ? ['translateY(0)', outside] : [outside, 'translateY(0)'];
     return blade.animate({ transform: positions }, {
-      duration: opening ? 190 : 105,
+      duration: opening ? 390 : 210,
       easing: opening ? 'ease-out' : 'ease-in',
       fill: 'forwards',
     }).finished;

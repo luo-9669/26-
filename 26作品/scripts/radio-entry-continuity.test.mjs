@@ -148,9 +148,11 @@ test('a blocked audible return keeps playing and regains sound on an ordinary pa
 
 test('reduced motion lands immediately on the same desk and home stills', async t => {
   const page = await openPortfolio(t, { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  await page.locator('#mobile-nav-toggle').click();
   await page.locator('#nav-projects').click();
   assert.equal(await page.locator('#room').evaluate(el => getComputedStyle(el, '::before').backgroundImage.includes('radio-desk-still.webp')), true);
   assert.equal(await page.locator('#radio-door').getAttribute('src'), null);
+  await page.locator('#mobile-nav-toggle').click();
   await page.locator('#nav-about').click();
   assert.equal(await page.locator('#pages').evaluate(el => el.scrollTop), 0);
   assert.equal(await page.locator('body').getAttribute('data-radio-return'), null);

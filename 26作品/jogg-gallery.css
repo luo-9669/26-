@@ -1,0 +1,32 @@
+jogg-card-wall {
+  display: block; position: relative; margin: auto; width: 100%; height: calc(var(--width, 230px) * 1.55 + 24px);
+  overflow: hidden; isolation: isolate; perspective: 900px;
+  border-radius: clamp(16px, 2vw, 32px); touch-action: pan-y; user-select: none; cursor: grab;
+}
+jogg-card-wall::before,
+jogg-card-wall::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 13%;
+  z-index: 999;
+  pointer-events: none;
+  background: rgb(255 255 255 / 55%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  mask-image: linear-gradient(var(--fade-direction), black, transparent);
+}
+jogg-card-wall::before { left: 0; --fade-direction: to right; }
+jogg-card-wall::after { right: 0; --fade-direction: to left; }
+.jogg-column {
+  position: absolute; top: 50%; left: 50%; width: var(--width); display: grid; gap: var(--gap);
+  transform-style: preserve-3d; will-change: transform;
+}
+.jogg-column button { display: block; padding: 0; border: 0; width: 100%; aspect-ratio: 1.65; overflow: hidden; border-radius: clamp(8px,1vw,16px); background: #fff; cursor: grab; }
+jogg-card-wall[data-dragging], jogg-card-wall[data-dragging] * { cursor: grabbing; }
+.jogg-column button:focus-visible { outline: 3px solid #ffdc30; outline-offset: 2px; }
+.jogg-column button img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.portfolio-click-ip { position: fixed; z-index: 99999; pointer-events: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px 4px 6px; border: 1px solid #ffffff30; border-radius: 999px; background: #111e; color: white; font: 500 14px/1.2 system-ui,sans-serif; white-space: nowrap; }
+.portfolio-click-ip img { width: 28px; height: 32px; object-fit: contain; }
+.portfolio-click-ip .ip-spark { position: absolute; left: 48%; top: 0; animation: ip-spark .9s ease-out both; }
+@keyframes ip-spark { to { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(12deg); } }

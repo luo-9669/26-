@@ -141,7 +141,6 @@ function enableShowcaseWall(wall) {
   const plane = wall.firstElementChild;
   const hasExtendedPhoneArt = wall.classList.contains('chanjing-wall');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let pinned = false;
   let x = 0;
   let y = 0;
   let frame = 0;
@@ -170,7 +169,7 @@ function enableShowcaseWall(wall) {
   }
 
   wall.addEventListener('pointermove', event => {
-    if (pinned || event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch') return;
     const bounds = wall.getBoundingClientRect();
     const horizontal = pointerAxis(event.clientX, bounds.left, bounds.width);
     const vertical = pointerAxis(event.clientY, bounds.top, bounds.height);
@@ -181,23 +180,14 @@ function enableShowcaseWall(wall) {
       setView(horizontal, vertical);
     }
   });
-  wall.addEventListener('pointerleave', () => { if (!pinned) setView(0, 0); });
+  wall.addEventListener('pointerleave', () => setView(0, 0));
 
-  function pinCorner(value) {
-    pinned = value;
-    wall.setAttribute('aria-pressed', String(value));
-    setView(value ? 1 : 0, value ? 1 : 0);
-  }
-  wall.addEventListener('click', () => pinCorner(!pinned));
-  wall.addEventListener('blur', () => pinCorner(false));
-  wall.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pinned) {
-      event.stopPropagation();
-      pinCorner(false);
-    }
+  wall.addEventListener('click', () => {
+    const images = [...wall.querySelectorAll('img')];
+    openPortfolioImages({pages: images, trigger: wall});
   });
   new ResizeObserver(() => setView(x, y)).observe(wall);
-  reducedMotion.addEventListener('change', () => pinCorner(false));
+  reducedMotion.addEventListener('change', () => setView(0, 0));
 }
 
 mountShowcaseWalls();

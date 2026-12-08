@@ -160,13 +160,13 @@ body:has(> #project-directory:not([hidden])) #site-header {
   position: relative; padding: 0; border: 0;
   background: transparent; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap;
 }
-#site-header nav button {
+#site-header nav > button {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   padding: 6px var(--tab-padding); border-radius: 100px; font-weight: 500;
   touch-action: manipulation;
 }
-#site-header nav button:not([aria-current]) { color: color-mix(in srgb, currentColor 70%, transparent); }
-#site-header nav button[aria-current] { font-weight: 700; }
+#site-header nav > button:not([aria-current]) { color: color-mix(in srgb, currentColor 70%, transparent); }
+#site-header nav > button[aria-current] { font-weight: 700; }
 #site-header nav > button[aria-current] { background: var(--nav-selected); }
 #site-header button:where(:not(.finale-contact-copy)):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .header-actions {
@@ -257,7 +257,7 @@ body:has(> #project-directory:not([hidden])) #site-header {
   border: 4px solid transparent; border-right: 0; border-left-color: #242128;
 }
 @media (hover: hover) {
-  #site-header nav button:not([aria-current]):hover { color: var(--header-ink); }
+  #site-header nav > button:not([aria-current]):hover { color: var(--header-ink); }
   #site-header #nav-ai-mode:hover { background: var(--nav-glass); }
   #site-header #nav-resume:hover { filter: brightness(.95); }
 }
@@ -745,6 +745,8 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
 .finale-contact-qr img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .finale-contact-phone { color: #4e5969; user-select: all; }
 .finale-contact-copy {
+  display: inline-grid;
+  place-items: center;
   width: 125px;
   min-height: 36px;
   padding: 0 14px;
@@ -896,6 +898,8 @@ body #theater[data-recap-entry="cover"][inert] {
     background: currentColor;
   }
   #site-header #primary-nav {
+    --header-ink: #fff;
+    --nav-selected: #46444f;
     display: none;
     position: absolute;
     top: 100%;
@@ -909,7 +913,7 @@ body #theater[data-recap-entry="cover"][inert] {
     box-shadow: 0 8px 24px #0003;
   }
   #site-header[data-menu-open] #primary-nav { display: grid; }
-  #site-header #primary-nav button { justify-content: start; min-height: 44px; padding-inline: 14px; }
+  #site-header #primary-nav > button { min-height: 44px; padding-inline: 14px; }
   #site-header #primary-nav #nav-resume { width: 100%; text-align: center; margin-top: 4px; }
   #contact > .invite-finale-actions {
     position: absolute;

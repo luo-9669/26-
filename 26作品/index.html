@@ -12,10 +12,10 @@
     if (localStorage.getItem(siteModeKey) === 'work') document.documentElement.dataset.siteMode = 'work';
   } catch {}
   syncThemeColor();
-</script><link rel="stylesheet" href="style.css?v=shorter-mode-cord"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=jogg-showcase-spacing"><link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=white-overview"><link rel="stylesheet" href="ai-showcase.css?v=rounded-gallery"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=chanquanquan-screen-fit"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
+</script><link rel="stylesheet" href="style.css?v=shorter-mode-cord"><link rel="stylesheet" href="workflow.css?v=chat-sequence"><link rel="stylesheet" href="workflow-access.css?v=chat-access"><link rel="stylesheet" href="radio.css?v=auto-sound"><link rel="stylesheet" href="dist/badge.css"><link rel="stylesheet" href="cases.css?v=jogg-showcase-spacing"><link rel="stylesheet" href="chanjing-home.css?v=flat-showcase-wall"><link rel="stylesheet" href="chanjing-community.css?v=remix-detail"><link rel="stylesheet" href="chanjing-ppt.css?v=white-overview"><link rel="stylesheet" href="ai-showcase.css?v=aigc-card-stack"><link rel="stylesheet" href="site-mode.css?v=matched-door-close"><link rel="stylesheet" href="project-directory.css?v=chanquanquan-screen-fit"><link rel="stylesheet" href="keyring-cursor.css?v=about-only">
 <link rel="stylesheet" href="preview-dismiss.css">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave">
-<link rel="stylesheet" href="jogg-gallery.css"></head><body data-phase="shelf">
+<link rel="stylesheet" href="jogg-gallery.css"><link rel="stylesheet" href="image-preview.css"></head><body data-phase="shelf">
 <header id="site-header">
   <a class="brand" href="resume.html" aria-haspopup="dialog" aria-controls="resume-sheet" aria-label="查看黄清文的简历"><span class="brand-avatar" data-gaze-avatar aria-hidden="true"><span class="brand-avatar-pose" data-gaze-pose></span></span><span class="brand-status">求职中...</span></a>
   <nav id="primary-nav" aria-label="主导航">
@@ -50,15 +50,7 @@
   </div>
 </header>
 <dialog id="resume-sheet" aria-label="黄清文的个人简历"></dialog>
-<dialog id="ai-preview" aria-labelledby="ai-preview-title">
-  <h2 id="ai-preview-title" class="sr"></h2>
-  <button type="button" class="ai-preview-dismiss" autofocus aria-label="返回 AIGC 作品"><span aria-hidden="true">×</span> 返回作品</button>
-  <div class="ai-preview-pages">
-    <figure class="ai-preview-art"></figure>
-    <div class="ai-preview-thumbs" role="group" aria-label="切换至其他作品"></div>
-    <button class="ai-preview-next" type="button"><small>下一件作品</small><strong></strong><span aria-hidden="true"> →</span></button>
-  </div>
-</dialog>
+<dialog id="ai-preview" class="jogg-preview"></dialog>
 <div class="radio-return-shot" aria-hidden="true">
   <video id="radio-return" playsinline preload="none" aria-hidden="true" disablepictureinpicture data-mobile-src="assets/story/radio-exit-mobile.mp4?v=63b64b6a22b6" data-src="assets/story/radio-exit-web.mp4?v=6e5c91b322c3"></video>
 </div>
@@ -185,13 +177,7 @@
     </div>
   </div>
 </main>
-<dialog id="directory-preview" aria-labelledby="directory-preview-title">
-  <div class="directory-preview-header">
-    <h2 id="directory-preview-title"></h2>
-    <form method="dialog"><button aria-label="关闭预览" autofocus>×</button></form>
-  </div>
-  <img alt="">
-</dialog>
+<dialog id="directory-preview" class="jogg-preview"></dialog>
 <div id="flight" aria-hidden="true" hidden><img alt=""><img id="flightFront" alt=""><div id="flightDirectoryCard" hidden></div></div>
 <section id="theater" hidden tabindex="-1" aria-label="项目复盘和 AI 实践">
   <div id="recapChapter">
@@ -204,93 +190,84 @@
 <section id="ai" aria-labelledby="ai-title" tabindex="-1" hidden>
   <nav class="ai-section-nav" aria-label="AIGC 板块导航">
     <a href="#ai" aria-label="AIGC 设计卡片" aria-current="location"></a>
-    <a href="#ai-wall" aria-label="作品墙"></a>
     <a href="#ai-prototype" aria-label="AIGC 辅助产品分析"></a>
     <a href="#cinema" aria-label="片尾舞台"></a>
   </nav>
   <div class="ai-gallery-sequence">
-    <section class="ai-gallery-film" id="ai-gallery" aria-label="AIGC 作品图集" tabindex="-1">
-      <h2 class="sr" id="ai-wall" tabindex="-1">AIGC 作品墙</h2>
-      <div class="ai-gallery-pin">
-        <div id="ai-showcase" class="ai-showcase">
-          <div class="ai-showcase-spotlight" aria-hidden="true"></div>
-          <div class="ai-showcase-layout">
-            <div class="ai-showcase-heading">
-              <span class="ai-showcase-year">—2026</span>
-              <h1 class="ai-showcase-title" id="ai-title" lang="en">AIGC DESIGN</h1>
-              <p class="ai-showcase-subtitle"><span class="ai-showcase-star" aria-hidden="true"></span> 创意作品集 <span lang="en">· {design}</span></p>
-              <p class="ai-showcase-hint">点击卡片看看 ↗</p>
-            </div>
-            <ul class="ai-showcase-cards" aria-label="AIGC 作品">
-              <li class="ai-gallery-origin">
-                <button class="ai-photo-card ai-showcase-card" id="ai-double-holiday-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">蝉镜APP-双旦H5</span>
-                  </span>
-                  <template><img loading="lazy" src="assets/aigc/chanjing-double-holiday-full.webp" width="1111" height="4096" alt="双旦写真活动全图，包含写真示例、参与入口和活动规则"></template>
-                </button>
-              </li>
-              <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-新春活动" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/chanjing-new-year-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">蝉镜APP-新春活动</span>
-                  </span>
-                  <template><img loading="lazy" src="assets/aigc/chanjing-new-year-full.webp" width="1892" height="4096" alt="AI 拜年活动全图，展示手持福字的儿童拜年写真和做同款入口"></template>
-                </button>
-              </li>
-              <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="啾啾不同造型" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/jiujiu-outfits-cover.webp" width="1500" height="1000" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">啾啾不同造型</span>
-                  </span>
-                  <template><img loading="lazy" src="assets/aigc/jiujiu-outfits-full.webp" width="2880" height="5896" alt="啾啾的形象生成舱，以及医护、工程、消防、厨师、科研和安保六种职业造型"></template>
-                </button>
-              </li>
-              <li>
-                <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦鹿 - IP" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img loading="lazy" src="assets/aigc/maimai-design-cover.webp" width="1600" height="1000" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">麦麦鹿 - IP</span>
-                  </span>
-                  <template><img loading="lazy" src="assets/aigc/maimai-deer-full.webp" width="2880" height="6542" alt="麦麦鹿戴着耳机在草地上唱歌，下方展示吉他、小提琴、笛子、竖琴和 DJ 打碟五种造型。场景延展从左到右为溪边露营、海滩度假和提灯看烟花。"></template>
-                </button>
-              </li>
-              <li>
-                <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜交互数字人" aria-haspopup="dialog" aria-controls="ai-preview">
-                  <span class="ai-photo-face">
-                    <span class="ai-showcase-art"><img loading="lazy" class="ai-homepage-cover" src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="" decoding="async" draggable="false"></span>
-                    <span class="ai-photo-caption">蝉镜交互数字人</span>
-                  </span>
-                  <template>
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="蝉镜交互数字人官网首屏，展示智能虚拟员工和实时对话界面">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-employees.webp" width="1440" height="1504" alt="新一代数字员工，展示数字人技术、实时交互和个性化成长">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-features.webp" width="1440" height="728" alt="核心功能，包括对话抗干扰、形象定制和热词修正">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-solutions.webp" width="1440" height="872" alt="行业场景化解决方案，以政企服务为例">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-platform.webp" width="1440" height="792" alt="轻量化云管理平台，从选择形象及音色到配置和发布">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-deployment.webp" width="1440" height="856" alt="SDK、一体机和私有化部署三种方式">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-teams.webp" width="1440" height="424" alt="使用蝉镜的客户与合作团队标志">
-                    <img loading="lazy" src="assets/aigc/chanjing-interactive-contact.webp" width="1440" height="1054" alt="企业专属交互数字人预约演示和官网页脚">
-                  </template>
-                </button>
-              </li>
-            </ul>
-          </div>
+    <div id="ai-showcase" class="ai-showcase">
+      <div class="ai-showcase-spotlight" aria-hidden="true"></div>
+      <div class="ai-showcase-layout">
+        <div class="ai-showcase-heading">
+          <h1 class="ai-showcase-title" id="ai-title" lang="en">AIGC DESIGN</h1>
+          <p class="ai-showcase-hint">点击<span class="ai-hint-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8 8 8-8 8"/></svg></span>卡片看看</p>
         </div>
-        <div class="ai-wall-plane" role="group" aria-label="AIGC 作品墙" inert>
-          <div class="ai-wall-tiles">
-            <button type="button" class="ai-wall-card" aria-label="贝贝龙 - IP" aria-haspopup="dialog" aria-controls="ai-preview">
-              <img loading="lazy" src="assets/aigc/beibeilong-surf-cover.webp" width="1440" height="426" alt="" decoding="async" draggable="false">
-              <template>
-                <img loading="lazy" src="assets/aigc/beibeilong-full.webp" width="2880" height="4262" alt="贝贝龙生活系列手办，依次展示冲浪、探索、茶憩、运动和娱乐五款造型。">
+        <ul class="ai-showcase-cards" aria-label="AIGC 作品">
+          <li>
+            <button class="ai-photo-card ai-showcase-card" id="ai-double-holiday-card" type="button" aria-label="蝉镜APP-双旦H5" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/chanjing-double-holiday-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">蝉镜APP-双旦H5</span>
+              </span>
+              <template><img loading="lazy" src="assets/aigc/chanjing-double-holiday-full.webp" width="1111" height="4096" alt="双旦写真活动全图，包含写真示例、参与入口和活动规则"></template>
+            </button>
+          </li>
+          <li>
+            <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜APP-新春活动" data-directory-category="aigc-h5" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/chanjing-new-year-cover.webp" width="1500" height="840" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">蝉镜APP-新春活动</span>
+              </span>
+              <template><img loading="lazy" src="assets/aigc/chanjing-new-year-full.webp" width="1892" height="4096" alt="AI 拜年活动全图，展示手持福字的儿童拜年写真和做同款入口"></template>
+            </button>
+          </li>
+          <li>
+            <button class="ai-photo-card ai-showcase-card" type="button" aria-label="啾啾不同造型" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" class="ai-banner-cover" src="assets/aigc/jiujiu-outfits-cover.webp" width="1500" height="1000" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">啾啾不同造型</span>
+              </span>
+              <template><img loading="lazy" src="assets/aigc/jiujiu-outfits-full.webp" width="2880" height="5896" alt="啾啾的形象生成舱，以及医护、工程、消防、厨师、科研和安保六种职业造型"></template>
+            </button>
+          </li>
+          <li>
+            <button class="ai-photo-card ai-showcase-card" id="ai-maimai-card" type="button" aria-label="麦麦鹿 - IP" data-directory-category="ip-design" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" src="assets/aigc/maimai-design-cover.webp" width="1600" height="1000" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">麦麦鹿 - IP</span>
+              </span>
+              <template><img loading="lazy" src="assets/aigc/maimai-deer-full.webp" width="2880" height="6542" alt="麦麦鹿戴着耳机在草地上唱歌，下方展示吉他、小提琴、笛子、竖琴和 DJ 打碟五种造型。场景延展从左到右为溪边露营、海滩度假和提灯看烟花。"></template>
+            </button>
+          </li>
+          <li>
+            <button class="ai-photo-card ai-showcase-card" type="button" aria-label="蝉镜交互数字人" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" class="ai-homepage-cover" src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">蝉镜交互数字人</span>
+              </span>
+              <template data-continuous>
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-hero.webp" width="1440" height="672" alt="蝉镜交互数字人官网首屏，展示智能虚拟员工和实时对话界面">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-employees.webp" width="1440" height="1504" alt="新一代数字员工，展示数字人技术、实时交互和个性化成长">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-features.webp" width="1440" height="728" alt="核心功能，包括对话抗干扰、形象定制和热词修正">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-solutions.webp" width="1440" height="872" alt="行业场景化解决方案，以政企服务为例">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-platform.webp" width="1440" height="792" alt="轻量化云管理平台，从选择形象及音色到配置和发布">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-deployment.webp" width="1440" height="856" alt="SDK、一体机和私有化部署三种方式">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-teams.webp" width="1440" height="424" alt="使用蝉镜的客户与合作团队标志">
+                <img loading="lazy" src="assets/aigc/chanjing-interactive-contact.webp" width="1440" height="1054" alt="企业专属交互数字人预约演示和官网页脚">
               </template>
             </button>
-          </div>
-        </div>
+          </li>
+          <li>
+            <button class="ai-photo-card ai-showcase-card" type="button" aria-label="贝贝龙 - IP" aria-haspopup="dialog" aria-controls="ai-preview">
+              <span class="ai-photo-face">
+                <span class="ai-showcase-art"><img loading="lazy" src="assets/aigc/beibeilong-surf-cover.webp" width="1440" height="426" alt="" decoding="async" draggable="false"></span>
+                <span class="ai-photo-caption">贝贝龙 - IP</span>
+              </span>
+              <template><img loading="lazy" src="assets/aigc/beibeilong-full.webp" width="2880" height="4262" alt="贝贝龙生活系列手办，依次展示冲浪、探索、茶憩、运动和娱乐五款造型。"></template>
+            </button>
+          </li>
+        </ul>
       </div>
-    </section>
+    </div>
   </div>
   <div class="ai-notes" id="ai-motion-notes" hidden>
     <article id="ai-motion" tabindex="-1"><h2>给设计团队做动效插件</h2><p>最早在设计团队里，我研究怎么把 AI 生成的动效用进 After Effects。我用 Gemini 做了适配 AE 的插件，再分享给同事。</p></article>
@@ -1510,5 +1487,5 @@
   </section>
 </section>
 </section>
-<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=lazy-scene" data-scene="dist/badge-scene.js"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=flat-showcase-wall"></script><script src="chanjing-home.js?v=flat-showcase-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="ai-gallery.js?v=slower-card-opening"></script><script src="app.js?v=flat-showcase-wall"></script>
+<p class="sr" role="status" id="status"></p><script src="dist/badge.js?v=lazy-scene" data-scene="dist/badge-scene.js"></script><script src="workflow-access.js?v=chat-access"></script><script src="workflow.js?v=chat-sequence"></script><script src="radio-door.js?v=auto-sound"></script><script src="dist/portfolio-cases.js?v=flat-showcase-wall"></script><script src="chanjing-home.js?v=flat-showcase-wall"></script><script src="chanjing-community.js?v=recap-cartridges"></script><script src="chanjing-ppt.js?v=guide-carousel"></script><script src="project-directory.js?v=jogg-directory"></script><script src="keyring-cursor.js?v=about-only"></script><script src="image-preview.js"></script><script src="ai-gallery.js?v=aigc-card-scroll"></script><script src="app.js?v=aigc-blink-600"></script>
 <script src="jogg-gallery.js"></script></body></html>

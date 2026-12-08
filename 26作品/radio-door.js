@@ -132,24 +132,19 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     intro.toggleAttribute('data-awaiting-scroll', value);
     syncDoorPoster();
   }
-  const wheelBoostMs = 650;
   const firstLineMs = 600;
   const readingHoldMs = 3000;
-  let boostUntil = -Infinity;
-  let wheelSpeed = 1, revealSpeed = 1, visibleLine = null;
+  let visibleLine = null;
   let lineIntervalMs = firstLineMs;
-  const playbackSpeed = now => now < boostUntil ? wheelSpeed : 1;
-  function syncReveal(line, speed) {
-    if (visibleLine === line && revealSpeed === speed) return;
+  function syncReveal(line) {
+    if (visibleLine === line) return;
     let revealMs = 0;
     for (const animation of line?.getAnimations({ subtree: true }) ?? []) {
       if (animation.animationName !== 'story-reveal') continue;
       revealMs = Math.max(revealMs, animation.effect.getComputedTiming().endTime);
-      animation.updatePlaybackRate(speed);
     }
     lineIntervalMs = line === lines[0] ? firstLineMs : revealMs + readingHoldMs;
     visibleLine = line;
-    revealSpeed = speed;
   }
   let lastWheel = -Infinity;
   function seek() {
@@ -290,10 +285,8 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     } else {
       const limit = travel();
       if (!armed || (!canAdvance() && target === null)) return;
-      const speed = playbackSpeed(now);
-      syncReveal(visibleLine, speed);
       // Let the closed-door pose settle after the return dissolve before autoplay advances it.
-      const holdingFirstFrame = guardDirection === -1 && now < guardUntil && now >= boostUntil;
+      const holdingFirstFrame = guardDirection === -1 && now < guardUntil;
       if (target !== null) {
         cursor = Math.min(target, cursor + dt * limit / (lines.length * 350));
         if (cursor >= target) target = null;
@@ -303,7 +296,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
         const lineTravel = limit / lines.length;
         // Stop at the next beat while the old copy fades. Its fade is outside the new line's reading time.
         const nextBeat = Math.min(limit, Math.ceil((lines.indexOf(visibleLine) + 1) * lineTravel) + 1);
-        if (cursor < nextBeat) cursor = Math.min(nextBeat, cursor + dt * speed * lineTravel / lineIntervalMs);
+        if (cursor < nextBeat) cursor = Math.min(nextBeat, cursor + dt * lineTravel / lineIntervalMs);
       }
       pages.scrollTop = Math.min(limit, cursor);
       if (cursor >= limit) {
@@ -321,7 +314,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       else prepareRadioClip(video);
     }
     if (exit || (returnFlight && !returnFlight.homeReady)) return;
-    syncReveal(lines.find(item => !item.hidden), playbackSpeed(performance.now()));
+    syncReveal(lines.find(item => !item.hidden));
     intro.toggleAttribute('data-door-gripped', line >= 2);
     syncDoorPoster();
     if (returnFlight) return;
@@ -351,8 +344,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   }
   function takeControl() {
     if (exit) return;
-    boostUntil = -Infinity;
-    syncReveal(visibleLine, 1);
     manual = true; target = null; cursor = pages.scrollTop;
     resumeAfterIdle();
   }
@@ -407,23 +398,19 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       guardUntil = now + 220;
       return true;
     }
-    if (distance > 0 && !reduced.matches && !exit && !waiting && inIntro()) {
-      wheelSpeed = Math.min(4, (now < boostUntil ? wheelSpeed : 2.5) + distance / 100);
-      syncReveal(visibleLine, wheelSpeed);
-      target = null;
-      boostUntil = now + wheelBoostMs;
-      if (manual) {
-        clearTimeout(resumeTimer);
-        manual = false;
-        cursor = pages.scrollTop;
-        lastTick = 0;
-        wake();
-      }
-    } else if (distance < 0) boostUntil = -Infinity;
     if (distance > 0 && inIntro()) {
-      // Leave the door ajar while the current wheel gesture coasts.
-      forward(fresh);
-      return true;
+      if (reduced.matches || waiting || !lines[lines.length - 1].hidden && fresh) {
+        forward(fresh);
+        return true;
+      }
+      // Keep momentum inside the intro until a fresh gesture opens the door.
+      const limit = travel();
+      if (pages.scrollTop + distance >= limit) {
+        takeControl();
+        pages.scrollTop = limit;
+        setWaiting(true);
+        return true;
+      }
     }
     takeControl(); return false;
   }
@@ -463,8 +450,6 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     intro.removeAttribute('data-exiting'); exit = null; manual = false; target = null;
     video.pause();
     if (video.currentTime > previewHoldTime + .01) video.removeAttribute('data-ready');
-    boostUntil = -Infinity;
-    syncReveal(visibleLine, 1);
     lastWheel = -Infinity; guardUntil = guardDirection = 0; positionChanged();
   }
   return { render, wake, next, reset, enterFromNav, returnHome, finishTravelTo, positionChanged, consumeWheel };

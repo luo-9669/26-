@@ -7,8 +7,6 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   const selection = document.getElementById('directory-selection');
   const stops = root.querySelector('.directory-stops');
   const preview = document.getElementById('directory-preview');
-  const previewTitle = document.getElementById('directory-preview-title');
-  const previewImage = preview.querySelector('img');
   root.querySelector('#directory-back').addEventListener('click', () => onExit());
   const route = '#project-directory';
   const art = 'assets/project-directory/art/';
@@ -137,10 +135,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
   function openPreview(item, trigger) {
     if (preview.open) return;
     previewTrigger = trigger;
-    previewTitle.textContent = item.title;
-    previewImage.src = assetUrl(item.cover);
-    previewImage.alt = item.title;
-    preview.showModal();
+    openPortfolioImages({dialog: preview, pages: [{src: assetUrl(item.cover), alt: item.title}]});
     const motion = previewMotion = playScreenMotion(preview, true);
     if (motion) motion.finished.then(() => {
       if (previewMotion !== motion) return;
@@ -159,14 +154,7 @@ function createProjectDirectory({ works, assetUrl, screen, currentCoverSurface, 
     if (!root.hidden && !root.inert) trigger.focus({ preventScroll: true });
   }
 
-  function dismissPreview(event) {
-    event.preventDefault();
-    preview.close();
-    restorePreviewFocus();
-  }
   preview.addEventListener('close', restorePreviewFocus);
-  preview.addEventListener('cancel', dismissPreview);
-  preview.querySelector('form').addEventListener('submit', dismissPreview);
 
   function projectName(item) {
     return item.group ? item.group + ' · ' + item.title : item.title;

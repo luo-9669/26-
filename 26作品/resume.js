@@ -58,8 +58,8 @@
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (event.pointerType === 'touch' && activeLink === link) hide();
-      else show(link, event.detail ? event.clientY : undefined);
+      hide();
+      openPortfolioImages({pages: [{src: link.href, alt: preview.alt}], trigger: link});
     });
   }
   preview.addEventListener('pointerenter', () => clearTimeout(dismissTimer));

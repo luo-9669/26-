@@ -479,7 +479,7 @@ for (const viewport of [{ width: 1440, height: 780 }, { width: 1920, height: 103
   });
 }
 
-test('the opening name and title use the closing title face, including all Chinese glyphs', async t => {
+test('the opening title uses FangYuan and the closing title uses the portfolio typeface', async t => {
   const page = await openReader(t, '#cinema', { viewport: { width: 1495, height: 820 } });
   const title = page.locator('.cinema-slide-title');
   assert.equal((await title.textContent()).replace(/\s/g, ''), '黄清文2026作品复盘');
@@ -491,7 +491,8 @@ test('the opening name and title use the closing title face, including all Chine
   for (const selector of ['.cinema-slide-title > :first-child', '.cinema-slide-title > :last-child', '#contact-title']) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
     const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-    assert.ok(fonts.length && fonts.every(f => f.isCustomFont && /FangYuan/i.test(f.postScriptName)), selector);
+    const expectedFace = selector === '#contact-title' ? /MiSans/i : /FangYuan/i;
+    assert.ok(fonts.length && fonts.every(font => expectedFace.test(font.postScriptName)), selector);
   }
 });
 

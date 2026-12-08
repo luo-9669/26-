@@ -125,7 +125,7 @@ html = html.replace('<script src="dist/badge.js">', () => '<script>' + sceneSour
 const portfolioType = await embeddedCss('typography.css');
 const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
 html = embedType(html);
-for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
+for (const file of ['image-preview.css','jogg-gallery.css','style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
   const css = await embeddedCss(file);
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
@@ -133,10 +133,12 @@ for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-acces
 html = html.replace(/ data-mobile-src="[^"]+"/g, '');
 html = await embedPageAssets(html);
 let resumePage = embedType(await embedPageAssets(await read('resume.html')));
-for (const file of [ 'site-mode.css', 'resume.css', 'preview-dismiss.css']) {
+for (const file of ['image-preview.css', 'site-mode.css', 'resume.css', 'preview-dismiss.css']) {
   const css = await embeddedCss(file);
   resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
+const previewScript = await read('image-preview.js');
+resumePage = resumePage.replace('<script src="image-preview.js"></script>', () => `<script>${previewScript}</script>`);
 const resumeScript = await read('resume.js');
 resumePage = resumePage.replace('<script src="resume.js"></script>', () => `<script>${resumeScript}</script>`);
 // Supply the same sheet document to the offline iframe without fetching any files.
@@ -178,7 +180,7 @@ for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
   const file = directoryArt + '/' + entry.name;
   assets[file] = await asset(file);
 }
-for (const file of ['dist/badge.js','workflow-access.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','ai-gallery.js','app.js']) {
+for (const file of ['dist/badge.js','workflow-access.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','image-preview.js','ai-gallery.js','jogg-gallery.js','app.js']) {
   const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + (file === caseScript ? caseData : await read(file));
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }
