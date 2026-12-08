@@ -710,13 +710,16 @@ function prepareReader() {
     if (!next || readerProjectName(next) !== readerProjectName(work)) {
       const notice = caseElement('p', 'case-next-notice');
       notice.append(caseElement('span', '', '即将进入下一个项目'));
-      if (work.liveUrl) {
+      const urls = work.liveUrls ?? (work.liveUrl ? [work.liveUrl] : []);
+      if (urls.length) {
         const address = caseElement('span', 'case-live-address', '线上地址：');
-        const link = caseElement('a', '', work.liveUrl);
-        link.href = work.liveUrl;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        address.append(link);
+        for (const url of urls) {
+          const link = caseElement('a', '', url);
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          address.append(link);
+        }
         notice.append(address);
       }
       article.append(notice);
@@ -1137,13 +1140,14 @@ let displayedStoryLine = lines[0];
 let storyFade = null;
 
 const resumeDialog = byId('resume-dialog');
+const resumeSheet = byId('resume-sheet');
 const aiPreview = byId('ai-preview');
 const directoryPreview = byId('directory-preview');
 const workflowAccess = byId('wf-access-dialog');
-const readerModalIsOpen = () => resumeDialog.open || aiPreview.open || directoryPreview.open || workflowAccess?.open;
+const readerModalIsOpen = () => resumeSheet.open || resumeDialog.open || aiPreview.open || directoryPreview.open || workflowAccess?.open;
 let autoplay = !reduced.matches;
 const doorStory = createRadioDoor({ pages, intro, shelf, reduced, lines,
-  canAdvance: () => autoplay && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
+  canAdvance: () => autoplay && !resumeSheet.open && !resumeDialog.open && !document.hidden && !pages.inert && phase === 'shelf',
   onArrive: () => {
     history.replaceState(null, '', '#projects');
     shelf.focus({ preventScroll: true });
@@ -1417,6 +1421,61 @@ bindContactCard(byId('nav-resume'), event => {
   goToSection(event.currentTarget.hash, { showContactCard: false });
 });
 const previewFinaleContact = bindContactCard(byId('finale-resume'));
+const resumeLink = siteHeader.querySelector('.brand');
+let sheetClosing = false;
+function openResumeSheet() {
+  if (resumeSheet.open) return;
+  activeContact?.close();
+  window.PlayroomBadge?.close();
+  const frame = document.createElement('iframe');
+  frame.name = 'playroom-resume';
+  frame.title = '黄清文的个人简历';
+  const embeddedPage = byId('embedded-resume');
+  if (embeddedPage) frame.srcdoc = JSON.parse(embeddedPage.textContent);
+  else {
+    const url = new URL(resumeLink.href);
+    url.searchParams.set('mode', document.documentElement.dataset.siteMode);
+    frame.src = url.href;
+  }
+  resumeSheet.append(frame);
+  resumeSheet.showModal();
+  if (!reduced.matches) {
+    resumeSheet.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }],
+      { duration: 440, easing: 'cubic-bezier(.2,.75,.25,1)' });
+  }
+}
+async function closeResumeSheet() {
+  if (!resumeSheet.open || sheetClosing) return;
+  sheetClosing = true;
+  if (!reduced.matches) {
+    const slide = resumeSheet.animate([{ transform: getComputedStyle(resumeSheet).transform }, { transform: 'translateY(-100%)' }],
+      { duration: 260, easing: 'cubic-bezier(.45,0,.7,.4)' });
+    await slide.finished.catch(() => {});
+  }
+  resumeSheet.close();
+  resumeSheet.replaceChildren();
+  sheetClosing = false;
+  resumeLink.focus({ preventScroll: true });
+  doorStory.wake();
+}
+resumeLink.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  openResumeSheet();
+});
+resumeSheet.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeResumeSheet();
+});
+window.addEventListener('message', event => {
+  if (resumeSheet.open && event.source === resumeSheet.firstElementChild?.contentWindow && event.data === 'playroom:close-resume') closeResumeSheet();
+});
+if (byId('embedded-resume') && new URLSearchParams(location.search).has('resume')) {
+  const url = new URL(location.href);
+  url.searchParams.delete('resume');
+  history.replaceState(history.state, '', url);
+  openResumeSheet();
+}
 const aiAnchors = new Set(['#ai', '#ai-gallery', '#ai-wall', '#ai-motion', '#ai-prototype', '#cinema', '#contact']);
 const aiAnchorRedirects = new Map([
   ['#ai-cover', '#ai-prototype'],

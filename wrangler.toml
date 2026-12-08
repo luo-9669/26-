@@ -1,0 +1,8 @@
+name = "hqingwen-portfolio"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "sh '26作品/scripts/prepare-cloudflare.sh'"
+
+[assets]
+directory = "./.wrangler/public"

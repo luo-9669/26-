@@ -1,11 +1,10 @@
 (() => {
   const closeButton = document.querySelector('.ai-preview-dismiss');
+  const embedded = window.parent !== window && window.name === 'playroom-resume';
+  if (embedded) closeButton.focus({ preventScroll: true });
   function closeResume() {
-    // The portfolio opens a new tab. Standalone visits can also return to the portfolio.
-    window.close();
-    setTimeout(() => {
-      if (!window.closed) location.replace(document.querySelector('link[rel="up"]').href);
-    }, 100);
+    if (embedded) window.parent.postMessage('playroom:close-resume', '*');
+    else location.assign(document.querySelector('link[rel="up"]').href);
   }
   closeButton.addEventListener('click', closeResume);
   const preview = document.getElementById('award-preview');
@@ -69,6 +68,7 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
+    event.preventDefault();
     if (activeLink) hide();
     else closeResume();
   });

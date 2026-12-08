@@ -52,17 +52,17 @@ async function readDetailPage(file) {
 
 const chanjingUrl = 'https://www.chanjing.cc/community/';
 const caseGroups = [
-  { name: '蝉镜 APP', theme: 'app', device: 'phone', liveUrl: chanjingUrl, cases: [
+  { name: '蝉镜 APP', theme: 'app', device: 'phone', liveUrls: [chanjingUrl], cases: [
     ['chanjing-app-home', '首页改版'],
   ] },
-  { name: '蝉镜 Web', theme: 'studio', device: 'laptop', liveUrl: chanjingUrl, cases: [
+  { name: '蝉镜 Web', theme: 'studio', device: 'laptop', liveUrls: [chanjingUrl], cases: [
     ['chanjing-web-create', 'AI创作'],
     ['chanjing-web-ppt', 'PPT 转视频'],
   ] },
-  { name: 'Jogg Web', theme: 'jogg', device: 'laptop', liveUrl: 'https://app.jogg.ai', cases: [
+  { name: 'Jogg Web', theme: 'jogg', device: 'laptop', liveUrls: ['https://app.jogg.ai', 'https://www.jogg.ai/'], cases: [
     ['jogg-home', '首页改版'],
   ] },
-  { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', liveUrl: 'https://ai.kolkoc.com/#/', cases: [
+  { name: '蝉圈圈网页', theme: 'circle', device: 'laptop', liveUrls: ['https://ai.kolkoc.com/#/'], cases: [
     ['chanquanquan-landing', '落地页'],
   ] },
 ];
@@ -71,7 +71,7 @@ const paths = JSON.parse(await read('cases/paths.json'));
 const demos = JSON.parse(await read('cases/demos.json'));
 const comparisons = JSON.parse(await read('cases/comparisons.json'));
 const portrait = 'assets/recaps/portrait/';
-const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, liveUrl, cases }) => ({
+const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, liveUrls, cases }) => ({
   name,
   theme,
   works: await Promise.all(cases.map(async ([id, title, projectDevice = device]) => {
@@ -82,7 +82,7 @@ const groups = await Promise.all(caseGroups.map(async ({ name, theme, device, li
       file: `${portrait}interactions/${id}.mp4`,
       poster: `${portrait}interactions/${id}.webp`,
     };
-    const base = { id, title, group: name, theme, device: projectDevice, deviceScreen, reader, liveUrl, demo };
+    const base = { id, title, group: name, theme, device: projectDevice, deviceScreen, reader, liveUrls, demo };
     if (reader?.layout === 'scroll-video') return { ...base, visuals: [], detailImages: [] };
     const screens = visuals[id].map(visual => ({ ...visual, file: portrait + visual.file }));
     const primaryPath = paths[id].map((key, index, path) => {
@@ -118,9 +118,8 @@ for (const file of ['style.css','cinema-wide.css','workflow.css','workflow-acces
   html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
 html = await embedPageAssets(html);
-// Give the offline portfolio the same native new-tab résumé link as the site.
 let resumePage = embedType(await embedPageAssets(await read('resume.html')));
-for (const file of ['resume.css', 'preview-dismiss.css']) {
+for (const file of ['site-mode.css', 'resume.css', 'preview-dismiss.css']) {
   const css = await embeddedCss(file);
   resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
 }
@@ -128,19 +127,10 @@ for (const file of ['src/lanyard/avatar-gaze.js', 'resume.js']) {
   const js = await read(file);
   resumePage = resumePage.replace(`<script src="${file}"></script>`, () => `<script>${js}</script>`);
 }
-// Keep both views on the original file so a browser that prevents tab closing
-// can still navigate back to the portfolio (a blob cannot navigate to file:).
+// Supply the same sheet document to the offline iframe without fetching any files.
 const resumeSource = JSON.stringify(resumePage.replace('rel="up" href="index.html"', 'rel="up" href="?"')).replaceAll('<', '\\u003c');
 html = html.replace('class="brand" href="resume.html"', 'class="brand" href="?resume"');
-html = html.replace('<head>', () => `<head><script>
-  if (new URLSearchParams(location.search).has('resume')) {
-    setTimeout(() => {
-      document.open();
-      document.write(${resumeSource});
-      document.close();
-    }, 0);
-  }
-</script>`);
+html = html.replace('</head>', () => `<script type="application/json" id="embedded-resume">${resumeSource}</script></head>`);
 const campaignFile = 'jogg-black-friday.html';
 const campaignBundle = 'dist/jogg-black-friday.js';
 await build({ entryPoints: ['jogg-black-friday.js'], outfile: campaignBundle, bundle: true, minify: true, format: 'iife' });

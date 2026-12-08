@@ -1,12 +1,36 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-site-mode="overtime">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#141413">
   <title>黄清文 · 个人简历</title>
+  <script>
+    (() => {
+      function setMode(mode) {
+        const night = mode !== 'work';
+        document.documentElement.dataset.siteMode = night ? 'overtime' : 'work';
+        document.querySelector('meta[name="theme-color"]').content = night ? '#141413' : '#ffffff';
+      }
+      if (window.frameElement?.closest('#resume-sheet')) {
+        const site = window.parent.document.documentElement;
+        setMode(site.dataset.siteMode);
+        const observer = new MutationObserver(() => setMode(site.dataset.siteMode));
+        observer.observe(site, { attributes: true, attributeFilter: ['data-site-mode'] });
+        window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+      } else if (window.parent !== window && window.name === 'playroom-resume') {
+        setMode(new URLSearchParams(location.search).get('mode'));
+      } else {
+        try { setMode(localStorage.getItem('playroom.aiMode')); } catch {}
+        window.addEventListener('storage', event => {
+          if (event.key === 'playroom.aiMode' || event.key === null) setMode(event.newValue);
+        });
+      }
+    })();
+  </script>
   <link rel="up" href="index.html">
   <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="site-mode.css">
   <link rel="stylesheet" href="preview-dismiss.css">
   <link rel="stylesheet" href="resume.css">
 </head>

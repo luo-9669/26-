@@ -1,11 +1,34 @@
 * { box-sizing: border-box; }
 
-body {
+:root {
+  --resume-paper: white;
+  --resume-text: #666;
+  --resume-ink: #222;
+  --resume-card-back: #f3f3f3;
+  --resume-focus: #2b3151;
+}
+:root[data-site-mode="overtime"] {
+  color-scheme: dark;
+  --resume-paper: var(--night-background);
+  --resume-text: var(--night-muted);
+  --resume-ink: var(--night-ink);
+  --resume-card-back: var(--night-line);
+  --resume-focus: var(--night-accent);
+  --ai-foreground: var(--night-ink);
+  --ai-card-line: var(--night-line);
+  --ai-control: var(--night-surface);
+  --ai-control-hover: var(--night-hover);
+  --ai-focus: var(--night-accent);
+}
+:root[data-site-mode] body {
   margin: 0;
-  color: #666;
-  background: white;
+  color: var(--resume-text);
+  background: var(--resume-paper);
   font-family: var(--portfolio-font);
 }
+:root[data-site-mode="overtime"] h1 img { filter: brightness(0) invert(.94); }
+:root[data-site-mode="overtime"] h2 img { filter: invert(1); }
+:root[data-site-mode="overtime"] .details::before { filter: grayscale(1) invert(1); opacity: .62; }
 .resume {
   --unit: min(calc(100vw / 1440), 1.125px);
   display: grid;
@@ -35,7 +58,7 @@ body {
 .portrait {
   position: relative;
   width: 100%;
-  aspect-ratio: 305 / 411;
+  aspect-ratio: 632 / 852;
   border-radius: calc(20 * var(--unit));
 }
 .portrait::before,
@@ -46,7 +69,7 @@ body {
 }
 .portrait::before {
   content: "";
-  background: #f3f3f3;
+  background: var(--resume-card-back);
   transform: rotate(7.125deg);
 }
 .portrait-photo {
@@ -54,16 +77,13 @@ body {
   background: white url(assets/resume/portrait.webp) center / cover no-repeat;
   box-shadow: 2px 0 14px 8px rgb(0 0 0 / 8%);
 }
-.portrait-pose[data-turned] {
-  /* Align the header's square head poses to the eyes and collar of the ID photo. */
+.portrait[data-tracking] .portrait-pose {
   position: absolute;
-  width: 126%;
-  aspect-ratio: 1;
-  left: -13%;
-  top: -3.5%;
-  background: url(assets/resume/header-poses.webp) center / 300% 300% no-repeat;
-  mask-image: linear-gradient(black 65%, transparent 82%);
+  inset: 0;
+  background: url(assets/resume/portrait-angles.webp) center / 300% 300% no-repeat;
+  opacity: 0;
 }
+.portrait-pose[data-turned] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .badge { animation: badge-drop 620ms cubic-bezier(.36, 0, .74, 1) both; }
   @keyframes badge-drop {
@@ -76,7 +96,7 @@ body {
 h1, h2, p { margin: 0; }
 h1 { margin: calc(60 * var(--unit)) 0 0; }
 h1 img { display: block; width: 77.2%; height: auto; margin: auto; }
-strong, .award { color: #222; font-weight: 700; }
+strong, .award { color: var(--resume-ink); font-weight: 700; }
 .details {
   position: relative;
   isolation: isolate;
@@ -101,7 +121,7 @@ a:is(:hover, :focus-visible), .award[aria-expanded="true"] {
   text-decoration: underline;
   text-underline-offset: .15em;
 }
-a:focus-visible { outline: 2px solid #2b3151; outline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--resume-focus); outline-offset: 3px; }
 .award { cursor: zoom-in; }
 .award-marathon { color: inherit; font-weight: inherit; }
 .awards-corner {
@@ -115,7 +135,7 @@ a:focus-visible { outline: 2px solid #2b3151; outline-offset: 3px; }
 address, .experience li { display: flex; flex-wrap: wrap; column-gap: .55em; }
 address { font-style: normal; }
 address a { color: inherit; overflow-wrap: anywhere; }
-address a span, .divider, .experience li span:first-child { color: #222; }
+address a span, .divider, .experience li span:first-child { color: var(--resume-ink); }
 .experience { padding: 0; margin: 0; list-style: none; }
 .experience li + li { margin-top: calc(18 * var(--unit)); }
 #award-preview {

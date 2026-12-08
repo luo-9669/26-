@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="preview-dismiss.css">
 <link rel="stylesheet" href="cinema-wide.css?v=blue-wave"></head><body data-phase="shelf">
 <header id="site-header">
-  <a class="brand" href="resume.html" target="_blank" rel="noopener" aria-label="查看黄清文的简历（在新标签页打开）"><span class="brand-avatar" data-gaze-avatar aria-hidden="true"><span class="brand-avatar-pose" data-gaze-pose></span></span><span class="brand-status">求职中...</span></a>
+  <a class="brand" href="resume.html" aria-haspopup="dialog" aria-controls="resume-sheet" aria-label="查看黄清文的简历"><span class="brand-avatar" data-gaze-avatar aria-hidden="true"><span class="brand-avatar-pose" data-gaze-pose></span></span><span class="brand-status">求职中...</span></a>
   <nav aria-label="主导航">
     <button id="nav-about" aria-current="location">我是谁</button>
     <button id="nav-projects" type="button">项目复盘</button>
@@ -41,6 +41,7 @@
     </div>
   </div>
 </header>
+<dialog id="resume-sheet" aria-label="黄清文的个人简历"></dialog>
 <dialog id="ai-preview" aria-labelledby="ai-preview-title">
   <h2 id="ai-preview-title" class="sr"></h2>
   <button type="button" class="ai-preview-dismiss" autofocus aria-label="返回 AIGC 作品"><span aria-hidden="true">×</span> 返回作品</button>
