@@ -41,7 +41,12 @@ function mountChanjingSteps(root = document) {
     frame ??= requestAnimationFrame(updatePreview);
   }
 
-  scrollContainer.addEventListener('scroll', queueUpdate, { passive: true });
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      scrollContainer.addEventListener('scroll', queueUpdate, { passive: true });
+      queueUpdate();
+    } else scrollContainer.removeEventListener('scroll', queueUpdate);
+  }, { root: theater, rootMargin: '200px 0px' }).observe(flow);
   window.addEventListener('resize', queueUpdate);
   new ResizeObserver(queueUpdate).observe(flow);
   queueUpdate();

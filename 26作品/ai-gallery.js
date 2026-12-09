@@ -97,6 +97,8 @@ function mountGalleryScroll(showcase, list, theater, reduced) {
   let travel = 0;
   let lastPosition;
   let heldDirection = 0;
+  let lastWheelDistance = 0;
+  let lastWheelTime = -Infinity;
   let transitionFrame = 0;
   let transitionDirection = 0;
 
@@ -146,6 +148,19 @@ function mountGalleryScroll(showcase, list, theater, reduced) {
   new MutationObserver(measure).observe(list, { childList: true });
   theater.addEventListener('scroll', syncPosition, { passive: true });
 
+  function consumeWheel(distance, now, deltaMode) {
+    const gap = now - lastWheelTime;
+    const magnitude = Math.abs(distance);
+    const previous = Math.abs(lastWheelDistance);
+    // Separate a new push or a repeated mouse notch from a trackpad's fading tail.
+    const repeatedNotch = magnitude === previous && magnitude >= 8 && (gap >= 28 || magnitude >= 40);
+    const renewed = magnitude >= previous * 1.35 && magnitude >= previous + 2;
+    const fresh = deltaMode !== 0 || gap >= 220 || repeatedNotch || renewed;
+    lastWheelDistance = distance;
+    lastWheelTime = now;
+    return consumeScroll(distance, fresh);
+  }
+
   function consumeScroll(distance, freshGesture) {
     if (!sequence.offsetHeight || !distance) return false;
     const direction = Math.sign(distance);
@@ -166,8 +181,11 @@ function mountGalleryScroll(showcase, list, theater, reduced) {
     }
     const left = list.scrollLeft;
     const next = Math.max(0, Math.min(travel, left + distance));
-    const atExit = direction > 0 ? left >= travel - 1 && end <= 1 : left <= 1 && start >= -1;
+    const atExit = direction > 0 ? left >= travel - 1 : left <= 1;
     if (atExit) {
+      // Native horizontal scrolling can reach the last card before the vertical track does.
+      theater.scrollTop += start + (direction > 0 ? travel : 0);
+      syncPosition();
       const reader = theater.getBoundingClientRect();
       const offset = direction > 0
         ? sequence.getBoundingClientRect().bottom - reader.top
@@ -183,7 +201,7 @@ function mountGalleryScroll(showcase, list, theater, reduced) {
     if (next === 0 || next === travel) heldDirection = direction;
     return true;
   }
-  return { measure, consumeScroll, scrollToScreen, cancelTransition, isTransitioning: () => !!transitionFrame };
+  return { measure, consumeWheel, consumeScroll, scrollToScreen, cancelTransition, isTransitioning: () => !!transitionFrame };
 }
 
 function createAiGallery({ showcase, preview, theater, reduced }) {

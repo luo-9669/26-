@@ -1528,18 +1528,22 @@ const aiAnchorRedirects = new Map([
 ]);
 const readerScreens = [aiPage, cinema];
 let lastReaderStop = theater.scrollTop;
+let lastCinemaDistance = lastReaderStop - cinema.offsetTop;
 function alignReaderScreen() {
   const previousStop = lastReaderStop;
   const currentStop = theater.scrollTop;
   lastReaderStop = currentStop;
   if (phase !== 'viewing' || aiPage.hidden || aiGallery.isTransitioning()) return;
 
+  // An earlier chapter can reflow after a deep link has already landed on the title.
+  const approachedCinema = lastCinemaDistance < -1;
+  lastCinemaDistance = currentStop - cinema.offsetTop;
   const nearby = Math.min(96, theater.clientHeight * .14);
   for (const screen of readerScreens) {
     const top = screen.offsetTop;
     // A native swipe, wheel or scrollbar drag can reach the title from the workflow.
     // Hand off after the scroll settles so touch momentum and playback do not compete.
-    if (screen === cinema && previousStop < top && currentStop > previousStop && currentStop >= top - nearby &&
+    if (screen === cinema && approachedCinema && currentStop > previousStop && currentStop >= top - nearby &&
         cinemaControls.playOnArrival()) return;
     if (currentStop > top) continue;
     const distance = Math.abs(top - currentStop);
@@ -1971,6 +1975,7 @@ function mountCinema() {
     theater.scrollTo({ top: end ? cinemaEnd(top) : top, behavior: 'instant' });
     render(end && openCard);
     lastReaderStop = theater.scrollTop;
+    lastCinemaDistance = lastReaderStop - cinema.offsetTop;
     (end ? inviteFinale : cinema).focus({ preventScroll: true });
     if (end) return;
     if (document.readyState === 'complete') playOnArrival();
@@ -2331,10 +2336,15 @@ async function returnToComputer() {
 // Only count a fresh upward sequence that started on the cover.
 let lastWheelTime = -Infinity, coverWheelDistance = null;
 let pendingInsert = false;
+function enterFirstProject() {
+  if (pendingInsert || phase !== 'shelf' || shelf.inert || stage.inert) return;
+  pendingInsert = true;
+  insert(works[0], cartridgeButtons[0]).finally(() => { pendingInsert = false; });
+}
 let holdUpwardWheel = false;
 window.addEventListener('wheel', event => {
   if (projectDirectory.isOpen || readerModalIsOpen() || event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-  const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+  let distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
   const now = performance.now();
   const freshGesture = now - lastWheelTime > 220;
   lastWheelTime = now;
@@ -2349,7 +2359,17 @@ window.addEventListener('wheel', event => {
   if (!atFirstCover() || distance > 0) coverWheelDistance = null;
   if (phase === 'viewing') {
     const overReader = theater.contains(event.target);
-    if (event.cancelable && aiGallery.consumeScroll(distance, freshGesture)) {
+    const innerList = overReader && event.target.closest('.wf-paper, .chanjing-task-list, .cc-current-scroll');
+    if (innerList) {
+      const start = innerList.scrollTop;
+      const limit = innerList.scrollHeight - innerList.clientHeight;
+      const next = Math.max(0, Math.min(limit, start + distance));
+      const remainder = distance - (next - start);
+      if (!event.cancelable || Math.abs(remainder) < 1) return;
+      innerList.scrollTop = next;
+      distance = remainder;
+    }
+    if (event.cancelable && aiGallery.consumeWheel(distance, now, event.deltaMode)) {
       event.preventDefault();
       return;
     }
@@ -2366,7 +2386,7 @@ window.addEventListener('wheel', event => {
         holdUpwardWheel = true;
         returnToComputer();
       }
-    } else if (!overReader) {
+    } else if (!overReader || (innerList && event.cancelable)) {
       event.preventDefault();
       theater.scrollTop += distance;
     }
@@ -2391,10 +2411,7 @@ window.addEventListener('wheel', event => {
     }
     if (distance > 0 && onShelf) {
       event.preventDefault();
-      if (!pendingInsert && freshGesture) {
-        pendingInsert = true;
-        insert(works[0], cartridgeButtons[0]).finally(() => { pendingInsert = false; });
-      }
+      if (freshGesture) enterFirstProject();
     } else if (!pages.contains(event.target)) {
       event.preventDefault();
       pages.scrollTop += distance;
@@ -2456,10 +2473,10 @@ window.addEventListener('touchmove', event => {
   }
   if (shelfTouch) {
     const pull = touch.clientY - shelfTouch.y;
-    if (pull < -10) shelfTouch = null;
-    if (pull > 0 && pull > Math.abs(touch.clientX - shelfTouch.x)) {
+    if (Math.abs(pull) > Math.abs(touch.clientX - shelfTouch.x)) {
       if (event.cancelable) event.preventDefault();
-      if (pull > 20) { shelfTouch = null; goToSection('#about'); }
+      if (pull < -40) { shelfTouch = null; enterFirstProject(); }
+      else if (pull > 20) { shelfTouch = null; goToSection('#about'); }
       return;
     }
   }

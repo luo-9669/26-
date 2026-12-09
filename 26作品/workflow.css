@@ -399,7 +399,6 @@
   overflow-y: auto;
   overflow-anchor: none;
   container-type: size;
-  overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #d5d5d5 transparent;
   padding: 14px clamp(12px, 1.25vw, 18px) 16px;

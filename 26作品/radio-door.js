@@ -358,22 +358,23 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   pages.addEventListener('touchstart', event => {
     touching = true;
     startTouch = inIntro() && event.touches.length === 1
-      ? { y: event.touches[0].clientY, top: pages.scrollTop, ready: waiting || !lines[lines.length - 1].hidden, used: false } : null;
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY, top: pages.scrollTop, ready: waiting || !lines[lines.length - 1].hidden, used: false } : null;
   }, { passive: true });
   pages.addEventListener('touchmove', event => {
     if (!startTouch || event.touches.length !== 1) return;
     const dy = startTouch.y - event.touches[0].clientY;
+    if (Math.abs(dy) <= Math.abs(event.touches[0].clientX - startTouch.x)) return;
     if (event.cancelable) event.preventDefault();
-    if (dy < 0 && !exit) {
-      takeControl();
-      pages.scrollTop = Math.max(0, startTouch.top + dy);
+    if (exit || startTouch.used) return;
+    if (dy > 18 && (startTouch.ready || reduced.matches)) {
+      startTouch.used = true;
+      forward(true);
       return;
     }
-    const reachedThreshold = dy > (startTouch.ready ? 0 : 18);
-    if (reachedThreshold && !startTouch.used) {
-      startTouch.used = true;
-      if (startTouch.ready || (!waiting && lines[lines.length - 1].hidden)) forward(true);
-    }
+    takeControl();
+    const limit = travel();
+    pages.scrollTop = Math.max(0, Math.min(limit, startTouch.top + dy));
+    setWaiting(pages.scrollTop >= limit - 1);
   }, { passive: false });
   function finishTouch(event) {
     startTouch = null;
@@ -421,7 +422,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       setWaiting(pages.scrollTop >= limit);
       return true;
     }
-    takeControl(); return false;
+    return false;
   }
   function enterFromNav() {
     if (exit) return true;

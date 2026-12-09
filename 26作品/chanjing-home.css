@@ -843,7 +843,6 @@
 
 .chanjing-task-list {
   overflow-y: auto;
-  overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #606673 transparent;
   touch-action: pan-y;

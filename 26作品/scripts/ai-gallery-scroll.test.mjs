@@ -494,12 +494,16 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     assert.ok(await theater.evaluate(el => Math.abs(el.getBoundingClientRect().top - document.querySelector('#ai-showcase').getBoundingClientRect().top) < 1));
     const box = await last.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= viewport.width);
-    await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(260);
-    assert.equal(await theater.evaluate(el => el.scrollTop), end);
-    await page.mouse.wheel(0, 200);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // A fading trackpad tail stays on the final card. Turning the wheel again
+    // over the card must work even when the wheel events have no idle gap.
+    for (const delta of [200, 60, 12, 3]) {
+      await page.mouse.wheel(0, delta);
+      assert.equal(await theater.evaluate(el => el.scrollTop), end);
+    }
+    await page.mouse.wheel(0, 60);
     await page.waitForFunction(() => Math.abs(document.querySelector('#ai-prototype').getBoundingClientRect().top
-      - document.querySelector('#theater').getBoundingClientRect().top) < 1);
+      - document.querySelector('#theater').getBoundingClientRect().top) < 1, null, { timeout: 2500 });
     await page.mouse.wheel(0, -2500);
     await page.waitForFunction(y => Math.abs(document.querySelector('#theater').scrollTop - y) < 1, end);
     await page.mouse.wheel(0, -2500);

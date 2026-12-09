@@ -603,7 +603,12 @@ function mountCommunityModes(story) {
   observer.observe(canvas);
   for (const part of canvas.querySelectorAll('.cc-mode-note, .cc-mode-diagram, .cc-mode-screen, .cc-mode-detail')) observer.observe(part);
   if (switcher) observer.observe(switcher);
-  scroller.addEventListener('scroll', queueUpdate, { passive: true });
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      scroller.addEventListener('scroll', queueUpdate, { passive: true });
+      queueUpdate();
+    } else scroller.removeEventListener('scroll', queueUpdate);
+  }, { root: theater, rootMargin: '200px 0px' }).observe(story);
 
   // Existing links to individual headings should open their position in the pinned sequence.
   if (!theater) {
