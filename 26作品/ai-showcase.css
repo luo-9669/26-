@@ -98,6 +98,8 @@ body[data-cinema-view] .ai-section-nav {
 
 .ai-gallery-sequence {
   height: calc(var(--reader-screen-height) + var(--ai-horizontal-travel, 0px));
+  /* Navigation measures the chapters below immediately after sizing this rail. */
+  transition-property: none;
 }
 .ai-showcase {
   --photo-focus: var(--ai-focus);
