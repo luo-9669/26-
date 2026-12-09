@@ -21,7 +21,7 @@ function schedule() {
   timer = setTimeout(rebuild, 350);
 }
 
-for (const dir of ['cases', 'assets', 'scripts']) {
+for (const dir of ['cases', 'assets', 'scripts', 'src']) {
   watch(dir, { recursive: true }, schedule);
 }
 watch('.', { recursive: false }, (_, name) => {

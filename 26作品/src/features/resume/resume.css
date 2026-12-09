@@ -95,7 +95,7 @@ strong, .award { color: var(--resume-ink); font-weight: 700; }
   inset: 0 auto auto 0;
   width: min(100%, calc(744 * var(--unit)));
   aspect-ratio: 744 / 318;
-  background: url(assets/resume/hello.svg) center / contain no-repeat;
+  background: url(../../../assets/resume/hello.svg) center / contain no-repeat;
   pointer-events: none;
 }
 .details section + section { margin-top: calc(44 * var(--unit)); }

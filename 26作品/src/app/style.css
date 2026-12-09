@@ -4,7 +4,7 @@
 :root {
   color-scheme: dark;
   --mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --crt-fallback: url(assets/crt-fallback.webp);
+  --crt-fallback: url(../../assets/crt-fallback.webp);
 }
 body {
   margin: 0;
@@ -85,13 +85,13 @@ body:not([data-phase="shelf"]) #pages { overflow: hidden; }
 }
 @font-face {
   font-family: 'Playroom FangYuan';
-  src: url(assets/fonts/nav-fangyuan.woff2) format('woff2');
+  src: url(../../assets/fonts/nav-fangyuan.woff2) format('woff2');
   font-weight: 500 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Playroom MiSans';
-  src: url(assets/fonts/nav-misans-demibold.woff2) format('woff2');
+  src: url(../../assets/fonts/nav-misans-demibold.woff2) format('woff2');
   font-weight: 600;
   font-display: swap;
 }
@@ -143,11 +143,11 @@ body:has(> #project-directory:not([hidden])) #site-header {
 #resume-sheet iframe { display: block; width: 100%; height: 100%; border: 0; }
 #site-header .brand-avatar {
   position: relative; display: block; flex: none; width: 32px; height: 32px; overflow: hidden;
-  border-radius: 50%; background: #fff url(assets/nav-avatar.png) center / cover no-repeat;
+  border-radius: 50%; background: #fff url(../../assets/nav-avatar.png) center / cover no-repeat;
 }
 .brand-avatar[data-tracking] .brand-avatar-pose {
   position: absolute; inset: 0;
-  background: url(assets/nav-avatar-directions.webp) center / 300% 300% no-repeat;
+  background: url(../../assets/nav-avatar-directions.webp) center / 300% 300% no-repeat;
 }
 #site-header nav {
   --tab-padding: 16px;
@@ -470,19 +470,19 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
 
 @font-face {
   font-family: 'Finale FangYuan';
-  src: url(assets/fonts/finale-fangyuan-bold.woff2?v=cinema-titles) format('woff2');
+  src: url(../../assets/fonts/finale-fangyuan-bold.woff2?v=cinema-titles) format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Finale MiSans';
-  src: url(assets/fonts/finale-misans-medium.woff2) format('woff2');
+  src: url(../../assets/fonts/finale-misans-medium.woff2) format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: 'Finale MiSans';
-  src: url(assets/fonts/finale-misans-semibold.woff2) format('woff2');
+  src: url(../../assets/fonts/finale-misans-semibold.woff2) format('woff2');
   font-weight: 600;
   font-display: swap;
 }
@@ -598,7 +598,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   content: '';
   position: absolute;
   inset: -100% -25%;
-  background: url(assets/story/cinema-title-room.webp) center / 100% 100% no-repeat;
+  background: url(../../assets/story/cinema-title-room.webp) center / 100% 100% no-repeat;
 }
 .cinema-slide-title {
   position: absolute;
@@ -726,7 +726,7 @@ body[data-cinema-view]:has(> #project-directory[hidden]) #site-header {
   top: 16px;
   right: 0;
   background-color: var(--contact-accent);
-  mask: url(assets/story/finale-contact-underline.svg) center / contain no-repeat;
+  mask: url(../../assets/story/finale-contact-underline.svg) center / contain no-repeat;
   pointer-events: none;
 }
 .finale-contact-qr {

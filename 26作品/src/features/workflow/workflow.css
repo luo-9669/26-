@@ -1,18 +1,18 @@
 @font-face {
   font-family: "Alibaba PuHuiTi 3.0";
-  src: url(assets/fonts/alibaba-puhuiti-115-black.otf) format("opentype");
+  src: url(../../../assets/fonts/alibaba-puhuiti-115-black.otf) format("opentype");
   font-weight: 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Albert Sans Web";
-  src: url(assets/fonts/albert-sans.ttf) format("truetype");
+  src: url(../../../assets/fonts/albert-sans.ttf) format("truetype");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Workflow Emphasis";
-  src: url(assets/fonts/workflow-emphasis.woff2) format("woff2");
+  src: url(../../../assets/fonts/workflow-emphasis.woff2) format("woff2");
   font-weight: 900;
   font-display: swap;
   ascent-override: 97%;
@@ -82,13 +82,13 @@
   left: -27px;
   width: 51.9px;
   height: 67.5px;
-  background-image: url(assets/practice/workflow-title-spark.svg);
+  background-image: url(../../../assets/practice/workflow-title-spark.svg);
 }
 .wf-heading::after {
   flex: none;
   width: .275em;
   height: .95em;
-  background-image: url(assets/practice/workflow-title-mark.svg);
+  background-image: url(../../../assets/practice/workflow-title-mark.svg);
 }
 :root[data-site-mode="overtime"] .wf-heading::after { filter: invert(1); }
 .wf-summary {
@@ -137,7 +137,7 @@
   max-width: none;
 }
 .wf-efficiency-value {
-  background: var(--wf-copy-ink) url(assets/practice/workflow-efficiency-highlight.svg) center / 100% 100% no-repeat;
+  background: var(--wf-copy-ink) url(../../../assets/practice/workflow-efficiency-highlight.svg) center / 100% 100% no-repeat;
   background-clip: text;
   color: transparent;
   font-family: var(--portfolio-font);
@@ -163,7 +163,7 @@
   }
 }
 .wf-window-slot {
-  --wf-cursor: url(assets/practice/workflow-input-cursor.svg);
+  --wf-cursor: url(../../../assets/practice/workflow-input-cursor.svg);
   /* Keep the sliding window clear of the copy in the two-column layout. */
   --wf-hover-shift: clamp(20px, calc(100vw - 1380px), 60px);
   --wf-keychain-height: clamp(52px, 6vw, 80px);
@@ -471,7 +471,7 @@
   height: 14px;
   margin-right: 5px;
   vertical-align: -.17em;
-  background: url(assets/practice/jogg-black-friday/figma-mark.webp) center / contain no-repeat;
+  background: url(../../../assets/practice/jogg-black-friday/figma-mark.webp) center / contain no-repeat;
   content: "";
 }
 .wf-missing-attachment {

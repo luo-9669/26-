@@ -56,12 +56,12 @@
 .cc-title::before {
   content: ""; position: absolute; left: calc(-27 * var(--u)); top: calc(-15 * var(--u)); z-index: -1;
   width: calc(52 * var(--u)); height: calc(68 * var(--u));
-  background: url(assets/chanjing-community/chapter-spark.svg) center / contain no-repeat;
+  background: url(../../../assets/chanjing-community/chapter-spark.svg) center / contain no-repeat;
 }
 .cc-title::after, .cc-research-title::after {
   content: ""; display: inline-block; width: calc(11 * var(--u)); height: calc(38 * var(--u)); margin-left: calc(8 * var(--u));
   vertical-align: -.16em;
-  background: url(assets/chanjing-community/title-end.svg) center / contain no-repeat;
+  background: url(../../../assets/chanjing-community/title-end.svg) center / contain no-repeat;
 }
 .cc-centered { margin-inline: auto; }
 .cc-centered::after {
@@ -71,7 +71,7 @@
 }
 .cc-subtitle { display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(28 * var(--u)); line-height: calc(40 * var(--u)); font-weight: 700; }
 .cc-subtitle::before { content: "「"; align-self: flex-start; margin-left: -.45em; font-size: max(14px, .85em); }
-.cc-subtitle::after { content: ""; width: calc(42 * var(--u)); height: calc(21 * var(--u)); flex: none; background: url(assets/chanjing-community/subhead-mark.svg) center / contain no-repeat; }
+.cc-subtitle::after { content: ""; width: calc(42 * var(--u)); height: calc(21 * var(--u)); flex: none; background: url(../../../assets/chanjing-community/subhead-mark.svg) center / contain no-repeat; }
 .cc-ai-note { font-size: max(14px, 16 * var(--u)); line-height: calc(24 * var(--u)); text-align: center; }
 .cc-decision, .cc-insight-summary, .cc-key-point, .cc-layout-choice {
   font-size: max(14px, 24 * var(--u)); line-height: 1.42; font-weight: 700; font-style: oblique 7deg;
@@ -144,8 +144,8 @@
 .cc-sticky-wall::before, .cc-sticky-wall::after {
   content: ""; position: absolute; inset: calc(-32 * var(--u)) 0 auto; height: calc(111 * var(--u));
   pointer-events: none;
-  background: url(assets/chanjing-community/bracket-left.svg) left top / calc(165 * var(--u)) calc(110.5 * var(--u)) no-repeat,
-              url(assets/chanjing-community/bracket-right.svg) right top / calc(165 * var(--u)) calc(110.5 * var(--u)) no-repeat;
+  background: url(../../../assets/chanjing-community/bracket-left.svg) left top / calc(165 * var(--u)) calc(110.5 * var(--u)) no-repeat,
+              url(../../../assets/chanjing-community/bracket-right.svg) right top / calc(165 * var(--u)) calc(110.5 * var(--u)) no-repeat;
 }
 .cc-sticky-wall::after { top: auto; bottom: calc(-38 * var(--u)); transform: scaleY(-1); }
 .cc-stickies { padding: 0; list-style: none; }
@@ -178,10 +178,10 @@
 .cc-flow-label { margin-top: calc(48 * var(--u)); font-size: max(14px, 20 * var(--u)); line-height: calc(27 * var(--u)); }
 .cc-flow-track { position: relative; display: flex; align-items: center; justify-content: center; gap: calc(24 * var(--u)); padding: calc(32 * var(--u)) calc(40 * var(--u)); margin-top: calc(20 * var(--u)); list-style: none; background: linear-gradient(90deg,#fffbf0,#f9f3e3 32%,#fffbf0); border-radius: calc(200 * var(--u)); font-size: max(14px, 16 * var(--u)); line-height: calc(24 * var(--u)); font-weight: 600; }
 .cc-flow-track::before, .cc-flow-track::after { content: ""; position: absolute; width: calc(291 * var(--u)); height: calc(61 * var(--u)); pointer-events: none; }
-.cc-flow-track::before { left: 0; top: calc(-13 * var(--u)); background: url(assets/chanjing-community/flow-start.svg) left top / contain no-repeat; }
-.cc-flow-track::after { right: 0; bottom: calc(-13 * var(--u)); background: url(assets/chanjing-community/flow-end.svg) right bottom / contain no-repeat; transform: rotate(180deg); }
+.cc-flow-track::before { left: 0; top: calc(-13 * var(--u)); background: url(../../../assets/chanjing-community/flow-start.svg) left top / contain no-repeat; }
+.cc-flow-track::after { right: 0; bottom: calc(-13 * var(--u)); background: url(../../../assets/chanjing-community/flow-end.svg) right bottom / contain no-repeat; transform: rotate(180deg); }
 .cc-flow-track li { display: inline-flex; align-items: center; gap: calc(24 * var(--u)); }
-.cc-flow-track li + li::before { content: ""; width: calc(9 * var(--u)); height: calc(13 * var(--u)); background: url(assets/chanjing-community/flow-chevron.svg) center / contain no-repeat; }
+.cc-flow-track li + li::before { content: ""; width: calc(9 * var(--u)); height: calc(13 * var(--u)); background: url(../../../assets/chanjing-community/flow-chevron.svg) center / contain no-repeat; }
 .cc-flow-gallery { display: grid; grid-template-columns: repeat(4,minmax(0,calc(247 * var(--u)))); justify-content: center; align-items: center; gap: calc(40 * var(--u)); width: 98.44%; min-height: calc(280 * var(--u)); margin-top: calc(56 * var(--u)); border-radius: calc(24 * var(--u)); background: #f8f8f8; text-align: center; }
 .cc-flow-gallery figcaption { font-size: max(14px, 12 * var(--u)); line-height: calc(16 * var(--u)); margin-bottom: calc(12 * var(--u)); color: var(--cc-muted); }
 .cc-flow-gallery img, .cc-legacy-demo, .cc-current-demo { width: 100%; border: calc(4 * var(--u)) solid white; border-radius: calc(16 * var(--u)); box-shadow: 0 0 calc(26 * var(--u)) #00000014; }
@@ -236,9 +236,9 @@
   background: var(--line) center / contain no-repeat;
   transform: rotate(var(--line-angle, 0deg));
 }
-.cc-product { --tag: url(assets/chanjing-community/product-label.svg); --line: url(assets/chanjing-community/product-line.svg); --tilt: -8.66deg; }
-.cc-design { --tag: url(assets/chanjing-community/design-label.svg); --line: url(assets/chanjing-community/design-line.svg); --tilt: -4.43deg; }
-.cc-operations { --tag: url(assets/chanjing-community/operations-label.svg); --line: url(assets/chanjing-community/operations-line.svg); --tilt: 6.78deg; }
+.cc-product { --tag: url(../../../assets/chanjing-community/product-label.svg); --line: url(../../../assets/chanjing-community/product-line.svg); --tilt: -8.66deg; }
+.cc-design { --tag: url(../../../assets/chanjing-community/design-label.svg); --line: url(../../../assets/chanjing-community/design-line.svg); --tilt: -4.43deg; }
+.cc-operations { --tag: url(../../../assets/chanjing-community/operations-label.svg); --line: url(../../../assets/chanjing-community/operations-line.svg); --tilt: 6.78deg; }
 .cc-product .cc-tag-art {
   --caption-x: -112; --caption-y: 9;
   --line-x: -67; --line-y: 13; --line-width: 51; --line-height: 35;
@@ -261,7 +261,7 @@
 .cc-option h3 + p { margin-bottom: calc(20 * var(--u)); }
 .cc-option p + p { margin-top: calc(5 * var(--u)); }
 .cc-option:last-child { font-size: max(14px, 16 * var(--u)); color: var(--cc-ink); }
-.cc-bubble { position: absolute; z-index: 1; right: 3%; top: calc(-26 * var(--u)); color: #222; display: grid; place-items: center; width: calc(95 * var(--u)); height: calc(44 * var(--u)); padding-bottom: calc(8 * var(--u)); transform: rotate(-12.59deg); background: url(assets/chanjing-community/decision-bubble.svg) center / contain no-repeat; font-size: max(14px, 14 * var(--u)); line-height: calc(20 * var(--u)); }
+.cc-bubble { position: absolute; z-index: 1; right: 3%; top: calc(-26 * var(--u)); color: #222; display: grid; place-items: center; width: calc(95 * var(--u)); height: calc(44 * var(--u)); padding-bottom: calc(8 * var(--u)); transform: rotate(-12.59deg); background: url(../../../assets/chanjing-community/decision-bubble.svg) center / contain no-repeat; font-size: max(14px, 14 * var(--u)); line-height: calc(20 * var(--u)); }
 .cc-options .cc-decision { margin-top: calc(40 * var(--u)); }
 
 /* Relaunch cover and design decisions */
@@ -275,7 +275,7 @@
 .cc-image-character { left: 6.7%; background: #f4e9ff; transform: rotate(4.47deg); }
 .cc-agent-character { left: 20.4%; background: #f4f8ff; transform: rotate(-3.59deg); }
 .cc-video-character { left: 68.5%; background: #e6ebff; transform: rotate(-2.06deg); }
-.cc-video-character img { mask: url(assets/chanjing-community/video-mask.svg) center / cover; }
+.cc-video-character img { mask: url(../../../assets/chanjing-community/video-mask.svg) center / cover; }
 .cc-avatar-character { left: 81.6%; background: #ffede8; transform: rotate(2.47deg); }
 .cc-laptop { position: absolute; aspect-ratio: 1; }
 .cc-launch .cc-laptop { width: 58.19%; top: 11.05%; left: 20.83%; }
@@ -284,9 +284,9 @@
 .cc-launch-flourish { position: absolute; left: 54%; top: 56%; width: 30.5%; transform: rotate(-33.21deg) scaleY(-1); pointer-events: none; }
 .cc-decisions { min-height: calc(1190 * var(--u)); }
 .cc-mascot { position: absolute; top: 0; right: calc(80 * var(--u)); width: calc(121 * var(--u)); height: calc(143 * var(--u)); }
-.cc-mascot .cc-bubble { width: calc(116 * var(--u)); background-image: url(assets/chanjing-community/mascot-bubble.svg); right: calc(4 * var(--u)); top: calc(8 * var(--u)); }
+.cc-mascot .cc-bubble { width: calc(116 * var(--u)); background-image: url(../../../assets/chanjing-community/mascot-bubble.svg); right: calc(4 * var(--u)); top: calc(8 * var(--u)); }
 .cc-mascot img { position: absolute; bottom: 0; right: calc(5 * var(--u)); width: calc(86 * var(--u)); }
-.cc-mascot::after { content: ""; position: absolute; bottom: calc(-3 * var(--u)); right: calc(35 * var(--u)); width: calc(31 * var(--u)); height: calc(12 * var(--u)); background: url(assets/chanjing-community/mascot-shadow.svg) center / contain no-repeat; }
+.cc-mascot::after { content: ""; position: absolute; bottom: calc(-3 * var(--u)); right: calc(35 * var(--u)); width: calc(31 * var(--u)); height: calc(12 * var(--u)); background: url(../../../assets/chanjing-community/mascot-shadow.svg) center / contain no-repeat; }
 .cc-decisions .cc-decision { margin-top: calc(64 * var(--u)); }
 .cc-objectives { display: grid; gap: calc(12 * var(--u)); margin-top: calc(36 * var(--u)); }
 .cc-objectives > div { display: flex; gap: calc(16 * var(--u)); align-items: baseline; }
@@ -490,7 +490,7 @@
 .cc-visual-description { margin-left: calc(78 * var(--u)); font-size: max(14px, 13 * var(--u)); }
 .cc-visual-note .cc-portrait, .cc-mode-note .cc-portrait { width: calc(69 * var(--u)); height: calc(91 * var(--u)); border-width: calc(4.44 * var(--u)); border-radius: calc(9.4 * var(--u)); }
 .cc-visual-note .cc-portrait { left: calc(22 * var(--u)); top: calc(-17 * var(--u)); }
-.cc-visual-note .cc-video-character img { mask-image: url(assets/chanjing-community/small-character-mask.svg); }
+.cc-visual-note .cc-video-character img { mask-image: url(../../../assets/chanjing-community/small-character-mask.svg); }
 .cc-visual-footer { display: flex; align-items: baseline; justify-content: space-between; gap: calc(10 * var(--u)); margin-top: calc(16 * var(--u)); }
 .cc-copy { background: none; border: 0; padding: .4em 0 .4em .3em; color: var(--cc-muted); font-size: max(14px, 12 * var(--u)); white-space: nowrap; }
 .cc-copy:hover { text-decoration: underline; color: var(--cc-ink); }
@@ -507,7 +507,7 @@
 .cc-type-strip { display: flex; justify-content: center; align-items: center; gap: calc(12 * var(--u)); }
 .cc-type-strip button, .cc-type-list button { display: flex; position: relative; align-items: center; justify-content: center; gap: calc(8 * var(--u)); height: calc(40 * var(--u)); border: 0; border-radius: calc(8 * var(--u)); background: #f7f8fa; color: #4e5969; padding: 0 calc(12 * var(--u)); font-size: max(14px, 14 * var(--u)); line-height: calc(22 * var(--u)); white-space: nowrap; }
 .cc-type-strip button:is(:hover,:focus-visible,[aria-expanded="true"]), .cc-type-list button:hover { background-color: #ebedf1; }
-.cc-chip::before { content: ""; width: calc(22 * var(--u)); height: calc(22 * var(--u)); position: absolute; left: calc(6 * var(--u)); top: calc(9 * var(--u)); border-radius: calc(4 * var(--u)); background: url(assets/chanjing-community/sample-stack.webp) center / cover; opacity: .2; transform: rotate(-10.44deg); }
+.cc-chip::before { content: ""; width: calc(22 * var(--u)); height: calc(22 * var(--u)); position: absolute; left: calc(6 * var(--u)); top: calc(9 * var(--u)); border-radius: calc(4 * var(--u)); background: url(../../../assets/chanjing-community/sample-stack.webp) center / cover; opacity: .2; transform: rotate(-10.44deg); }
 .cc-chip img, .cc-type-list img { position: relative; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: calc(4 * var(--u)); border: 1px solid white; object-fit: cover; }
 .cc-more img { width: calc(14 * var(--u)); }
 .cc-example-slot {
@@ -556,7 +556,7 @@
 .cc-mode-story[data-pinned] .cc-mode[inert] { opacity: 0; pointer-events: none; }
 .cc-mode { position: relative; aspect-ratio: 1440 / 932; overflow: hidden; isolation: isolate; color: white; background: var(--mode-background); }
 .cc-mode-heading { position: absolute; top: 8.58%; left: 5.56%; width: 38.89%; }
-.cc-mode .cc-subtitle::after { background-image: url(assets/chanjing-community/subhead-mark-light.svg); }
+.cc-mode .cc-subtitle::after { background-image: url(../../../assets/chanjing-community/subhead-mark-light.svg); }
 .cc-mode-intro { margin-top: calc(16 * var(--u)); font-size: max(14px, 14 * var(--u)); line-height: calc(20 * var(--u)); }
 .cc-mode-intro ul { margin-top: calc(8 * var(--u)); color: #ffffffb3; }
 .cc-mode-note { position: absolute; display: grid; grid-template-columns: calc(69 * var(--u)) 1fr; gap: calc(17 * var(--u)); align-items: center; top: 21%; left: 57%; width: 36%; padding: 0; border: 0; background: transparent; text-align: start; font-size: max(14px, 14 * var(--u)); line-height: calc(20 * var(--u)); color: #888992; }
@@ -669,7 +669,7 @@
 .cc-results-metrics dt span { display: inline-block; }
 .cc-results-metrics dd { display: flex; align-items: baseline; gap: .06em; font: 800 calc(52 * var(--u))/1.18 var(--portfolio-font); color: var(--cc-ink); white-space: nowrap; }
 .cc-results-metrics small { font-size: max(14px, .52em); }
-.cc-results-metrics dd::after { content: ""; align-self: center; width: .76em; height: .76em; background: url(assets/chanjing-ppt/growth-arrow.svg) center / contain no-repeat; transform: rotate(180deg); }
+.cc-results-metrics dd::after { content: ""; align-self: center; width: .76em; height: .76em; background: url(../../../assets/chanjing-ppt/growth-arrow.svg) center / contain no-repeat; transform: rotate(180deg); }
 .cc-results-review p, .cc-closing-copy { font-size: max(14px, 16 * var(--u)); line-height: 1.5; color: var(--cc-muted); }
 .cc-results-review p { margin-top: calc(12 * var(--u)); }
 .cc-results-review h3 + p { margin-top: calc(20 * var(--u)); color: var(--cc-ink); }
@@ -862,7 +862,7 @@
   .cc-goals .cc-tag-art {
     --tag-shift: 0; --caption-x: -89; --caption-y: 7;
     --line-x: -40; --line-y: 13; --line-width: 51; --line-height: 35;
-    --line: url(assets/chanjing-community/product-line.svg); --line-angle: 0deg;
+    --line: url(../../../assets/chanjing-community/product-line.svg); --line-angle: 0deg;
   }
   .cc-goal p { margin-top: 4px; }
   .cc-option-grid { grid-template-columns: 1fr; gap: 22px; }

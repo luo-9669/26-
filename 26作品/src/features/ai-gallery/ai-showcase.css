@@ -1,25 +1,25 @@
 @font-face {
   font-family: 'Poppins';
-  src: url(assets/fonts/poppins-bold.ttf) format('truetype');
+  src: url(../../../assets/fonts/poppins-bold.ttf) format('truetype');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Albert Sans';
-  src: url(assets/fonts/albert-sans.ttf) format('truetype');
+  src: url(../../../assets/fonts/albert-sans.ttf) format('truetype');
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'AIGC MiSans';
-  src: local('MiSans Heavy'), url(assets/fonts/aigc-misans-heavy.woff2) format('woff2');
+  src: local('MiSans Heavy'), url(../../../assets/fonts/aigc-misans-heavy.woff2) format('woff2');
   font-weight: 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'AIGC MiSans';
-  src: local('MiSans Semibold'), url(assets/fonts/aigc-misans-semibold.woff2) format('woff2');
+  src: local('MiSans Semibold'), url(../../../assets/fonts/aigc-misans-semibold.woff2) format('woff2');
   font-weight: 600;
   font-display: swap;
 }

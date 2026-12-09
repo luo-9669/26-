@@ -45,4 +45,14 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
+server.on('listening', () => {
+  console.log(`本地预览 http://127.0.0.1:${server.address().port}/`);
+});
+server.on('error', error => {
+  if (error.code === 'EADDRINUSE' && !process.env.PORT) {
+    server.listen(0, '127.0.0.1');
+    return;
+  }
+  throw error;
+});
 server.listen(port, '127.0.0.1');

@@ -19,7 +19,7 @@
     inset: 50% 0 auto;
     translate: 0 -50%;
     height: 100cqh;
-    background-image: url(assets/story/cinema-ceiling.webp), url(assets/story/cinema-floor.webp);
+    background-image: url(../../assets/story/cinema-ceiling.webp), url(../../assets/story/cinema-floor.webp);
     background-size: 300% var(--border-height);
     background-position: left top, left bottom;
     background-repeat: no-repeat;

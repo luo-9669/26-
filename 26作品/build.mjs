@@ -1,15 +1,16 @@
 import { build } from 'esbuild';
-import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
+import { buildOfflineHtml } from './scripts/build-offline.mjs';
 import { renderCaseCovers } from './scripts/render-case-covers.mjs';
 
 await build({
-  entryPoints: ['src/lanyard/scene.jsx'], outfile: 'dist/badge-scene.js', bundle: true,
+  entryPoints: ['src/features/lanyard/scene.jsx'], outfile: 'dist/badge-scene.js', bundle: true,
   minify: true, jsx: 'automatic', globalName: 'PlayroomScene',
   define: { 'process.env.NODE_ENV': '"production"' },
 });
 
 await build({
-  entryPoints: ['src/lanyard/header.jsx'],
+  entryPoints: ['src/features/lanyard/header.jsx'],
   outfile: 'dist/badge.js',
   bundle: true,
   minify: true,
@@ -27,25 +28,6 @@ async function publish(file, content) {
   await writeFile(temporary, content);
   await rename(temporary, file);
 }
-const assetTypes = { jpg: 'image/jpeg', mp4: 'video/mp4', svg: 'image/svg+xml', otf: 'font/otf', ttf: 'font/ttf', woff2: 'font/woff2', zip: 'application/zip' };
-const asset = async file => {
-  const extension = file.split('.').at(-1);
-  return `data:${assetTypes[extension] ?? `image/${extension}`};base64,${(await readFile(file)).toString('base64')}`;
-};
-
-async function embedPageAssets(markup) {
-  markup = markup.replace(/ srcset="[^"]+ [0-9]+w,[^"]+"/g, '');
-  const paths = markup.matchAll(/\s(?:src|href|poster|data-poster|data-src|data-work|data-rest|data-cursor-src)="(assets\/[^" ]+)"/g);
-  for (const [, path] of paths) markup = markup.replaceAll(path, await asset(path.split('?')[0]));
-  return markup;
-}
-
-async function embeddedCss(file) {
-  let css = await read(file);
-  for (const [, path] of [...css.matchAll(/url\((assets\/[^)]+)\)/g)]) css = css.replaceAll(path, await asset(path.split('?')[0]));
-  return css;
-}
-
 const detailPages = {
   'jogg-home': 'cases/jogg-home-opening.html',
   'chanjing-app-home': 'chanjing-home.html',
@@ -117,71 +99,14 @@ await renderCaseCovers(groups.flatMap(group => group.works));
 const caseData = `window.playroomCaseGroups = ${JSON.stringify(groups)};\n`;
 await publish(caseScript, caseData);
 
-// Strip preview cache keys before replacing local links with embedded assets.
-let html = (await read('index.html')).replace(/((?:href|src)="[\w/-]+\.(?:css|js))\?v=[\w-]+"/g, '$1"');
-const sceneSource = await read('dist/badge-scene.js');
-html = html.replace(' data-scene="dist/badge-scene.js"', '');
-html = html.replace('<script src="dist/badge.js">', () => '<script>' + sceneSource.replace(/<\/script/gi,'<\\/script') + '</script><script src="dist/badge.js">');
-const portfolioType = await embeddedCss('typography.css');
-const embedType = page => page.replace('<link rel="stylesheet" href="typography.css">', () => `<style>${portfolioType}</style>`);
-html = embedType(html);
-for (const file of ['image-preview.css','jogg-gallery.css','style.css','cinema-wide.css','workflow.css','workflow-access.css','radio.css','dist/badge.css','cases.css','chanjing-home.css','chanjing-community.css','chanjing-ppt.css','ai-showcase.css','site-mode.css','project-directory.css','keyring-cursor.css','preview-dismiss.css']) {
-  const css = await embeddedCss(file);
-  html = html.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
+await build({
+  entryPoints: ['src/features/jogg-black-friday/jogg-black-friday.js'],
+  outfile: 'dist/jogg-black-friday.js',
+  bundle: true,
+  minify: true,
+  format: 'iife',
+});
+
+if (!process.argv.includes('--site-only')) {
+  await publish('portfolio-single.html', await buildOfflineHtml(groups));
 }
-// The offline file already contains the full-size films.
-html = html.replace(/ data-mobile-src="[^"]+"/g, '');
-html = await embedPageAssets(html);
-let resumePage = embedType(await embedPageAssets(await read('resume.html')));
-for (const file of ['image-preview.css', 'site-mode.css', 'resume.css', 'preview-dismiss.css']) {
-  const css = await embeddedCss(file);
-  resumePage = resumePage.replace(`<link rel="stylesheet" href="${file}">`, () => `<style>${css}</style>`);
-}
-const previewScript = await read('image-preview.js');
-resumePage = resumePage.replace('<script src="image-preview.js"></script>', () => `<script>${previewScript}</script>`);
-const resumeScript = await read('resume.js');
-resumePage = resumePage.replace('<script src="resume.js"></script>', () => `<script>${resumeScript}</script>`);
-// Supply the same sheet document to the offline iframe without fetching any files.
-const resumeSource = JSON.stringify(resumePage.replace('rel="up" href="index.html"', 'rel="up" href="?"')).replaceAll('<', '\\u003c');
-html = html.replace('class="brand" href="resume.html"', 'class="brand" href="?resume"');
-html = html.replace('</head>', () => `<script type="application/json" id="embedded-resume">${resumeSource}</script></head>`);
-const campaignFile = 'jogg-black-friday.html';
-const campaignBundle = 'dist/jogg-black-friday.js';
-await build({ entryPoints: ['jogg-black-friday.js'], outfile: campaignBundle, bundle: true, minify: true, format: 'iife' });
-const [campaignMarkup, campaignCss, campaignJs] = await Promise.all([
-  read(campaignFile).then(embedPageAssets), embeddedCss('jogg-black-friday.css'), read(campaignBundle),
-]);
-const campaignPage = campaignMarkup
-  .replace('<link rel="stylesheet" href="jogg-black-friday.css">', () => `<style>${campaignCss}</style>`)
-  .replace(`<script src="${campaignBundle}"></script>`, () => `<script>${campaignJs}</script>`);
-html = html.replace(`data-page-src="${campaignFile}"`, () => `data-page-src="data:text/html;charset=utf-8;base64,${Buffer.from(campaignPage).toString('base64')}"`);
-const assets = {};
-for (const { works } of groups) {
-  for (const work of works) {
-    const files = [
-      work.front, work.cover,
-      ...work.visuals.map(visual => visual.file),
-      ...work.detailImages.map(image => image.file),
-    ];
-    if (work.readerImage) files.push(work.readerImage);
-    if (work.deviceScreen) files.push(work.deviceScreen);
-    if (work.detailMarkup) {
-      for (const [, path] of work.detailMarkup.replace(/ srcset="[^"]+ [0-9]+w,[^"]+"/g, '').matchAll(/(?:src|srcset|poster)="(assets\/[^" ]+)"/g)) files.push(path);
-    }
-    if (work.demo) files.push(work.demo.file, work.demo.poster);
-    for (const file of files) {
-      if (!assets[file]) assets[file] = await asset(file);
-    }
-  }
-}
-const directoryArt = 'assets/project-directory/art';
-for (const entry of await readdir(directoryArt, { withFileTypes: true })) {
-  if (!entry.isFile() || entry.name.startsWith('.')) continue;
-  const file = directoryArt + '/' + entry.name;
-  assets[file] = await asset(file);
-}
-for (const file of ['dist/badge.js','workflow-access.js','workflow.js','radio-door.js',caseScript,'chanjing-home.js','chanjing-community.js','chanjing-ppt.js','project-directory.js','keyring-cursor.js','image-preview.js','ai-gallery.js','jogg-gallery.js','app.js']) {
-  const js = (file==='app.js' ? `window.playroomAssets=${JSON.stringify(assets)};\n` : '') + (file === caseScript ? caseData : await read(file));
-  html = html.replace(`<script src="${file}"></script>`, () => `<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
-}
-await publish('portfolio-single.html',html);

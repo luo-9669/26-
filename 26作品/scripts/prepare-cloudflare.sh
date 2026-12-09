@@ -3,15 +3,25 @@ set -eu
 
 cd "$(dirname "$0")/.."
 public=../.wrangler/public
-rm -rf "$public"
-mkdir -p "$public/cases" "$public/src/jogg" "$public/src/lanyard"
+mkdir -p ../.wrangler
+stage=$(mktemp -d ../.wrangler/public.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/cases"
 for page in ./*.html; do
-  # The self-contained offline download exceeds the per-asset size limit.
-  [ "$page" = "./portfolio-single.html" ] || cp "$page" "$public/"
+  [ "$page" = "./portfolio-single.html" ] || cp "$page" "$stage/"
 done
-cp _headers favicon.ico ./*.css ./*.js "$public/"
-cp -R assets dist "$public/"
-cp cases/*.html "$public/cases/"
-cp src/jogg/*.js "$public/src/jogg/"
-cp src/lanyard/*.js "$public/src/lanyard/"
-find "$public" -name .DS_Store -delete
+cp _headers favicon.ico "$stage/"
+cp -R assets dist "$stage/"
+cp cases/*.html "$stage/cases/"
+# HTML entries load classic scripts and stylesheets directly from these paths.
+find src -type f \( -name '*.js' -o -name '*.css' \) -exec sh -c '
+  dest=$1
+  shift
+  for file do
+    mkdir -p "$dest/${file%/*}"
+    cp "$file" "$dest/$file"
+  done
+' sh "$stage" {} +
+find "$stage" -name .DS_Store -delete
+rm -rf "$public"
+mv "$stage" "$public"

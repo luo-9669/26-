@@ -1,3 +1,4 @@
 allowBuilds:
-  esbuild: set this to true or false
-  playwright-chromium: set this to true or false
+  esbuild: true
+  # Install the headless browser explicitly with playwright install chromium --only-shell.
+  playwright-chromium: false

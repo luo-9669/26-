@@ -217,7 +217,7 @@
   height: calc(67.47 * var(--design-unit));
   top: calc(-13 * var(--design-unit));
   left: calc(-27 * var(--design-unit));
-  background: url(assets/chanjing-home/title-spark.svg) center / contain no-repeat;
+  background: url(../../../assets/chanjing-home/title-spark.svg) center / contain no-repeat;
 }
 
 .chanjing-section-title span { position: relative; }
@@ -227,7 +227,7 @@
   width: calc(11 * var(--design-unit));
   height: calc(38 * var(--design-unit));
   margin-inline-start: calc(8 * var(--design-unit));
-  background: url(assets/chanjing-home/title-mark.svg) center / contain no-repeat;
+  background: url(../../../assets/chanjing-home/title-mark.svg) center / contain no-repeat;
 }
 
 .chanjing-hero-copy h1::after {
@@ -352,7 +352,7 @@
 .chanjing-progress-card small { margin-top: 2px; color: #647181; font-size: max(14px, 11 * var(--badge-unit)); }
 
 .chanjing-progress-preview {
-  --thumbnail: url(assets/chanjing-home/task-thumbnail.webp);
+  --thumbnail: url(../../../assets/chanjing-home/task-thumbnail.webp);
   position: relative;
   flex: 0 0 calc(44 * var(--badge-unit));
   height: calc(56 * var(--badge-unit));
@@ -373,7 +373,7 @@
 .chanjing-progress-thumb {
   display: grid;
   place-items: center;
-  background: url(assets/chanjing-home/task-gradient.svg) center / 100% 100%,
+  background: url(../../../assets/chanjing-home/task-gradient.svg) center / 100% 100%,
     linear-gradient(#0008, #0008), var(--thumbnail) center / cover;
   color: white;
   font-size: max(14px, 12 * var(--badge-unit));
@@ -453,7 +453,7 @@
   width: calc(91 * var(--design-unit));
   height: calc(1 * var(--design-unit));
   transform: translate(-50%, -50%) rotate(90deg);
-  background: url(assets/chanjing-home/step-connector.svg) center / contain no-repeat;
+  background: url(../../../assets/chanjing-home/step-connector.svg) center / contain no-repeat;
 }
 
 .chanjing-step-label strong,
@@ -787,7 +787,7 @@
   box-shadow: 0 2px 10px #0004;
 }
 .chanjing-task-trigger .chanjing-progress-thumb {
-  --thumbnail: url(assets/chanjing-home/task-in-progress.webp);
+  --thumbnail: url(../../../assets/chanjing-home/task-in-progress.webp);
 }
 
 .chanjing-task-overlay {

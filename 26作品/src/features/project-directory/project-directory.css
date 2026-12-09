@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Directory Rounded';
-  src: url(assets/project-directory/alimama-directory.woff2) format('woff2');
+  src: url(../../../assets/project-directory/alimama-directory.woff2) format('woff2');
   font-weight: 200 700;
   font-display: swap;
 }
@@ -87,7 +87,7 @@
   width: 24px;
   height: 24px;
   background: currentColor;
-  mask: url(assets/nav-projects-chevron.svg) center / contain no-repeat;
+  mask: url(../../../assets/nav-projects-chevron.svg) center / contain no-repeat;
   rotate: 90deg;
 }
 #directory-back:hover { background: #ffffff24; }
@@ -315,7 +315,7 @@
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: url(assets/project-directory/spotlight.webp) left center no-repeat;
+  background: url(../../../assets/project-directory/spotlight.webp) left center no-repeat;
   background-size: calc(100% + min(10cqw, 15.45cqh)) 100%;
   pointer-events: none;
 }

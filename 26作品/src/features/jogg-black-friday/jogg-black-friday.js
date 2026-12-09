@@ -1,4 +1,4 @@
-import { createCreditReveal } from './src/jogg/credit-reveal.js';
+import { createCreditReveal } from './credit-reveal.js';
 
 (function campaign() {
   const byId = id => document.getElementById(id);

@@ -55,10 +55,10 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
-.radio-door-poster { background-image: url(assets/story/radio-door-start.webp); }
+.radio-door-poster { background-image: url(../../../assets/story/radio-door-start.webp); }
 .radio-door-poster::before, .radio-door-poster::after { content: ''; position: absolute; inset: 0; opacity: 0; }
-#intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::before { background-image: url(assets/story/radio-door-grip.webp); }
-#intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::after { background-image: url(assets/story/radio-door-ajar.webp); }
+#intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::before { background-image: url(../../../assets/story/radio-door-grip.webp); }
+#intro:is([data-door-gripped], [data-awaiting-scroll], [data-door-warm]) .radio-door-poster::after { background-image: url(../../../assets/story/radio-door-ajar.webp); }
 #intro[data-door-gripped] .radio-door-poster::before,
 #intro[data-awaiting-scroll] .radio-door-poster::after { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
@@ -197,7 +197,7 @@
 }
 #room::before {
   content: ''; position: absolute; inset: 0;
-  background: url(assets/story/radio-desk-still.webp) center / cover no-repeat;
+  background: url(../../../assets/story/radio-desk-still.webp) center / cover no-repeat;
 }
 .radio-player {
   position: absolute;
@@ -601,7 +601,7 @@ body[data-phase="shelf"] #radio-wall-shelf:not([inert]) .show-click-guide::after
   left: 50%;
   width: clamp(19px, var(--card-width) * .4, 38px);
   aspect-ratio: 480 / 395;
-  background: url(assets/cartridge-hand.png) center / contain no-repeat;
+  background: url(../../../assets/cartridge-hand.png) center / contain no-repeat;
   filter: drop-shadow(0 2px 2px #23102a88);
   transform-origin: top left;
   pointer-events: none;

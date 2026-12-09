@@ -1,31 +1,31 @@
 /* Each webfont includes the characters used in the portfolio and its case studies. */
 @font-face {
   font-family: MiSans;
-  src: local("MiSans Regular"), local("MiSans-Regular"), url(assets/fonts/misans-regular.woff2) format("woff2");
+  src: local("MiSans Regular"), local("MiSans-Regular"), url(../../assets/fonts/misans-regular.woff2) format("woff2");
   font-weight: 100 449;
   font-display: swap;
 }
 @font-face {
   font-family: MiSans;
-  src: local("MiSans Medium"), local("MiSans-Medium"), url(assets/fonts/misans-medium.woff2) format("woff2");
+  src: local("MiSans Medium"), local("MiSans-Medium"), url(../../assets/fonts/misans-medium.woff2) format("woff2");
   font-weight: 450 549;
   font-display: swap;
 }
 @font-face {
   font-family: MiSans;
-  src: local("MiSans Semibold"), local("MiSans-Semibold"), url(assets/fonts/misans-semibold.woff2) format("woff2");
+  src: local("MiSans Semibold"), local("MiSans-Semibold"), url(../../assets/fonts/misans-semibold.woff2) format("woff2");
   font-weight: 550 649;
   font-display: swap;
 }
 @font-face {
   font-family: MiSans;
-  src: local("MiSans Bold"), local("MiSans-Bold"), url(assets/fonts/misans-bold.woff2) format("woff2");
+  src: local("MiSans Bold"), local("MiSans-Bold"), url(../../assets/fonts/misans-bold.woff2) format("woff2");
   font-weight: 650 799;
   font-display: swap;
 }
 @font-face {
   font-family: MiSans;
-  src: local("MiSans Heavy"), local("MiSans-Heavy"), url(assets/fonts/misans-heavy.woff2) format("woff2");
+  src: local("MiSans Heavy"), local("MiSans-Heavy"), url(../../assets/fonts/misans-heavy.woff2) format("woff2");
   font-weight: 800 1000;
   font-display: swap;
 }

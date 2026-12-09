@@ -778,7 +778,7 @@ function updateScreen(work) {
   const image = new Image();
   image.onload = () => {
     if (request !== coverRequest) return;
-    crtScreen.style.setProperty('--screen-art', `url("${url}")`);
+    crtScreen.style.setProperty('--screen-art', `url("${image.src}")`);
     crtCover.style.setProperty('--screen-art-ratio', image.naturalWidth / image.naturalHeight);
     setState('ready', '项目封面');
   };

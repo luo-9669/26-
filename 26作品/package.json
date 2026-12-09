@@ -2,8 +2,11 @@
   "name": "playroom-portfolio",
   "private": true,
   "scripts": {
+    "dev": "node build.mjs --site-only && node scripts/serve-preview.mjs",
     "build": "node build.mjs",
-    "watch:covers": "node scripts/watch-case-covers.mjs"
+    "watch:covers": "node scripts/watch-case-covers.mjs",
+    "preview": "node scripts/serve-preview.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "canvas-confetti": "1.9.3",
