@@ -170,6 +170,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     video.pause();
     exit = null;
     armed = false;
+    pages.removeAttribute('data-in-intro');
     guardWheel(1);
     pages.scrollTop = shelf.offsetTop;
     intro.removeAttribute('data-exiting');
@@ -357,13 +358,17 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   pages.addEventListener('touchstart', event => {
     touching = true;
     startTouch = inIntro() && event.touches.length === 1
-      ? { y: event.touches[0].clientY, ready: waiting || !lines[lines.length - 1].hidden, used: false } : null;
+      ? { y: event.touches[0].clientY, top: pages.scrollTop, ready: waiting || !lines[lines.length - 1].hidden, used: false } : null;
   }, { passive: true });
   pages.addEventListener('touchmove', event => {
     if (!startTouch || event.touches.length !== 1) return;
     const dy = startTouch.y - event.touches[0].clientY;
-    if (dy < 0 && !exit) { takeControl(); return; }
     if (event.cancelable) event.preventDefault();
+    if (dy < 0 && !exit) {
+      takeControl();
+      pages.scrollTop = Math.max(0, startTouch.top + dy);
+      return;
+    }
     const reachedThreshold = dy > (startTouch.ready ? 0 : 18);
     if (reachedThreshold && !startTouch.used) {
       startTouch.used = true;
@@ -388,7 +393,13 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
     if (['ArrowDown','PageDown','End',' '].includes(event.key) && !event.shiftKey) {
       event.preventDefault();
       forward(!event.repeat);
-    } else if (['ArrowUp','PageUp','Home'].includes(event.key)) takeControl();
+    } else if (['ArrowUp','PageUp','Home'].includes(event.key) || (event.key === ' ' && event.shiftKey)) {
+      event.preventDefault();
+      if (exit) return;
+      takeControl();
+      const step = event.key === 'ArrowUp' ? 40 : pages.clientHeight;
+      pages.scrollTop = event.key === 'Home' ? 0 : Math.max(0, pages.scrollTop - step);
+    }
   });
   function consumeWheel(distance, now) {
     const fresh = now - lastWheel > 135;
@@ -398,19 +409,17 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
       guardUntil = now + 220;
       return true;
     }
-    if (distance > 0 && inIntro()) {
-      if (reduced.matches || waiting || !lines[lines.length - 1].hidden && fresh) {
+    if (inIntro()) {
+      if (distance > 0 && (reduced.matches || waiting || !lines[lines.length - 1].hidden && fresh)) {
         forward(fresh);
         return true;
       }
       // Keep momentum inside the intro until a fresh gesture opens the door.
       const limit = travel();
-      if (pages.scrollTop + distance >= limit) {
-        takeControl();
-        pages.scrollTop = limit;
-        setWaiting(true);
-        return true;
-      }
+      takeControl();
+      pages.scrollTop = Math.max(0, Math.min(limit, pages.scrollTop + distance));
+      setWaiting(pages.scrollTop >= limit);
+      return true;
     }
     takeControl(); return false;
   }
@@ -439,6 +448,7 @@ function createRadioDoor({ pages, intro, shelf, reduced, lines, canAdvance, onAr
   function positionChanged() {
     cursor = pages.scrollTop;
     armed = cursor <= travel();
+    pages.toggleAttribute('data-in-intro', armed);
     setWaiting(armed && cursor >= travel());
   }
   function reset() {

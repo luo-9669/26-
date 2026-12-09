@@ -757,15 +757,9 @@ theater.addEventListener('scroll', () => {
   if (phase !== 'viewing') return;
   const aiTop = aiPage.offsetTop;
   const lastScreenEnd = aiTop - theater.clientHeight;
-  if (movingForward && !aiPage.hidden && !reduced.matches && !document.body.hasAttribute('data-reading-ai')
+  if (movingForward && !aiPage.hidden && !aiGallery.isTransitioning() && !document.body.hasAttribute('data-reading-ai')
       && !aiAnchors.has(location.hash) && theater.scrollTop > lastScreenEnd + 4) {
-    playAiShutter(() => {
-      if (phase === 'viewing' && theater.scrollTop > lastScreenEnd + 4) {
-        if (theater.scrollTop < aiTop) theater.scrollTo({ top: aiTop, behavior: 'instant' });
-        updateReadingChapter();
-      }
-    });
-    return;
+    if (theater.scrollTop < aiTop - 1) aiGallery.scrollToScreen(aiTop);
   }
   updateReadingChapter();
   if (!document.body.hasAttribute('data-reading-ai')) syncReaderSelection();
@@ -1037,6 +1031,7 @@ function zoom(next) {
 // Fade the native reader over a stationary room, keeping its scroll position intact.
 let readerFade;
 async function leaveReader() {
+  aiGallery.cancelTransition();
   setPhase('leaving-reader');
   hidePreview();
   theater.inert = true;
@@ -1096,6 +1091,7 @@ async function reset() {
   announce('已退出复盘');
 }
 function closeRecap() {
+  aiGallery.cancelTransition();
   ++session;
   ++coverRequest;
   cancelAnimationFrame(animationFrame);
@@ -1536,7 +1532,7 @@ function alignReaderScreen() {
   const previousStop = lastReaderStop;
   const currentStop = theater.scrollTop;
   lastReaderStop = currentStop;
-  if (phase !== 'viewing' || aiPage.hidden) return;
+  if (phase !== 'viewing' || aiPage.hidden || aiGallery.isTransitioning()) return;
 
   const nearby = Math.min(96, theater.clientHeight * .14);
   for (const screen of readerScreens) {
@@ -2026,6 +2022,7 @@ function openRecapReader(index) {
   progress = target = 1;
   prepareReader();
   aiPage.hidden = false;
+  aiGallery.measure();
 }
 function updateReadingChapter() {
   const inAI = theater.scrollTop >= aiPage.offsetTop - 1;
@@ -2099,7 +2096,8 @@ function dismissNavDirectory(restoreFocus = false) {
   else if (document.activeElement === document.body) focusBeforeDirectory?.focus({ preventScroll: true });
 }
 
-function syncSection({ directoryFromComputer = false, playEntry = false } = {}) {
+function syncSection({ directoryFromComputer = false, playEntry = false, smoothReader = false } = {}) {
+  aiGallery.cancelTransition();
   activeContact?.close();
   clearTimeout(directoryTimer);
   aiGallery.closePreview();
@@ -2154,7 +2152,10 @@ function syncSection({ directoryFromComputer = false, playEntry = false } = {}) 
       cinemaControls.enter(hash === '#contact', history.state?.showContactCard);
     } else {
       const destination = byId(hash.slice(1));
-      destination.scrollIntoView({ block: 'start' });
+      if (smoothReader && !openingReader) {
+        const offset = destination.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+        aiGallery.scrollToScreen(theater.scrollTop + offset);
+      } else destination.scrollIntoView({ block: 'start' });
       if (destination.matches('.wf-preview-open')) {
         const revealLinkedChat = () => {
           const chatWindow = destination.querySelector('.wf-desktop');
@@ -2181,10 +2182,10 @@ function syncSection({ directoryFromComputer = false, playEntry = false } = {}) 
   doorStory.positionChanged();
   renderStory();
 }
-function goToSection(hash, state = null) {
+function goToSection(hash, state = null, { smoothReader = false } = {}) {
   if (location.hash !== hash) history.pushState(state, '', hash);
   else if (state) history.replaceState(state, '', hash);
-  syncSection({ playEntry: hash === '#projects' });
+  syncSection({ playEntry: hash === '#projects', smoothReader });
 }
 function openDirectoryProject(item, card, categoryHash) {
   if (!projectDirectory.isOpen) return;
@@ -2303,7 +2304,19 @@ async function playAiShutter(onClosed) {
     shutter.remove();
   }
 }
-byId('nav-ai').onclick = () => playAiShutter(() => goToSection('#ai'));
+byId('nav-ai').onclick = () => {
+  const nearby = Math.abs(aiPage.offsetTop - theater.scrollTop) <= 2 * theater.clientHeight;
+  if (phase === 'viewing' && nearby && !projectDirectory.isOpen) goToSection('#ai', null, { smoothReader: true });
+  else playAiShutter(() => goToSection('#ai'));
+};
+for (const link of aiSectionLinks) {
+  if (link.hash === '#cinema') continue;
+  link.addEventListener('click', event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goToSection(link.hash, null, { smoothReader: true });
+  });
+}
 syncSection();
 function atFirstCover() {
   return phase === 'viewing' && theater.scrollTop <= 1 && selected === cartridgeButtons[0];
@@ -2336,6 +2349,10 @@ window.addEventListener('wheel', event => {
   if (!atFirstCover() || distance > 0) coverWheelDistance = null;
   if (phase === 'viewing') {
     const overReader = theater.contains(event.target);
+    if (event.cancelable && aiGallery.consumeScroll(distance, freshGesture)) {
+      event.preventDefault();
+      return;
+    }
     const overCinema = !overReader || event.target === theater || cinema.contains(event.target);
     if (event.cancelable && overCinema && cinemaControls.scrollCinema(distance)) {
       event.preventDefault();
@@ -2407,7 +2424,9 @@ function zoomFromScroll(delta, pixelsPerZoom) {
   if (next > 1 && phase === 'viewing') theater.scrollTop += (next - 1) * pixelsPerZoom;
 }
 let lastTouchX = 0, lastTouchY = 0, coverTouch = null, shelfTouch = null, touchZoom = false;
+let freshGalleryTouch = true;
 window.addEventListener('touchstart', event => {
+  freshGalleryTouch = true;
   if (projectDirectory.isOpen || event.target.closest('.header-actions')) return;
   const touch = event.touches[0];
   lastTouchX = touch.clientX;
@@ -2423,6 +2442,14 @@ window.addEventListener('touchmove', event => {
   const vertical = Math.abs(distance) > Math.abs(lastTouchX - touch.clientX);
   lastTouchX = touch.clientX;
   lastTouchY = touch.clientY;
+  if (phase === 'viewing' && vertical && event.cancelable && theater.contains(event.target)) {
+    const consumed = aiGallery.consumeScroll(distance, freshGalleryTouch);
+    freshGalleryTouch = false;
+    if (consumed) {
+      event.preventDefault();
+      return;
+    }
+  }
   if (phase === 'viewing' && cinema.contains(event.target) && event.cancelable && vertical && cinemaControls.scrollCinema(distance, false)) {
     event.preventDefault();
     return;

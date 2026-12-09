@@ -41,6 +41,8 @@
 }
 #intro { position: relative; height: calc(100dvh + var(--beats, 9) * 41svh); }
 #intro:focus { outline: none; }
+/* The door transition positions the desk. Native momentum must stop inside the intro. */
+#pages[data-in-intro] { overflow-y: hidden; }
 .story-viewport {
   position: sticky; top: 0; height: 100dvh; display: grid; isolation: isolate;
   overflow: hidden; transform-origin: 50% 32%;

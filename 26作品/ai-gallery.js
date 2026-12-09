@@ -50,7 +50,7 @@ function mountCardSpotlight(showcase, list, cards, theater, reduced, preview) {
     let startTime;
     const animate = now => {
       startTime ??= now;
-      const progress = (now - startTime) / aiCardIntroDuration;
+      const progress = Math.max(0, now - startTime) / aiCardIntroDuration;
       if (progress >= 1) {
         hideAiSpotlight();
         return;
@@ -92,17 +92,104 @@ function mountCardSpotlight(showcase, list, cards, theater, reduced, preview) {
   return hideAiSpotlight;
 }
 
+function mountGalleryScroll(showcase, list, theater, reduced) {
+  const sequence = showcase.parentElement;
+  let travel = 0;
+  let lastPosition;
+  let heldDirection = 0;
+  let transitionFrame = 0;
+  let transitionDirection = 0;
+
+  function cancelTransition() {
+    cancelAnimationFrame(transitionFrame);
+    transitionFrame = 0;
+    transitionDirection = 0;
+    heldDirection = 0;
+  }
+  function scrollToScreen(top) {
+    cancelTransition();
+    const from = theater.scrollTop;
+    const distance = top - from;
+    if (reduced.matches || Math.abs(distance) < 1) {
+      theater.scrollTop = top;
+      return;
+    }
+    const started = performance.now();
+    transitionDirection = Math.sign(distance);
+    function advance(now) {
+      const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - started) / 540));
+      const eased = t * t * (3 - 2 * t);
+      theater.scrollTop = from + distance * eased;
+      if (t < 1) transitionFrame = requestAnimationFrame(advance);
+      else {
+        transitionFrame = 0;
+        transitionDirection = 0;
+      }
+    }
+    transitionFrame = requestAnimationFrame(advance);
+  }
+
+  function syncPosition() {
+    if (!travel || !sequence.offsetHeight) return;
+    const progress = theater.getBoundingClientRect().top - sequence.getBoundingClientRect().top;
+    const position = Math.max(0, Math.min(travel, progress));
+    if (position !== lastPosition) list.scrollLeft = position;
+    lastPosition = position;
+  }
+  function measure() {
+    travel = Math.max(0, list.scrollWidth - list.clientWidth);
+    sequence.style.setProperty('--ai-horizontal-travel', travel + 'px');
+    lastPosition = undefined;
+    syncPosition();
+  }
+  new ResizeObserver(measure).observe(list);
+  new MutationObserver(measure).observe(list, { childList: true });
+  theater.addEventListener('scroll', syncPosition, { passive: true });
+
+  function consumeScroll(distance, freshGesture) {
+    if (!sequence.offsetHeight || !distance) return false;
+    const direction = Math.sign(distance);
+    if (direction === transitionDirection) return true;
+    if (transitionFrame) cancelTransition();
+    const start = sequence.getBoundingClientRect().top - theater.getBoundingClientRect().top;
+    const end = start + travel;
+    if (freshGesture || direction !== heldDirection) heldDirection = 0;
+    if (heldDirection) return true;
+    if (start > 1 || end < -1) {
+      // Land on the gallery before applying the rest of a fast gesture.
+      const boundary = direction > 0 ? start : end;
+      if (direction * boundary <= 0) return false;
+      const trigger = direction > 0 ? Math.max(0, start - theater.clientHeight + 4) : -end;
+      if (Math.abs(distance) < trigger) return false;
+      scrollToScreen(theater.scrollTop + boundary);
+      return true;
+    }
+    const left = list.scrollLeft;
+    const next = Math.max(0, Math.min(travel, left + distance));
+    const atExit = direction > 0 ? left >= travel - 1 && end <= 1 : left <= 1 && start >= -1;
+    if (atExit) {
+      const reader = theater.getBoundingClientRect();
+      const offset = direction > 0
+        ? sequence.getBoundingClientRect().bottom - reader.top
+        : document.getElementById('recapChapter').getBoundingClientRect().bottom - reader.bottom;
+      scrollToScreen(theater.scrollTop + offset);
+      heldDirection = direction;
+      return true;
+    }
+    // A native horizontal swipe or keyboard focus can move the rail independently.
+    if (Math.abs(next - left) < 1 && Math.abs(start + next) < 1) return false;
+    theater.scrollTop += start + next;
+    syncPosition();
+    if (next === 0 || next === travel) heldDirection = direction;
+    return true;
+  }
+  return { measure, consumeScroll, scrollToScreen, cancelTransition, isTransitioning: () => !!transitionFrame };
+}
+
 function createAiGallery({ showcase, preview, theater, reduced }) {
   const list = showcase.querySelector('.ai-showcase-cards');
   const cards = [...list.querySelectorAll('button.ai-photo-card')];
-  list.addEventListener('wheel', event => {
-    if (!event.cancelable || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-    const remaining = list.scrollWidth - list.clientWidth - list.scrollLeft;
-    if (event.deltaY > 0 ? remaining <= 1 : list.scrollLeft <= 1) return;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? list.clientWidth : 1;
-    event.preventDefault();
-    list.scrollLeft += event.deltaY * unit;
-  }, { passive: false });
+  const scroll = mountGalleryScroll(showcase, list, theater, reduced);
   const projectFor = card => card.dataset.copyOf ? document.getElementById(card.dataset.copyOf) : card;
   const pages = [];
   const firstPage = new Map();
@@ -132,6 +219,7 @@ function createAiGallery({ showcase, preview, theater, reduced }) {
   });
   function openProject(index, restore = false) {
     if (preview.open || undoingPreview) return;
+    scroll.cancelTransition();
     const card = cards[index];
     hideSpotlight();
     originHash = location.hash;
@@ -183,5 +271,5 @@ function createAiGallery({ showcase, preview, theater, reduced }) {
       restoreHistory();
     }
   });
-  return { closePreview, restoreHistory };
+  return { closePreview, restoreHistory, ...scroll };
 }

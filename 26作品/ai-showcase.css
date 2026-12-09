@@ -96,9 +96,13 @@ body[data-cinema-view] .ai-section-nav {
 }
 .ai-section-nav a:focus-visible { outline: 2px solid var(--ai-focus); outline-offset: -2px; }
 
+.ai-gallery-sequence {
+  height: calc(var(--reader-screen-height) + var(--ai-horizontal-travel, 0px));
+}
 .ai-showcase {
   --photo-focus: var(--ai-focus);
-  position: relative;
+  position: sticky;
+  top: 0;
   height: var(--reader-screen-height);
   isolation: isolate;
   display: grid;

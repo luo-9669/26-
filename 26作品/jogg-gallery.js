@@ -95,7 +95,7 @@
     tick(time) {
       const frames = Math.min(2, (time - (this.lastTime || time)) / 16.667);
       this.lastTime = time;
-      if (!this.drag && !reduced.matches && !document.querySelector('.jogg-preview[open]') && !this.matches(':focus-within')) {
+      if (!this.drag && !reduced.matches && !document.querySelector('.jogg-preview[open]') && !this.querySelector('button:focus-visible')) {
         this.angle += (0.0012 + this.velocity) * frames;
         this.velocity *= 0.93 ** frames;
       }

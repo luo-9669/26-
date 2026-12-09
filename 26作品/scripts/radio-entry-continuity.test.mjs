@@ -146,6 +146,18 @@ test('a blocked audible return keeps playing and regains sound on an ordinary pa
   assert.ok(await film.evaluate(clip => clip.paused));
 });
 
+test('fast diagonal scrolling cannot expose the desk before the door opens', async t => {
+  const page = await openPortfolio(t, { reducedMotion: 'reduce' });
+  await page.mouse.move(300, 330);
+  const wheelSeen = page.evaluate(() => new Promise(resolve => {
+    window.addEventListener('wheel', () => requestAnimationFrame(() => requestAnimationFrame(resolve)), { once: true });
+  }));
+  await page.mouse.wheel(2400, 2100);
+  await wheelSeen;
+  assert.equal(await page.locator('#pages').evaluate(el => el.scrollTop), 0);
+  assert.ok(await page.locator('#shelf').evaluate(el => el.getBoundingClientRect().top >= innerHeight));
+});
+
 test('reduced motion lands immediately on the same desk and home stills', async t => {
   const page = await openPortfolio(t, { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   await page.locator('#mobile-nav-toggle').click();

@@ -87,6 +87,42 @@ test('AIGC dots follow the gallery, workflow and finale in both scroll direction
   }
 });
 
+test('scroll and navigation animate between the recap, gallery and workflow', async t => {
+  const page = await open(t, { viewport: { width: 1280, height: 800 } }, '#recap-end');
+  const screen = page.locator('#theater');
+  const positions = await screen.evaluate(el => {
+    const topOf = selector => el.scrollTop + document.querySelector(selector).getBoundingClientRect().top - el.getBoundingClientRect().top;
+    return { recap: el.scrollTop, gallery: topOf('#ai'), workflow: topOf('#ai-prototype') };
+  });
+  async function expectTransition(action, destination) {
+    const from = await screen.evaluate(el => {
+      window.readerPositions = [];
+      el.onscroll = () => window.readerPositions.push(el.scrollTop);
+      return el.scrollTop;
+    });
+    await action();
+    await page.waitForFunction(y => Math.abs(document.querySelector('#theater').scrollTop - y) < 1, destination);
+    const frames = await page.evaluate(() => window.readerPositions);
+    const middle = frames.filter(y => Math.min(from, destination) + 2 < y && y < Math.max(from, destination) - 2);
+    assert.ok(new Set(middle).size >= 3, 'page movement includes intermediate positions');
+  }
+  await page.mouse.move(640, 280);
+  await expectTransition(() => page.mouse.wheel(0, 70), positions.gallery);
+  await expectTransition(() => page.mouse.wheel(0, -70), positions.recap);
+  await expectTransition(() => page.locator('#nav-ai').click(), positions.gallery);
+  await expectTransition(() => page.locator('.ai-section-nav [href=\"#ai-prototype\"]').click(), positions.workflow);
+  await expectTransition(() => page.locator('.ai-section-nav [href=\"#ai\"]').click(), positions.gallery);
+  const list = page.locator('.ai-showcase-cards');
+  await list.hover();
+  await page.mouse.wheel(0, 1600);
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ai-showcase-cards');
+    return el.scrollWidth - el.clientWidth - el.scrollLeft < 1;
+  });
+  await page.waitForTimeout(260);
+  await expectTransition(() => page.mouse.wheel(0, 70), positions.workflow);
+});
+
 test('each AIGC card opens its own artwork and returns focus to the card', async t => {
   const page = await open(t, { viewport: { width: 1440, height: 900 } });
   const list = page.locator('.ai-showcase-cards');
@@ -446,18 +482,31 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     assert.ok(overlaps[0] > 0 && overlaps.every(value => Math.abs(value - overlaps[0]) < 1));
     const theater = page.locator('#theater');
     const top = await theater.evaluate(el => el.scrollTop);
-    await list.hover();
+    // Start in the blank area above the cards.
+    await page.mouse.move(viewport.width / 2, rail.y - 20);
     await page.mouse.wheel(0, 2500);
     await page.waitForFunction(() => {
       const el = document.querySelector('.ai-showcase-cards');
       return el.scrollWidth - el.clientWidth - el.scrollLeft < 1;
     });
-    assert.equal(await theater.evaluate(el => el.scrollTop), top);
+    const end = await theater.evaluate(el => el.scrollTop);
+    assert.ok(end > top);
+    assert.ok(await theater.evaluate(el => Math.abs(el.getBoundingClientRect().top - document.querySelector('#ai-showcase').getBoundingClientRect().top) < 1));
     const box = await last.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= viewport.width);
     await page.mouse.wheel(0, 200);
-    await page.waitForFunction(y => document.querySelector('#theater').scrollTop > y + 50, top);
-    assert.ok(await page.locator('#ai-prototype').evaluate(el =>
-      Math.abs(el.getBoundingClientRect().top - document.querySelector('#ai-showcase').getBoundingClientRect().bottom) < 1));
+    await page.waitForTimeout(260);
+    assert.equal(await theater.evaluate(el => el.scrollTop), end);
+    await page.mouse.wheel(0, 200);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#ai-prototype').getBoundingClientRect().top
+      - document.querySelector('#theater').getBoundingClientRect().top) < 1);
+    await page.mouse.wheel(0, -2500);
+    await page.waitForFunction(y => Math.abs(document.querySelector('#theater').scrollTop - y) < 1, end);
+    await page.mouse.wheel(0, -2500);
+    await page.waitForFunction(y => Math.abs(document.querySelector('#theater').scrollTop - y) < 1, top);
+    await page.waitForTimeout(260);
+    await page.mouse.wheel(0, -60);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#recapChapter').getBoundingClientRect().bottom
+      - document.querySelector('#theater').getBoundingClientRect().bottom) < 1);
   });
 }
