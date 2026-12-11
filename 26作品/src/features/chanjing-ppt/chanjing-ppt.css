@@ -289,7 +289,7 @@
 }
 .ppt-demo-controls button:is(:hover,:focus-visible) { color: #3c447a; text-decoration: underline; text-underline-offset: .25em; }
 .ppt-progress-icon { position: relative; display: inline-grid; place-items: center; aspect-ratio: 1; }
-.ppt-progress-icon .ppt-ring { width: 100%; }
+.ppt-progress-icon .ppt-ring { width: 100%; height: auto; }
 .ppt-percent { display: inline-block; min-width: 4ch; text-align: left; font-variant-numeric: tabular-nums; }
 [data-ppt-stage]:is([data-state="done"],[data-transferred]) .ppt-percent { margin-inline-start: .3em; }
 [data-ppt-stage]:is([data-state="done"],[data-state="error"],[data-transferred]) .ppt-ring { visibility: hidden; }

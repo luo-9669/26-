@@ -92,7 +92,8 @@ test('scroll and navigation animate between the recap, gallery and workflow', as
   const screen = page.locator('#theater');
   const positions = await screen.evaluate(el => {
     const topOf = selector => el.scrollTop + document.querySelector(selector).getBoundingClientRect().top - el.getBoundingClientRect().top;
-    return { recap: el.scrollTop, gallery: topOf('#ai'), workflow: topOf('#ai-prototype') };
+    const recap = el.scrollTop + document.querySelector('#recapChapter').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+    return { recap, gallery: topOf('#ai'), workflow: topOf('#ai-prototype') };
   });
   async function expectTransition(action, destination) {
     const from = await screen.evaluate(el => {
